@@ -5,7 +5,7 @@ using Adm.Core.Models;
 namespace Adm.App.ViewModels;
 
 /// <summary>Account suggestion: a variable shown with its current value.</summary>
-public sealed record AccountChoice(string Token, string Value, string DefinedIn)
+public sealed record AccountChoice(string Token, string Value)
 {
     public override string ToString() => Token;
 }
@@ -22,6 +22,10 @@ public sealed class ConnectionEditViewModel : ObservableObject
         Entry = entry;
         _workspace = workspace;
         TemplateName = templateName;
+        AccountChoices = workspace.Variables
+            .Where(v => v.Name != "USER")
+            .Select(v => new AccountChoice(v.Token, v.Value))
+            .ToList();
         Folders = ChoiceLists.Folders(workspace);
         RefreshFolderDependent();
     }
@@ -185,9 +189,6 @@ public sealed class ConnectionEditViewModel : ObservableObject
         Entry.PlatformId = platform;
         OnPropertyChanged(nameof(PlatformId));
         OnPropertyChanged(nameof(SelectedPlatform));
-        AccountChoices = _workspace.VisibleVariables(Entry.ParentId)
-            .Select(v => new AccountChoice(v.Token, v.Value, v.DefinedIn))
-            .ToList();
         OnPropertyChanged(nameof(Preview));
     }
 }

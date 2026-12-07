@@ -87,12 +87,11 @@
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="{Binding Token}" FontFamily="Consolas" />
                                         <TextBlock Text="{Binding Value, StringFormat=→ {0}}" Margin="10,0,0,0" />
-                                        <TextBlock Text="{Binding DefinedIn, StringFormat=({0})}" Foreground="{StaticResource Muted}" Margin="8,0,0,0" />
                                     </StackPanel>
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                        <TextBlock Style="{StaticResource Hint}" Text="Choisis une de tes variables (Paramètres > Variables ou dossiers), ou saisis un compte." />
+                        <TextBlock Style="{StaticResource Hint}" Text="Choisis une de tes variables (Paramètres > Variables) ou saisis un compte." />
 
                         <TextBlock Style="{StaticResource FieldLabel}" Text="FQDN du serveur cible" />
                         <TextBox Text="{Binding TargetAddress, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" />

@@ -58,11 +58,14 @@ public partial class TemplateEntryDialog : Window
             return;
         }
 
-        var text = AccountBox.Text;
-        AccountBox.ItemsSource = _workspace.VisibleVariables(FolderId)
-            .Select(v => new AccountChoice(v.Token, v.Value, v.DefinedIn))
-            .ToList();
-        AccountBox.Text = text;
+        if (AccountBox.ItemsSource is null)
+        {
+            AccountBox.ItemsSource = _workspace.Variables
+                .Where(v => v.Name != "USER")
+                .Select(v => new AccountChoice(v.Token, v.Value))
+                .ToList();
+        }
+
         RefreshPreview();
     }
 

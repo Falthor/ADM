@@ -11,16 +11,18 @@ internal static class Sample
     public static readonly Platform Paris = new() { Id = "psm-paris", Name = "PSM Interne – Paris", PsmHost = "psm-paris.corp.local" };
     public static readonly Platform Lyon = new() { Id = "psm-lyon", Name = "PSM Interne – Lyon", PsmHost = "psm-lyon.corp.local", RdpPort = 3390 };
 
-    /// <summary>Production (Paris, $DOMAINE$) > Windows ($SUPPORT_WIN$) > SRV-AD01.</summary>
+    /// <summary>Production (Paris) > Windows > SRV-AD01, with user variables $DOMAINE$ and $SUPPORT_WIN$.</summary>
     public static (Workspace Workspace, FolderEntry Production, FolderEntry Windows, ConnectionEntry Server) Build()
     {
         var production = new FolderEntry { Name = "Production", PlatformId = "psm-paris" };
-        production.Variables["DOMAINE"] = "corp.local";
         var windows = new FolderEntry { Name = "Windows", ParentId = production.Id };
-        windows.Variables["SUPPORT_WIN"] = "sup_win_admin";
         var server = new ConnectionEntry { Name = "SRV-AD01", ParentId = windows.Id, Account = "$SUPPORT_WIN$", TargetAddress = "srv-ad01.$DOMAINE$" };
 
-        var data = new DataFile { Entries = { production, windows, server } };
+        var data = new DataFile
+        {
+            Entries = { production, windows, server },
+            Variables = { new UserVariable { Name = "DOMAINE", Value = "corp.local" }, new UserVariable { Name = "SUPPORT_WIN", Value = "sup_win_admin" } },
+        };
         var config = new ItConfig { Platforms = { Paris, Lyon } };
         return (new Workspace(data, config, "jdupont"), production, windows, server);
     }
@@ -86,30 +88,27 @@ public class WorkspaceTests
     }
 
     [Fact]
-    public void ClosestVariableWins_AndUserIsBuiltIn()
+    public void Variables_AreSortedAndUserIsBuiltIn()
     {
-        var (workspace, _, windows, _) = Sample.Build();
-        windows.Variables["DOMAINE"] = "win.corp.local";
+        var (workspace, _, _, _) = Sample.Build();
+        workspace.Data.Variables.Add(new UserVariable { Name = "USER", Value = "ignorée" });
 
-        var variables = workspace.VisibleVariables(windows.Id);
-        Assert.Equal("win.corp.local", variables.Single(v => v.Name == "DOMAINE").Value);
-        Assert.Equal("Windows", variables.Single(v => v.Name == "DOMAINE").DefinedIn);
-        Assert.Equal("jdupont", variables.Single(v => v.Name == "USER").Value);
+        Assert.Equal(new[] { "DOMAINE", "SUPPORT_WIN", "USER" }, workspace.Variables.Select(v => v.Name));
+        Assert.Equal("jdupont", workspace.Variables.Single(v => v.Name == "USER").Value);
+        Assert.Equal("$SUPPORT_WIN$", workspace.Variables[1].Token);
     }
 
     [Fact]
-    public void UserVariables_AreVisibleEverywhere_AndFoldersOverrideThem()
+    public void FolderVariablesFromOlderFiles_MoveToUserVariables()
     {
-        var (workspace, _, windows, server) = Sample.Build();
-        windows.Variables.Clear();
-        workspace.Data.Variables.Add(new UserVariable { Name = "SUPPORT_WIN", Value = "sup_jdupont_win" });
+        var folder = new FolderEntry { Name = "Windows", LegacyVariables = new() { ["SUPPORT_WIN"] = "sup_dossier", ["SUPPORT_SQL"] = "sup_sql" } };
+        var data = new DataFile { Entries = { folder }, Variables = { new UserVariable { Name = "support_win", Value = "sup_param" } } };
 
-        var variable = workspace.VisibleVariables(windows.Id).Single(v => v.Name == "SUPPORT_WIN");
-        Assert.Equal(Workspace.SettingsOrigin, variable.DefinedIn);
-        Assert.Equal("sup_jdupont_win", workspace.Resolve(server).Account);
+        data.MigrateFolderVariables();
 
-        windows.Variables["SUPPORT_WIN"] = "sup_dossier";
-        Assert.Equal("sup_dossier", workspace.Resolve(server).Account);
+        Assert.Null(folder.LegacyVariables);
+        Assert.Equal("sup_param", data.Variables.Single(v => v.Name.Equals("SUPPORT_WIN", StringComparison.OrdinalIgnoreCase)).Value);
+        Assert.Equal("sup_sql", data.Variables.Single(v => v.Name == "SUPPORT_SQL").Value);
     }
 
     [Fact]
@@ -200,11 +199,11 @@ public class StorageTests
 
             var loaded = store.Load();
             var folder = Assert.IsType<FolderEntry>(loaded.Entries[1]);
-            Assert.Equal("sup_win_admin", folder.Variables["support_win"]);
+            Assert.Null(folder.LegacyVariables);
             Assert.IsType<ConnectionEntry>(loaded.Entries[2]);
             Assert.Equal(windows.Id, loaded.Entries[2].ParentId);
             Assert.Equal("Modèle", loaded.Templates.Single().Name);
-            Assert.Equal("sup_sql", loaded.Variables.Single().Value);
+            Assert.Equal("sup_sql", loaded.Variables.Single(v => v.Name == "SUPPORT_SQL").Value);
         }
         finally
         {

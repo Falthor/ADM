@@ -12,13 +12,7 @@ public sealed class TemplateEditViewModel : ObservableObject
         Template = template;
         Folders = ChoiceLists.Folders(workspace);
         PlatformChoices = ChoiceLists.ForTemplate(workspace);
-        AccountChoices = workspace.Data.Variables.Select(v => v.Name)
-            .Concat(workspace.Data.Entries.OfType<FolderEntry>().SelectMany(f => f.Variables.Keys))
-            .Where(k => !string.IsNullOrWhiteSpace(k))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderBy(k => k, StringComparer.OrdinalIgnoreCase)
-            .Select(k => $"${k}$")
-            .ToList();
+        AccountChoices = workspace.Variables.Where(v => v.Name != "USER").Select(v => v.Token).ToList();
         PlatformName = template.PlatformId is null ? "hérite du dossier" : workspace.FindPlatform(template.PlatformId)?.Name ?? template.PlatformId;
     }
 

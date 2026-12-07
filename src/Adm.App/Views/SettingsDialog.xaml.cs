@@ -30,7 +30,7 @@ public partial class SettingsDialog : Window
 
         KeePassPathBox.Text = settings.KeePassPath;
         KeePassExeBox.Text = settings.KeePassExePath;
-        EntriesPathBox.Text = settings.EntriesPath;
+        EntriesPathBox.Text = string.IsNullOrWhiteSpace(settings.EntriesPath) ? AppPaths.DefaultEntriesFile : settings.EntriesPath;
         ConfigPathText.Text = $"Liste des plateformes PSM fournie par l'équipe IT : {AppPaths.ItConfigFile}";
 
         PlatformList.ItemsSource = workspace.Platforms
@@ -120,7 +120,9 @@ public partial class SettingsDialog : Window
     {
         _settings.KeePassPath = KeePassPathBox.Text.Trim();
         _settings.KeePassExePath = KeePassExeBox.Text.Trim();
-        _settings.EntriesPath = EntriesPathBox.Text.Trim();
+        // The default location is stored as empty, so it follows the user's AppData.
+        var entriesPath = EntriesPathBox.Text.Trim();
+        _settings.EntriesPath = string.Equals(entriesPath, AppPaths.DefaultEntriesFile, StringComparison.OrdinalIgnoreCase) ? string.Empty : entriesPath;
     }
 
     private async void OnPickEntry(object sender, RoutedEventArgs e)
@@ -155,6 +157,8 @@ public partial class SettingsDialog : Window
 
     private void OnBrowseEntries(object sender, RoutedEventArgs e) =>
         Browse("Entrées ADM (*.json)|*.json", EntriesPathBox, save: true);
+
+    private void OnDefaultEntries(object sender, RoutedEventArgs e) => EntriesPathBox.Text = AppPaths.DefaultEntriesFile;
 
     private void Browse(string filter, TextBox target, bool save)
     {

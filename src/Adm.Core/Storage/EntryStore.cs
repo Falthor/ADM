@@ -28,6 +28,7 @@ public sealed class EntryStore
                 $"Le fichier {Path} a été créé par une version plus récente de l'application (v{data.Version}).");
         }
 
+        data.MigrateFolderVariables();
         return data;
     }
 

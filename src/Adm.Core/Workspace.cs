@@ -3,7 +3,7 @@ using Adm.Core.Models;
 
 namespace Adm.Core;
 
-/// <summary>The user's data plus the IT configuration, with inheritance and variable resolution.</summary>
+/// <summary>The user's data plus the IT configuration, with platform inheritance and variable resolution.</summary>
 public sealed partial class Workspace
 {
     public Workspace(DataFile data, ItConfig itConfig, string userName)
@@ -62,34 +62,20 @@ public sealed partial class Workspace
     public Platform? EffectivePlatform(ConnectionEntry entry) =>
         entry.PlatformId is not null ? FindPlatform(entry.PlatformId) : InheritedPlatform(entry.ParentId).Platform;
 
-    /// <summary>Text shown as the origin of variables defined in the settings.</summary>
-    public const string SettingsOrigin = "Paramètres";
-
-    /// <summary>Variables visible from a folder: the closest folder wins, then the user's variables, then built-ins.</summary>
-    public IReadOnlyList<VariableValue> VisibleVariables(Guid? parentId)
-    {
-        var result = new Dictionary<string, VariableValue>(StringComparer.OrdinalIgnoreCase);
-        foreach (var folder in Ancestors(parentId))
-        {
-            foreach (var (name, value) in folder.Variables)
-            {
-                result.TryAdd(name, new VariableValue(name, value, folder.Name));
-            }
-        }
-
-        foreach (var variable in Data.Variables.Where(v => !string.IsNullOrWhiteSpace(v.Name)))
-        {
-            result.TryAdd(variable.Name, new VariableValue(variable.Name, variable.Value, SettingsOrigin));
-        }
-
-        result.TryAdd("USER", new VariableValue("USER", UserName, "Automatique (compte PSM)"));
-        return result.Values.OrderBy(v => v.Name, StringComparer.OrdinalIgnoreCase).ToList();
-    }
+    /// <summary>The user's variables (Paramètres &gt; Variables) sorted by name, then the built-in $USER$.</summary>
+    public IReadOnlyList<VariableValue> Variables =>
+        Data.Variables
+            .Where(v => !string.IsNullOrWhiteSpace(v.Name) && !string.Equals(v.Name, "USER", StringComparison.OrdinalIgnoreCase))
+            .GroupBy(v => v.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(g => new VariableValue(g.First().Name, g.First().Value))
+            .OrderBy(v => v.Name, StringComparer.OrdinalIgnoreCase)
+            .Append(new VariableValue("USER", UserName))
+            .ToList();
 
     /// <summary>Replaces $NAME$ by its value. Unknown names are listed in <paramref name="missing"/>.</summary>
-    public string Expand(string text, Guid? parentId, out IReadOnlyList<string> missing)
+    public string Expand(string text, out IReadOnlyList<string> missing)
     {
-        var variables = VisibleVariables(parentId).ToDictionary(v => v.Name, v => v.Value, StringComparer.OrdinalIgnoreCase);
+        var variables = Variables.ToDictionary(v => v.Name, v => v.Value, StringComparer.OrdinalIgnoreCase);
         var unknown = new List<string>();
         var expanded = VariablePattern().Replace(text ?? string.Empty, match =>
         {
@@ -119,11 +105,11 @@ public sealed partial class Workspace
                 : $"La plateforme « {entry.PlatformId} » n'existe plus dans la configuration IT.");
         }
 
-        var account = Expand(entry.Account, entry.ParentId, out var missingAccount);
-        var address = Expand(entry.TargetAddress, entry.ParentId, out var missingAddress);
+        var account = Expand(entry.Account, out var missingAccount);
+        var address = Expand(entry.TargetAddress, out var missingAddress);
         foreach (var name in missingAccount.Concat(missingAddress).Distinct(StringComparer.OrdinalIgnoreCase))
         {
-            problems.Add($"Variable ${name}$ non définie (Paramètres > Variables ou dossiers parents).");
+            problems.Add($"Variable ${name}$ non définie dans Paramètres > Variables.");
         }
 
         if (string.IsNullOrWhiteSpace(account))
@@ -165,7 +151,7 @@ public sealed partial class Workspace
     private static partial Regex VariablePattern();
 }
 
-public sealed record VariableValue(string Name, string Value, string DefinedIn)
+public sealed record VariableValue(string Name, string Value)
 {
 
     public string Token => $"${Name}$";

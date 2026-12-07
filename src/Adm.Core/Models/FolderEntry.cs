@@ -1,8 +1,10 @@
+using System.Text.Json.Serialization;
+
 namespace Adm.Core.Models;
 
 /// <summary>
-/// A folder. Holds variables visible to everything below it, and optionally a
-/// CyberArk platform that its connections inherit unless they choose another one.
+/// A folder, with color and icon, and optionally a CyberArk platform that its
+/// connections inherit unless they choose another one.
 /// </summary>
 public sealed class FolderEntry : Entry
 {
@@ -12,12 +14,11 @@ public sealed class FolderEntry : Entry
     /// <summary>Optional platform inherited by connections set to "inherit".</summary>
     public string? PlatformId { get; set; }
 
-    /// <summary>Variables used as $NAME$ in connections below. Names without the $ signs.</summary>
-    public Dictionary<string, string> Variables
-    {
-        get => _variables;
-        set => _variables = new Dictionary<string, string>(value ?? new(), StringComparer.OrdinalIgnoreCase);
-    }
-
-    private Dictionary<string, string> _variables = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>
+    /// Folder variables from earlier test builds. Moved to <see cref="DataFile.Variables"/>
+    /// when the file is loaded, never written back.
+    /// </summary>
+    [JsonPropertyName("variables")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, string>? LegacyVariables { get; set; }
 }

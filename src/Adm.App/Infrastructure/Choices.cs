@@ -42,8 +42,4 @@ public static class ChoiceLists
         new[] { new PlatformChoice(null, "Hériter du dossier") }
             .Concat(workspace.Platforms.Select(p => new PlatformChoice(p.Id, p.Name)))
             .ToList();
-
-    /// <summary>Account suggestions: every visible variable, shown with its value.</summary>
-    public static List<string> Accounts(Workspace workspace, Guid? parentId) =>
-        workspace.VisibleVariables(parentId).Select(v => v.Token).ToList();
 }

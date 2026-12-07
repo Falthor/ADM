@@ -44,7 +44,6 @@
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{Binding Token}" FontFamily="Consolas" />
                                 <TextBlock Text="{Binding Value, StringFormat=→ {0}}" Margin="10,0,0,0" />
-                                <TextBlock Text="{Binding DefinedIn, StringFormat=({0})}" Foreground="{StaticResource Muted}" Margin="8,0,0,0" />
                             </StackPanel>
                         </DataTemplate>
                     </ComboBox.ItemTemplate>

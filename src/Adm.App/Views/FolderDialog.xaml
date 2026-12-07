@@ -47,21 +47,6 @@
             <TextBlock Style="{StaticResource FieldLabel}" Text="Plateforme CyberArk du dossier (facultatif)" />
             <ComboBox x:Name="PlatformBox" DisplayMemberPath="Label" />
             <TextBlock Style="{StaticResource Hint}" Text="Si elle est renseignée, les entrées du dossier l'affichent « Hérité de … » et chacune peut la remplacer." />
-
-            <DockPanel Margin="0,6,0,4">
-                <Button DockPanel.Dock="Right" Content="Supprimer" Click="OnRemoveVariable" Style="{StaticResource SmallButton}" Margin="6,0,0,0" />
-                <Button DockPanel.Dock="Right" Content="Ajouter" Click="OnAddVariable" Style="{StaticResource SmallButton}" Margin="0" />
-                <TextBlock Style="{StaticResource SectionTitle}" Margin="0" VerticalAlignment="Center" Text="Variables du dossier" />
-            </DockPanel>
-            <DataGrid x:Name="VariablesGrid" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column"
-                      Height="150" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource Line}">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="Nom (sans les $)" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="180" FontFamily="Consolas" />
-                    <DataGridTextColumn Header="Valeur" Binding="{Binding Value, UpdateSourceTrigger=PropertyChanged}" Width="*" />
-                </DataGrid.Columns>
-            </DataGrid>
-            <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0"
-                       Text="Facultatif : redéfinit une variable de Paramètres &gt; Variables pour ce dossier et ce qu'il contient." />
         </StackPanel>
     </DockPanel>
 </Window>

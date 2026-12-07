@@ -104,7 +104,7 @@
                     <TextBlock Style="{StaticResource SectionTitle}" Margin="0" VerticalAlignment="Center" Text="Mes variables" />
                 </DockPanel>
                 <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="0,6,0,0"
-                           Text="Utilisables dans toutes tes entrées sous la forme $NOM$ (ex. $SUPPORT_WIN$). Un dossier peut redéfinir une variable pour ce qu'il contient." />
+                           Text="Utilisables dans toutes tes entrées et tes modèles sous la forme $NOM$ (ex. $SUPPORT_WIN$). $USER$ vaut automatiquement ton login PSM." />
                 <DataGrid x:Name="VariablesGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True"
                           SelectionMode="Single" HeadersVisibility="Column" MouseDoubleClick="OnEditVariable"
                           GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource Line}">
@@ -118,13 +118,14 @@
             <!-- Stockage -->
             <StackPanel x:Name="StoragePage" Grid.Column="1" Margin="22,16" Visibility="Collapsed">
                 <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,6" Text="Mon fichier ADM" />
-                <TextBlock Style="{StaticResource FieldLabel}" Text="Fichier de tes entrées, modèles et variables (vide = %APPDATA%\ADM\entries.json)" />
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Fichier de tes entrées, modèles et variables" />
                 <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Par défaut" Click="OnDefaultEntries" Margin="6,2,0,8" Padding="10,0" />
                     <Button DockPanel.Dock="Right" Content="…" Click="OnBrowseEntries" Margin="6,2,0,8" Padding="10,0" />
                     <TextBox x:Name="EntriesPathBox" />
                 </DockPanel>
                 <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,14"
-                           Text="Change-le seulement pour le mettre sur un lecteur réseau personnel, par exemple. Si le fichier n'existe pas encore, ADM le crée." />
+                           Text="Par défaut, ton dossier AppData. Change-le seulement pour le mettre ailleurs, sur un lecteur réseau personnel par exemple. Si le fichier n'existe pas encore, ADM le crée." />
                 <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,6" Text="Configuration IT" />
                 <TextBlock x:Name="ConfigPathText" Style="{StaticResource Hint}" Margin="0" TextWrapping="Wrap" />
             </StackPanel>
