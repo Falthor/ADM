@@ -65,22 +65,67 @@ public sealed partial class Workspace
     /// <summary>The user's variables (Paramètres &gt; Variables) sorted by name, then the built-in $USER$.</summary>
     public IReadOnlyList<VariableValue> Variables =>
         Data.Variables
-            .Where(v => !string.IsNullOrWhiteSpace(v.Name) && !string.Equals(v.Name, "USER", StringComparison.OrdinalIgnoreCase))
+            .Where(v => !string.IsNullOrWhiteSpace(v.Name) && !IsBuiltInName(v.Name))
             .GroupBy(v => v.Name, StringComparer.OrdinalIgnoreCase)
             .Select(g => new VariableValue(g.First().Name, g.First().Value))
             .OrderBy(v => v.Name, StringComparer.OrdinalIgnoreCase)
             .Append(new VariableValue("USER", UserName))
             .ToList();
 
-    /// <summary>Replaces $NAME$ by its value. Unknown names are listed in <paramref name="missing"/>.</summary>
-    public string Expand(string text, out IReadOnlyList<string> missing)
+    /// <summary>Variable prefix of each folder type, as in RDM ($DOMAIN_NAME$, $SITE_CUSTOM_FIELD1$…).</summary>
+    public static string Prefix(FolderType type) => type.ToString().ToUpperInvariant();
+
+    /// <summary>True for names ADM computes itself, which a user variable cannot take.</summary>
+    public static bool IsBuiltInName(string name) => BuiltInPattern().IsMatch(name);
+
+    /// <summary>Value of a computed variable seen from <paramref name="parentId"/>, or null if it gives nothing.</summary>
+    public string? BuiltInValue(string name, Guid? parentId)
+    {
+        var upper = name.ToUpperInvariant();
+        if (upper == "USER")
+        {
+            return UserName;
+        }
+
+        var ancestors = Ancestors(parentId).ToList();
+        if (upper == "PARENT_NAME")
+        {
+            return ancestors.FirstOrDefault()?.Name;
+        }
+
+        var match = BuiltInPattern().Match(upper);
+        if (!match.Success)
+        {
+            return null;
+        }
+
+        var prefix = match.Groups["type"].Value;
+        var candidates = prefix.Length == 0
+            ? ancestors
+            : ancestors.Where(f => Prefix(f.FolderType) == prefix).Take(1).ToList();
+        if (match.Groups["field"].Success)
+        {
+            var index = int.Parse(match.Groups["field"].Value) - 1;
+            return candidates.Select(f => f.CustomFields[index].Value).FirstOrDefault(v => !string.IsNullOrEmpty(v));
+        }
+
+        return candidates.FirstOrDefault()?.Name;
+    }
+
+    /// <summary>
+    /// Replaces $NAME$ by its value: computed variables first ($USER$, $PARENT_NAME$, $DOMAIN_NAME$,
+    /// $CUSTOM_FIELD1$…, from the folders above <paramref name="parentId"/>), then the user's variables.
+    /// Unknown or empty names are listed in <paramref name="missing"/>.
+    /// </summary>
+    public string Expand(string text, Guid? parentId, out IReadOnlyList<string> missing)
     {
         var variables = Variables.ToDictionary(v => v.Name, v => v.Value, StringComparer.OrdinalIgnoreCase);
         var unknown = new List<string>();
         var expanded = VariablePattern().Replace(text ?? string.Empty, match =>
         {
             var name = match.Groups[1].Value;
-            if (variables.TryGetValue(name, out var value))
+            var value = IsBuiltInName(name) ? BuiltInValue(name, parentId) : variables.GetValueOrDefault(name);
+            if (value is not null)
             {
                 return value;
             }
@@ -105,11 +150,13 @@ public sealed partial class Workspace
                 : $"La plateforme « {entry.PlatformId} » n'existe plus dans la configuration IT.");
         }
 
-        var account = Expand(entry.Account, out var missingAccount);
-        var address = Expand(entry.TargetAddress, out var missingAddress);
+        var account = Expand(entry.Account, entry.ParentId, out var missingAccount);
+        var address = Expand(entry.TargetAddress, entry.ParentId, out var missingAddress);
         foreach (var name in missingAccount.Concat(missingAddress).Distinct(StringComparer.OrdinalIgnoreCase))
         {
-            problems.Add($"Variable ${name}$ non définie dans Paramètres > Variables.");
+            problems.Add(IsBuiltInName(name)
+                ? $"Variable ${name}$ vide : aucun dossier parent ne la renseigne."
+                : $"Variable ${name}$ non définie dans Paramètres > Variables.");
         }
 
         if (string.IsNullOrWhiteSpace(account))
@@ -149,6 +196,9 @@ public sealed partial class Workspace
 
     [GeneratedRegex(@"\$([A-Za-z0-9_]+)\$")]
     private static partial Regex VariablePattern();
+
+    [GeneratedRegex(@"^(USER|PARENT_NAME|(?:(?<type>FOLDER|DOMAIN|SITE|COMPANY|CUSTOMER)_)?CUSTOM_FIELD(?<field>[1-5])|(?<type>FOLDER|DOMAIN|SITE|COMPANY|CUSTOMER)_NAME)$", RegexOptions.IgnoreCase)]
+    private static partial Regex BuiltInPattern();
 }
 
 public sealed record VariableValue(string Name, string Value)

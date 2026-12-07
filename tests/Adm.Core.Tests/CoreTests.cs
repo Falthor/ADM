@@ -99,6 +99,50 @@ public class WorkspaceTests
     }
 
     [Fact]
+    public void FolderVariables_LikeRdm()
+    {
+        var (workspace, production, windows, server) = Sample.Build();
+        production.FolderType = FolderType.Domain;
+        production.Name = "corp.local";
+        production.CustomFields[0].Value = "sup_domaine";
+        windows.CustomFields[1].Value = "srv";
+
+        Assert.Equal("corp.local", workspace.Expand("$DOMAIN_NAME$", server.ParentId, out _));
+        Assert.Equal("Windows", workspace.Expand("$PARENT_NAME$", server.ParentId, out _));
+        Assert.Equal("Windows", workspace.Expand("$FOLDER_NAME$", server.ParentId, out _));
+        Assert.Equal("sup_domaine", workspace.Expand("$custom_field1$", server.ParentId, out _));
+        Assert.Equal("sup_domaine", workspace.Expand("$DOMAIN_CUSTOM_FIELD1$", server.ParentId, out _));
+        Assert.Equal("srv-01", workspace.Expand("$CUSTOM_FIELD2$-01", server.ParentId, out _));
+
+        workspace.Expand("$SITE_NAME$ $DOMAIN_CUSTOM_FIELD2$", server.ParentId, out var missing);
+        Assert.Equal(new[] { "SITE_NAME", "DOMAIN_CUSTOM_FIELD2" }, missing);
+
+        server.Account = "$CUSTOM_FIELD1$";
+        server.TargetAddress = "srv-ad01.$DOMAIN_NAME$";
+        var resolved = workspace.Resolve(server);
+        Assert.Equal("sup_domaine", resolved.Account);
+        Assert.Equal("srv-ad01.corp.local", resolved.TargetAddress);
+    }
+
+    [Fact]
+    public void BuiltInNames_AreReserved()
+    {
+        Assert.True(Workspace.IsBuiltInName("domain_name"));
+        Assert.True(Workspace.IsBuiltInName("CUSTOM_FIELD5"));
+        Assert.True(Workspace.IsBuiltInName("SITE_CUSTOM_FIELD3"));
+        Assert.False(Workspace.IsBuiltInName("CUSTOM_FIELD6"));
+        Assert.False(Workspace.IsBuiltInName("SUPPORT_WIN"));
+    }
+
+    [Fact]
+    public void Folder_AlwaysHasFiveCustomFields()
+    {
+        var folder = new FolderEntry { CustomFields = new() { new CustomField { Value = "a" } } };
+        Assert.Equal(5, folder.CustomFields.Count);
+        Assert.Equal("a", folder.CustomFields[0].Value);
+    }
+
+    [Fact]
     public void FolderVariablesFromOlderFiles_MoveToUserVariables()
     {
         var folder = new FolderEntry { Name = "Windows", LegacyVariables = new() { ["SUPPORT_WIN"] = "sup_dossier", ["SUPPORT_SQL"] = "sup_sql" } };
@@ -193,6 +237,8 @@ public class StorageTests
             var (workspace, _, windows, _) = Sample.Build();
             workspace.Data.Templates.Add(new EntryTemplate { Name = "Modèle", PlatformId = "psm-paris" });
             workspace.Data.Variables.Add(new UserVariable { Name = "SUPPORT_SQL", Value = "sup_sql" });
+            windows.FolderType = FolderType.Domain;
+            windows.CustomFields[2] = new CustomField { Title = "Compte", Value = "sup_x" };
             var store = new EntryStore(path);
             store.Save(workspace.Data);
             store.Save(store.Load()); // second save exercises File.Replace
@@ -200,6 +246,10 @@ public class StorageTests
             var loaded = store.Load();
             var folder = Assert.IsType<FolderEntry>(loaded.Entries[1]);
             Assert.Null(folder.LegacyVariables);
+            var loadedWindows = Assert.IsType<FolderEntry>(loaded.Entries[1]);
+            Assert.Equal(FolderType.Domain, loadedWindows.FolderType);
+            Assert.Equal("sup_x", loadedWindows.CustomFields[2].Value);
+            Assert.Equal(5, loadedWindows.CustomFields.Count);
             Assert.IsType<ConnectionEntry>(loaded.Entries[2]);
             Assert.Equal(windows.Id, loaded.Entries[2].ParentId);
             Assert.Equal("Modèle", loaded.Templates.Single().Name);

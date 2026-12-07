@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
+using Adm.Core;
 using Adm.Core.Models;
 
 namespace Adm.App.Views;
@@ -36,9 +37,9 @@ public partial class VariableDialog : Window
         {
             error = "Le nom ne peut contenir que des lettres, des chiffres et _.";
         }
-        else if (string.Equals(name, "USER", StringComparison.OrdinalIgnoreCase))
+        else if (Workspace.IsBuiltInName(name))
         {
-            error = "$USER$ est réservée : elle vaut automatiquement ton login PSM.";
+            error = $"${name}$ est calculée automatiquement par ADM ($USER$, $PARENT_NAME$, $DOMAIN_NAME$, $CUSTOM_FIELD1$…) : choisis un autre nom.";
         }
         else if (_otherNames.Contains(name))
         {

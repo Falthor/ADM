@@ -2,17 +2,48 @@ using System.Text.Json.Serialization;
 
 namespace Adm.Core.Models;
 
+/// <summary>Folder types, as in RDM. The type gives the prefix of the folder's variables ($DOMAIN_NAME$…).</summary>
+public enum FolderType
+{
+    Folder,
+    Domain,
+    Site,
+    Company,
+    Customer,
+}
+
 /// <summary>
-/// A folder, with color and icon, and optionally a CyberArk platform that its
-/// connections inherit unless they choose another one.
+/// A folder, with color and icon, a type, custom fields its children can use, and optionally
+/// a CyberArk platform that its connections inherit unless they choose another one.
 /// </summary>
 public sealed class FolderEntry : Entry
 {
+    /// <summary>Number of custom fields, as in RDM.</summary>
+    public const int CustomFieldCount = 5;
+
     /// <summary>Folder color as #RRGGBB.</summary>
     public string Color { get; set; } = "#0F6CBD";
 
+    public FolderType FolderType { get; set; } = FolderType.Folder;
+
     /// <summary>Optional platform inherited by connections set to "inherit".</summary>
     public string? PlatformId { get; set; }
+
+    /// <summary>Custom fields 1 to 5 (RDM "Informations / Champs personnalisés"), always 5 items.</summary>
+    public List<CustomField> CustomFields
+    {
+        get => _customFields;
+        set
+        {
+            _customFields = (value ?? new()).Take(CustomFieldCount).ToList();
+            while (_customFields.Count < CustomFieldCount)
+            {
+                _customFields.Add(new CustomField());
+            }
+        }
+    }
+
+    private List<CustomField> _customFields = Enumerable.Range(0, CustomFieldCount).Select(_ => new CustomField()).ToList();
 
     /// <summary>
     /// Folder variables from earlier test builds. Moved to <see cref="DataFile.Variables"/>
@@ -21,4 +52,12 @@ public sealed class FolderEntry : Entry
     [JsonPropertyName("variables")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Dictionary<string, string>? LegacyVariables { get; set; }
+}
+
+/// <summary>A custom field: a title for the user, and the value given to $CUSTOM_FIELDn$.</summary>
+public sealed class CustomField
+{
+    public string Title { get; set; } = string.Empty;
+
+    public string Value { get; set; } = string.Empty;
 }

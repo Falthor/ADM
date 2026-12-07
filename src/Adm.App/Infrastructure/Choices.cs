@@ -9,6 +9,19 @@ public sealed record PlatformChoice(string? Id, string Label);
 /// <summary>Item for folder combo boxes; a null id means the root.</summary>
 public sealed record FolderChoice(Guid? Id, string Label);
 
+/// <summary>Folder type with its French label.</summary>
+public sealed record FolderTypeChoice(FolderType Type, string Label)
+{
+    public static IReadOnlyList<FolderTypeChoice> All { get; } = new FolderTypeChoice[]
+    {
+        new(FolderType.Folder, "Dossier"),
+        new(FolderType.Domain, "Domaine"),
+        new(FolderType.Site, "Site"),
+        new(FolderType.Company, "Société"),
+        new(FolderType.Customer, "Client"),
+    };
+}
+
 public static class ChoiceLists
 {
     public static List<FolderChoice> Folders(Workspace workspace, Entry? exclude = null)

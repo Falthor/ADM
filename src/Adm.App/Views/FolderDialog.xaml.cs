@@ -1,4 +1,6 @@
+using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
 using Adm.App.Infrastructure;
 using Adm.Core;
 using Adm.Core.Models;
@@ -8,6 +10,7 @@ namespace Adm.App.Views;
 public partial class FolderDialog : Window
 {
     private readonly FolderEntry _folder;
+    private readonly List<FieldRow> _fields;
 
     public FolderDialog(FolderEntry folder, Workspace workspace)
     {
@@ -15,7 +18,12 @@ public partial class FolderDialog : Window
         _folder = folder;
         Title = string.IsNullOrEmpty(folder.Name) ? "Nouveau dossier" : $"Dossier – {folder.Name}";
 
+        _fields = folder.CustomFields.Select((f, i) => new FieldRow(i + 1, f.Title, f.Value)).ToList();
+        FieldList.ItemsSource = _fields;
+
         NameBox.Text = folder.Name;
+        TypeBox.ItemsSource = FolderTypeChoice.All;
+        TypeBox.SelectedItem = FolderTypeChoice.All.First(c => c.Type == folder.FolderType);
         IconBox.ItemsSource = IconGlyphs.Choices;
         IconBox.SelectedValue = EntryIcons.Effective(folder);
         var parents = ChoiceLists.Folders(workspace, exclude: folder);
@@ -27,30 +35,79 @@ public partial class FolderDialog : Window
         var platforms = ChoiceLists.ForFolder(workspace);
         PlatformBox.ItemsSource = platforms;
         PlatformBox.SelectedItem = platforms.FirstOrDefault(c => c.Id == folder.PlatformId) ?? platforms[0];
+        DescriptionBox.Text = folder.Description;
 
         Loaded += (_, _) => NameBox.Focus();
+    }
+
+    private FolderType SelectedType => (TypeBox?.SelectedItem as FolderTypeChoice)?.Type ?? FolderType.Folder;
+
+    private void OnTypeOrNameChanged(object sender, EventArgs e)
+    {
+        if (TypeHint is null || _fields is null)
+        {
+            return;
+        }
+
+        var prefix = Workspace.Prefix(SelectedType);
+        var name = NameBox.Text.Trim();
+        TypeHint.Text = $"Les entrées en dessous peuvent utiliser ${prefix}_NAME$ (ici « {name} ») et $PARENT_NAME$ (nom de leur dossier direct).";
+        foreach (var field in _fields)
+        {
+            field.Prefix = prefix;
+        }
     }
 
     private void OnOk(object sender, RoutedEventArgs e)
     {
         var name = NameBox.Text.Trim();
-        var errors = new List<string>();
         if (name.Length == 0)
         {
-            errors.Add("Le nom du dossier est obligatoire.");
-        }
-
-        if (errors.Count > 0)
-        {
-            MessageBox.Show(this, string.Join(Environment.NewLine, errors), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, "Le nom du dossier est obligatoire.", "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
         _folder.Name = name;
+        _folder.FolderType = SelectedType;
         _folder.Icon = IconBox.SelectedValue as string == EntryIcons.Folder ? string.Empty : IconBox.SelectedValue as string ?? string.Empty;
         _folder.ParentId = (ParentBox.SelectedItem as FolderChoice)?.Id;
         _folder.Color = ColorBox.SelectedItem as string ?? IconGlyphs.FolderColors[0];
         _folder.PlatformId = (PlatformBox.SelectedItem as PlatformChoice)?.Id;
+        _folder.CustomFields = _fields.Select(f => new CustomField { Title = f.Title.Trim(), Value = f.Value }).ToList();
+        _folder.Description = DescriptionBox.Text;
         DialogResult = true;
+    }
+
+    private sealed class FieldRow : INotifyPropertyChanged
+    {
+        private string _prefix = "FOLDER";
+
+        public FieldRow(int number, string title, string value)
+        {
+            Number = number;
+            Title = title;
+            Value = value;
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        public int Number { get; }
+
+        public string TitleLabel => $"Champ {Number} – titre";
+
+        public string Title { get; set; }
+
+        public string Value { get; set; }
+
+        public string Prefix
+        {
+            set
+            {
+                _prefix = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Usage)));
+            }
+        }
+
+        public string Usage => $"$CUSTOM_FIELD{Number}$  ou  ${_prefix}_CUSTOM_FIELD{Number}$";
     }
 }
