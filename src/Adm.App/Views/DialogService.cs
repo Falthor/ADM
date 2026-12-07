@@ -22,6 +22,12 @@ public sealed class DialogService : IDialogService
     public UserSettings? EditSettings(UserSettings settings) =>
         new SettingsDialog(settings) { Owner = _owner }.ShowDialog() == true ? settings : null;
 
+    public string? AskMasterPassword(string kdbxPath, string? error)
+    {
+        var dialog = new MasterPasswordDialog(kdbxPath, error) { Owner = _owner };
+        return dialog.ShowDialog() == true ? dialog.Password : null;
+    }
+
     public bool Confirm(string message) =>
         MessageBox.Show(_owner, message, "ADM", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 

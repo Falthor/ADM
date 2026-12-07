@@ -11,6 +11,9 @@ public interface IDialogService
 
     UserSettings? EditSettings(UserSettings settings);
 
+    /// <summary>Asks the KeePass master password; null on cancel.</summary>
+    string? AskMasterPassword(string kdbxPath, string? error);
+
     bool Confirm(string message);
 
     void ShowError(string message);

@@ -1,11 +1,12 @@
 using System.Collections.ObjectModel;
 using Adm.Core;
+using Adm.Core.KeePass;
 using Adm.Core.Models;
 using Adm.Core.Storage;
 
 namespace Adm.App.ViewModels;
 
-public sealed class MainViewModel : ObservableObject
+public sealed class MainViewModel : ObservableObject, IDisposable
 {
     private readonly IDialogService _dialogs;
     private readonly SettingsStore _settingsStore;
@@ -15,6 +16,7 @@ public sealed class MainViewModel : ObservableObject
     private string _filter = string.Empty;
     private TreeItemViewModel? _selectedItem;
     private SessionTabViewModel? _selectedTab;
+    private KeePassVault? _vault;
 
     public MainViewModel(IDialogService dialogs)
     {
@@ -31,6 +33,7 @@ public sealed class MainViewModel : ObservableObject
         ConnectCommand = new RelayCommand(_ => Connect(), _ => SelectedItem?.Entry is PsmConnectionEntry);
         SettingsCommand = new RelayCommand(_ => EditSettings());
         CloseTabCommand = new RelayCommand(p => CloseTab(p as SessionTabViewModel));
+        LockCommand = new RelayCommand(_ => Lock(), _ => _vault is not null);
 
         RebuildTree();
     }
@@ -52,6 +55,10 @@ public sealed class MainViewModel : ObservableObject
     public RelayCommand SettingsCommand { get; }
 
     public RelayCommand CloseTabCommand { get; }
+
+    public RelayCommand LockCommand { get; }
+
+    public string KeePassStatus => _vault is null ? "KeePass verrouillé" : $"KeePass ouvert : {_vault.Path}";
 
     public string EntriesPath => _entryStore.Path;
 
@@ -158,10 +165,71 @@ public sealed class MainViewModel : ObservableObject
             return;
         }
 
-        var tab = new SessionTabViewModel(connection, psm);
+        var credential = GetPsmCredential(psm);
+        if (credential is null)
+        {
+            return;
+        }
+
+        var tab = new SessionTabViewModel(connection, psm, credential);
         Tabs.Add(tab);
         SelectedTab = tab;
     }
+
+    /// <summary>Unlocks the user's KeePass on first use, then reads the PSM entry.</summary>
+    private PsmCredential? GetPsmCredential(PsmServerEntry psm)
+    {
+        if (string.IsNullOrWhiteSpace(_settings.KeePassPath))
+        {
+            _dialogs.ShowError("Indique d'abord ton fichier KeePass (.kdbx) dans les paramètres.");
+            return null;
+        }
+
+        if (string.IsNullOrWhiteSpace(psm.KeePassEntryPath) && string.IsNullOrWhiteSpace(psm.KeePassEntryUuid))
+        {
+            _dialogs.ShowError($"Le serveur PSM « {psm.Name} » n'indique pas d'entrée KeePass.");
+            return null;
+        }
+
+        string? error = null;
+        while (_vault is null)
+        {
+            var password = _dialogs.AskMasterPassword(_settings.KeePassPath, error);
+            if (password is null)
+            {
+                return null;
+            }
+
+            try
+            {
+                _vault = KeePassVault.Open(_settings.KeePassPath, password);
+                OnPropertyChanged(nameof(KeePassStatus));
+            }
+            catch (KeePassException ex)
+            {
+                error = ex.Message;
+            }
+        }
+
+        try
+        {
+            return _vault.GetCredential(psm.KeePassEntryPath, psm.KeePassEntryUuid);
+        }
+        catch (KeePassException ex)
+        {
+            _dialogs.ShowError(ex.Message);
+            return null;
+        }
+    }
+
+    private void Lock()
+    {
+        _vault?.Dispose();
+        _vault = null;
+        OnPropertyChanged(nameof(KeePassStatus));
+    }
+
+    public void Dispose() => Lock();
 
     private void CloseTab(SessionTabViewModel? tab)
     {
@@ -185,6 +253,11 @@ public sealed class MainViewModel : ObservableObject
         }
 
         _settingsStore.Save(edited);
+        if (!string.Equals(edited.KeePassPath, _settings.KeePassPath, StringComparison.OrdinalIgnoreCase))
+        {
+            Lock();
+        }
+
         var entriesChanged = !string.Equals(edited.EntriesPath, _settings.EntriesPath, StringComparison.OrdinalIgnoreCase);
         _settings = edited;
         if (entriesChanged)

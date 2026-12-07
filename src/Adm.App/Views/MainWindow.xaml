@@ -26,11 +26,14 @@
             <Button Content="Modifier" Command="{Binding EditCommand}" />
             <Button Content="Supprimer" Command="{Binding DeleteCommand}" />
             <Separator />
+            <Button Content="Verrouiller KeePass" Command="{Binding LockCommand}" />
             <Button Content="Paramètres" Command="{Binding SettingsCommand}" />
         </ToolBar>
 
         <StatusBar DockPanel.Dock="Bottom">
             <TextBlock Text="{Binding EntriesPath, StringFormat=Fichier des entrées : {0}}" />
+            <Separator />
+            <TextBlock Text="{Binding KeePassStatus}" />
         </StatusBar>
 
         <Grid>

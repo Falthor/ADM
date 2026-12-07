@@ -1,3 +1,4 @@
+using Adm.Core.KeePass;
 using Adm.Core.Models;
 using Adm.Core.Psm;
 
@@ -9,11 +10,14 @@ namespace Adm.App.ViewModels;
 /// </summary>
 public sealed class SessionTabViewModel : ObservableObject
 {
-    public SessionTabViewModel(PsmConnectionEntry connection, PsmServerEntry psm)
+    public SessionTabViewModel(PsmConnectionEntry connection, PsmServerEntry psm, PsmCredential credential)
     {
         Connection = connection;
         Psm = psm;
+        Credential = credential;
     }
+
+    public PsmCredential Credential { get; }
 
     public PsmConnectionEntry Connection { get; }
 
@@ -22,6 +26,6 @@ public sealed class SessionTabViewModel : ObservableObject
     public string Title => Connection.Name;
 
     public string Summary => Connection.Protocol == ConnectionProtocol.Rdp
-        ? $"RDP vers {Psm.Host}:{Psm.RdpPort}\nProgramme de démarrage : {PsmCommandBuilder.BuildRdpStartProgram(Connection)}"
-        : $"SSH vers {Psm.EffectiveSshHost}:{Psm.SshPort}\nIdentifiant : {PsmCommandBuilder.BuildPsmpUsername("<utilisateur KeePass>", Connection)}";
+        ? $"RDP vers {Psm.Host}:{Psm.RdpPort} en tant que {Credential.UserName}\nProgramme de démarrage : {PsmCommandBuilder.BuildRdpStartProgram(Connection)}"
+        : $"SSH vers {Psm.EffectiveSshHost}:{Psm.SshPort}\nIdentifiant : {PsmCommandBuilder.BuildPsmpUsername(Credential.UserName, Connection)}";
 }
