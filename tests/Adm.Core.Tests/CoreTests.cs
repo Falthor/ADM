@@ -151,6 +151,21 @@ public class WorkspaceTests
     }
 
     [Fact]
+    public void Catalog_ListsEveryVariableByCategory_WithValues()
+    {
+        var (workspace, production, _, server) = Sample.Build();
+        production.FolderType = FolderType.Domain;
+
+        var catalog = workspace.Catalog(server.ParentId);
+        Assert.Equal("sup_win_admin", catalog.Single(v => v.Name == "SUPPORT_WIN").Value);
+        Assert.Equal("Production", catalog.Single(v => v.Name == "DOMAIN_NAME").Value);
+        Assert.Null(catalog.Single(v => v.Name == "SITE_NAME").Value);
+        Assert.Equal("Windows", catalog.Single(v => v.Name == "PARENT_NAME").Value);
+        Assert.All(catalog.Where(v => v.Category != "Mes variables (Paramètres)"), v => Assert.True(Workspace.IsBuiltInName(v.Name), v.Name));
+        Assert.Equal(2 + 1 + 1 + 5 + 5 * 6, catalog.Count);
+    }
+
+    [Fact]
     public void BuiltInNames_AreReserved()
     {
         Assert.True(Workspace.IsBuiltInName("domain_name"));

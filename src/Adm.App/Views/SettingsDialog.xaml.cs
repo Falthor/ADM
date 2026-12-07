@@ -17,6 +17,7 @@ public partial class SettingsDialog : Window
     private readonly List<UserVariable> _variablesResult;
     private readonly ObservableCollection<UserVariable> _variables;
     private readonly Func<UserSettings, Task<BridgeEntry?>> _pickKeePassEntry;
+    private readonly Workspace _workspace;
 
     /// <param name="variables">Copy of the user's variables, replaced in place on OK.</param>
     public SettingsDialog(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<UserSettings, Task<BridgeEntry?>> pickKeePassEntry)
@@ -27,6 +28,7 @@ public partial class SettingsDialog : Window
         _variables = new ObservableCollection<UserVariable>(variables.Select(v => v.Clone()).OrderBy(v => v.Name, StringComparer.OrdinalIgnoreCase));
         VariablesGrid.ItemsSource = _variables;
         _pickKeePassEntry = pickKeePassEntry;
+        _workspace = workspace;
 
         KeePassPathBox.Text = settings.KeePassPath;
         KeePassExeBox.Text = settings.KeePassExePath;
@@ -105,6 +107,9 @@ public partial class SettingsDialog : Window
         VariablesGrid.SelectedItem = variable;
         VariablesGrid.ScrollIntoView(variable);
     }
+
+    private void OnShowAllVariables(object sender, RoutedEventArgs e) =>
+        new VariablesBrowserDialog(_workspace, null, withFolderContext: false) { Owner = this }.ShowDialog();
 
     private void OnRemoveVariable(object sender, RoutedEventArgs e)
     {

@@ -70,6 +70,10 @@ public partial class FolderDialog : Window
         }
     }
 
+    /// <summary>Values as the entries of this folder see them (saved state: edits apply on OK).</summary>
+    private void OnShowVariables(object sender, RoutedEventArgs e) =>
+        new VariablesBrowserDialog(_workspace, _workspace.Find(_folder.Id) is null ? SelectedParentId : _folder.Id, withFolderContext: true) { Owner = this }.ShowDialog();
+
     private void OnOk(object sender, RoutedEventArgs e)
     {
         var name = NameBox.Text.Trim();

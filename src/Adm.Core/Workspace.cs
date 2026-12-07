@@ -88,6 +88,53 @@ public sealed partial class Workspace
             .Append(new VariableValue("USER", UserName))
             .ToList();
 
+    /// <summary>French label of each folder type.</summary>
+    public static string TypeLabel(FolderType type) => type switch
+    {
+        FolderType.Domain => "Domaine",
+        FolderType.Site => "Site",
+        FolderType.Company => "Société",
+        FolderType.Customer => "Client",
+        _ => "Dossier",
+    };
+
+    /// <summary>
+    /// Every variable an entry can use, by category, like RDM's variable list. Values are the
+    /// ones seen from <paramref name="parentId"/>; pass null for a list without folder context.
+    /// </summary>
+    public IReadOnlyList<VariableInfo> Catalog(Guid? parentId, bool withFolderContext = true)
+    {
+        string? Value(string name) => withFolderContext ? BuiltInValue(name, parentId) : null;
+        var list = new List<VariableInfo>();
+        foreach (var variable in Variables.Where(v => v.Name != "USER"))
+        {
+            list.Add(new VariableInfo("Mes variables (Paramètres)", variable.Name, variable.Value, "Créée dans Paramètres > Variables"));
+        }
+
+        list.Add(new VariableInfo("Système", "USER", UserName, "Ton login PSM"));
+        list.Add(new VariableInfo("Dossier", "PARENT_NAME", Value("PARENT_NAME"), "Nom du dossier qui contient l'entrée"));
+        var ancestors = withFolderContext ? Ancestors(parentId).ToList() : new List<FolderEntry>();
+        for (var i = 1; i <= FolderEntry.CustomFieldCount; i++)
+        {
+            var title = ancestors.Select(f => f.CustomFields[i - 1]).FirstOrDefault(f => !string.IsNullOrEmpty(f.Value))?.Title;
+            list.Add(new VariableInfo("Champs personnalisés", $"CUSTOM_FIELD{i}", Value($"CUSTOM_FIELD{i}"),
+                $"Champ {i} du dossier le plus proche qui le renseigne" + (string.IsNullOrWhiteSpace(title) ? string.Empty : $" ({title})")));
+        }
+
+        foreach (var type in Enum.GetValues<FolderType>())
+        {
+            var prefix = Prefix(type);
+            var category = $"Dossier de type {TypeLabel(type)}";
+            list.Add(new VariableInfo(category, $"{prefix}_NAME", Value($"{prefix}_NAME"), $"Nom du dossier de type {TypeLabel(type)} le plus proche"));
+            for (var i = 1; i <= FolderEntry.CustomFieldCount; i++)
+            {
+                list.Add(new VariableInfo(category, $"{prefix}_CUSTOM_FIELD{i}", Value($"{prefix}_CUSTOM_FIELD{i}"), $"Champ {i} de ce dossier"));
+            }
+        }
+
+        return list;
+    }
+
     /// <summary>Variable prefix of each folder type, as in RDM ($DOMAIN_NAME$, $SITE_CUSTOM_FIELD1$…).</summary>
     public static string Prefix(FolderType type) => type.ToString().ToUpperInvariant();
 
@@ -220,6 +267,12 @@ public sealed partial class Workspace
 public sealed record VariableValue(string Name, string Value)
 {
 
+    public string Token => $"${Name}$";
+}
+
+/// <summary>One line of the variable list: its value is null when nothing gives one here.</summary>
+public sealed record VariableInfo(string Category, string Name, string? Value, string Description)
+{
     public string Token => $"${Name}$";
 }
 

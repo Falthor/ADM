@@ -33,6 +33,8 @@ public sealed class ConnectionEditViewModel : ObservableObject
 
     public ConnectionEntry Entry { get; }
 
+    public Workspace Workspace => _workspace;
+
     public string? TemplateName { get; }
 
     public bool HasTemplate => !string.IsNullOrEmpty(TemplateName);

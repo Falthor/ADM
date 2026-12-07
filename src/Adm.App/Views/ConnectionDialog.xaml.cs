@@ -16,6 +16,9 @@ public partial class ConnectionDialog : Window
         Loaded += (_, _) => NameBox.Focus();
     }
 
+    private void OnShowVariables(object sender, RoutedEventArgs e) =>
+        new VariablesBrowserDialog(_editor.Workspace, _editor.FolderId, withFolderContext: true) { Owner = this }.ShowDialog();
+
     private void OnOk(object sender, RoutedEventArgs e)
     {
         var errors = _editor.Validate();

@@ -98,6 +98,7 @@
             <!-- Variables -->
             <DockPanel x:Name="VariablesPage" Grid.Column="1" Margin="22,16" Visibility="Collapsed">
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                    <Button DockPanel.Dock="Right" Content="Toutes les variables…" Click="OnShowAllVariables" Style="{StaticResource SmallButton}" Margin="16,0,0,0" />
                     <Button DockPanel.Dock="Right" Content="Supprimer" Click="OnRemoveVariable" Style="{StaticResource SmallButton}" Margin="6,0,0,0" />
                     <Button DockPanel.Dock="Right" Content="Modifier" Click="OnEditVariable" Style="{StaticResource SmallButton}" Margin="6,0,0,0" />
                     <Button DockPanel.Dock="Right" Content="Nouveau" Click="OnAddVariable" Style="{StaticResource SmallButton}" Margin="0" />

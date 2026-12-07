@@ -97,7 +97,10 @@
                         <TextBlock Style="{StaticResource FieldLabel}" Text="FQDN du serveur cible" />
                         <TextBox Text="{Binding TargetAddress, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" />
 
-                        <TextBlock Style="{StaticResource SectionTitle}" Text="Aperçu" />
+                        <DockPanel Margin="0,14,0,6">
+                            <Button DockPanel.Dock="Right" Content="Toutes les variables…" Click="OnShowVariables" Style="{StaticResource SmallButton}" Margin="0" />
+                            <TextBlock Style="{StaticResource SectionTitle}" Margin="0" VerticalAlignment="Center" Text="Aperçu" />
+                        </DockPanel>
                         <Border Background="{StaticResource Panel}" CornerRadius="6" Padding="10,8">
                             <TextBlock Text="{Binding Preview}" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" />
                         </Border>
