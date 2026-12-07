@@ -13,4 +13,11 @@ public static class EntryCloner
         var json = JsonSerializer.Serialize<Entry>(entry, JsonFile.Options);
         return (T)JsonSerializer.Deserialize<Entry>(json, JsonFile.Options)!;
     }
+
+    public static EntryTemplate Clone(EntryTemplate template)
+    {
+        var copy = JsonSerializer.Deserialize<EntryTemplate>(JsonSerializer.Serialize(template, JsonFile.Options), JsonFile.Options)!;
+        copy.IsTeam = template.IsTeam;
+        return copy;
+    }
 }

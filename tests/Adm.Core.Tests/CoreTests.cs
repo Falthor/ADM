@@ -1,62 +1,185 @@
 using Adm.Core;
+using Adm.Core.KeePass;
 using Adm.Core.Models;
 using Adm.Core.Psm;
 using Adm.Core.Storage;
 
 namespace Adm.Core.Tests;
 
+internal static class Sample
+{
+    public static readonly Platform Paris = new() { Id = "psm-paris", Name = "PSM Interne – Paris", PsmHost = "psm-paris.corp.local" };
+    public static readonly Platform Lyon = new() { Id = "psm-lyon", Name = "PSM Interne – Lyon", PsmHost = "psm-lyon.corp.local", RdpPort = 3390 };
+
+    /// <summary>Production (Paris, $DOMAINE$) > Windows ($SUPPORT_WIN$) > SRV-AD01.</summary>
+    public static (Workspace Workspace, FolderEntry Production, FolderEntry Windows, ConnectionEntry Server) Build()
+    {
+        var production = new FolderEntry { Name = "Production", PlatformId = "psm-paris" };
+        production.Variables["DOMAINE"] = "corp.local";
+        var windows = new FolderEntry { Name = "Windows", ParentId = production.Id };
+        windows.Variables["SUPPORT_WIN"] = "sup_win_admin";
+        var server = new ConnectionEntry { Name = "SRV-AD01", ParentId = windows.Id, Account = "$SUPPORT_WIN$", TargetAddress = "srv-ad01.$DOMAINE$" };
+
+        var data = new DataFile { Entries = { production, windows, server } };
+        var config = new ItConfig { Platforms = { Paris, Lyon } };
+        return (new Workspace(data, config, "jdupont"), production, windows, server);
+    }
+}
+
 public class PsmCommandBuilderTests
 {
     [Fact]
-    public void RdpStartProgram_UsesDefaultComponent()
+    public void StartProgram_QuotesValuesWithSpaces()
     {
-        var c = new PsmConnectionEntry { TargetAccount = "sup_admin", TargetAddress = "srv01.corp.local" };
-        Assert.Equal("psm /u sup_admin /a srv01.corp.local /c PSM-RDP", PsmCommandBuilder.BuildRdpStartProgram(c));
+        Assert.Equal("psm /u \"support admin\" /a srv01 /c PSM-RDP", PsmCommandBuilder.BuildStartProgram("support admin", "srv01", "PSM-RDP"));
     }
 
     [Fact]
-    public void RdpStartProgram_QuotesValuesWithSpaces()
+    public void StartProgram_RequiresTarget()
     {
-        var c = new PsmConnectionEntry { TargetAccount = "support admin", TargetAddress = "srv01", ConnectionComponent = "PSM-RDP-Custom" };
-        Assert.Equal("psm /u \"support admin\" /a srv01 /c PSM-RDP-Custom", PsmCommandBuilder.BuildRdpStartProgram(c));
+        Assert.Throws<ArgumentException>(() => PsmCommandBuilder.BuildStartProgram("a", "", "PSM-RDP"));
+    }
+}
+
+public class WorkspaceTests
+{
+    [Fact]
+    public void Resolve_ExpandsVariablesAndInheritsPlatform()
+    {
+        var (workspace, _, _, server) = Sample.Build();
+        var resolved = workspace.Resolve(server);
+
+        Assert.True(resolved.IsValid, string.Join("; ", resolved.Problems));
+        Assert.Same(Sample.Paris, resolved.Platform);
+        Assert.Equal("sup_win_admin", resolved.Account);
+        Assert.Equal("srv-ad01.corp.local", resolved.TargetAddress);
     }
 
     [Fact]
-    public void RdpStartProgram_RequiresTarget()
+    public void EntryPlatform_OverridesFolder()
     {
-        Assert.Throws<ArgumentException>(() => PsmCommandBuilder.BuildRdpStartProgram(new PsmConnectionEntry { TargetAccount = "a" }));
+        var (workspace, _, _, server) = Sample.Build();
+        server.PlatformId = "psm-lyon";
+        Assert.Same(Sample.Lyon, workspace.Resolve(server).Platform);
     }
 
     [Fact]
-    public void PsmpUsername_ChainsVaultUserAccountAndAddress()
+    public void InheritedPlatform_NamesTheFolder()
     {
-        var c = new PsmConnectionEntry { Protocol = ConnectionProtocol.Ssh, TargetAccount = "root", TargetAddress = "lnx01.corp.local" };
-        Assert.Equal("jdoe@root@lnx01.corp.local", PsmCommandBuilder.BuildPsmpUsername("jdoe", c));
-        Assert.Equal("PSM-SSH", c.EffectiveConnectionComponent);
+        var (workspace, production, windows, _) = Sample.Build();
+        var (platform, from) = workspace.InheritedPlatform(windows.Id);
+        Assert.Same(Sample.Paris, platform);
+        Assert.Same(production, from);
+    }
+
+    [Fact]
+    public void Resolve_ReportsMissingPlatformAndVariables()
+    {
+        var (workspace, production, _, server) = Sample.Build();
+        production.PlatformId = null;
+        server.Account = "$INCONNU$";
+
+        var resolved = workspace.Resolve(server);
+        Assert.False(resolved.IsValid);
+        Assert.Contains(resolved.Problems, p => p.Contains("Aucune plateforme"));
+        Assert.Contains(resolved.Problems, p => p.Contains("$INCONNU$"));
+    }
+
+    [Fact]
+    public void ClosestVariableWins_AndUserIsBuiltIn()
+    {
+        var (workspace, _, windows, _) = Sample.Build();
+        windows.Variables["DOMAINE"] = "win.corp.local";
+
+        var variables = workspace.VisibleVariables(windows.Id);
+        Assert.Equal("win.corp.local", variables.Single(v => v.Name == "DOMAINE").Value);
+        Assert.Equal("Windows", variables.Single(v => v.Name == "DOMAINE").DefinedIn);
+        Assert.Equal("jdupont", variables.Single(v => v.Name == "USER").Value);
+    }
+
+    [Fact]
+    public void Remove_FolderTakesChildren()
+    {
+        var (workspace, production, _, _) = Sample.Build();
+        Assert.Equal(3, workspace.Remove(production));
+        Assert.Empty(workspace.Data.Entries);
+    }
+
+    [Fact]
+    public void IsSelfOrDescendant_PreventsMovingAFolderIntoItself()
+    {
+        var (workspace, production, windows, _) = Sample.Build();
+        Assert.True(workspace.IsSelfOrDescendant(windows.Id, production));
+        Assert.False(workspace.IsSelfOrDescendant(production.Id, windows));
+    }
+
+    [Fact]
+    public void FolderPath_JoinsNames()
+    {
+        var (workspace, _, windows, _) = Sample.Build();
+        Assert.Equal("Production\\Windows", workspace.FolderPath(windows.Id));
+    }
+}
+
+public class TemplateTests
+{
+    [Fact]
+    public void CreateEntry_FillsPatternAndAsksAccountWhenTemplateHasNone()
+    {
+        var template = new EntryTemplate { Name = "Windows – PSM Paris", PlatformId = "psm-paris", AddressPattern = "<serveur>.$DOMAINE$", Account = null };
+        var entry = template.CreateEntry("SRV-APP04", "srv-app04", "$SUPPORT_SQL$", parentId: null);
+
+        Assert.Equal("srv-app04.$DOMAINE$", entry.TargetAddress);
+        Assert.Equal("$SUPPORT_SQL$", entry.Account);
+        Assert.Equal("psm-paris", entry.PlatformId);
+        Assert.Equal(template.Id, entry.TemplateId);
+    }
+
+    [Fact]
+    public void CreateEntry_CopiesOptions()
+    {
+        var template = new EntryTemplate { Options = new RdpOptions { StartFullScreen = true } };
+        var entry = template.CreateEntry("x", "x", null, null);
+        template.Options.StartFullScreen = false;
+        Assert.True(entry.Options.StartFullScreen);
+    }
+}
+
+public class RdpSessionSettingsTests
+{
+    [Fact]
+    public void ForPsm_UsesPlatformHostAndComponent()
+    {
+        var (workspace, _, _, server) = Sample.Build();
+        server.Protocol = ConnectionProtocol.Ssh;
+        var settings = RdpSessionSettings.ForPsm(workspace.Resolve(server), new PsmCredential("jdupont", "secret"));
+
+        Assert.Equal("psm-paris.corp.local", settings.Server);
+        Assert.Equal("psm /u sup_win_admin /a srv-ad01.corp.local /c PSM-SSH", settings.StartProgram);
+        Assert.DoesNotContain("secret", settings.ToString());
     }
 }
 
 public class StorageTests
 {
     [Fact]
-    public void EntryStore_RoundTripsPolymorphicEntries()
+    public void EntryStore_RoundTripsFoldersConnectionsAndTemplates()
     {
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
         try
         {
-            var psm = new PsmServerEntry { Name = "PSM Prod", Host = "psm.corp.local", KeePassEntryPath = "CyberArk/PSM" };
-            var conn = new PsmConnectionEntry { Name = "SRV01", Folder = "Prod\\Windows", PsmServerId = psm.Id, TargetAccount = "sup", TargetAddress = "srv01" };
+            var (workspace, _, windows, _) = Sample.Build();
+            workspace.Data.Templates.Add(new EntryTemplate { Name = "Modèle", PlatformId = "psm-paris" });
             var store = new EntryStore(path);
-            store.Save(new DataFile { Entries = { psm, conn } });
+            store.Save(workspace.Data);
             store.Save(store.Load()); // second save exercises File.Replace
 
             var loaded = store.Load();
-            var loadedPsm = Assert.IsType<PsmServerEntry>(loaded.Entries[0]);
-            var loadedConn = Assert.IsType<PsmConnectionEntry>(loaded.Entries[1]);
-            Assert.Equal("psm.corp.local", loadedPsm.Host);
-            Assert.Equal(psm.Id, loadedConn.PsmServerId);
-            Assert.Equal("Prod\\Windows", loadedConn.Folder);
-            Assert.Contains("\"psmConnection\"", File.ReadAllText(path));
+            var folder = Assert.IsType<FolderEntry>(loaded.Entries[1]);
+            Assert.Equal("sup_win_admin", folder.Variables["support_win"]);
+            Assert.IsType<ConnectionEntry>(loaded.Entries[2]);
+            Assert.Equal(windows.Id, loaded.Entries[2].ParentId);
+            Assert.Equal("Modèle", loaded.Templates.Single().Name);
         }
         finally
         {
@@ -69,48 +192,26 @@ public class StorageTests
     {
         Assert.Empty(new EntryStore(Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json")).Load().Entries);
     }
-}
 
-public class EntryTreeTests
-{
     [Fact]
-    public void Build_GroupsByFolderAndFilters()
+    public void ItConfig_MarksTemplatesAsTeam()
     {
-        var entries = new Entry[]
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
+        try
         {
-            new PsmConnectionEntry { Name = "B", Folder = "Prod\\Windows", TargetAddress = "b.corp" },
-            new PsmConnectionEntry { Name = "A", Folder = "Prod\\Windows", TargetAddress = "a.corp" },
-            new PsmServerEntry { Name = "PSM", Host = "psm" },
-        };
-
-        var root = FolderNode.Build(entries);
-        Assert.Single(root.Entries);
-        var windows = root.Folders.Single().Folders.Single();
-        Assert.Equal("Prod\\Windows", windows.Path);
-        Assert.Equal(new[] { "A", "B" }, windows.Entries.Select(e => e.Name));
-
-        var filtered = FolderNode.Build(entries, "b.corp");
-        Assert.Empty(filtered.Entries);
-        Assert.Single(filtered.Folders.Single().Folders.Single().Entries);
-    }
-}
-
-public class RdpSessionSettingsTests
-{
-    [Theory]
-    [InlineData(ConnectionProtocol.Rdp, "PSM-RDP")]
-    [InlineData(ConnectionProtocol.Ssh, "PSM-SSH")]
-    public void ForPsm_ConnectsToPsmHostWithComponent(ConnectionProtocol protocol, string component)
-    {
-        var psm = new PsmServerEntry { Host = "psm.corp.local", RdpPort = 3390 };
-        var connection = new PsmConnectionEntry { Protocol = protocol, TargetAccount = "sup", TargetAddress = "srv01.corp.local" };
-
-        var settings = Adm.Core.Psm.RdpSessionSettings.ForPsm(connection, psm, new Adm.Core.KeePass.PsmCredential("jdoe", "secret"));
-
-        Assert.Equal("psm.corp.local", settings.Server);
-        Assert.Equal(3390, settings.Port);
-        Assert.Equal("jdoe", settings.UserName);
-        Assert.Equal($"psm /u sup /a srv01.corp.local /c {component}", settings.StartProgram);
-        Assert.DoesNotContain("secret", settings.ToString());
+            File.WriteAllText(path, """
+                {
+                  "platforms": [ { "id": "psm-paris", "name": "PSM Interne – Paris", "kind": "onPrem", "psmHost": "psm.corp.local" } ],
+                  "templates": [ { "name": "Contrôleur de domaine", "platformId": "psm-paris", "account": "sup_ad_admin" } ]
+                }
+                """);
+            var config = ItConfigStore.Load(path);
+            Assert.Equal("psm.corp.local", config.Platforms.Single().PsmHost);
+            Assert.True(config.Templates.Single().IsTeam);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 }

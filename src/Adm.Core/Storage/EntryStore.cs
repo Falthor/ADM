@@ -15,6 +15,13 @@ public sealed class EntryStore
     public DataFile Load()
     {
         var data = JsonFile.Read<DataFile>(Path) ?? new DataFile();
+        if (data.Version < DataFile.CurrentVersion)
+        {
+            // Version 1 was only used by development builds before the V1 model.
+            throw new InvalidDataException(
+                $"Le fichier {Path} vient d'une version de développement d'ADM et ne peut pas être repris. Renomme-le pour repartir d'un fichier vide.");
+        }
+
         if (data.Version > DataFile.CurrentVersion)
         {
             throw new InvalidDataException(

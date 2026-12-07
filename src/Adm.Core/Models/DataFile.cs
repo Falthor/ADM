@@ -1,11 +1,13 @@
 namespace Adm.Core.Models;
 
-/// <summary>Root object of the per-user entries file.</summary>
+/// <summary>Root object of the per-user data file.</summary>
 public sealed class DataFile
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     public int Version { get; set; } = CurrentVersion;
 
     public List<Entry> Entries { get; set; } = new();
+
+    public List<EntryTemplate> Templates { get; set; } = new();
 }

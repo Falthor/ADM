@@ -8,6 +8,26 @@ public sealed class UserSettings
     /// <summary>KeePass.exe, started on <see cref="KeePassPath"/> when not running. Empty = usual install folder.</summary>
     public string KeePassExePath { get; set; } = string.Empty;
 
-    /// <summary>Overrides the default entries file location when set.</summary>
+    /// <summary>Overrides the default data file location when set.</summary>
     public string EntriesPath { get; set; } = string.Empty;
+
+    /// <summary>KeePass entry holding the PSM login, per platform id.</summary>
+    public Dictionary<string, KeePassEntryRef> PlatformCredentials
+    {
+        get => _platformCredentials;
+        set => _platformCredentials = new Dictionary<string, KeePassEntryRef>(value ?? new(), StringComparer.OrdinalIgnoreCase);
+    }
+
+    private Dictionary<string, KeePassEntryRef> _platformCredentials = new(StringComparer.OrdinalIgnoreCase);
+
+    public UserSettings Clone() => new()
+    {
+        KeePassPath = KeePassPath,
+        KeePassExePath = KeePassExePath,
+        EntriesPath = EntriesPath,
+        PlatformCredentials = new Dictionary<string, KeePassEntryRef>(PlatformCredentials, StringComparer.OrdinalIgnoreCase),
+    };
 }
+
+/// <summary>A KeePass entry picked in KeePass: its UUID, and its path for display.</summary>
+public sealed record KeePassEntryRef(string Uuid, string Path);

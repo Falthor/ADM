@@ -2,18 +2,21 @@ using System.Text.Json.Serialization;
 
 namespace Adm.Core.Models;
 
-/// <summary>Base class for every entry stored in the user's data file.</summary>
+/// <summary>Base class for every node of the user's tree: folders and connections.</summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
-[JsonDerivedType(typeof(PsmServerEntry), "psmServer")]
-[JsonDerivedType(typeof(PsmConnectionEntry), "psmConnection")]
+[JsonDerivedType(typeof(FolderEntry), "folder")]
+[JsonDerivedType(typeof(ConnectionEntry), "connection")]
 public abstract class Entry
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>Folder path, segments separated by '\' (same convention as RDM groups). Empty = root.</summary>
-    public string Folder { get; set; } = string.Empty;
+    /// <summary>Containing folder; null = root.</summary>
+    public Guid? ParentId { get; set; }
+
+    /// <summary>Icon key from <see cref="EntryIcons"/>; empty = default for the type.</summary>
+    public string Icon { get; set; } = string.Empty;
 
     public string Description { get; set; } = string.Empty;
 }

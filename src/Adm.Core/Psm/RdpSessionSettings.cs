@@ -17,29 +17,30 @@ public sealed record RdpSessionSettings
     /// <summary>Alternate shell sent to the PSM (<c>psm /u … /a … /c …</c>).</summary>
     public required string StartProgram { get; init; }
 
-    public bool RedirectClipboard { get; init; } = true;
-
-    public bool RedirectDrives { get; init; } = true;
-
-    public bool RedirectPrinters { get; init; } = true;
-
-    public bool RedirectSmartCards { get; init; } = true;
-
-    public bool UseMultimon { get; init; }
+    public RdpOptions Options { get; init; } = new();
 
     /// <summary>
     /// Both PSM-RDP and PSM-SSH are RDP sessions to the PSM: for SSH the PSM runs the
     /// SSH client itself, selected by the connection component.
     /// </summary>
-    public static RdpSessionSettings ForPsm(PsmConnectionEntry connection, PsmServerEntry psm, PsmCredential credential) =>
-        new()
+    public static RdpSessionSettings ForPsm(ResolvedConnection connection, PsmCredential credential)
+    {
+        if (!connection.IsValid || connection.Platform is null)
         {
-            Server = psm.Host,
-            Port = psm.RdpPort,
+            throw new InvalidOperationException(string.Join(Environment.NewLine, connection.Problems));
+        }
+
+        return new RdpSessionSettings
+        {
+            Server = connection.Platform.PsmHost,
+            Port = connection.Platform.RdpPort,
             UserName = credential.UserName,
             Password = credential.Password,
-            StartProgram = PsmCommandBuilder.BuildRdpStartProgram(connection),
+            StartProgram = PsmCommandBuilder.BuildStartProgram(
+                connection.Account, connection.TargetAddress, connection.Entry.EffectiveConnectionComponent),
+            Options = connection.Entry.Options.Clone(),
         };
+    }
 
     public override string ToString() => $"RdpSessionSettings {{ Server = {Server}:{Port}, UserName = {UserName}, StartProgram = {StartProgram} }}";
 }
