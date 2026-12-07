@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>ADM</AssemblyName>
+    <RootNamespace>Adm.App</RootNamespace>
+    <Product>ADM</Product>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+  <!-- dotnet publish -c Release : self-contained, no .NET install and no admin rights needed. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Adm.Core\Adm.Core.csproj" />
+  </ItemGroup>
+
+</Project>

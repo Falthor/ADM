@@ -1,0 +1,30 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build
+        run: dotnet build ADM.sln -c Debug
+
+      - name: Test
+        run: dotnet test tests/Adm.Core.Tests -c Debug --no-build
+
+      - name: Publish (self-contained win-x64)
+        run: dotnet publish src/Adm.App -c Release -o publish
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ADM-win-x64
+          path: publish/
