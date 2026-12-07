@@ -6,7 +6,7 @@ using Adm.Core.Storage;
 
 namespace Adm.App.ViewModels;
 
-public sealed class MainViewModel : ObservableObject, IDisposable
+public sealed class MainViewModel : ObservableObject
 {
     private readonly IDialogService _dialogs;
     private readonly SettingsStore _settingsStore;
@@ -16,7 +16,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private string _filter = string.Empty;
     private TreeItemViewModel? _selectedItem;
     private SessionTabViewModel? _selectedTab;
-    private KeePassVault? _vault;
+    private string _status = string.Empty;
+    private bool _isBusy;
 
     public MainViewModel(IDialogService dialogs)
     {
@@ -30,10 +31,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         NewConnectionCommand = new RelayCommand(_ => NewConnection());
         EditCommand = new RelayCommand(_ => Edit(), _ => SelectedItem?.Entry is not null);
         DeleteCommand = new RelayCommand(_ => Delete(), _ => SelectedItem?.Entry is not null);
-        ConnectCommand = new RelayCommand(_ => Connect(), _ => SelectedItem?.Entry is PsmConnectionEntry);
+        ConnectCommand = new RelayCommand(async _ => await ConnectAsync(), _ => !IsBusy && SelectedItem?.Entry is PsmConnectionEntry);
         SettingsCommand = new RelayCommand(_ => EditSettings());
         CloseTabCommand = new RelayCommand(p => CloseTab(p as SessionTabViewModel));
-        LockCommand = new RelayCommand(_ => Lock(), _ => _vault is not null);
 
         RebuildTree();
     }
@@ -56,9 +56,17 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public RelayCommand CloseTabCommand { get; }
 
-    public RelayCommand LockCommand { get; }
+    public string Status
+    {
+        get => _status;
+        private set => Set(ref _status, value);
+    }
 
-    public string KeePassStatus => _vault is null ? "KeePass verrouillé" : $"KeePass ouvert : {_vault.Path}";
+    public bool IsBusy
+    {
+        get => _isBusy;
+        private set => Set(ref _isBusy, value);
+    }
 
     public string EntriesPath => _entryStore.Path;
 
@@ -93,7 +101,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     private void NewPsmServer()
     {
-        var edited = _dialogs.EditPsmServer(new PsmServerEntry { Folder = CurrentFolder });
+        var edited = _dialogs.EditPsmServer(new PsmServerEntry { Folder = CurrentFolder }, SelectKeePassEntryAsync);
         if (edited is not null)
         {
             Upsert(edited);
@@ -120,7 +128,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         Entry? edited = SelectedItem?.Entry switch
         {
-            PsmServerEntry s => _dialogs.EditPsmServer(EntryCloner.Clone(s)),
+            PsmServerEntry s => _dialogs.EditPsmServer(EntryCloner.Clone(s), SelectKeePassEntryAsync),
             PsmConnectionEntry c => _dialogs.EditConnection(EntryCloner.Clone(c), PsmServers),
             _ => null,
         };
@@ -151,7 +159,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void Connect()
+    private async Task ConnectAsync()
     {
         if (SelectedItem?.Entry is not PsmConnectionEntry connection)
         {
@@ -165,19 +173,30 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
-        var credential = GetPsmCredential(psm);
+        if (string.IsNullOrWhiteSpace(psm.KeePassEntryUuid))
+        {
+            _dialogs.ShowError($"Choisis d'abord l'entrée KeePass du serveur PSM « {psm.Name} ».");
+            return;
+        }
+
+        var credential = await RunKeePassAsync(
+            "En attente de KeePass (déverrouille ta base si KeePass le demande)…",
+            bridge => bridge.GetAsync(psm.KeePassEntryUuid));
         if (credential is null)
         {
             return;
         }
 
-        var tab = new SessionTabViewModel(connection, psm, credential);
+        var tab = new SessionTabViewModel(connection, psm, credential.Credential);
         Tabs.Add(tab);
         SelectedTab = tab;
     }
 
-    /// <summary>Unlocks the user's KeePass on first use, then reads the PSM entry.</summary>
-    private PsmCredential? GetPsmCredential(PsmServerEntry psm)
+    /// <summary>Used by the PSM server dialog: the user picks the entry inside KeePass.</summary>
+    private Task<BridgeEntry?> SelectKeePassEntryAsync() =>
+        RunKeePassAsync("Choisis l'entrée dans la fenêtre de KeePass…", bridge => bridge.SelectAsync());
+
+    private async Task<BridgeEntry?> RunKeePassAsync(string status, Func<KeePassBridgeClient, Task<BridgeEntry>> action)
     {
         if (string.IsNullOrWhiteSpace(_settings.KeePassPath))
         {
@@ -185,51 +204,24 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             return null;
         }
 
-        if (string.IsNullOrWhiteSpace(psm.KeePassEntryPath) && string.IsNullOrWhiteSpace(psm.KeePassEntryUuid))
-        {
-            _dialogs.ShowError($"Le serveur PSM « {psm.Name} » n'indique pas d'entrée KeePass.");
-            return null;
-        }
-
-        string? error = null;
-        while (_vault is null)
-        {
-            var password = _dialogs.AskMasterPassword(_settings.KeePassPath, error);
-            if (password is null)
-            {
-                return null;
-            }
-
-            try
-            {
-                _vault = KeePassVault.Open(_settings.KeePassPath, password);
-                OnPropertyChanged(nameof(KeePassStatus));
-            }
-            catch (KeePassException ex)
-            {
-                error = ex.Message;
-            }
-        }
-
+        var exe = string.IsNullOrWhiteSpace(_settings.KeePassExePath) ? KeePassBridgeClient.FindKeePassExe() : _settings.KeePassExePath;
+        IsBusy = true;
+        Status = status;
         try
         {
-            return _vault.GetCredential(psm.KeePassEntryPath, psm.KeePassEntryUuid);
+            return await action(new KeePassBridgeClient(exe, _settings.KeePassPath));
         }
         catch (KeePassException ex)
         {
             _dialogs.ShowError(ex.Message);
             return null;
         }
+        finally
+        {
+            IsBusy = false;
+            Status = string.Empty;
+        }
     }
-
-    private void Lock()
-    {
-        _vault?.Dispose();
-        _vault = null;
-        OnPropertyChanged(nameof(KeePassStatus));
-    }
-
-    public void Dispose() => Lock();
 
     private void CloseTab(SessionTabViewModel? tab)
     {
@@ -244,6 +236,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         var edited = _dialogs.EditSettings(new UserSettings
         {
             KeePassPath = _settings.KeePassPath,
+            KeePassExePath = _settings.KeePassExePath,
             EntriesPath = _settings.EntriesPath,
         });
 
@@ -253,11 +246,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
 
         _settingsStore.Save(edited);
-        if (!string.Equals(edited.KeePassPath, _settings.KeePassPath, StringComparison.OrdinalIgnoreCase))
-        {
-            Lock();
-        }
-
         var entriesChanged = !string.Equals(edited.EntriesPath, _settings.EntriesPath, StringComparison.OrdinalIgnoreCase);
         _settings = edited;
         if (entriesChanged)

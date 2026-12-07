@@ -1,0 +1,165 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows.Forms;
+using Adm.Core.KeePass;
+using KeePass.Plugins;
+using KeePassLib;
+
+namespace AdmKeePassBridge
+{
+    /// <summary>Runs on KeePass's UI thread.</summary>
+    internal sealed class EntryService
+    {
+        private readonly IPluginHost _host;
+
+        public EntryService(IPluginHost host)
+        {
+            _host = host;
+        }
+
+        public string Get(string uuidHex)
+        {
+            PwUuid uuid;
+            try
+            {
+                uuid = new PwUuid(HexToBytes(uuidHex));
+            }
+            catch (Exception)
+            {
+                return BridgeProtocol.ErrorResponse("Identifiant d'entrée KeePass invalide.");
+            }
+
+            foreach (var database in OpenDatabases())
+            {
+                var entry = database.RootGroup.FindEntry(uuid, true);
+                if (entry != null)
+                {
+                    return Ok(database, entry);
+                }
+            }
+
+            return BridgeProtocol.ErrorResponse("Entrée introuvable dans KeePass. Choisis-la de nouveau dans le serveur PSM.");
+        }
+
+        public string Select()
+        {
+            var choices = OpenDatabases()
+                .SelectMany(db => db.RootGroup.GetEntries(true).Select(e => new EntryChoice(db, e, BuildPath(db, e))))
+                .OrderBy(c => c.Path, StringComparer.CurrentCultureIgnoreCase)
+                .ToList();
+
+            using (var form = new SelectEntryForm(choices))
+            {
+                if (form.ShowDialog(_host.MainWindow) != DialogResult.OK || form.Selected == null)
+                {
+                    return BridgeProtocol.ErrorResponse("Sélection annulée.");
+                }
+
+                return Ok(form.Selected.Database, form.Selected.Entry);
+            }
+        }
+
+        public bool IsUnlocked => OpenDatabases().Any();
+
+        private IEnumerable<PwDatabase> OpenDatabases() =>
+            _host.MainWindow.DocumentManager.GetOpenDatabases().Where(db => db.IsOpen);
+
+        /// <summary>
+        /// Brings KeePass forward and, when <paramref name="prompt"/> is set and no KeePass
+        /// dialog (such as the startup master password prompt) is open, asks KeePass to
+        /// unlock. KeePass shows its own prompt: ADM never sees the master password.
+        /// </summary>
+        public UnlockState CheckUnlock(bool prompt)
+        {
+            if (IsUnlocked)
+            {
+                return UnlockState.Unlocked;
+            }
+
+            if (KeePass.UI.GlobalWindowManager.WindowCount > 0)
+            {
+                return UnlockState.DialogOpen;
+            }
+
+            if (!prompt)
+            {
+                return UnlockState.Locked;
+            }
+
+            var mainWindow = _host.MainWindow;
+            mainWindow.EnsureVisibleForegroundWindow(true, true);
+            var locked = mainWindow.DocumentManager.Documents.FirstOrDefault(d => d.LockedIoc != null && !string.IsNullOrEmpty(d.LockedIoc.Path));
+            if (locked != null)
+            {
+                mainWindow.MakeDocumentActive(locked);
+                mainWindow.OpenDatabase(locked.LockedIoc, null, false);
+            }
+            else
+            {
+                mainWindow.OpenDatabase(null, null, false);
+            }
+
+            return IsUnlocked ? UnlockState.Unlocked : UnlockState.Locked;
+        }
+
+        private static string Ok(PwDatabase database, PwEntry entry) =>
+            BridgeProtocol.OkResponse(
+                entry.Strings.ReadSafe(PwDefs.UserNameField),
+                entry.Strings.ReadSafe(PwDefs.PasswordField),
+                entry.Uuid.ToHexString(),
+                BuildPath(database, entry));
+
+        private static string BuildPath(PwDatabase database, PwEntry entry)
+        {
+            var names = new List<string> { entry.Strings.ReadSafe(PwDefs.TitleField) };
+            for (var group = entry.ParentGroup; group != null && group != database.RootGroup; group = group.ParentGroup)
+            {
+                names.Insert(0, group.Name);
+            }
+
+            return string.Join("\\", names);
+        }
+
+        private static byte[] HexToBytes(string hex)
+        {
+            if (hex.Length != 32)
+            {
+                throw new FormatException();
+            }
+
+            var bytes = new byte[16];
+            for (var i = 0; i < 16; i++)
+            {
+                bytes[i] = Convert.ToByte(hex.Substring(i * 2, 2), 16);
+            }
+
+            return bytes;
+        }
+    }
+
+    internal enum UnlockState
+    {
+        Unlocked,
+        DialogOpen,
+        Locked,
+    }
+
+    internal sealed class EntryChoice
+    {
+        public EntryChoice(PwDatabase database, PwEntry entry, string path)
+        {
+            Database = database;
+            Entry = entry;
+            Path = path;
+        }
+
+        public PwDatabase Database { get; }
+
+        public PwEntry Entry { get; }
+
+        public string Path { get; }
+
+        public override string ToString() => Path;
+    }
+}

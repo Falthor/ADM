@@ -1,5 +1,6 @@
 using System.Windows;
 using Adm.App.ViewModels;
+using Adm.Core.KeePass;
 using Adm.Core.Models;
 
 namespace Adm.App.Views;
@@ -13,20 +14,14 @@ public sealed class DialogService : IDialogService
         _owner = owner;
     }
 
-    public PsmServerEntry? EditPsmServer(PsmServerEntry entry) =>
-        new PsmServerDialog(entry) { Owner = _owner }.ShowDialog() == true ? entry : null;
+    public PsmServerEntry? EditPsmServer(PsmServerEntry entry, Func<Task<BridgeEntry?>> selectKeePassEntry) =>
+        new PsmServerDialog(entry, selectKeePassEntry) { Owner = _owner }.ShowDialog() == true ? entry : null;
 
     public PsmConnectionEntry? EditConnection(PsmConnectionEntry entry, IReadOnlyList<PsmServerEntry> psmServers) =>
         new ConnectionDialog(entry, psmServers) { Owner = _owner }.ShowDialog() == true ? entry : null;
 
     public UserSettings? EditSettings(UserSettings settings) =>
         new SettingsDialog(settings) { Owner = _owner }.ShowDialog() == true ? settings : null;
-
-    public string? AskMasterPassword(string kdbxPath, string? error)
-    {
-        var dialog = new MasterPasswordDialog(kdbxPath, error) { Owner = _owner };
-        return dialog.ShowDialog() == true ? dialog.Password : null;
-    }
 
     public bool Confirm(string message) =>
         MessageBox.Show(_owner, message, "ADM", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;

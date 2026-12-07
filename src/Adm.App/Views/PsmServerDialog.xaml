@@ -16,8 +16,11 @@
         <TextBox Text="{Binding SshHost}" />
         <TextBlock Text="Port SSH" />
         <TextBox Text="{Binding SshPort}" />
-        <TextBlock Text="Entrée KeePass contenant le login/mot de passe PSM (ex. CyberArk\PSM)" />
-        <TextBox Text="{Binding KeePassEntryPath}" />
+        <TextBlock Text="Entrée KeePass contenant le login/mot de passe PSM" />
+        <DockPanel>
+            <Button x:Name="PickButton" DockPanel.Dock="Right" Content="Choisir dans KeePass…" Click="OnPickKeePassEntry" Margin="4,2,0,6" Padding="8,0" />
+            <TextBox x:Name="KeePassEntryText" Text="{Binding KeePassEntryPath, Mode=OneWay}" IsReadOnly="True" />
+        </DockPanel>
         <TextBlock Text="Description" />
         <TextBox Text="{Binding Description}" AcceptsReturn="True" Height="50" TextWrapping="Wrap" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">

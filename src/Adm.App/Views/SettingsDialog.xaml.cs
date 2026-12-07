@@ -18,6 +18,9 @@ public partial class SettingsDialog : Window
     private void OnBrowseKeePass(object sender, RoutedEventArgs e) =>
         Browse("Base KeePass (*.kdbx)|*.kdbx", p => _settings.KeePassPath = p, save: false);
 
+    private void OnBrowseKeePassExe(object sender, RoutedEventArgs e) =>
+        Browse("KeePass.exe|KeePass.exe", p => _settings.KeePassExePath = p, save: false);
+
     private void OnBrowseEntries(object sender, RoutedEventArgs e) =>
         Browse("Entrées ADM (*.json)|*.json", p => _settings.EntriesPath = p, save: true);
 

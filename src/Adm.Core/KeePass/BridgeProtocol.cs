@@ -1,0 +1,42 @@
+// Shared between ADM (.NET 8) and the KeePass plugin (.NET Framework 4.8):
+// keep this file free of newer APIs.
+using System;
+using System.Text;
+
+namespace Adm.Core.KeePass
+{
+    /// <summary>
+    /// Line protocol spoken over a named pipe between ADM and the AdmKeePassBridge plugin
+    /// loaded inside KeePass. KeePass keeps the master password; ADM only ever receives
+    /// the PSM entry it asks for. Fields are base64 so no escaping is needed.
+    /// <para>Requests: <c>GET &lt;uuidHex&gt;</c>, <c>SELECT</c>, <c>PING</c>.</para>
+    /// <para>Responses: <c>OK &lt;user&gt; &lt;password&gt; &lt;uuidHex&gt; &lt;path&gt;</c>, <c>ERR &lt;message&gt;</c>, <c>PONG</c>.</para>
+    /// </summary>
+    public static class BridgeProtocol
+    {
+        public const string Get = "GET";
+        public const string Select = "SELECT";
+        public const string Ping = "PING";
+        public const string Ok = "OK";
+        public const string Error = "ERR";
+        public const string Pong = "PONG";
+
+        /// <summary>
+        /// Pipe names are machine-wide, and Citrix servers host many users and sessions,
+        /// so the name carries both the user and the session.
+        /// </summary>
+        public static string PipeName(string domain, string user, int sessionId) =>
+            "ADM.KeePassBridge." + domain + "." + user + "." + sessionId;
+
+        public static string Encode(string value) =>
+            Convert.ToBase64String(Encoding.UTF8.GetBytes(value ?? string.Empty));
+
+        public static string Decode(string value) =>
+            Encoding.UTF8.GetString(Convert.FromBase64String(value));
+
+        public static string OkResponse(string user, string password, string uuidHex, string path) =>
+            Ok + " " + Encode(user) + " " + Encode(password) + " " + uuidHex + " " + Encode(path);
+
+        public static string ErrorResponse(string message) => Error + " " + Encode(message);
+    }
+}

@@ -11,6 +11,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{D2641B29
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Adm.Core.Tests", "tests\Adm.Core.Tests\Adm.Core.Tests.csproj", "{C974DD79-24A7-4ED1-88D5-E7F55B47413C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdmKeePassBridge", "src\AdmKeePassBridge\AdmKeePassBridge.csproj", "{2A8B6D8F-93EE-4E67-8F10-C4B3578C4B5C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -28,9 +30,14 @@ Global
 		{C974DD79-24A7-4ED1-88D5-E7F55B47413C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C974DD79-24A7-4ED1-88D5-E7F55B47413C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C974DD79-24A7-4ED1-88D5-E7F55B47413C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2A8B6D8F-93EE-4E67-8F10-C4B3578C4B5C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2A8B6D8F-93EE-4E67-8F10-C4B3578C4B5C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2A8B6D8F-93EE-4E67-8F10-C4B3578C4B5C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2A8B6D8F-93EE-4E67-8F10-C4B3578C4B5C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{75A0FFEE-7B74-4935-A3B6-B27621098B27} = {C99D3B37-AB8E-4858-B4A3-D3C19DBC773D}
 		{C974DD79-24A7-4ED1-88D5-E7F55B47413C} = {D2641B29-FDE7-4467-B84F-BC0E016FE81E}
+		{2A8B6D8F-93EE-4E67-8F10-C4B3578C4B5C} = {C99D3B37-AB8E-4858-B4A3-D3C19DBC773D}
 	EndGlobalSection
 EndGlobal

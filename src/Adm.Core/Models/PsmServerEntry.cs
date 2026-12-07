@@ -19,7 +19,7 @@ public sealed class PsmServerEntry : Entry
     /// <summary>Reference to the KeePass entry holding the PSM credentials (UUID as hex, KeePass format).</summary>
     public string KeePassEntryUuid { get; set; } = string.Empty;
 
-    /// <summary>Human-readable path of the KeePass entry, shown in the UI and used as a fallback lookup.</summary>
+    /// <summary>Path of the KeePass entry when it was picked, for display only.</summary>
     public string KeePassEntryPath { get; set; } = string.Empty;
 
     public string EffectiveSshHost => string.IsNullOrWhiteSpace(SshHost) ? Host : SshHost;

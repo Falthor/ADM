@@ -10,7 +10,6 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = new MainViewModel(new DialogService(this));
-        Closed += (_, _) => ViewModel.Dispose();
     }
 
     private MainViewModel ViewModel => (MainViewModel)DataContext;
