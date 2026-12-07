@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using Adm.Core;
 using Adm.Core.KeePass;
 using Adm.Core.Models;
+using Adm.Core.Psm;
 using Adm.Core.Storage;
 
 namespace Adm.App.ViewModels;
@@ -91,7 +92,16 @@ public sealed class MainViewModel : ObservableObject
     public SessionTabViewModel? SelectedTab
     {
         get => _selectedTab;
-        set => Set(ref _selectedTab, value);
+        set
+        {
+            if (Set(ref _selectedTab, value))
+            {
+                foreach (var tab in Tabs)
+                {
+                    tab.IsSelected = ReferenceEquals(tab, value);
+                }
+            }
+        }
     }
 
     private IReadOnlyList<PsmServerEntry> PsmServers =>
@@ -187,7 +197,8 @@ public sealed class MainViewModel : ObservableObject
             return;
         }
 
-        var tab = new SessionTabViewModel(connection, psm, credential.Credential);
+        var tab = new SessionTabViewModel(connection, psm, RdpSessionSettings.ForPsm(connection, psm, credential.Credential));
+        tab.CloseRequested += (_, _) => CloseTab(tab);
         Tabs.Add(tab);
         SelectedTab = tab;
     }
@@ -225,9 +236,21 @@ public sealed class MainViewModel : ObservableObject
 
     private void CloseTab(SessionTabViewModel? tab)
     {
-        if (tab is not null)
+        if (tab is null)
         {
-            Tabs.Remove(tab);
+            return;
+        }
+
+        var index = Tabs.IndexOf(tab);
+        if (index < 0)
+        {
+            return;
+        }
+
+        Tabs.RemoveAt(index);
+        if (ReferenceEquals(SelectedTab, tab) || SelectedTab is null)
+        {
+            SelectedTab = Tabs.Count == 0 ? null : Tabs[Math.Min(index, Tabs.Count - 1)];
         }
     }
 

@@ -94,3 +94,23 @@ public class EntryTreeTests
         Assert.Single(filtered.Folders.Single().Folders.Single().Entries);
     }
 }
+
+public class RdpSessionSettingsTests
+{
+    [Theory]
+    [InlineData(ConnectionProtocol.Rdp, "PSM-RDP")]
+    [InlineData(ConnectionProtocol.Ssh, "PSM-SSH")]
+    public void ForPsm_ConnectsToPsmHostWithComponent(ConnectionProtocol protocol, string component)
+    {
+        var psm = new PsmServerEntry { Host = "psm.corp.local", RdpPort = 3390 };
+        var connection = new PsmConnectionEntry { Protocol = protocol, TargetAccount = "sup", TargetAddress = "srv01.corp.local" };
+
+        var settings = Adm.Core.Psm.RdpSessionSettings.ForPsm(connection, psm, new Adm.Core.KeePass.PsmCredential("jdoe", "secret"));
+
+        Assert.Equal("psm.corp.local", settings.Server);
+        Assert.Equal(3390, settings.Port);
+        Assert.Equal("jdoe", settings.UserName);
+        Assert.Equal($"psm /u sup /a srv01.corp.local /c {component}", settings.StartProgram);
+        Assert.DoesNotContain("secret", settings.ToString());
+    }
+}

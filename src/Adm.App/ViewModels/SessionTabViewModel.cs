@@ -1,31 +1,62 @@
-using Adm.Core.KeePass;
 using Adm.Core.Models;
 using Adm.Core.Psm;
 
 namespace Adm.App.ViewModels;
 
-/// <summary>
-/// One open session tab. The embedded RDP / SSH clients come in the next steps;
-/// for now the tab shows exactly what would be sent to the PSM.
-/// </summary>
+/// <summary>One open PSM session (PSM-RDP or PSM-SSH, both are RDP to the PSM).</summary>
 public sealed class SessionTabViewModel : ObservableObject
 {
-    public SessionTabViewModel(PsmConnectionEntry connection, PsmServerEntry psm, PsmCredential credential)
+    private bool _isSelected;
+    private string _status = "Connexion au PSM…";
+    private bool _canReconnect;
+
+    public SessionTabViewModel(PsmConnectionEntry connection, PsmServerEntry psm, RdpSessionSettings settings)
     {
         Connection = connection;
         Psm = psm;
-        Credential = credential;
+        Settings = settings;
+        ReconnectCommand = new RelayCommand(_ => ReconnectRequested?.Invoke(this, EventArgs.Empty), _ => CanReconnect);
+        FullScreenCommand = new RelayCommand(_ => FullScreenRequested?.Invoke(this, EventArgs.Empty), _ => !CanReconnect);
     }
 
-    public PsmCredential Credential { get; }
+    /// <summary>Asked by the view: the user closed the session from the remote side.</summary>
+    public event EventHandler? CloseRequested;
+
+    public event EventHandler? ReconnectRequested;
+
+    public event EventHandler? FullScreenRequested;
 
     public PsmConnectionEntry Connection { get; }
 
     public PsmServerEntry Psm { get; }
 
+    public RdpSessionSettings Settings { get; }
+
     public string Title => Connection.Name;
 
-    public string Summary => Connection.Protocol == ConnectionProtocol.Rdp
-        ? $"RDP vers {Psm.Host}:{Psm.RdpPort} en tant que {Credential.UserName}\nProgramme de démarrage : {PsmCommandBuilder.BuildRdpStartProgram(Connection)}"
-        : $"SSH vers {Psm.EffectiveSshHost}:{Psm.SshPort}\nIdentifiant : {PsmCommandBuilder.BuildPsmpUsername(Credential.UserName, Connection)}";
+    public string ToolTip => $"{Connection.TargetAccount} @ {Connection.TargetAddress} via {Psm.Name} ({Connection.EffectiveConnectionComponent})";
+
+    public RelayCommand ReconnectCommand { get; }
+
+    public RelayCommand FullScreenCommand { get; }
+
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set => Set(ref _isSelected, value);
+    }
+
+    public string Status
+    {
+        get => _status;
+        set => Set(ref _status, value);
+    }
+
+    public bool CanReconnect
+    {
+        get => _canReconnect;
+        set => Set(ref _canReconnect, value);
+    }
+
+    public void RequestClose() => CloseRequested?.Invoke(this, EventArgs.Empty);
 }

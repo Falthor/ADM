@@ -45,7 +45,7 @@ Le dossier `publish` peut être déposé tel quel par l'équipe IT. La CI GitHub
 
 1. Squelette, entrées, arborescence, paramètres *(fait)*
 2. Récupération des identifiants PSM via KeePass et son plugin *(en cours)*
-3. Client RDP intégré en onglets (ActiveX mstscax) via PSM
+3. Client RDP intégré en onglets (ActiveX mstscax) via PSM, pour PSM-RDP et PSM-SSH *(en cours)*
 4. SSH via PSM-SSH
 5. Connexion avec le compte local emergency (recherche par serveur et justificatif, via l'API PVWA)
 6. Import des entrées Remote Desktop Manager
