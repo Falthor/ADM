@@ -125,6 +125,32 @@ public class WorkspaceTests
     }
 
     [Fact]
+    public void RdpOptions_InheritFromClosestFolder_UnlessEntrySetsThem()
+    {
+        var (workspace, production, windows, server) = Sample.Build();
+        Assert.True(workspace.Resolve(server).Options.RedirectDrives); // application defaults
+
+        production.DefaultRdpOptions = new RdpOptions { RedirectDrives = false };
+        var (options, from) = workspace.InheritedOptions(server.ParentId);
+        Assert.Same(production, from);
+        Assert.False(workspace.Resolve(server).Options.RedirectDrives);
+
+        windows.DefaultRdpOptions = new RdpOptions { StartFullScreen = true };
+        Assert.True(workspace.Resolve(server).Options.StartFullScreen);
+        Assert.True(workspace.Resolve(server).Options.RedirectDrives);
+
+        server.Options = new RdpOptions { RedirectClipboard = false };
+        Assert.False(workspace.Resolve(server).Options.RedirectClipboard);
+        Assert.False(workspace.Resolve(server).Options.StartFullScreen);
+    }
+
+    [Fact]
+    public void TemplateWithoutOptions_GivesInheritingEntry()
+    {
+        Assert.Null(new EntryTemplate().CreateEntry("x", "x", null, null).Options);
+    }
+
+    [Fact]
     public void BuiltInNames_AreReserved()
     {
         Assert.True(Workspace.IsBuiltInName("domain_name"));
@@ -207,7 +233,7 @@ public class TemplateTests
         var template = new EntryTemplate { Options = new RdpOptions { StartFullScreen = true } };
         var entry = template.CreateEntry("x", "x", null, null);
         template.Options.StartFullScreen = false;
-        Assert.True(entry.Options.StartFullScreen);
+        Assert.True(entry.Options!.StartFullScreen);
     }
 }
 

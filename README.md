@@ -48,7 +48,7 @@ Le dossier `publish` peut être déposé tel quel par l'équipe IT. La CI GitHub
 1. Squelette, entrées, arborescence, paramètres *(fait)*
 2. Récupération des identifiants PSM via KeePass et son plugin *(fait)*
 3. Client RDP intégré en onglets (ActiveX mstscax) via PSM, pour PSM-RDP et PSM-SSH *(fait, à tester sur Citrix)*
-4. Interface V1 : dossiers, variables, plateformes IT, modèles *(en cours)*
+4. Interface V1 : dossiers (type, champs personnalisés, paramètres RDP par défaut hérités), variables, plateformes IT, modèles
 5. Compte local emergency : connexion ou affichage du mot de passe, justificatif, via l'API PVWA et le SSO Ping
 6. Import des entrées Remote Desktop Manager
 7. Paquet de livraison

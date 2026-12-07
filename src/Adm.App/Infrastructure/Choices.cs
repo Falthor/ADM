@@ -46,6 +46,13 @@ public static class ChoiceLists
             .ToList();
     }
 
+    /// <summary>RDP settings the folders above give, with the name of their source.</summary>
+    public static (RdpOptions Options, string Source) InheritedRdp(Workspace workspace, Guid? parentId)
+    {
+        var (options, from) = workspace.InheritedOptions(parentId);
+        return (options, from is null ? "valeurs par défaut d'ADM" : $"dossier {from.Name}");
+    }
+
     public static List<PlatformChoice> ForFolder(Workspace workspace) =>
         new[] { new PlatformChoice(null, "Aucune") }
             .Concat(workspace.Platforms.Select(p => new PlatformChoice(p.Id, p.Name)))

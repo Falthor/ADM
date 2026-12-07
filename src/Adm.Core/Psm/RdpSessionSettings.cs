@@ -38,7 +38,7 @@ public sealed record RdpSessionSettings
             Password = credential.Password,
             StartProgram = PsmCommandBuilder.BuildStartProgram(
                 connection.Account, connection.TargetAddress, connection.Entry.ConnectionComponent),
-            Options = connection.Entry.Options.Clone(),
+            Options = connection.Options.Clone(),
         };
     }
 

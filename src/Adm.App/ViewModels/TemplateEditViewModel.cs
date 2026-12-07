@@ -13,6 +13,7 @@ public sealed class TemplateEditViewModel : ObservableObject
         Folders = ChoiceLists.Folders(workspace);
         PlatformChoices = ChoiceLists.ForTemplate(workspace);
         AccountChoices = workspace.Variables.Where(v => v.Name != "USER").Select(v => v.Token).ToList();
+        RdpSettings = new RdpSettingsViewModel(template.Options, () => (new RdpOptions(), "dossier de l'entrée créée"), o => template.Options = o);
         PlatformName = template.PlatformId is null ? "hérite du dossier" : workspace.FindPlatform(template.PlatformId)?.Name ?? template.PlatformId;
     }
 
@@ -89,5 +90,5 @@ public sealed class TemplateEditViewModel : ObservableObject
         set => Template.AddressPattern = value;
     }
 
-    public RdpOptions Options => Template.Options;
+    public RdpSettingsViewModel RdpSettings { get; }
 }

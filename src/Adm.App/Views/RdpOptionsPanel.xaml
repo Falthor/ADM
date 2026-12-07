@@ -1,0 +1,22 @@
+<UserControl x:Class="Adm.App.Views.RdpOptionsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- DataContext: RdpSettingsViewModel -->
+    <StackPanel>
+        <CheckBox Content="{Binding InheritLabel}" IsChecked="{Binding Inherit}" FontWeight="SemiBold" Margin="0,0,0,4" />
+        <TextBlock Style="{StaticResource Hint}" Margin="22,0,0,10"
+                   Text="Décoche pour définir des paramètres propres. Les valeurs héritées s'affichent en grisé." />
+        <StackPanel IsEnabled="{Binding IsEditable}">
+            <TextBlock Style="{StaticResource SectionTitle}" Text="Affichage" Margin="0,0,0,6" />
+            <CheckBox Content="Plein écran à l'ouverture" IsChecked="{Binding Options.StartFullScreen}" />
+            <CheckBox Content="Adapter la résolution à la taille de l'onglet" IsChecked="{Binding Options.AutoResize}" />
+            <TextBlock Style="{StaticResource SectionTitle}" Text="Ressources locales" Margin="0,14,0,6" />
+            <CheckBox Content="Presse-papiers" IsChecked="{Binding Options.RedirectClipboard}" />
+            <CheckBox Content="Lecteurs locaux" IsChecked="{Binding Options.RedirectDrives}" />
+            <CheckBox Content="Imprimantes" IsChecked="{Binding Options.RedirectPrinters}" />
+            <CheckBox Content="Cartes à puce" IsChecked="{Binding Options.RedirectSmartCards}" />
+        </StackPanel>
+        <TextBlock Style="{StaticResource Hint}" Margin="0,10,0,0"
+                   Text="La politique CyberArk du PSM peut bloquer certaines redirections, quel que soit ce réglage." />
+    </StackPanel>
+</UserControl>

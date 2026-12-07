@@ -84,8 +84,8 @@ public partial class TemplateEntryDialog : Window
             : resolved.Platform?.Name ?? _template.PlatformId;
         Summary.Text = $"{entry.ConnectionComponent} · Plateforme : {platform}"
             + (_template.Account is null ? string.Empty : $" · Compte : {_template.Account}")
-            + $"{Environment.NewLine}Plein écran : {YesNo(entry.Options.StartFullScreen)} · Presse-papiers : {YesNo(entry.Options.RedirectClipboard)}"
-            + $" · Lecteurs : {YesNo(entry.Options.RedirectDrives)} · Imprimantes : {YesNo(entry.Options.RedirectPrinters)}";
+            + $"{Environment.NewLine}RDP{(entry.Options is null ? " (hérité)" : string.Empty)} : plein écran {YesNo(resolved.Options.StartFullScreen)} · presse-papiers {YesNo(resolved.Options.RedirectClipboard)}"
+            + $" · lecteurs {YesNo(resolved.Options.RedirectDrives)} · imprimantes {YesNo(resolved.Options.RedirectPrinters)}";
     }
 
     private static string YesNo(bool value) => value ? "oui" : "non";

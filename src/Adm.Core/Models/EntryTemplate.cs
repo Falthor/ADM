@@ -33,7 +33,8 @@ public sealed class EntryTemplate
     [JsonIgnore]
     public string ConnectionComponent => ConnectionComponents.For(Protocol);
 
-    public RdpOptions Options { get; set; } = new();
+    /// <summary>RDP options given to new entries; null = they inherit their folder's settings.</summary>
+    public RdpOptions? Options { get; set; }
 
     public ConnectionEntry CreateEntry(string name, string server, string? account, Guid? parentId) => new()
     {
@@ -46,7 +47,7 @@ public sealed class EntryTemplate
         TargetAddress = string.IsNullOrWhiteSpace(AddressPattern) || !AddressPattern.Contains(ServerPlaceholder)
             ? server
             : AddressPattern.Replace(ServerPlaceholder, server),
-        Options = Options.Clone(),
+        Options = Options?.Clone(),
         TemplateId = Id,
     };
 
@@ -59,6 +60,6 @@ public sealed class EntryTemplate
         PlatformId = entry.PlatformId,
         Account = string.IsNullOrWhiteSpace(entry.Account) ? null : entry.Account,
         AddressPattern = ServerPlaceholder,
-        Options = entry.Options.Clone(),
+        Options = entry.Options?.Clone(),
     };
 }

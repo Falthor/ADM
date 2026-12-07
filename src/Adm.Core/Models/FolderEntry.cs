@@ -29,6 +29,9 @@ public sealed class FolderEntry : Entry
     /// <summary>Optional platform inherited by connections set to "inherit".</summary>
     public string? PlatformId { get; set; }
 
+    /// <summary>Default RDP settings for the entries below (mockup tab "Paramètres RDP par défaut"); null = inherit from the parent folder.</summary>
+    public RdpOptions? DefaultRdpOptions { get; set; }
+
     /// <summary>Custom fields 1 to 5 (RDM "Informations / Champs personnalisés"), always 5 items.</summary>
     public List<CustomField> CustomFields
     {

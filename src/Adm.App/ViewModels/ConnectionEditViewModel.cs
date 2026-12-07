@@ -27,6 +27,7 @@ public sealed class ConnectionEditViewModel : ObservableObject
             .Select(v => new AccountChoice(v.Token, v.Value))
             .ToList();
         Folders = ChoiceLists.Folders(workspace);
+        RdpSettings = new RdpSettingsViewModel(entry.Options, () => ChoiceLists.InheritedRdp(_workspace, Entry.ParentId), o => Entry.Options = o);
         RefreshFolderDependent();
     }
 
@@ -139,7 +140,7 @@ public sealed class ConnectionEditViewModel : ObservableObject
         set { Entry.TargetAddress = value; OnPropertyChanged(); OnPropertyChanged(nameof(Preview)); }
     }
 
-    public RdpOptions Options => Entry.Options;
+    public RdpSettingsViewModel RdpSettings { get; }
 
     public string Description
     {
@@ -189,6 +190,7 @@ public sealed class ConnectionEditViewModel : ObservableObject
         Entry.PlatformId = platform;
         OnPropertyChanged(nameof(PlatformId));
         OnPropertyChanged(nameof(SelectedPlatform));
+        RdpSettings?.Refresh();
         OnPropertyChanged(nameof(Preview));
     }
 }

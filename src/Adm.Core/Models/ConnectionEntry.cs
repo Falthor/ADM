@@ -22,7 +22,8 @@ public sealed class ConnectionEntry : Entry
     /// <summary>Target FQDN (the /a of the PSM command); may contain $VARIABLES$.</summary>
     public string TargetAddress { get; set; } = string.Empty;
 
-    public RdpOptions Options { get; set; } = new();
+    /// <summary>RDP options of this entry; null = inherit the folder's default RDP settings.</summary>
+    public RdpOptions? Options { get; set; }
 
     /// <summary>Template the entry was created from, for information.</summary>
     public Guid? TemplateId { get; set; }

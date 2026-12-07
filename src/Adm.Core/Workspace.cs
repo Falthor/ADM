@@ -62,6 +62,22 @@ public sealed partial class Workspace
     public Platform? EffectivePlatform(ConnectionEntry entry) =>
         entry.PlatformId is not null ? FindPlatform(entry.PlatformId) : InheritedPlatform(entry.ParentId).Platform;
 
+    /// <summary>RDP settings the folder chain gives, and the folder that sets them (null = application defaults).</summary>
+    public (RdpOptions Options, FolderEntry? From) InheritedOptions(Guid? parentId)
+    {
+        foreach (var folder in Ancestors(parentId))
+        {
+            if (folder.DefaultRdpOptions is not null)
+            {
+                return (folder.DefaultRdpOptions, folder);
+            }
+        }
+
+        return (new RdpOptions(), null);
+    }
+
+    public RdpOptions EffectiveOptions(ConnectionEntry entry) => entry.Options ?? InheritedOptions(entry.ParentId).Options;
+
     /// <summary>The user's variables (Paramètres &gt; Variables) sorted by name, then the built-in $USER$.</summary>
     public IReadOnlyList<VariableValue> Variables =>
         Data.Variables
@@ -169,7 +185,7 @@ public sealed partial class Workspace
             problems.Add("Le FQDN du serveur cible est vide.");
         }
 
-        return new ResolvedConnection(entry, platform, account, address, problems);
+        return new ResolvedConnection(entry, platform, account, address, EffectiveOptions(entry).Clone(), problems);
     }
 
     /// <summary>True when <paramref name="folderId"/> is <paramref name="entry"/> itself or below it (moving there would loop).</summary>
@@ -212,6 +228,7 @@ public sealed record ResolvedConnection(
     Platform? Platform,
     string Account,
     string TargetAddress,
+    RdpOptions Options,
     IReadOnlyList<string> Problems)
 {
     public bool IsValid => Problems.Count == 0;

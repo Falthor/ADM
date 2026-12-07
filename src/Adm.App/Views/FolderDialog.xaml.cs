@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using Adm.App.Infrastructure;
+using Adm.App.ViewModels;
 using Adm.Core;
 using Adm.Core.Models;
 
@@ -11,11 +12,17 @@ public partial class FolderDialog : Window
 {
     private readonly FolderEntry _folder;
     private readonly List<FieldRow> _fields;
+    private readonly Workspace _workspace;
+    private readonly RdpSettingsViewModel _rdp;
+    private RdpOptions? _rdpOptions;
 
     public FolderDialog(FolderEntry folder, Workspace workspace)
     {
         InitializeComponent();
         _folder = folder;
+        _workspace = workspace;
+        _rdpOptions = folder.DefaultRdpOptions;
+        _rdp = new RdpSettingsViewModel(folder.DefaultRdpOptions, () => ChoiceLists.InheritedRdp(_workspace, SelectedParentId), o => _rdpOptions = o);
         Title = string.IsNullOrEmpty(folder.Name) ? "Nouveau dossier" : $"Dossier – {folder.Name}";
 
         _fields = folder.CustomFields.Select((f, i) => new FieldRow(i + 1, f.Title, f.Value)).ToList();
@@ -36,9 +43,14 @@ public partial class FolderDialog : Window
         PlatformBox.ItemsSource = platforms;
         PlatformBox.SelectedItem = platforms.FirstOrDefault(c => c.Id == folder.PlatformId) ?? platforms[0];
         DescriptionBox.Text = folder.Description;
+        RdpPanel.DataContext = _rdp;
 
         Loaded += (_, _) => NameBox.Focus();
     }
+
+    private Guid? SelectedParentId => (ParentBox?.SelectedItem as FolderChoice)?.Id;
+
+    private void OnParentChanged(object sender, SelectionChangedEventArgs e) => _rdp?.Refresh();
 
     private FolderType SelectedType => (TypeBox?.SelectedItem as FolderTypeChoice)?.Type ?? FolderType.Folder;
 
@@ -75,6 +87,7 @@ public partial class FolderDialog : Window
         _folder.PlatformId = (PlatformBox.SelectedItem as PlatformChoice)?.Id;
         _folder.CustomFields = _fields.Select(f => new CustomField { Title = f.Title.Trim(), Value = f.Value }).ToList();
         _folder.Description = DescriptionBox.Text;
+        _folder.DefaultRdpOptions = _rdpOptions;
         DialogResult = true;
     }
 
