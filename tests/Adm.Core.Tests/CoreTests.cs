@@ -98,6 +98,29 @@ public class WorkspaceTests
     }
 
     [Fact]
+    public void UserVariables_AreVisibleEverywhere_AndFoldersOverrideThem()
+    {
+        var (workspace, _, windows, server) = Sample.Build();
+        windows.Variables.Clear();
+        workspace.Data.Variables.Add(new UserVariable { Name = "SUPPORT_WIN", Value = "sup_jdupont_win" });
+
+        var variable = workspace.VisibleVariables(windows.Id).Single(v => v.Name == "SUPPORT_WIN");
+        Assert.Equal(Workspace.SettingsOrigin, variable.DefinedIn);
+        Assert.Equal("sup_jdupont_win", workspace.Resolve(server).Account);
+
+        windows.Variables["SUPPORT_WIN"] = "sup_dossier";
+        Assert.Equal("sup_dossier", workspace.Resolve(server).Account);
+    }
+
+    [Fact]
+    public void Protocol_GivesConnectionComponent()
+    {
+        Assert.Equal("PSM-RDP", new ConnectionEntry().ConnectionComponent);
+        Assert.Equal("PSM-SSH", new ConnectionEntry { Protocol = ConnectionProtocol.Ssh }.ConnectionComponent);
+        Assert.Equal(ConnectionProtocol.Ssh, ConnectionComponents.ProtocolOf("PSM-SSH"));
+    }
+
+    [Fact]
     public void Remove_FolderTakesChildren()
     {
         var (workspace, production, _, _) = Sample.Build();
@@ -170,6 +193,7 @@ public class StorageTests
         {
             var (workspace, _, windows, _) = Sample.Build();
             workspace.Data.Templates.Add(new EntryTemplate { Name = "Modèle", PlatformId = "psm-paris" });
+            workspace.Data.Variables.Add(new UserVariable { Name = "SUPPORT_SQL", Value = "sup_sql" });
             var store = new EntryStore(path);
             store.Save(workspace.Data);
             store.Save(store.Load()); // second save exercises File.Replace
@@ -180,6 +204,7 @@ public class StorageTests
             Assert.IsType<ConnectionEntry>(loaded.Entries[2]);
             Assert.Equal(windows.Id, loaded.Entries[2].ParentId);
             Assert.Equal("Modèle", loaded.Templates.Single().Name);
+            Assert.Equal("sup_sql", loaded.Variables.Single().Value);
         }
         finally
         {
@@ -194,7 +219,7 @@ public class StorageTests
     }
 
     [Fact]
-    public void ItConfig_MarksTemplatesAsTeam()
+    public void ItConfig_ReadsPlatforms_AndIgnoresOldTemplates()
     {
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
         try
@@ -207,7 +232,6 @@ public class StorageTests
                 """);
             var config = ItConfigStore.Load(path);
             Assert.Equal("psm.corp.local", config.Platforms.Single().PsmHost);
-            Assert.True(config.Templates.Single().IsTeam);
         }
         finally
         {
@@ -224,13 +248,12 @@ public class TemplateFileTests
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".admtemplate.json");
         try
         {
-            var original = new EntryTemplate { Name = "Windows – PSM Paris", PlatformId = "psm-paris", Account = null, IsTeam = true };
+            var original = new EntryTemplate { Name = "Windows – PSM Paris", PlatformId = "psm-paris", Account = null };
             TemplateFile.Write(path, original);
             var imported = TemplateFile.Read(path);
 
             Assert.Equal("Windows – PSM Paris", imported.Name);
             Assert.Null(imported.Account);
-            Assert.False(imported.IsTeam);
             Assert.NotEqual(original.Id, imported.Id);
         }
         finally

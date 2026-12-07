@@ -61,7 +61,7 @@
                 </DataGrid.Columns>
             </DataGrid>
             <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0"
-                       Text="Utilisables dans les entrées sous la forme $NOM$ (ex. $SUPPORT_WIN$). Un sous-dossier peut redéfinir une variable." />
+                       Text="Facultatif : redéfinit une variable de Paramètres &gt; Variables pour ce dossier et ce qu'il contient." />
         </StackPanel>
     </DockPanel>
 </Window>

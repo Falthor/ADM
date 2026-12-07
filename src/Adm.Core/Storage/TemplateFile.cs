@@ -15,7 +15,6 @@ public static class TemplateFile
         var template = JsonSerializer.Deserialize<EntryTemplate>(File.ReadAllText(path), JsonFile.Options)
             ?? throw new JsonException("Fichier vide.");
         template.Id = Guid.NewGuid();
-        template.IsTeam = false;
         return template;
     }
 }

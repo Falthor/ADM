@@ -79,7 +79,7 @@ public partial class TemplateEntryDialog : Window
         var platform = _template.PlatformId is null
             ? $"hérite du dossier ({resolved.Platform?.Name ?? "aucune"})"
             : resolved.Platform?.Name ?? _template.PlatformId;
-        Summary.Text = $"{entry.Protocol} ({entry.EffectiveConnectionComponent}) · Plateforme : {platform}"
+        Summary.Text = $"{entry.ConnectionComponent} · Plateforme : {platform}"
             + (_template.Account is null ? string.Empty : $" · Compte : {_template.Account}")
             + $"{Environment.NewLine}Plein écran : {YesNo(entry.Options.StartFullScreen)} · Presse-papiers : {YesNo(entry.Options.RedirectClipboard)}"
             + $" · Lecteurs : {YesNo(entry.Options.RedirectDrives)} · Imprimantes : {YesNo(entry.Options.RedirectPrinters)}";

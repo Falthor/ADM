@@ -32,7 +32,7 @@ public sealed class SessionTabViewModel : ObservableObject
     public string Title => Connection.Entry.Name;
 
     public string ToolTip =>
-        $"{Connection.Account} @ {Connection.TargetAddress} via {Connection.Platform?.Name} ({Connection.Entry.EffectiveConnectionComponent})";
+        $"{Connection.Account} @ {Connection.TargetAddress} via {Connection.Platform?.Name} ({Connection.Entry.ConnectionComponent})";
 
     public RelayCommand ReconnectCommand { get; }
 

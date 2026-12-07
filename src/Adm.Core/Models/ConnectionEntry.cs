@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Adm.Core.Models;
 
 public enum ConnectionProtocol
@@ -20,18 +22,29 @@ public sealed class ConnectionEntry : Entry
     /// <summary>Target FQDN (the /a of the PSM command); may contain $VARIABLES$.</summary>
     public string TargetAddress { get; set; } = string.Empty;
 
-    /// <summary>CyberArk connection component. Empty = PSM-RDP / PSM-SSH.</summary>
-    public string ConnectionComponent { get; set; } = string.Empty;
-
     public RdpOptions Options { get; set; } = new();
 
     /// <summary>Template the entry was created from, for information.</summary>
     public Guid? TemplateId { get; set; }
 
-    public string EffectiveConnectionComponent =>
-        !string.IsNullOrWhiteSpace(ConnectionComponent)
-            ? ConnectionComponent
-            : Protocol == ConnectionProtocol.Ssh ? "PSM-SSH" : "PSM-RDP";
+    /// <summary>CyberArk connection component (the /c of the PSM command), given by the protocol.</summary>
+    [JsonIgnore]
+    public string ConnectionComponent => ConnectionComponents.For(Protocol);
+}
+
+/// <summary>The two CyberArk connection components ADM uses.</summary>
+public static class ConnectionComponents
+{
+    public const string Rdp = "PSM-RDP";
+
+    public const string Ssh = "PSM-SSH";
+
+    public static IReadOnlyList<string> All { get; } = new[] { Rdp, Ssh };
+
+    public static string For(ConnectionProtocol protocol) => protocol == ConnectionProtocol.Ssh ? Ssh : Rdp;
+
+    public static ConnectionProtocol ProtocolOf(string? component) =>
+        string.Equals(component, Ssh, StringComparison.OrdinalIgnoreCase) ? ConnectionProtocol.Ssh : ConnectionProtocol.Rdp;
 }
 
 public sealed class RdpOptions

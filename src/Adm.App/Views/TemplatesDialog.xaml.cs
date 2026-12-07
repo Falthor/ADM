@@ -23,14 +23,12 @@ public partial class TemplatesDialog : Window
     {
         InitializeComponent();
         _workspace = workspace;
-        foreach (var template in workspace.AllTemplates)
+        foreach (var template in workspace.Data.Templates)
         {
             _items.Add(new TemplateEditViewModel(EntryCloner.Clone(template), workspace));
         }
 
         var view = CollectionViewSource.GetDefaultView(_items);
-        view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(TemplateEditViewModel.Origin)));
-        view.SortDescriptions.Add(new SortDescription(nameof(TemplateEditViewModel.IsTeam), ListSortDirection.Ascending));
         view.SortDescriptions.Add(new SortDescription(nameof(TemplateEditViewModel.Name), ListSortDirection.Ascending));
         TemplateList.ItemsSource = view;
         if (_items.Count > 0)
@@ -50,7 +48,7 @@ public partial class TemplatesDialog : Window
         Editor.DataContext = Selected;
         Editor.Visibility = Selected is null ? Visibility.Collapsed : Visibility.Visible;
         EmptyText.Visibility = Selected is null ? Visibility.Visible : Visibility.Collapsed;
-        DeleteButton.IsEnabled = Selected?.IsEditable == true;
+        DeleteButton.IsEnabled = Selected is not null;
     }
 
     private void Add(EntryTemplate template)
@@ -73,14 +71,13 @@ public partial class TemplatesDialog : Window
 
         var copy = EntryCloner.Clone(Selected.Template);
         copy.Id = Guid.NewGuid();
-        copy.IsTeam = false;
         copy.Name += " (copie)";
         Add(copy);
     }
 
     private void OnDelete(object sender, RoutedEventArgs e)
     {
-        if (Selected is { IsEditable: true } item
+        if (Selected is { } item
             && MessageBox.Show(this, $"Supprimer le modèle « {item.Name} » ? Les entrées déjà créées ne changent pas.", "ADM",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
         {
@@ -130,7 +127,7 @@ public partial class TemplatesDialog : Window
 
     private void OnOk(object sender, RoutedEventArgs e)
     {
-        var mine = _items.Where(i => i.IsEditable).ToList();
+        var mine = _items.ToList();
         if (mine.Any(i => string.IsNullOrWhiteSpace(i.Name)))
         {
             MessageBox.Show(this, "Chaque modèle doit avoir un nom.", "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);

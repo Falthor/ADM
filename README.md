@@ -5,9 +5,9 @@ Gestionnaire de connexions Windows (C# WPF, .NET 8) pour ouvrir des sessions **R
 ## Principe
 
 - **Plateformes CyberArk** : la liste (PSM internes, Privilege Cloud…) est fournie par l'équipe IT dans `adm-config.json`, à côté de `ADM.exe` (exemple : `deploy/adm-config.example.json`, ou variable d'environnement `ADM_CONFIG` vers un partage). Les utilisateurs ne saisissent jamais d'adresse de PSM.
-- **Dossiers** : imbriqués, avec couleur et icône. Un dossier peut porter des **variables** (`$SUPPORT_WIN$`, `$DOMAINE$`…) visibles par tout ce qu'il contient, et éventuellement une plateforme : ses entrées l'affichent « Hérité de … » et chacune peut la remplacer. `$USER$` vaut ton login PSM.
+- **Dossiers** : imbriqués, avec couleur et icône. Les **variables** (`$SUPPORT_WIN$`…) se créent dans Paramètres > Variables (nom + valeur, comme RDM) ; un dossier peut en redéfinir une pour ce qu'il contient. Un dossier peut aussi porter une plateforme : ses entrées l'affichent « Hérité de … » et chacune peut la remplacer. `$USER$` vaut ton login PSM.
 - **Connexions** : plateforme (héritée ou choisie), compte de support (une variable ou un compte saisi), FQDN, composant (`PSM-RDP` / `PSM-SSH`), options RDP. ADM ouvre une session RDP vers le PSM avec `psm /u <compte> /a <FQDN> /c <composant>`.
-- **Modèles** : « Nouvelle entrée » propose de partir de zéro ou d'un modèle (il ne reste que le nom, le serveur et, si le modèle le demande, le compte). Les modèles personnels sont gérés dans l'appli, exportables pour un collègue ; l'IT peut fournir des modèles d'équipe en lecture seule.
+- **Modèles** : « Nouvelle entrée » propose de partir de zéro ou d'un modèle (il ne reste que le nom, le serveur et, si le modèle le demande, le compte). Chaque utilisateur gère ses propres modèles dans l'appli, exportables pour un collègue.
 - **Identifiants PSM** : restent dans le KeePass de chaque utilisateur. ADM lance KeePass sur le `.kdbx` indiqué dans les paramètres ; **c'est KeePass qui demande le mot de passe maître**, ADM ne le voit jamais. Dans les paramètres, l'utilisateur choisit dans KeePass l'entrée de son login pour chaque plateforme.
 
 ## Plugin KeePass
@@ -24,7 +24,7 @@ Gestionnaire de connexions Windows (C# WPF, .NET 8) pour ouvrir des sessions **R
 |---|---|
 | Paramètres (chemin du .kdbx, de KeePass.exe…) | `%APPDATA%\ADM\settings.json` |
 | Entrées et modèles personnels | `%APPDATA%\ADM\entries.json` (modifiable dans les paramètres) |
-| Configuration IT (plateformes, modèles d'équipe) | `adm-config.json` à côté de `ADM.exe`, ou `ADM_CONFIG` |
+| Configuration IT (plateformes PSM) | `adm-config.json` à côté de `ADM.exe`, ou `ADM_CONFIG` |
 
 ## Structure
 

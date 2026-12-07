@@ -29,6 +29,4 @@ public sealed class Platform
 public sealed class ItConfig
 {
     public List<Platform> Platforms { get; set; } = new();
-
-    public List<EntryTemplate> Templates { get; set; } = new();
 }

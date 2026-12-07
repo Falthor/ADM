@@ -17,7 +17,8 @@ public interface IDialogService
     /// <summary>Template manager. Returns true when the user's templates changed.</summary>
     bool ManageTemplates(Workspace workspace);
 
-    UserSettings? EditSettings(UserSettings settings, Workspace workspace, Func<UserSettings, Task<BridgeEntry?>> pickKeePassEntry);
+    /// <summary>Edits the settings and, in place on OK, the copy of the user's variables.</summary>
+    UserSettings? EditSettings(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<UserSettings, Task<BridgeEntry?>> pickKeePassEntry);
 
     string? AskText(string title, string label, string initial);
 

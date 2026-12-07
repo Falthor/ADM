@@ -12,8 +12,9 @@ public sealed class TemplateEditViewModel : ObservableObject
         Template = template;
         Folders = ChoiceLists.Folders(workspace);
         PlatformChoices = ChoiceLists.ForTemplate(workspace);
-        AccountChoices = workspace.Data.Entries.OfType<FolderEntry>()
-            .SelectMany(f => f.Variables.Keys)
+        AccountChoices = workspace.Data.Variables.Select(v => v.Name)
+            .Concat(workspace.Data.Entries.OfType<FolderEntry>().SelectMany(f => f.Variables.Keys))
+            .Where(k => !string.IsNullOrWhiteSpace(k))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(k => k, StringComparer.OrdinalIgnoreCase)
             .Select(k => $"${k}$")
@@ -23,12 +24,6 @@ public sealed class TemplateEditViewModel : ObservableObject
 
     public EntryTemplate Template { get; }
 
-    public bool IsTeam => Template.IsTeam;
-
-    public bool IsEditable => !Template.IsTeam;
-
-    public string Origin => IsTeam ? "Modèles de l'équipe (IT, lecture seule)" : "Mes modèles";
-
     public IReadOnlyList<FolderChoice> Folders { get; }
 
     public IReadOnlyList<PlatformChoice> PlatformChoices { get; }
@@ -37,11 +32,11 @@ public sealed class TemplateEditViewModel : ObservableObject
 
     public IReadOnlyList<IconChoice> Icons => IconGlyphs.Choices;
 
-    public IReadOnlyList<ConnectionProtocol> Protocols { get; } = Enum.GetValues<ConnectionProtocol>();
+    public IReadOnlyList<string> Components => ConnectionComponents.All;
 
     public string PlatformName { get; private set; }
 
-    public string Summary => $"{Template.Protocol} · {PlatformName} · {Template.Account ?? "compte au choix"}";
+    public string Summary => $"{Template.ConnectionComponent} · {PlatformName} · {Template.Account ?? "compte au choix"}";
 
     public string Name
     {
@@ -61,10 +56,15 @@ public sealed class TemplateEditViewModel : ObservableObject
         set => Template.ParentId = value?.Id;
     }
 
-    public ConnectionProtocol Protocol
+    /// <summary>PSM-RDP or PSM-SSH; sets the protocol.</summary>
+    public string ConnectionComponent
     {
-        get => Template.Protocol;
-        set { Template.Protocol = value; OnPropertyChanged(nameof(Summary)); }
+        get => Template.ConnectionComponent;
+        set
+        {
+            Template.Protocol = ConnectionComponents.ProtocolOf(value);
+            OnPropertyChanged(nameof(Summary));
+        }
     }
 
     public PlatformChoice? SelectedPlatform
@@ -93,12 +93,6 @@ public sealed class TemplateEditViewModel : ObservableObject
     {
         get => Template.AddressPattern;
         set => Template.AddressPattern = value;
-    }
-
-    public string ConnectionComponent
-    {
-        get => Template.ConnectionComponent;
-        set => Template.ConnectionComponent = value;
     }
 
     public RdpOptions Options => Template.Options;

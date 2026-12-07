@@ -35,10 +35,9 @@
             <ListView x:Name="TemplateList" MouseDoubleClick="OnTemplateDoubleClick">
                 <ListView.View>
                     <GridView>
-                        <GridViewColumn Header="Modèle" Width="230" DisplayMemberBinding="{Binding Name}" />
+                        <GridViewColumn Header="Modèle" Width="300" DisplayMemberBinding="{Binding Name}" />
                         <GridViewColumn Header="Plateforme" Width="190" DisplayMemberBinding="{Binding Platform}" />
                         <GridViewColumn Header="Compte" Width="150" DisplayMemberBinding="{Binding Account}" />
-                        <GridViewColumn Header="Origine" Width="70" DisplayMemberBinding="{Binding Origin}" />
                     </GridView>
                 </ListView.View>
             </ListView>

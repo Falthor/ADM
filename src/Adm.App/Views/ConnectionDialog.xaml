@@ -59,8 +59,8 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="Protocole" />
-                                <ComboBox ItemsSource="{Binding Protocols}" SelectedItem="{Binding Protocol}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Composant de connexion" />
+                                <ComboBox ItemsSource="{Binding Components}" SelectedItem="{Binding ConnectionComponent}" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock Style="{StaticResource FieldLabel}" Text="Plateforme CyberArk (liste IT)" />
@@ -92,13 +92,10 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                        <TextBlock Style="{StaticResource Hint}" Text="Choisis une variable de compte de tes dossiers, ou saisis un compte." />
+                        <TextBlock Style="{StaticResource Hint}" Text="Choisis une de tes variables (Paramètres > Variables ou dossiers), ou saisis un compte." />
 
                         <TextBlock Style="{StaticResource FieldLabel}" Text="FQDN du serveur cible" />
                         <TextBox Text="{Binding TargetAddress, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" />
-
-                        <TextBlock Style="{StaticResource FieldLabel}" Text="Composant de connexion (vide = PSM-RDP / PSM-SSH)" />
-                        <TextBox Text="{Binding ConnectionComponent, UpdateSourceTrigger=PropertyChanged}" />
 
                         <TextBlock Style="{StaticResource SectionTitle}" Text="Aperçu" />
                         <Border Background="{StaticResource Panel}" CornerRadius="6" Padding="10,8">

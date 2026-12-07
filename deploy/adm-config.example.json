@@ -16,15 +16,5 @@
       "rdpPort": 3389,
       "pvwaUrl": "https://entreprise.privilegecloud.cyberark.cloud/PasswordVault"
     }
-  ],
-  "templates": [
-    {
-      "name": "Contrôleur de domaine",
-      "platformId": "psm-paris",
-      "protocol": "rdp",
-      "account": "sup_ad_admin",
-      "addressPattern": "<serveur>.corp.local",
-      "icon": "shield"
-    }
   ]
 }

@@ -20,7 +20,7 @@
         <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="14,10">
             <DockPanel>
                 <TextBlock Style="{StaticResource Hint}" Margin="0" VerticalAlignment="Center" MaxWidth="620" HorizontalAlignment="Left"
-                           Text="Tes modèles sont enregistrés avec tes entrées, dans ton fichier personnel. Les modèles de l'équipe sont fournis par l'IT : duplique-les pour les adapter." />
+                           Text="Tes modèles sont enregistrés avec tes entrées, dans ton fichier personnel. « Exporter » permet d'en donner une copie à un collègue." />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Content="Enregistrer" IsDefault="True" Click="OnOk" Style="{StaticResource PrimaryButton}" />
                     <Button Content="Annuler" IsCancel="True" Style="{StaticResource DialogButton}" />
@@ -34,15 +34,6 @@
             </Grid.ColumnDefinitions>
             <ListBox x:Name="TemplateList" Background="{StaticResource Panel}" BorderThickness="0,0,1,0" BorderBrush="{StaticResource Line}"
                      SelectionChanged="OnSelectionChanged" Padding="4">
-                <ListBox.GroupStyle>
-                    <GroupStyle>
-                        <GroupStyle.HeaderTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource Muted}" Margin="6,10,0,4" />
-                            </DataTemplate>
-                        </GroupStyle.HeaderTemplate>
-                    </GroupStyle>
-                </ListBox.GroupStyle>
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <StackPanel Margin="4,3">
@@ -54,7 +45,7 @@
             </ListBox>
 
             <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
-                <StackPanel x:Name="Editor" Margin="20,14" IsEnabled="{Binding IsEditable}">
+                <StackPanel x:Name="Editor" Margin="20,14">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -77,8 +68,8 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="Protocole" />
-                            <ComboBox ItemsSource="{Binding Protocols}" SelectedItem="{Binding Protocol}" />
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="Composant de connexion" />
+                            <ComboBox ItemsSource="{Binding Components}" SelectedItem="{Binding ConnectionComponent}" />
                         </StackPanel>
                         <StackPanel Grid.Column="2">
                             <TextBlock Style="{StaticResource FieldLabel}" Text="Plateforme CyberArk (liste IT)" />
@@ -107,10 +98,6 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="Composant de connexion (vide = PSM-RDP / PSM-SSH)" />
-                            <TextBox Text="{Binding ConnectionComponent, UpdateSourceTrigger=PropertyChanged}" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="2">
                             <TextBlock Style="{StaticResource FieldLabel}" Text="Icône" />
                             <ComboBox ItemsSource="{Binding Icons}" ItemTemplate="{StaticResource IconChoiceTemplate}" SelectedValuePath="Key" SelectedValue="{Binding Icon}" />
                         </StackPanel>

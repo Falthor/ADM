@@ -3,8 +3,7 @@ using System.Text.Json.Serialization;
 namespace Adm.Core.Models;
 
 /// <summary>
-/// Pre-filled connection, like RDM templates. Users keep theirs in their data file;
-/// team templates come read-only with the IT configuration.
+/// Pre-filled connection, like RDM templates, kept in the user's data file.
 /// </summary>
 public sealed class EntryTemplate
 {
@@ -31,13 +30,10 @@ public sealed class EntryTemplate
     /// <summary>FQDN pattern, e.g. "&lt;serveur&gt;.$DOMAINE$".</summary>
     public string AddressPattern { get; set; } = ServerPlaceholder;
 
-    public string ConnectionComponent { get; set; } = string.Empty;
+    [JsonIgnore]
+    public string ConnectionComponent => ConnectionComponents.For(Protocol);
 
     public RdpOptions Options { get; set; } = new();
-
-    /// <summary>True for templates shipped by IT (read-only in the app).</summary>
-    [JsonIgnore]
-    public bool IsTeam { get; set; }
 
     public ConnectionEntry CreateEntry(string name, string server, string? account, Guid? parentId) => new()
     {
@@ -50,9 +46,8 @@ public sealed class EntryTemplate
         TargetAddress = string.IsNullOrWhiteSpace(AddressPattern) || !AddressPattern.Contains(ServerPlaceholder)
             ? server
             : AddressPattern.Replace(ServerPlaceholder, server),
-        ConnectionComponent = ConnectionComponent,
         Options = Options.Clone(),
-        TemplateId = IsTeam ? null : Id,
+        TemplateId = Id,
     };
 
     public static EntryTemplate FromEntry(ConnectionEntry entry, string name) => new()
@@ -64,7 +59,6 @@ public sealed class EntryTemplate
         PlatformId = entry.PlatformId,
         Account = string.IsNullOrWhiteSpace(entry.Account) ? null : entry.Account,
         AddressPattern = ServerPlaceholder,
-        ConnectionComponent = entry.ConnectionComponent,
         Options = entry.Options.Clone(),
     };
 }

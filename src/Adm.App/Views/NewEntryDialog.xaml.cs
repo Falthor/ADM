@@ -29,16 +29,14 @@ public partial class NewEntryDialog : Window
     private void Fill()
     {
         var filter = SearchBox.Text.Trim();
-        TemplateList.ItemsSource = _workspace.AllTemplates
+        TemplateList.ItemsSource = _workspace.Data.Templates
             .Where(t => filter.Length == 0 || t.Name.Contains(filter, StringComparison.CurrentCultureIgnoreCase))
-            .OrderBy(t => t.IsTeam)
-            .ThenBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase)
+            .OrderBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase)
             .Select(t => new Row(
                 t,
                 t.Name,
                 t.PlatformId is null ? "Hérite du dossier" : _workspace.FindPlatform(t.PlatformId)?.Name ?? t.PlatformId,
-                t.Account ?? "au choix",
-                t.IsTeam ? "Équipe" : "Moi"))
+                t.Account ?? "au choix"))
             .ToList();
         if (TemplateList.Items.Count > 0)
         {
@@ -84,5 +82,5 @@ public partial class NewEntryDialog : Window
         DialogResult = true;
     }
 
-    private sealed record Row(EntryTemplate Template, string Name, string Platform, string Account, string Origin);
+    private sealed record Row(EntryTemplate Template, string Name, string Platform, string Account);
 }

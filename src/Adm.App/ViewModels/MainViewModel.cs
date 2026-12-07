@@ -254,7 +254,7 @@ public sealed class MainViewModel : ObservableObject
     }
 
     private string? TemplateName(ConnectionEntry entry) =>
-        entry.TemplateId is { } id ? _workspace.AllTemplates.FirstOrDefault(t => t.Id == id)?.Name : null;
+        entry.TemplateId is { } id ? _workspace.Data.Templates.FirstOrDefault(t => t.Id == id)?.Name : null;
 
     private async Task ConnectAsync()
     {
@@ -346,11 +346,16 @@ public sealed class MainViewModel : ObservableObject
 
     private void EditSettings()
     {
-        var edited = _dialogs.EditSettings(_settings.Clone(), _workspace, PickKeePassEntryAsync);
+        var variables = _workspace.Data.Variables.Select(v => v.Clone()).ToList();
+        var edited = _dialogs.EditSettings(_settings.Clone(), variables, _workspace, PickKeePassEntryAsync);
         if (edited is null)
         {
             return;
         }
+
+        // Variables belong to the current data file: save them there before any switch of file.
+        _workspace.Data.Variables = variables;
+        SaveAndRefresh();
 
         _settingsStore.Save(edited);
         var entriesChanged = !string.Equals(edited.EntriesPath, _settings.EntriesPath, StringComparison.OrdinalIgnoreCase);

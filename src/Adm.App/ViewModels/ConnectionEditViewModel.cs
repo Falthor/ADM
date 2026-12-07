@@ -38,7 +38,7 @@ public sealed class ConnectionEditViewModel : ObservableObject
 
     public IReadOnlyList<FolderChoice> Folders { get; }
 
-    public IReadOnlyList<ConnectionProtocol> Protocols { get; } = Enum.GetValues<ConnectionProtocol>();
+    public IReadOnlyList<string> Components => ConnectionComponents.All;
 
     public IReadOnlyList<PlatformChoice> PlatformChoices
     {
@@ -75,10 +75,17 @@ public sealed class ConnectionEditViewModel : ObservableObject
         }
     }
 
-    public ConnectionProtocol Protocol
+    /// <summary>PSM-RDP or PSM-SSH; sets the protocol.</summary>
+    public string ConnectionComponent
     {
-        get => Entry.Protocol;
-        set { Entry.Protocol = value; OnPropertyChanged(); OnPropertyChanged(nameof(Preview)); }
+        get => Entry.ConnectionComponent;
+        set
+        {
+            Entry.Protocol = ConnectionComponents.ProtocolOf(value);
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(Icon));
+            OnPropertyChanged(nameof(Preview));
+        }
     }
 
     public string? PlatformId
@@ -128,12 +135,6 @@ public sealed class ConnectionEditViewModel : ObservableObject
         set { Entry.TargetAddress = value; OnPropertyChanged(); OnPropertyChanged(nameof(Preview)); }
     }
 
-    public string ConnectionComponent
-    {
-        get => Entry.ConnectionComponent;
-        set { Entry.ConnectionComponent = value; OnPropertyChanged(); OnPropertyChanged(nameof(Preview)); }
-    }
-
     public RdpOptions Options => Entry.Options;
 
     public string Description
@@ -149,7 +150,7 @@ public sealed class ConnectionEditViewModel : ObservableObject
         {
             var resolved = _workspace.Resolve(Entry);
             return resolved.IsValid
-                ? $"psm /u {resolved.Account} /a {resolved.TargetAddress} /c {Entry.EffectiveConnectionComponent}{Environment.NewLine}via {resolved.Platform!.Name} ({resolved.Platform.PsmHost})"
+                ? $"psm /u {resolved.Account} /a {resolved.TargetAddress} /c {Entry.ConnectionComponent}{Environment.NewLine}via {resolved.Platform!.Name} ({resolved.Platform.PsmHost})"
                 : string.Join(Environment.NewLine, resolved.Problems);
         }
     }

@@ -30,11 +30,6 @@ public sealed class TreeItemViewModel : ObservableObject
 
     public string ToolTip { get; }
 
-    /// <summary>Folder variables, shown as small badges.</summary>
-    public string Badge => Entry is FolderEntry { Variables.Count: > 0 } f
-        ? string.Join(" ", f.Variables.Keys.Take(2).Select(k => $"${k}$")) + (f.Variables.Count > 2 ? " …" : string.Empty)
-        : string.Empty;
-
     public ObservableCollection<TreeItemViewModel> Children { get; } = new();
 
     public bool IsExpanded
@@ -87,7 +82,7 @@ public sealed class TreeItemViewModel : ObservableObject
                 }
 
                 var tip = resolved.IsValid
-                    ? $"{resolved.Account} @ {resolved.TargetAddress} via {resolved.Platform!.Name} ({connection.EffectiveConnectionComponent})"
+                    ? $"{resolved.Account} @ {resolved.TargetAddress} via {resolved.Platform!.Name} ({connection.ConnectionComponent})"
                     : string.Join(Environment.NewLine, resolved.Problems);
                 var brush = !resolved.IsValid ? "#C50F1F" : connection.Protocol == ConnectionProtocol.Ssh ? "#107C10" : "#0F6CBD";
                 result.Add(new TreeItemViewModel(connection, brush, tip));

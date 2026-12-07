@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows;
@@ -13,26 +14,105 @@ namespace Adm.App.Views;
 public partial class SettingsDialog : Window
 {
     private readonly UserSettings _settings;
+    private readonly List<UserVariable> _variablesResult;
+    private readonly ObservableCollection<UserVariable> _variables;
     private readonly Func<UserSettings, Task<BridgeEntry?>> _pickKeePassEntry;
 
-    public SettingsDialog(UserSettings settings, Workspace workspace, Func<UserSettings, Task<BridgeEntry?>> pickKeePassEntry)
+    /// <param name="variables">Copy of the user's variables, replaced in place on OK.</param>
+    public SettingsDialog(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<UserSettings, Task<BridgeEntry?>> pickKeePassEntry)
     {
         InitializeComponent();
         _settings = settings;
+        _variablesResult = variables;
+        _variables = new ObservableCollection<UserVariable>(variables.Select(v => v.Clone()).OrderBy(v => v.Name, StringComparer.OrdinalIgnoreCase));
+        VariablesGrid.ItemsSource = _variables;
         _pickKeePassEntry = pickKeePassEntry;
 
         KeePassPathBox.Text = settings.KeePassPath;
         KeePassExeBox.Text = settings.KeePassExePath;
         EntriesPathBox.Text = settings.EntriesPath;
-        ConfigPathText.Text = $"Configuration IT (plateformes, modèles d'équipe) : {AppPaths.ItConfigFile}";
+        ConfigPathText.Text = $"Liste des plateformes PSM fournie par l'équipe IT : {AppPaths.ItConfigFile}";
 
         PlatformList.ItemsSource = workspace.Platforms
             .Select(p => new PlatformRow(p, settings.PlatformCredentials.GetValueOrDefault(p.Id)))
             .ToList();
         if (workspace.Platforms.Count == 0)
         {
-            NoPlatformText.Text = "Aucune plateforme : la configuration IT est absente. Contacte l'équipe IT.";
+            NoPlatformText.Text = $"Aucune plateforme : le fichier {AppPaths.ItConfigFile} est absent ou vide. Contacte l'équipe IT.";
             NoPlatformText.Visibility = Visibility.Visible;
+        }
+
+        MenuList.SelectedIndex = 0;
+    }
+
+    /// <summary>Opens a page: "KeePass", "Psm", "Variables" or "Storage".</summary>
+    public void ShowPage(string name)
+    {
+        foreach (var item in MenuList.Items.OfType<ListBoxItem>())
+        {
+            if (string.Equals(item.Tag as string, name + "Page", StringComparison.Ordinal))
+            {
+                MenuList.SelectedItem = item;
+            }
+        }
+    }
+
+    private void OnMenuChanged(object sender, SelectionChangedEventArgs e)
+    {
+        var selected = (MenuList.SelectedItem as ListBoxItem)?.Tag as string;
+        foreach (var item in MenuList.Items.OfType<ListBoxItem>())
+        {
+            if (item.Tag is string pageName && FindName(pageName) is FrameworkElement page)
+            {
+                page.Visibility = pageName == selected ? Visibility.Visible : Visibility.Collapsed;
+            }
+        }
+    }
+
+    private void OnAddVariable(object sender, RoutedEventArgs e)
+    {
+        var dialog = new VariableDialog(new UserVariable(), _variables.Select(v => v.Name)) { Owner = this };
+        if (dialog.ShowDialog() == true)
+        {
+            InsertSorted(dialog.Variable);
+        }
+    }
+
+    private void OnEditVariable(object sender, RoutedEventArgs e)
+    {
+        if (VariablesGrid.SelectedItem is not UserVariable selected)
+        {
+            return;
+        }
+
+        var dialog = new VariableDialog(selected.Clone(), _variables.Where(v => !ReferenceEquals(v, selected)).Select(v => v.Name)) { Owner = this };
+        if (dialog.ShowDialog() == true)
+        {
+            _variables.Remove(selected);
+            InsertSorted(dialog.Variable);
+        }
+    }
+
+    private void InsertSorted(UserVariable variable)
+    {
+        var index = 0;
+        while (index < _variables.Count && string.Compare(_variables[index].Name, variable.Name, StringComparison.OrdinalIgnoreCase) < 0)
+        {
+            index++;
+        }
+
+        _variables.Insert(index, variable);
+        VariablesGrid.SelectedItem = variable;
+        VariablesGrid.ScrollIntoView(variable);
+    }
+
+    private void OnRemoveVariable(object sender, RoutedEventArgs e)
+    {
+        if (VariablesGrid.SelectedItem is UserVariable variable
+            && MessageBox.Show(this, $"Supprimer la variable {variable.Token} ? Les entrées qui l'utilisent ne pourront plus se connecter tant qu'elle n'est pas redéfinie.",
+                "ADM", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+        {
+            _variables.Remove(variable);
         }
     }
 
@@ -88,6 +168,8 @@ public partial class SettingsDialog : Window
 
     private void OnOk(object sender, RoutedEventArgs e)
     {
+        _variablesResult.Clear();
+        _variablesResult.AddRange(_variables);
         ApplyFields();
         foreach (var row in PlatformList.Items.OfType<PlatformRow>())
         {
