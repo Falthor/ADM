@@ -215,3 +215,27 @@ public class StorageTests
         }
     }
 }
+
+public class TemplateFileTests
+{
+    [Fact]
+    public void ExportImport_GivesANewPersonalTemplate()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".admtemplate.json");
+        try
+        {
+            var original = new EntryTemplate { Name = "Windows – PSM Paris", PlatformId = "psm-paris", Account = null, IsTeam = true };
+            TemplateFile.Write(path, original);
+            var imported = TemplateFile.Read(path);
+
+            Assert.Equal("Windows – PSM Paris", imported.Name);
+            Assert.Null(imported.Account);
+            Assert.False(imported.IsTeam);
+            Assert.NotEqual(original.Id, imported.Id);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+}

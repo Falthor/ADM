@@ -51,10 +51,10 @@ public sealed class MsRdpClientHost : AxHost
         advanced.EnableCredSspSupport = true;
         advanced.AuthenticationLevel = 2;          // warn if the PSM certificate cannot be verified
         advanced.SmartSizing = false;
-        advanced.RedirectClipboard = settings.RedirectClipboard;
-        advanced.RedirectDrives = settings.RedirectDrives;
-        advanced.RedirectPrinters = settings.RedirectPrinters;
-        advanced.RedirectSmartCards = settings.RedirectSmartCards;
+        advanced.RedirectClipboard = settings.Options.RedirectClipboard;
+        advanced.RedirectDrives = settings.Options.RedirectDrives;
+        advanced.RedirectPrinters = settings.Options.RedirectPrinters;
+        advanced.RedirectSmartCards = settings.Options.RedirectSmartCards;
         advanced.EnableAutoReconnect = true;
         advanced.ContainerHandledFullScreen = 0;   // the control handles full screen itself
 

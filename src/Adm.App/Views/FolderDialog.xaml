@@ -1,0 +1,67 @@
+<Window x:Class="Adm.App.Views.FolderDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Dossier" Width="560" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False">
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="14,10">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="OK" IsDefault="True" Click="OnOk" Style="{StaticResource PrimaryButton}" />
+                <Button Content="Annuler" IsCancel="True" Style="{StaticResource DialogButton}" />
+            </StackPanel>
+        </Border>
+        <StackPanel Margin="18,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="190" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Nom du dossier" />
+                    <TextBox x:Name="NameBox" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Icône" />
+                    <ComboBox x:Name="IconBox" ItemTemplate="{StaticResource IconChoiceTemplate}" SelectedValuePath="Key" />
+                </StackPanel>
+            </Grid>
+
+            <TextBlock Style="{StaticResource FieldLabel}" Text="Dossier parent" />
+            <ComboBox x:Name="ParentBox" DisplayMemberPath="Label" />
+
+            <TextBlock Style="{StaticResource FieldLabel}" Text="Couleur" />
+            <ListBox x:Name="ColorBox" BorderThickness="0" Margin="0,2,0,8" Background="Transparent">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Ellipse Width="22" Height="22" Fill="{Binding}" Margin="2" ToolTip="{Binding}" />
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <TextBlock Style="{StaticResource FieldLabel}" Text="Plateforme CyberArk du dossier (facultatif)" />
+            <ComboBox x:Name="PlatformBox" DisplayMemberPath="Label" />
+            <TextBlock Style="{StaticResource Hint}" Text="Si elle est renseignée, les entrées du dossier l'affichent « Hérité de … » et chacune peut la remplacer." />
+
+            <DockPanel Margin="0,6,0,4">
+                <Button DockPanel.Dock="Right" Content="Supprimer" Click="OnRemoveVariable" Style="{StaticResource SmallButton}" Margin="6,0,0,0" />
+                <Button DockPanel.Dock="Right" Content="Ajouter" Click="OnAddVariable" Style="{StaticResource SmallButton}" Margin="0" />
+                <TextBlock Style="{StaticResource SectionTitle}" Margin="0" VerticalAlignment="Center" Text="Variables du dossier" />
+            </DockPanel>
+            <DataGrid x:Name="VariablesGrid" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column"
+                      Height="150" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource Line}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Nom (sans les $)" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="180" FontFamily="Consolas" />
+                    <DataGridTextColumn Header="Valeur" Binding="{Binding Value, UpdateSourceTrigger=PropertyChanged}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0"
+                       Text="Utilisables dans les entrées sous la forme $NOM$ (ex. $SUPPORT_WIN$). Un sous-dossier peut redéfinir une variable." />
+        </StackPanel>
+    </DockPanel>
+</Window>

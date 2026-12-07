@@ -1,4 +1,4 @@
-using Adm.Core.Models;
+using Adm.Core;
 using Adm.Core.Psm;
 
 namespace Adm.App.ViewModels;
@@ -10,10 +10,9 @@ public sealed class SessionTabViewModel : ObservableObject
     private string _status = "Connexion au PSM…";
     private bool _canReconnect;
 
-    public SessionTabViewModel(PsmConnectionEntry connection, PsmServerEntry psm, RdpSessionSettings settings)
+    public SessionTabViewModel(ResolvedConnection connection, RdpSessionSettings settings)
     {
         Connection = connection;
-        Psm = psm;
         Settings = settings;
         ReconnectCommand = new RelayCommand(_ => ReconnectRequested?.Invoke(this, EventArgs.Empty), _ => CanReconnect);
         FullScreenCommand = new RelayCommand(_ => FullScreenRequested?.Invoke(this, EventArgs.Empty), _ => !CanReconnect);
@@ -26,15 +25,14 @@ public sealed class SessionTabViewModel : ObservableObject
 
     public event EventHandler? FullScreenRequested;
 
-    public PsmConnectionEntry Connection { get; }
-
-    public PsmServerEntry Psm { get; }
+    public ResolvedConnection Connection { get; }
 
     public RdpSessionSettings Settings { get; }
 
-    public string Title => Connection.Name;
+    public string Title => Connection.Entry.Name;
 
-    public string ToolTip => $"{Connection.TargetAccount} @ {Connection.TargetAddress} via {Psm.Name} ({Connection.EffectiveConnectionComponent})";
+    public string ToolTip =>
+        $"{Connection.Account} @ {Connection.TargetAddress} via {Connection.Platform?.Name} ({Connection.Entry.EffectiveConnectionComponent})";
 
     public RelayCommand ReconnectCommand { get; }
 

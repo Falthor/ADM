@@ -40,8 +40,6 @@ public sealed class RdpOptions
 
     public bool AutoResize { get; set; } = true;
 
-    public bool UseMultimon { get; set; }
-
     public bool RedirectClipboard { get; set; } = true;
 
     public bool RedirectDrives { get; set; } = true;

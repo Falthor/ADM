@@ -1,5 +1,6 @@
 using System.Windows;
 using Adm.App.ViewModels;
+using Adm.Core;
 using Adm.Core.KeePass;
 using Adm.Core.Models;
 
@@ -14,18 +15,53 @@ public sealed class DialogService : IDialogService
         _owner = owner;
     }
 
-    public PsmServerEntry? EditPsmServer(PsmServerEntry entry, Func<Task<BridgeEntry?>> selectKeePassEntry) =>
-        new PsmServerDialog(entry, selectKeePassEntry) { Owner = _owner }.ShowDialog() == true ? entry : null;
+    private Window Owner => _owner.OwnedWindows.OfType<Window>().LastOrDefault(w => w.IsActive) ?? _owner;
 
-    public PsmConnectionEntry? EditConnection(PsmConnectionEntry entry, IReadOnlyList<PsmServerEntry> psmServers) =>
-        new ConnectionDialog(entry, psmServers) { Owner = _owner }.ShowDialog() == true ? entry : null;
+    public FolderEntry? EditFolder(FolderEntry folder, Workspace workspace) =>
+        new FolderDialog(folder, workspace) { Owner = Owner }.ShowDialog() == true ? folder : null;
 
-    public UserSettings? EditSettings(UserSettings settings) =>
-        new SettingsDialog(settings) { Owner = _owner }.ShowDialog() == true ? settings : null;
+    public ConnectionEntry? EditConnection(ConnectionEntry entry, Workspace workspace, string? templateName = null) =>
+        new ConnectionDialog(new ConnectionEditViewModel(entry, workspace, templateName)) { Owner = Owner }.ShowDialog() == true ? entry : null;
+
+    public ConnectionEntry? CreateConnection(Workspace workspace, Guid? folderId)
+    {
+        var chooser = new NewEntryDialog(workspace, () => ManageTemplates(workspace, ownerOverride: null)) { Owner = Owner };
+        if (chooser.ShowDialog() != true)
+        {
+            return null;
+        }
+
+        if (chooser.SelectedTemplate is not { } template)
+        {
+            return EditConnection(new ConnectionEntry { ParentId = folderId }, workspace);
+        }
+
+        var quick = new TemplateEntryDialog(template, workspace, folderId) { Owner = Owner };
+        if (quick.ShowDialog() != true || quick.Result is null)
+        {
+            return null;
+        }
+
+        return quick.OpenFullForm ? EditConnection(quick.Result, workspace, template.Name) : quick.Result;
+    }
+
+    public bool ManageTemplates(Workspace workspace) => ManageTemplates(workspace, ownerOverride: null);
+
+    private bool ManageTemplates(Workspace workspace, Window? ownerOverride) =>
+        new TemplatesDialog(workspace) { Owner = ownerOverride ?? Owner }.ShowDialog() == true;
+
+    public UserSettings? EditSettings(UserSettings settings, Workspace workspace, Func<UserSettings, Task<BridgeEntry?>> pickKeePassEntry) =>
+        new SettingsDialog(settings, workspace, pickKeePassEntry) { Owner = Owner }.ShowDialog() == true ? settings : null;
+
+    public string? AskText(string title, string label, string initial)
+    {
+        var dialog = new TextPromptDialog(title, label, initial) { Owner = Owner };
+        return dialog.ShowDialog() == true ? dialog.Value : null;
+    }
 
     public bool Confirm(string message) =>
-        MessageBox.Show(_owner, message, "ADM", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+        MessageBox.Show(Owner, message, "ADM", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 
     public void ShowError(string message) =>
-        MessageBox.Show(_owner, message, "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+        MessageBox.Show(Owner, message, "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
 }

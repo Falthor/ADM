@@ -1,27 +1,55 @@
 <Window x:Class="Adm.App.Views.SettingsDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Paramètres" Width="560" SizeToContent="Height"
+        Title="Paramètres" Width="640" SizeToContent="Height"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False">
-    <StackPanel Margin="12">
-        <TextBlock Text="Fichier KeePass (.kdbx) contenant les identifiants PSM" />
-        <DockPanel>
-            <Button DockPanel.Dock="Right" Content="..." Click="OnBrowseKeePass" Margin="4,2,0,6" Padding="8,0" />
-            <TextBox Text="{Binding KeePassPath}" />
-        </DockPanel>
-        <TextBlock Text="KeePass.exe (vide = dossier d'installation habituel)" />
-        <DockPanel>
-            <Button DockPanel.Dock="Right" Content="..." Click="OnBrowseKeePassExe" Margin="4,2,0,6" Padding="8,0" />
-            <TextBox Text="{Binding KeePassExePath}" />
-        </DockPanel>
-        <TextBlock Text="Fichier des entrées (vide = %APPDATA%\ADM\entries.json)" />
-        <DockPanel>
-            <Button DockPanel.Dock="Right" Content="..." Click="OnBrowseEntries" Margin="4,2,0,6" Padding="8,0" />
-            <TextBox Text="{Binding EntriesPath}" />
-        </DockPanel>
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
-            <Button Content="OK" IsDefault="True" Click="OnOk" Style="{StaticResource DialogButton}" />
-            <Button Content="Annuler" IsCancel="True" Style="{StaticResource DialogButton}" />
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="14,10">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="OK" IsDefault="True" Click="OnOk" Style="{StaticResource PrimaryButton}" />
+                <Button Content="Annuler" IsCancel="True" Style="{StaticResource DialogButton}" />
+            </StackPanel>
+        </Border>
+        <StackPanel Margin="18,14">
+            <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,6" Text="KeePass" />
+            <TextBlock Style="{StaticResource FieldLabel}" Text="Ton fichier KeePass (.kdbx)" />
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="…" Click="OnBrowseKeePass" Margin="6,2,0,8" Padding="10,0" />
+                <TextBox x:Name="KeePassPathBox" />
+            </DockPanel>
+            <TextBlock Style="{StaticResource FieldLabel}" Text="KeePass.exe (vide = dossier d'installation habituel)" />
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="…" Click="OnBrowseKeePassExe" Margin="6,2,0,8" Padding="10,0" />
+                <TextBox x:Name="KeePassExeBox" />
+            </DockPanel>
+
+            <TextBlock Style="{StaticResource SectionTitle}" Margin="0,8,0,2" Text="Login PSM par plateforme" />
+            <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8"
+                       Text="Choisis, dans KeePass, l'entrée qui contient ton login et ton mot de passe pour chaque plateforme. KeePass demande lui-même son mot de passe maître." />
+            <ItemsControl x:Name="PlatformList">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="0,6">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="Choisir dans KeePass…" Click="OnPickEntry" Tag="{Binding}" Padding="10,3" VerticalAlignment="Center" />
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Platform.Name}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding EntryLabel}" FontSize="12" Foreground="{StaticResource Muted}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock x:Name="NoPlatformText" Style="{StaticResource Hint}" Margin="0,4,0,0" Visibility="Collapsed" />
+
+            <TextBlock Style="{StaticResource SectionTitle}" Margin="0,14,0,6" Text="Fichiers" />
+            <TextBlock Style="{StaticResource FieldLabel}" Text="Fichier des entrées et modèles (vide = %APPDATA%\ADM\entries.json)" />
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="…" Click="OnBrowseEntries" Margin="6,2,0,8" Padding="10,0" />
+                <TextBox x:Name="EntriesPathBox" />
+            </DockPanel>
+            <TextBlock x:Name="ConfigPathText" Style="{StaticResource Hint}" Margin="0" />
         </StackPanel>
-    </StackPanel>
+    </DockPanel>
 </Window>

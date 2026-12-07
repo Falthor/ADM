@@ -3,69 +3,96 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:Adm.App.ViewModels"
         xmlns:rdp="clr-namespace:Adm.App.Rdp"
-        Title="ADM - Connexions CyberArk PSM" Height="720" Width="1200"
-        WindowStartupLocation="CenterScreen">
-    <Window.Resources>
-        <Style x:Key="Glyph" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Margin" Value="0,0,6,0" />
-        </Style>
-    </Window.Resources>
+        Title="ADM - Connexions CyberArk PSM" Height="800" Width="1360"
+        WindowStartupLocation="CenterScreen" Background="#F3F3F3">
     <Window.InputBindings>
         <KeyBinding Key="Enter" Command="{Binding ConnectCommand}" />
         <KeyBinding Key="F2" Command="{Binding EditCommand}" />
         <KeyBinding Key="Delete" Command="{Binding DeleteCommand}" />
+        <KeyBinding Key="N" Modifiers="Control" Command="{Binding NewConnectionCommand}" />
+        <KeyBinding Key="D" Modifiers="Control" Command="{Binding DuplicateCommand}" />
     </Window.InputBindings>
 
     <DockPanel>
-        <ToolBar DockPanel.Dock="Top">
-            <Button Content="Nouveau serveur PSM" Command="{Binding NewPsmServerCommand}" />
-            <Button Content="Nouvelle connexion" Command="{Binding NewConnectionCommand}" />
-            <Separator />
-            <Button Content="Connecter" Command="{Binding ConnectCommand}" />
-            <Button Content="Modifier" Command="{Binding EditCommand}" />
-            <Button Content="Supprimer" Command="{Binding DeleteCommand}" />
-            <Separator />
-            <Button Content="Paramètres" Command="{Binding SettingsCommand}" />
-        </ToolBar>
+        <!-- Ruban -->
+        <Border DockPanel.Dock="Top" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="8,6">
+            <StackPanel Orientation="Horizontal">
+                <Button Style="{StaticResource RibbonButton}" Tag="&#xE768;" Content="Ouvrir" Command="{Binding ConnectCommand}"
+                        Foreground="{StaticResource Accent}" ToolTip="Ouvrir la session (Entrée)" />
+                <Rectangle Width="1" Fill="{StaticResource Line}" Margin="6,4" />
+                <Button Style="{StaticResource RibbonButton}" Tag="&#xE710;" Content="Nouvelle entrée" Command="{Binding NewConnectionCommand}" ToolTip="Ctrl+N" />
+                <Button Style="{StaticResource RibbonButton}" Tag="&#xE8F4;" Content="Nouveau dossier" Command="{Binding NewFolderCommand}" />
+                <Button Style="{StaticResource RibbonButton}" Tag="&#xE70F;" Content="Modifier" Command="{Binding EditCommand}" ToolTip="F2" />
+                <Button Style="{StaticResource RibbonButton}" Tag="&#xE8C8;" Content="Dupliquer" Command="{Binding DuplicateCommand}" ToolTip="Ctrl+D" />
+                <Button Style="{StaticResource RibbonButton}" Tag="&#xE74D;" Content="Supprimer" Command="{Binding DeleteCommand}" ToolTip="Suppr" />
+                <Rectangle Width="1" Fill="{StaticResource Line}" Margin="6,4" />
+                <Button Style="{StaticResource RibbonButton}" Tag="&#xE8A5;" Content="Modèles" Command="{Binding TemplatesCommand}" />
+                <Button Style="{StaticResource RibbonButton}" Tag="&#xE74E;" Content="Enregistrer comme modèle" Command="{Binding SaveAsTemplateCommand}" Width="104" />
+                <Rectangle Width="1" Fill="{StaticResource Line}" Margin="6,4" />
+                <Button Style="{StaticResource RibbonButton}" Tag="&#xE7BA;" Content="Emergency" Command="{Binding EmergencyCommand}"
+                        Foreground="#8A4B00" ToolTipService.ShowOnDisabled="True" ToolTip="Compte local emergency via CyberArk : prochaine version" />
+                <Button Style="{StaticResource RibbonButton}" Tag="&#xE713;" Content="Paramètres" Command="{Binding SettingsCommand}" />
+            </StackPanel>
+        </Border>
 
-        <StatusBar DockPanel.Dock="Bottom">
-            <TextBlock Text="{Binding EntriesPath, StringFormat=Fichier des entrées : {0}}" />
-            <Separator />
+        <StatusBar DockPanel.Dock="Bottom" Background="White">
             <TextBlock Text="{Binding Status}" />
+            <StatusBarItem HorizontalAlignment="Right">
+                <TextBlock Foreground="{StaticResource Muted}" Text="{Binding EntriesPath, StringFormat=Fichier : {0}}" />
+            </StatusBarItem>
         </StatusBar>
 
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="320" MinWidth="200" />
+                <ColumnDefinition Width="320" MinWidth="220" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <DockPanel Grid.Column="0" Margin="4">
-                <TextBox DockPanel.Dock="Top" Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}"
-                         ToolTip="Rechercher (nom, FQDN, compte, dossier)" />
-                <TreeView x:Name="EntriesTree" ItemsSource="{Binding Tree}"
-                          SelectedItemChanged="OnTreeSelectionChanged"
-                          MouseDoubleClick="OnTreeDoubleClick">
+            <!-- Navigateur -->
+            <DockPanel Grid.Column="0" Background="White">
+                <StackPanel DockPanel.Dock="Top" Margin="10,10,10,4">
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Rechercher" />
+                    <TextBox Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" ToolTip="Nom, FQDN, compte" />
+                </StackPanel>
+                <TreeView x:Name="EntriesTree" ItemsSource="{Binding Tree}" BorderThickness="0" Padding="4,0"
+                          SelectedItemChanged="OnTreeSelectionChanged" MouseDoubleClick="OnTreeDoubleClick">
+                    <TreeView.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Ouvrir" Command="{Binding ConnectCommand}" />
+                            <Separator />
+                            <MenuItem Header="Nouvelle entrée…" Command="{Binding NewConnectionCommand}" />
+                            <MenuItem Header="Nouveau dossier…" Command="{Binding NewFolderCommand}" />
+                            <Separator />
+                            <MenuItem Header="Modifier…" Command="{Binding EditCommand}" />
+                            <MenuItem Header="Dupliquer…" Command="{Binding DuplicateCommand}" />
+                            <MenuItem Header="Enregistrer comme modèle…" Command="{Binding SaveAsTemplateCommand}" />
+                            <MenuItem Header="Supprimer" Command="{Binding DeleteCommand}" />
+                        </ContextMenu>
+                    </TreeView.ContextMenu>
                     <TreeView.ItemContainerStyle>
                         <Style TargetType="TreeViewItem">
                             <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                            <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+                            <Setter Property="Padding" Value="2,3" />
+                            <EventSetter Event="Expanded" Handler="OnItemExpanded" />
+                            <EventSetter Event="Collapsed" Handler="OnItemCollapsed" />
+                            <EventSetter Event="PreviewMouseRightButtonDown" Handler="OnItemRightClick" />
                         </Style>
                     </TreeView.ItemContainerStyle>
                     <TreeView.ItemTemplate>
                         <HierarchicalDataTemplate DataType="{x:Type vm:TreeItemViewModel}" ItemsSource="{Binding Children}">
-                            <StackPanel Orientation="Horizontal" ToolTip="{Binding Subtitle}">
-                                <TextBlock Style="{StaticResource Glyph}" Text="{Binding Glyph}" />
-                                <TextBlock Text="{Binding Name}" />
+                            <StackPanel Orientation="Horizontal" ToolTip="{Binding ToolTip}">
+                                <TextBlock Style="{StaticResource Glyph}" Text="{Binding Glyph}" Foreground="{Binding GlyphBrush}" FontSize="15" Margin="0,0,7,0" />
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Badge}" FontSize="11" Foreground="{StaticResource Muted}" Margin="8,0,0,0" VerticalAlignment="Center" />
                             </StackPanel>
                         </HierarchicalDataTemplate>
                     </TreeView.ItemTemplate>
                 </TreeView>
             </DockPanel>
 
-            <GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Stretch" />
+            <GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Stretch" Background="{StaticResource Line}" />
 
             <!--
               The TabControl only draws the tab headers. Session views live in the ItemsControl
@@ -74,12 +101,13 @@
             -->
             <DockPanel Grid.Column="2">
                 <TabControl DockPanel.Dock="Top" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}"
-                            BorderThickness="0,1,0,0" Padding="0">
+                            BorderThickness="0,1,0,0" Padding="0" Background="#EBEBEB">
                     <TabControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:SessionTabViewModel}">
                             <StackPanel Orientation="Horizontal" ToolTip="{Binding ToolTip}">
                                 <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
                                 <Button Content="✕" Margin="8,0,0,0" Padding="4,0" BorderThickness="0" Background="Transparent"
+                                        ToolTip="Fermer la session"
                                         Command="{Binding DataContext.CloseTabCommand, RelativeSource={RelativeSource AncestorType=TabControl}}"
                                         CommandParameter="{Binding}" />
                             </StackPanel>
@@ -89,28 +117,32 @@
                         <DataTemplate />
                     </TabControl.ContentTemplate>
                 </TabControl>
-                <ItemsControl ItemsSource="{Binding Tabs}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <Grid />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemContainerStyle>
-                        <Style TargetType="ContentPresenter">
-                            <Setter Property="Visibility" Value="Hidden" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                    <Setter Property="Visibility" Value="Visible" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </ItemsControl.ItemContainerStyle>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="{x:Type vm:SessionTabViewModel}">
-                            <rdp:RdpSessionView />
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                <Grid>
+                    <TextBlock Text="Double-clique sur une entrée pour ouvrir une session." Foreground="{StaticResource Muted}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <ItemsControl ItemsSource="{Binding Tabs}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Grid />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="ContentPresenter">
+                                <Setter Property="Visibility" Value="Hidden" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:SessionTabViewModel}">
+                                <rdp:RdpSessionView Background="#F3F3F3" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
             </DockPanel>
         </Grid>
     </DockPanel>

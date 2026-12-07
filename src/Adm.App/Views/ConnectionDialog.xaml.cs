@@ -1,32 +1,34 @@
 using System.Windows;
-using Adm.Core.Models;
+using Adm.App.ViewModels;
 
 namespace Adm.App.Views;
 
 public partial class ConnectionDialog : Window
 {
-    public ConnectionDialog(PsmConnectionEntry entry, IReadOnlyList<PsmServerEntry> psmServers)
+    private readonly ConnectionEditViewModel _editor;
+
+    public ConnectionDialog(ConnectionEditViewModel editor)
     {
         InitializeComponent();
-        Entry = entry;
-        PsmServers = psmServers;
-        DataContext = this;
+        _editor = editor;
+        DataContext = editor;
+        Title = string.IsNullOrEmpty(editor.Name) ? "Nouvelle connexion PSM" : $"Connexion PSM – {editor.Name}";
+        Loaded += (_, _) => NameBox.Focus();
     }
-
-    public PsmConnectionEntry Entry { get; }
-
-    public IReadOnlyList<PsmServerEntry> PsmServers { get; }
-
-    public IReadOnlyList<ConnectionProtocol> Protocols { get; } = Enum.GetValues<ConnectionProtocol>();
 
     private void OnOk(object sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(Entry.Name)
-            || string.IsNullOrWhiteSpace(Entry.TargetAccount)
-            || string.IsNullOrWhiteSpace(Entry.TargetAddress)
-            || PsmServers.All(p => p.Id != Entry.PsmServerId))
+        var errors = _editor.Validate();
+        if (errors.Count > 0)
         {
-            MessageBox.Show(this, "Nom, serveur PSM, compte et FQDN sont obligatoires.", "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, string.Join(Environment.NewLine, errors), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (!_editor.PreviewIsValid
+            && MessageBox.Show(this, $"{_editor.Preview}{Environment.NewLine}{Environment.NewLine}Enregistrer quand même ?", "ADM",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+        {
             return;
         }
 

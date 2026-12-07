@@ -1,16 +1,25 @@
+using Adm.Core;
 using Adm.Core.KeePass;
 using Adm.Core.Models;
 
 namespace Adm.App.ViewModels;
 
+/// <summary>Dialogs edit copies: a null result means Cancel.</summary>
 public interface IDialogService
 {
-    /// <summary>Edits a copy of the entry; returns the edited copy, or null on cancel.</summary>
-    PsmServerEntry? EditPsmServer(PsmServerEntry entry, Func<Task<BridgeEntry?>> selectKeePassEntry);
+    FolderEntry? EditFolder(FolderEntry folder, Workspace workspace);
 
-    PsmConnectionEntry? EditConnection(PsmConnectionEntry entry, IReadOnlyList<PsmServerEntry> psmServers);
+    ConnectionEntry? EditConnection(ConnectionEntry entry, Workspace workspace, string? templateName = null);
 
-    UserSettings? EditSettings(UserSettings settings);
+    /// <summary>"From scratch or from a template" then the matching form. Returns the new entry.</summary>
+    ConnectionEntry? CreateConnection(Workspace workspace, Guid? folderId);
+
+    /// <summary>Template manager. Returns true when the user's templates changed.</summary>
+    bool ManageTemplates(Workspace workspace);
+
+    UserSettings? EditSettings(UserSettings settings, Workspace workspace, Func<UserSettings, Task<BridgeEntry?>> pickKeePassEntry);
+
+    string? AskText(string title, string label, string initial);
 
     bool Confirm(string message);
 

@@ -11,14 +11,16 @@ public sealed class MainViewModel : ObservableObject
 {
     private readonly IDialogService _dialogs;
     private readonly SettingsStore _settingsStore;
+    private readonly HashSet<Guid> _expanded = new();
     private UserSettings _settings;
     private EntryStore _entryStore;
-    private DataFile _data;
+    private Workspace _workspace;
     private string _filter = string.Empty;
     private TreeItemViewModel? _selectedItem;
     private SessionTabViewModel? _selectedTab;
     private string _status = string.Empty;
     private bool _isBusy;
+    private bool _saveBlocked;
 
     public MainViewModel(IDialogService dialogs)
     {
@@ -26,34 +28,51 @@ public sealed class MainViewModel : ObservableObject
         _settingsStore = new SettingsStore(AppPaths.SettingsFile);
         _settings = _settingsStore.Load();
         _entryStore = CreateEntryStore(_settings);
-        _data = _entryStore.Load();
+        _workspace = LoadWorkspace();
 
-        NewPsmServerCommand = new RelayCommand(_ => NewPsmServer());
+        ConnectCommand = new RelayCommand(async _ => await ConnectAsync(), _ => !IsBusy && SelectedEntry is ConnectionEntry);
         NewConnectionCommand = new RelayCommand(_ => NewConnection());
-        EditCommand = new RelayCommand(_ => Edit(), _ => SelectedItem?.Entry is not null);
-        DeleteCommand = new RelayCommand(_ => Delete(), _ => SelectedItem?.Entry is not null);
-        ConnectCommand = new RelayCommand(async _ => await ConnectAsync(), _ => !IsBusy && SelectedItem?.Entry is PsmConnectionEntry);
+        NewFolderCommand = new RelayCommand(_ => NewFolder());
+        EditCommand = new RelayCommand(_ => Edit(), _ => SelectedEntry is not null);
+        DuplicateCommand = new RelayCommand(_ => Duplicate(), _ => SelectedEntry is ConnectionEntry);
+        DeleteCommand = new RelayCommand(_ => Delete(), _ => SelectedEntry is not null);
+        SaveAsTemplateCommand = new RelayCommand(_ => SaveAsTemplate(), _ => SelectedEntry is ConnectionEntry);
+        TemplatesCommand = new RelayCommand(_ => ManageTemplates());
         SettingsCommand = new RelayCommand(_ => EditSettings());
+        EmergencyCommand = new RelayCommand(_ => { }, _ => false);
         CloseTabCommand = new RelayCommand(p => CloseTab(p as SessionTabViewModel));
 
         RebuildTree();
+        if (_workspace.Platforms.Count == 0)
+        {
+            Status = $"Aucune plateforme CyberArk configurée : fichier {AppPaths.ItConfigFile} absent ou vide. Contacte l'équipe IT.";
+        }
     }
 
     public ObservableCollection<TreeItemViewModel> Tree { get; } = new();
 
     public ObservableCollection<SessionTabViewModel> Tabs { get; } = new();
 
-    public RelayCommand NewPsmServerCommand { get; }
+    public RelayCommand ConnectCommand { get; }
 
     public RelayCommand NewConnectionCommand { get; }
 
+    public RelayCommand NewFolderCommand { get; }
+
     public RelayCommand EditCommand { get; }
+
+    public RelayCommand DuplicateCommand { get; }
 
     public RelayCommand DeleteCommand { get; }
 
-    public RelayCommand ConnectCommand { get; }
+    public RelayCommand SaveAsTemplateCommand { get; }
+
+    public RelayCommand TemplatesCommand { get; }
 
     public RelayCommand SettingsCommand { get; }
+
+    /// <summary>Emergency accounts through the PVWA API: next step, disabled for now.</summary>
+    public RelayCommand EmergencyCommand { get; }
 
     public RelayCommand CloseTabCommand { get; }
 
@@ -104,42 +123,66 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
-    private IReadOnlyList<PsmServerEntry> PsmServers =>
-        _data.Entries.OfType<PsmServerEntry>().OrderBy(p => p.Name).ToList();
+    private Entry? SelectedEntry => SelectedItem?.Entry;
 
-    private string CurrentFolder => SelectedItem?.FolderPath ?? string.Empty;
-
-    private void NewPsmServer()
+    /// <summary>Folder for new items: the selected folder, or the folder of the selected connection.</summary>
+    private Guid? CurrentFolderId => SelectedEntry switch
     {
-        var edited = _dialogs.EditPsmServer(new PsmServerEntry { Folder = CurrentFolder }, SelectKeePassEntryAsync);
-        if (edited is not null)
+        FolderEntry f => f.Id,
+        { } e => e.ParentId,
+        _ => null,
+    };
+
+    public void OnFolderExpanded(TreeItemViewModel item, bool expanded)
+    {
+        if (expanded)
         {
-            Upsert(edited);
+            _expanded.Add(item.Entry.Id);
+        }
+        else
+        {
+            _expanded.Remove(item.Entry.Id);
+        }
+    }
+
+    private void NewFolder()
+    {
+        var folder = _dialogs.EditFolder(new FolderEntry { ParentId = CurrentFolderId }, _workspace);
+        if (folder is not null)
+        {
+            if (folder.ParentId is { } parent)
+            {
+                _expanded.Add(parent);
+            }
+
+            Upsert(folder);
         }
     }
 
     private void NewConnection()
     {
-        var servers = PsmServers;
-        if (servers.Count == 0)
+        var entry = _dialogs.CreateConnection(_workspace, CurrentFolderId);
+        if (entry is null)
         {
-            _dialogs.ShowError("Crée d'abord une entrée « Serveur CyberArk PSM ».");
+            // Templates may have been edited from the dialog.
+            SaveAndRefresh();
             return;
         }
 
-        var edited = _dialogs.EditConnection(new PsmConnectionEntry { Folder = CurrentFolder, PsmServerId = servers[0].Id }, servers);
-        if (edited is not null)
+        if (entry.ParentId is { } parent)
         {
-            Upsert(edited);
+            _expanded.Add(parent);
         }
+
+        Upsert(entry);
     }
 
     private void Edit()
     {
-        Entry? edited = SelectedItem?.Entry switch
+        Entry? edited = SelectedEntry switch
         {
-            PsmServerEntry s => _dialogs.EditPsmServer(EntryCloner.Clone(s), SelectKeePassEntryAsync),
-            PsmConnectionEntry c => _dialogs.EditConnection(EntryCloner.Clone(c), PsmServers),
+            FolderEntry f => _dialogs.EditFolder(EntryCloner.Clone(f), _workspace),
+            ConnectionEntry c => _dialogs.EditConnection(EntryCloner.Clone(c), _workspace, TemplateName(c)),
             _ => null,
         };
 
@@ -149,78 +192,124 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
+    private void Duplicate()
+    {
+        if (SelectedEntry is not ConnectionEntry source)
+        {
+            return;
+        }
+
+        var copy = EntryCloner.Clone(source);
+        copy.Id = Guid.NewGuid();
+        copy.Name = source.Name + " (copie)";
+        var edited = _dialogs.EditConnection(copy, _workspace, TemplateName(source));
+        if (edited is not null)
+        {
+            Upsert(edited);
+        }
+    }
+
     private void Delete()
     {
-        if (SelectedItem?.Entry is not { } entry)
+        if (SelectedEntry is not { } entry)
         {
             return;
         }
 
-        if (entry is PsmServerEntry psm && _data.Entries.OfType<PsmConnectionEntry>().Any(c => c.PsmServerId == psm.Id))
+        var message = entry is FolderEntry && _workspace.Children(entry.Id).Any()
+            ? $"Supprimer le dossier « {entry.Name} » et tout son contenu ?"
+            : $"Supprimer « {entry.Name} » ?";
+        if (_dialogs.Confirm(message))
         {
-            _dialogs.ShowError($"« {psm.Name} » est utilisé par des connexions. Modifie ou supprime-les d'abord.");
-            return;
-        }
-
-        if (_dialogs.Confirm($"Supprimer « {entry.Name} » ?"))
-        {
-            _data.Entries.RemoveAll(e => e.Id == entry.Id);
+            _workspace.Remove(entry);
             SaveAndRefresh();
         }
     }
 
+    private void SaveAsTemplate()
+    {
+        if (SelectedEntry is not ConnectionEntry entry)
+        {
+            return;
+        }
+
+        var name = _dialogs.AskText("Enregistrer comme modèle", "Nom du modèle", entry.Name);
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return;
+        }
+
+        _workspace.Data.Templates.Add(EntryTemplate.FromEntry(entry, name.Trim()));
+        SaveAndRefresh();
+        Status = $"Modèle « {name.Trim()} » enregistré.";
+    }
+
+    private void ManageTemplates()
+    {
+        if (_dialogs.ManageTemplates(_workspace))
+        {
+            SaveAndRefresh();
+        }
+    }
+
+    private string? TemplateName(ConnectionEntry entry) =>
+        entry.TemplateId is { } id ? _workspace.AllTemplates.FirstOrDefault(t => t.Id == id)?.Name : null;
+
     private async Task ConnectAsync()
     {
-        if (SelectedItem?.Entry is not PsmConnectionEntry connection)
+        if (SelectedEntry is not ConnectionEntry entry)
         {
             return;
         }
 
-        var psm = _data.Entries.OfType<PsmServerEntry>().FirstOrDefault(p => p.Id == connection.PsmServerId);
-        if (psm is null)
+        var resolved = _workspace.Resolve(entry);
+        if (!resolved.IsValid)
         {
-            _dialogs.ShowError($"Le serveur PSM de « {connection.Name} » est introuvable.");
+            _dialogs.ShowError($"Impossible d'ouvrir « {entry.Name} » :{Environment.NewLine}{string.Join(Environment.NewLine, resolved.Problems)}");
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(psm.KeePassEntryUuid))
+        var platform = resolved.Platform!;
+        if (!_settings.PlatformCredentials.TryGetValue(platform.Id, out var keePassEntry))
         {
-            _dialogs.ShowError($"Choisis d'abord l'entrée KeePass du serveur PSM « {psm.Name} ».");
+            _dialogs.ShowError($"Choisis d'abord, dans les paramètres, l'entrée KeePass qui contient ton login pour « {platform.Name} ».");
             return;
         }
 
         var credential = await RunKeePassAsync(
+            _settings,
             "En attente de KeePass (déverrouille ta base si KeePass le demande)…",
-            bridge => bridge.GetAsync(psm.KeePassEntryUuid));
+            bridge => bridge.GetAsync(keePassEntry.Uuid));
         if (credential is null)
         {
             return;
         }
 
-        var tab = new SessionTabViewModel(connection, psm, RdpSessionSettings.ForPsm(connection, psm, credential.Credential));
+        _workspace.UserName = credential.Credential.UserName;
+        var tab = new SessionTabViewModel(resolved, RdpSessionSettings.ForPsm(resolved, credential.Credential));
         tab.CloseRequested += (_, _) => CloseTab(tab);
         Tabs.Add(tab);
         SelectedTab = tab;
     }
 
-    /// <summary>Used by the PSM server dialog: the user picks the entry inside KeePass.</summary>
-    private Task<BridgeEntry?> SelectKeePassEntryAsync() =>
-        RunKeePassAsync("Choisis l'entrée dans la fenêtre de KeePass…", bridge => bridge.SelectAsync());
+    /// <summary>Used by the settings dialog, with the settings being edited.</summary>
+    private Task<BridgeEntry?> PickKeePassEntryAsync(UserSettings settings) =>
+        RunKeePassAsync(settings, "Choisis l'entrée dans la fenêtre de KeePass…", bridge => bridge.SelectAsync());
 
-    private async Task<BridgeEntry?> RunKeePassAsync(string status, Func<KeePassBridgeClient, Task<BridgeEntry>> action)
+    private async Task<BridgeEntry?> RunKeePassAsync(UserSettings settings, string status, Func<KeePassBridgeClient, Task<BridgeEntry>> action)
     {
-        if (string.IsNullOrWhiteSpace(_settings.KeePassPath))
+        if (string.IsNullOrWhiteSpace(settings.KeePassPath))
         {
             _dialogs.ShowError("Indique d'abord ton fichier KeePass (.kdbx) dans les paramètres.");
             return null;
         }
 
-        var exe = string.IsNullOrWhiteSpace(_settings.KeePassExePath) ? KeePassBridgeClient.FindKeePassExe() : _settings.KeePassExePath;
+        var exe = string.IsNullOrWhiteSpace(settings.KeePassExePath) ? KeePassBridgeClient.FindKeePassExe() : settings.KeePassExePath;
         IsBusy = true;
         Status = status;
         try
         {
-            return await action(new KeePassBridgeClient(exe, _settings.KeePassPath));
+            return await action(new KeePassBridgeClient(exe, settings.KeePassPath));
         }
         catch (KeePassException ex)
         {
@@ -256,13 +345,7 @@ public sealed class MainViewModel : ObservableObject
 
     private void EditSettings()
     {
-        var edited = _dialogs.EditSettings(new UserSettings
-        {
-            KeePassPath = _settings.KeePassPath,
-            KeePassExePath = _settings.KeePassExePath,
-            EntriesPath = _settings.EntriesPath,
-        });
-
+        var edited = _dialogs.EditSettings(_settings.Clone(), _workspace, PickKeePassEntryAsync);
         if (edited is null)
         {
             return;
@@ -274,7 +357,7 @@ public sealed class MainViewModel : ObservableObject
         if (entriesChanged)
         {
             _entryStore = CreateEntryStore(_settings);
-            _data = _entryStore.Load();
+            _workspace = LoadWorkspace();
             OnPropertyChanged(nameof(EntriesPath));
             RebuildTree();
         }
@@ -282,32 +365,81 @@ public sealed class MainViewModel : ObservableObject
 
     private void Upsert(Entry entry)
     {
-        var index = _data.Entries.FindIndex(e => e.Id == entry.Id);
+        var entries = _workspace.Data.Entries;
+        var index = entries.FindIndex(e => e.Id == entry.Id);
         if (index >= 0)
         {
-            _data.Entries[index] = entry;
+            entries[index] = entry;
         }
         else
         {
-            _data.Entries.Add(entry);
+            entries.Add(entry);
         }
 
-        SaveAndRefresh();
+        SaveAndRefresh(entry.Id);
     }
 
-    private void SaveAndRefresh()
+    private void SaveAndRefresh(Guid? select = null)
     {
-        _entryStore.Save(_data);
-        RebuildTree();
+        if (_saveBlocked)
+        {
+            _dialogs.ShowError($"Le fichier {_entryStore.Path} n'a pas pu être lu : rien n'est enregistré pour ne pas l'écraser. Choisis un autre fichier dans les paramètres.");
+            RebuildTree(select);
+            return;
+        }
+
+        _entryStore.Save(_workspace.Data);
+        RebuildTree(select ?? SelectedEntry?.Id);
     }
 
-    private void RebuildTree()
+    private void RebuildTree(Guid? select = null)
     {
         Tree.Clear();
-        foreach (var item in TreeItemViewModel.FromFolder(FolderNode.Build(_data.Entries, Filter)))
+        foreach (var item in TreeItemViewModel.Build(_workspace, Filter, _expanded))
         {
             Tree.Add(item);
         }
+
+        if (select is { } id && Find(Tree, id) is { } selected)
+        {
+            selected.IsSelected = true;
+        }
+    }
+
+    private static TreeItemViewModel? Find(IEnumerable<TreeItemViewModel> items, Guid id)
+    {
+        foreach (var item in items)
+        {
+            if (item.Entry.Id == id)
+            {
+                return item;
+            }
+
+            if (Find(item.Children, id) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
+    }
+
+    private Workspace LoadWorkspace()
+    {
+        DataFile data;
+        _saveBlocked = false;
+        try
+        {
+            data = _entryStore.Load();
+        }
+        catch (Exception ex) when (ex is InvalidDataException or System.Text.Json.JsonException or IOException)
+        {
+            _dialogs.ShowError(ex.Message);
+            _saveBlocked = true;
+            data = new DataFile();
+        }
+
+        return new Workspace(data, ItConfigStore.Load(AppPaths.ItConfigFile), Environment.UserName);
     }
 
     private static EntryStore CreateEntryStore(UserSettings settings) =>

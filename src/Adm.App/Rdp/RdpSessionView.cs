@@ -47,7 +47,10 @@ public sealed class RdpSessionView : DockPanel
         _resizeTimer.Tick += (_, _) =>
         {
             _resizeTimer.Stop();
-            _rdp?.UpdateRemoteSize(_rdp.ClientSize.Width, _rdp.ClientSize.Height);
+            if (_session?.Settings.Options.AutoResize == true)
+            {
+                _rdp?.UpdateRemoteSize(_rdp.ClientSize.Width, _rdp.ClientSize.Height);
+            }
         };
     }
 
@@ -81,6 +84,10 @@ public sealed class RdpSessionView : DockPanel
         {
             _session.Status = _session.ToolTip;
             _session.CanReconnect = false;
+            if (_session.Settings.Options.StartFullScreen)
+            {
+                _rdp?.EnterFullScreen();
+            }
         };
         _rdp.Disconnected += OnDisconnected;
         _rdp.FatalError += (_, code) =>

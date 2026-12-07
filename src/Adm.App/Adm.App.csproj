@@ -27,6 +27,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Example for the IT team; the real file is adm-config.json next to ADM.exe. -->
+    <None Include="..\..\deploy\adm-config.example.json" Link="adm-config.example.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Adm.Core\Adm.Core.csproj" />
   </ItemGroup>
 
