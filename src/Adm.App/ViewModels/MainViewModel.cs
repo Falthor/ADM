@@ -5,6 +5,7 @@ using Adm.Core.KeePass;
 using Adm.Core.Models;
 using Adm.Core.Psm;
 using Adm.Core.Storage;
+using Adm.Core.Localization;
 
 namespace Adm.App.ViewModels;
 
@@ -46,7 +47,7 @@ public sealed class MainViewModel : ObservableObject
         RebuildTree();
         if (_workspace.Platforms.Count == 0)
         {
-            Status = $"Aucune plateforme CyberArk configurée : fichier {AppPaths.ItConfigFile} absent ou vide. Contacte l'équipe IT.";
+            Status = Loc.F("Main_NoPlatform", AppPaths.ItConfigFile);
         }
     }
 
@@ -90,6 +91,8 @@ public sealed class MainViewModel : ObservableObject
     }
 
     public string EntriesPath => _entryStore.Path;
+
+    public string EntriesPathLabel => Loc.F("Main_FileLabel", _entryStore.Path);
 
     public string Filter
     {
@@ -202,7 +205,7 @@ public sealed class MainViewModel : ObservableObject
 
         var copy = EntryCloner.Clone(source);
         copy.Id = Guid.NewGuid();
-        copy.Name = source.Name + " (copie)";
+        copy.Name = Loc.F("Common_CopyName", source.Name);
         var edited = _dialogs.EditConnection(copy, _workspace, TemplateName(source));
         if (edited is not null)
         {
@@ -218,8 +221,8 @@ public sealed class MainViewModel : ObservableObject
         }
 
         var message = entry is FolderEntry && _workspace.Children(entry.Id).Any()
-            ? $"Supprimer le dossier « {entry.Name} » et tout son contenu ?"
-            : $"Supprimer « {entry.Name} » ?";
+            ? Loc.F("Main_DeleteFolder", entry.Name)
+            : Loc.F("Main_DeleteEntry", entry.Name);
         if (_dialogs.Confirm(message))
         {
             _workspace.Remove(entry);
@@ -234,7 +237,7 @@ public sealed class MainViewModel : ObservableObject
             return;
         }
 
-        var name = _dialogs.AskText("Enregistrer comme modèle", "Nom du modèle", entry.Name);
+        var name = _dialogs.AskText(Loc.T("Enregistrer_Comme_Modele"), Loc.T("Nom_Du_Modele"), entry.Name);
         if (string.IsNullOrWhiteSpace(name))
         {
             return;
@@ -242,7 +245,7 @@ public sealed class MainViewModel : ObservableObject
 
         _workspace.Data.Templates.Add(EntryTemplate.FromEntry(entry, name.Trim()));
         SaveAndRefresh();
-        Status = $"Modèle « {name.Trim()} » enregistré.";
+        Status = Loc.F("Main_TemplateSaved", name.Trim());
     }
 
     private void ManageTemplates()
@@ -266,20 +269,20 @@ public sealed class MainViewModel : ObservableObject
         var resolved = _workspace.Resolve(entry);
         if (!resolved.IsValid)
         {
-            _dialogs.ShowError($"Impossible d'ouvrir « {entry.Name} » :{Environment.NewLine}{string.Join(Environment.NewLine, resolved.Problems)}");
+            _dialogs.ShowError(Loc.F("Main_CannotOpen", entry.Name) + Environment.NewLine + string.Join(Environment.NewLine, resolved.Problems));
             return;
         }
 
         var platform = resolved.Platform!;
         if (!_settings.PlatformCredentials.TryGetValue(platform.Id, out var keePassEntry))
         {
-            _dialogs.ShowError($"Choisis d'abord, dans les paramètres, l'entrée KeePass qui contient ton login pour « {platform.Name} ».");
+            _dialogs.ShowError(Loc.F("Main_NoKeePassEntry", platform.Name));
             return;
         }
 
         var credential = await RunKeePassAsync(
             _settings,
-            "En attente de KeePass (déverrouille ta base si KeePass le demande)…",
+            Loc.T("Main_WaitingKeePass"),
             bridge => bridge.GetAsync(keePassEntry.Uuid));
         if (credential is null)
         {
@@ -295,13 +298,13 @@ public sealed class MainViewModel : ObservableObject
 
     /// <summary>Used by the settings dialog, with the settings being edited.</summary>
     private Task<BridgeEntry?> PickKeePassEntryAsync(UserSettings settings) =>
-        RunKeePassAsync(settings, "Choisis l'entrée dans la fenêtre de KeePass…", bridge => bridge.SelectAsync());
+        RunKeePassAsync(settings, Loc.T("Main_PickInKeePass"), bridge => bridge.SelectAsync());
 
     private async Task<BridgeEntry?> RunKeePassAsync(UserSettings settings, string status, Func<KeePassBridgeClient, Task<BridgeEntry>> action)
     {
         if (string.IsNullOrWhiteSpace(settings.KeePassPath))
         {
-            _dialogs.ShowError("Indique d'abord ton fichier KeePass (.kdbx) dans les paramètres.");
+            _dialogs.ShowError(Loc.T("Main_NoKdbx"));
             return null;
         }
 
@@ -365,6 +368,7 @@ public sealed class MainViewModel : ObservableObject
             _entryStore = CreateEntryStore(_settings);
             _workspace = LoadWorkspace();
             OnPropertyChanged(nameof(EntriesPath));
+            OnPropertyChanged(nameof(EntriesPathLabel));
             RebuildTree();
         }
     }
@@ -389,7 +393,7 @@ public sealed class MainViewModel : ObservableObject
     {
         if (_saveBlocked)
         {
-            _dialogs.ShowError($"Le fichier {_entryStore.Path} n'a pas pu être lu : rien n'est enregistré pour ne pas l'écraser. Choisis un autre fichier dans les paramètres.");
+            _dialogs.ShowError(Loc.F("Main_SaveBlocked", _entryStore.Path));
             RebuildTree(select);
             return;
         }

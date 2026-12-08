@@ -1,4 +1,5 @@
 using Adm.Core.Models;
+using Adm.Core.Localization;
 
 namespace Adm.Core.Storage;
 
@@ -19,13 +20,13 @@ public sealed class EntryStore
         {
             // Version 1 was only used by development builds before the V1 model.
             throw new InvalidDataException(
-                $"Le fichier {Path} vient d'une version de développement d'ADM et ne peut pas être repris. Renomme-le pour repartir d'un fichier vide.");
+                Loc.F("Store_DevVersion", Path));
         }
 
         if (data.Version > DataFile.CurrentVersion)
         {
             throw new InvalidDataException(
-                $"Le fichier {Path} a été créé par une version plus récente de l'application (v{data.Version}).");
+                Loc.F("Store_NewerVersion", Path, data.Version));
         }
 
         data.MigrateFolderVariables();

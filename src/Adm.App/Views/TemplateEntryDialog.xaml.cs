@@ -4,6 +4,7 @@ using Adm.App.Infrastructure;
 using Adm.App.ViewModels;
 using Adm.Core;
 using Adm.Core.Models;
+using Adm.Core.Localization;
 
 namespace Adm.App.Views;
 
@@ -20,7 +21,7 @@ public partial class TemplateEntryDialog : Window
         _template = template;
         _workspace = workspace;
 
-        Banner.Text = $"Modèle « {template.Name} ». Remplis le nom et le serveur ; tout le reste vient du modèle et reste modifiable ensuite.";
+        Banner.Text = Loc.F("TemplateEntry_Banner", template.Name);
         var folders = ChoiceLists.Folders(workspace);
         FolderBox.ItemsSource = folders;
         FolderBox.SelectedItem = folders.FirstOrDefault(f => f.Id == (template.ParentId ?? folderId)) ?? folders[0];
@@ -80,15 +81,17 @@ public partial class TemplateEntryDialog : Window
         var resolved = _workspace.Resolve(entry);
         AddressHint.Text = $"FQDN : {resolved.TargetAddress}";
         var platform = _template.PlatformId is null
-            ? $"hérite du dossier ({resolved.Platform?.Name ?? "aucune"})"
+            ? Loc.F("TemplateEntry_InheritedPlatform", resolved.Platform?.Name ?? Loc.T("Common_None"))
             : resolved.Platform?.Name ?? _template.PlatformId;
-        Summary.Text = $"{entry.ConnectionComponent} · Plateforme : {platform}"
-            + (_template.Account is null ? string.Empty : $" · Compte : {_template.Account}")
-            + $"{Environment.NewLine}RDP{(entry.Options is null ? " (hérité)" : string.Empty)} : plein écran {YesNo(resolved.Options.StartFullScreen)} · presse-papiers {YesNo(resolved.Options.RedirectClipboard)}"
-            + $" · lecteurs {YesNo(resolved.Options.RedirectDrives)} · imprimantes {YesNo(resolved.Options.RedirectPrinters)}";
+        Summary.Text = Loc.F("TemplateEntry_Summary", entry.ConnectionComponent, platform)
+            + (_template.Account is null ? string.Empty : Loc.F("TemplateEntry_SummaryAccount", _template.Account))
+            + Environment.NewLine
+            + Loc.F(entry.Options is null ? "TemplateEntry_SummaryRdpInherited" : "TemplateEntry_SummaryRdp",
+                YesNo(resolved.Options.StartFullScreen), YesNo(resolved.Options.RedirectClipboard),
+                YesNo(resolved.Options.RedirectDrives), YesNo(resolved.Options.RedirectPrinters));
     }
 
-    private static string YesNo(bool value) => value ? "oui" : "non";
+    private static string YesNo(bool value) => Loc.T(value ? "Common_Yes" : "Common_No");
 
     private ConnectionEntry Build() =>
         _template.CreateEntry(NameBox.Text.Trim(), ServerBox.Text.Trim(), AccountBox.Text.Trim(), FolderId);
@@ -106,17 +109,17 @@ public partial class TemplateEntryDialog : Window
         var errors = new List<string>();
         if (string.IsNullOrWhiteSpace(entry.Name))
         {
-            errors.Add("Le nom est obligatoire.");
+            errors.Add(Loc.T("Error_NameRequired"));
         }
 
         if (string.IsNullOrWhiteSpace(ServerBox.Text))
         {
-            errors.Add("Le serveur est obligatoire.");
+            errors.Add(Loc.T("Error_ServerRequired"));
         }
 
         if (string.IsNullOrWhiteSpace(entry.Account))
         {
-            errors.Add("Choisis le compte de support.");
+            errors.Add(Loc.T("Error_PickAccount"));
         }
 
         if (errors.Count > 0)

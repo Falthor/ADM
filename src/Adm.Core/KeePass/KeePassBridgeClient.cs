@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO.Pipes;
 using System.Text;
+using Adm.Core.Localization;
 
 namespace Adm.Core.KeePass;
 
@@ -68,7 +69,7 @@ public sealed class KeePassBridgeClient
         {
         }
 
-        throw new KeePassException("Réponse inattendue du plugin KeePass.");
+        throw new KeePassException(Loc.T("KeePass_UnexpectedReply"));
     }
 
     private async Task<BridgeEntry> SendAsync(string request, CancellationToken cancellation)
@@ -90,7 +91,7 @@ public sealed class KeePassBridgeClient
         }
         catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)
         {
-            throw new KeePassException("KeePass n'a pas répondu à temps.");
+            throw new KeePassException(Loc.T("KeePass_Timeout"));
         }
     }
 
@@ -117,7 +118,7 @@ public sealed class KeePassBridgeClient
             catch (TimeoutException ex)
             {
                 throw new KeePassException(
-                    "KeePass ne répond pas. Vérifie que le plugin AdmKeePassBridge est installé dans le dossier Plugins de KeePass.", ex);
+                    Loc.T("KeePass_NoPlugin"), ex);
             }
         }
         catch
@@ -131,7 +132,7 @@ public sealed class KeePassBridgeClient
     {
         if (string.IsNullOrWhiteSpace(_keePassExe) || !File.Exists(_keePassExe))
         {
-            throw new KeePassException("KeePass.exe introuvable. Indique son chemin dans les paramètres.");
+            throw new KeePassException(Loc.T("KeePass_ExeNotFound"));
         }
 
         var start = new ProcessStartInfo(_keePassExe) { UseShellExecute = false };

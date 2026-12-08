@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Adm.Core.Psm;
+using Adm.Core.Localization;
 
 namespace Adm.App.Rdp;
 
@@ -31,7 +32,7 @@ public sealed class MsRdpClientHost : AxHost
 
     public event EventHandler<int>? FatalError;
 
-    private dynamic Rdp => GetOcx() ?? throw new InvalidOperationException("Le contrôle RDP n'est pas initialisé.");
+    private dynamic Rdp => GetOcx() ?? throw new InvalidOperationException(Loc.T("Session_RdpNotReady"));
 
     /// <summary>0 = disconnected, 1 = connected, 2 = connecting.</summary>
     public int ConnectionState => IsHandleCreated ? (int)Rdp.Connected : 0;

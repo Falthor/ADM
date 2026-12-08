@@ -1,6 +1,7 @@
 using Adm.App.Infrastructure;
 using Adm.Core;
 using Adm.Core.Models;
+using Adm.Core.Localization;
 
 namespace Adm.App.ViewModels;
 
@@ -39,7 +40,7 @@ public sealed class ConnectionEditViewModel : ObservableObject
 
     public bool HasTemplate => !string.IsNullOrEmpty(TemplateName);
 
-    public string TemplateBanner => $"Créée à partir du modèle « {TemplateName} »";
+    public string TemplateBanner => Loc.F("Connection_FromTemplate", TemplateName);
 
     public IReadOnlyList<IconChoice> Icons => IconGlyphs.Choices;
 
@@ -169,17 +170,17 @@ public sealed class ConnectionEditViewModel : ObservableObject
         var errors = new List<string>();
         if (string.IsNullOrWhiteSpace(Entry.Name))
         {
-            errors.Add("Le nom est obligatoire.");
+            errors.Add(Loc.T("Error_NameRequired"));
         }
 
         if (string.IsNullOrWhiteSpace(Entry.TargetAddress))
         {
-            errors.Add("Le FQDN du serveur cible est obligatoire.");
+            errors.Add(Loc.T("Error_FqdnRequired"));
         }
 
         if (string.IsNullOrWhiteSpace(Entry.Account))
         {
-            errors.Add("Le compte de support est obligatoire.");
+            errors.Add(Loc.T("Error_AccountRequired"));
         }
 
         return errors;

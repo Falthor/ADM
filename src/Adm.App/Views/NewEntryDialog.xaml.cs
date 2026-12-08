@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using Adm.Core;
 using Adm.Core.Models;
+using Adm.Core.Localization;
 
 namespace Adm.App.Views;
 
@@ -35,8 +36,8 @@ public partial class NewEntryDialog : Window
             .Select(t => new Row(
                 t,
                 t.Name,
-                t.PlatformId is null ? "Hérite du dossier" : _workspace.FindPlatform(t.PlatformId)?.Name ?? t.PlatformId,
-                t.Account ?? "au choix"))
+                t.PlatformId is null ? Loc.T("NewEntry_InheritsFolder") : _workspace.FindPlatform(t.PlatformId)?.Name ?? t.PlatformId,
+                t.Account ?? Loc.T("NewEntry_AnyAccount")))
             .ToList();
         if (TemplateList.Items.Count > 0)
         {
@@ -72,7 +73,7 @@ public partial class NewEntryDialog : Window
         {
             if (TemplateList.SelectedItem is not Row row)
             {
-                MessageBox.Show(this, "Choisis un modèle, ou « Partir de zéro ».", "ADM", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(this, Loc.T("NewEntry_PickTemplate"), "ADM", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 

@@ -1,6 +1,7 @@
 using Adm.App.Infrastructure;
 using Adm.Core;
 using Adm.Core.Models;
+using Adm.Core.Localization;
 
 namespace Adm.App.ViewModels;
 
@@ -13,8 +14,8 @@ public sealed class TemplateEditViewModel : ObservableObject
         Folders = ChoiceLists.Folders(workspace);
         PlatformChoices = ChoiceLists.ForTemplate(workspace);
         AccountChoices = workspace.Variables.Where(v => v.Name != "USER").Select(v => v.Token).ToList();
-        RdpSettings = new RdpSettingsViewModel(template.Options, () => (new RdpOptions(), "dossier de l'entrée créée"), o => template.Options = o);
-        PlatformName = template.PlatformId is null ? "hérite du dossier" : workspace.FindPlatform(template.PlatformId)?.Name ?? template.PlatformId;
+        RdpSettings = new RdpSettingsViewModel(template.Options, () => (new RdpOptions(), Loc.T("Rdp_SourceNewEntryFolder")), o => template.Options = o);
+        PlatformName = template.PlatformId is null ? Loc.T("Template_InheritsFolder") : workspace.FindPlatform(template.PlatformId)?.Name ?? template.PlatformId;
     }
 
     public EntryTemplate Template { get; }
@@ -31,7 +32,7 @@ public sealed class TemplateEditViewModel : ObservableObject
 
     public string PlatformName { get; private set; }
 
-    public string Summary => $"{Template.ConnectionComponent} · {PlatformName} · {Template.Account ?? "compte au choix"}";
+    public string Summary => $"{Template.ConnectionComponent} · {PlatformName} · {Template.Account ?? Loc.T("Template_AnyAccount")}";
 
     public string Name
     {
@@ -68,7 +69,7 @@ public sealed class TemplateEditViewModel : ObservableObject
         set
         {
             Template.PlatformId = value?.Id;
-            PlatformName = value?.Id is null ? "hérite du dossier" : value.Label;
+            PlatformName = value?.Id is null ? Loc.T("Template_InheritsFolder") : value.Label;
             OnPropertyChanged(nameof(Summary));
         }
     }

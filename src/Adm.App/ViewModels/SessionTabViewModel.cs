@@ -1,5 +1,6 @@
 using Adm.Core;
 using Adm.Core.Psm;
+using Adm.Core.Localization;
 
 namespace Adm.App.ViewModels;
 
@@ -7,7 +8,7 @@ namespace Adm.App.ViewModels;
 public sealed class SessionTabViewModel : ObservableObject
 {
     private bool _isSelected;
-    private string _status = "Connexion au PSM…";
+    private string _status = Loc.T("Session_ConnectingPsm");
     private bool _canReconnect;
 
     public SessionTabViewModel(ResolvedConnection connection, RdpSessionSettings settings)

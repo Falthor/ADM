@@ -1,3 +1,5 @@
+using Adm.Core.Localization;
+
 namespace Adm.Core.Psm;
 
 /// <summary>Builds the strings CyberArk PSM expects to open a session on a target.</summary>
@@ -9,9 +11,9 @@ public static class PsmCommandBuilder
     /// </summary>
     public static string BuildStartProgram(string account, string address, string component)
     {
-        Require(account, "compte de support");
-        Require(address, "adresse cible");
-        Require(component, "composant de connexion");
+        Require(account, Loc.T("Psm_Account"));
+        Require(address, Loc.T("Psm_Address"));
+        Require(component, Loc.T("Psm_Component"));
 
         return $"psm /u {Quote(account)} /a {Quote(address)} /c {Quote(component)}";
     }
@@ -23,7 +25,7 @@ public static class PsmCommandBuilder
     {
         if (string.IsNullOrWhiteSpace(value))
         {
-            throw new ArgumentException($"Le champ « {label} » est obligatoire.");
+            throw new ArgumentException(Loc.F("Error_FieldRequired", label));
         }
     }
 }

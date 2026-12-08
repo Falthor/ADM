@@ -1,9 +1,10 @@
 <Window x:Class="Adm.App.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:Adm.App.Infrastructure"
         xmlns:vm="clr-namespace:Adm.App.ViewModels"
         xmlns:rdp="clr-namespace:Adm.App.Rdp"
-        Title="ADM - Connexions CyberArk PSM" Height="800" Width="1360"
+        Title="{l:T Adm_Connexions_Cyberark_Psm}" Height="800" Width="1360"
         WindowStartupLocation="CenterScreen" Background="#F3F3F3">
     <Window.InputBindings>
         <KeyBinding Key="Enter" Command="{Binding ConnectCommand}" />
@@ -17,28 +18,28 @@
         <!-- Ruban -->
         <Border DockPanel.Dock="Top" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="8,6">
             <StackPanel Orientation="Horizontal">
-                <Button Style="{StaticResource RibbonButton}" Tag="&#xE768;" Content="Ouvrir" Command="{Binding ConnectCommand}"
-                        Foreground="{StaticResource Accent}" ToolTip="Ouvrir la session (Entrée)" />
+                <Button Style="{StaticResource RibbonButton}" Tag="&#xE768;" Content="{l:T Ouvrir}" Command="{Binding ConnectCommand}"
+                        Foreground="{StaticResource Accent}" ToolTip="{l:T Ouvrir_La_Session_Entree}" />
                 <Rectangle Width="1" Fill="{StaticResource Line}" Margin="6,4" />
-                <Button Style="{StaticResource RibbonButton}" Tag="&#xE710;" Content="Nouvelle entrée" Command="{Binding NewConnectionCommand}" ToolTip="Ctrl+N" />
-                <Button Style="{StaticResource RibbonButton}" Tag="&#xE8F4;" Content="Nouveau dossier" Command="{Binding NewFolderCommand}" />
-                <Button Style="{StaticResource RibbonButton}" Tag="&#xE70F;" Content="Modifier" Command="{Binding EditCommand}" ToolTip="F2" />
-                <Button Style="{StaticResource RibbonButton}" Tag="&#xE8C8;" Content="Dupliquer" Command="{Binding DuplicateCommand}" ToolTip="Ctrl+D" />
-                <Button Style="{StaticResource RibbonButton}" Tag="&#xE74D;" Content="Supprimer" Command="{Binding DeleteCommand}" ToolTip="Suppr" />
+                <Button Style="{StaticResource RibbonButton}" Tag="&#xE710;" Content="{l:T Nouvelle_Entree}" Command="{Binding NewConnectionCommand}" ToolTip="Ctrl+N" />
+                <Button Style="{StaticResource RibbonButton}" Tag="&#xE8F4;" Content="{l:T Nouveau_Dossier}" Command="{Binding NewFolderCommand}" />
+                <Button Style="{StaticResource RibbonButton}" Tag="&#xE70F;" Content="{l:T Modifier}" Command="{Binding EditCommand}" ToolTip="F2" />
+                <Button Style="{StaticResource RibbonButton}" Tag="&#xE8C8;" Content="{l:T Dupliquer}" Command="{Binding DuplicateCommand}" ToolTip="Ctrl+D" />
+                <Button Style="{StaticResource RibbonButton}" Tag="&#xE74D;" Content="{l:T Supprimer}" Command="{Binding DeleteCommand}" ToolTip="{l:T Suppr}" />
                 <Rectangle Width="1" Fill="{StaticResource Line}" Margin="6,4" />
-                <Button Style="{StaticResource RibbonButton}" Tag="&#xE8A5;" Content="Modèles" Command="{Binding TemplatesCommand}" />
-                <Button Style="{StaticResource RibbonButton}" Tag="&#xE74E;" Content="Enregistrer comme modèle" Command="{Binding SaveAsTemplateCommand}" Width="104" />
+                <Button Style="{StaticResource RibbonButton}" Tag="&#xE8A5;" Content="{l:T Modeles}" Command="{Binding TemplatesCommand}" />
+                <Button Style="{StaticResource RibbonButton}" Tag="&#xE74E;" Content="{l:T Enregistrer_Comme_Modele}" Command="{Binding SaveAsTemplateCommand}" Width="104" />
                 <Rectangle Width="1" Fill="{StaticResource Line}" Margin="6,4" />
-                <Button Style="{StaticResource RibbonButton}" Tag="&#xE7BA;" Content="Emergency" Command="{Binding EmergencyCommand}"
-                        Foreground="#8A4B00" ToolTipService.ShowOnDisabled="True" ToolTip="Compte local emergency via CyberArk : prochaine version" />
-                <Button Style="{StaticResource RibbonButton}" Tag="&#xE713;" Content="Paramètres" Command="{Binding SettingsCommand}" />
+                <Button Style="{StaticResource RibbonButton}" Tag="&#xE7BA;" Content="{l:T Emergency}" Command="{Binding EmergencyCommand}"
+                        Foreground="#8A4B00" ToolTipService.ShowOnDisabled="True" ToolTip="{l:T Compte_Local_Emergency_Via_Cyberark_Prochaine}" />
+                <Button Style="{StaticResource RibbonButton}" Tag="&#xE713;" Content="{l:T Parametres}" Command="{Binding SettingsCommand}" />
             </StackPanel>
         </Border>
 
         <StatusBar DockPanel.Dock="Bottom" Background="White">
             <TextBlock Text="{Binding Status}" />
             <StatusBarItem HorizontalAlignment="Right">
-                <TextBlock Foreground="{StaticResource Muted}" Text="{Binding EntriesPath, StringFormat=Fichier : {0}}" />
+                <TextBlock Foreground="{StaticResource Muted}" Text="{Binding EntriesPathLabel}" />
             </StatusBarItem>
         </StatusBar>
 
@@ -52,22 +53,22 @@
             <!-- Navigateur -->
             <DockPanel Grid.Column="0" Background="White">
                 <StackPanel DockPanel.Dock="Top" Margin="10,10,10,4">
-                    <TextBlock Style="{StaticResource FieldLabel}" Text="Rechercher" />
-                    <TextBox Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" ToolTip="Nom, FQDN, compte" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Rechercher}" />
+                    <TextBox Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" ToolTip="{l:T Nom_Fqdn_Compte}" />
                 </StackPanel>
                 <TreeView x:Name="EntriesTree" ItemsSource="{Binding Tree}" BorderThickness="0" Padding="4,0"
                           SelectedItemChanged="OnTreeSelectionChanged" MouseDoubleClick="OnTreeDoubleClick">
                     <TreeView.ContextMenu>
                         <ContextMenu>
-                            <MenuItem Header="Ouvrir" Command="{Binding ConnectCommand}" />
+                            <MenuItem Header="{l:T Ouvrir}" Command="{Binding ConnectCommand}" />
                             <Separator />
-                            <MenuItem Header="Nouvelle entrée…" Command="{Binding NewConnectionCommand}" />
-                            <MenuItem Header="Nouveau dossier…" Command="{Binding NewFolderCommand}" />
+                            <MenuItem Header="{l:T Nouvelle_Entree_2}" Command="{Binding NewConnectionCommand}" />
+                            <MenuItem Header="{l:T Nouveau_Dossier_2}" Command="{Binding NewFolderCommand}" />
                             <Separator />
-                            <MenuItem Header="Modifier…" Command="{Binding EditCommand}" />
-                            <MenuItem Header="Dupliquer…" Command="{Binding DuplicateCommand}" />
-                            <MenuItem Header="Enregistrer comme modèle…" Command="{Binding SaveAsTemplateCommand}" />
-                            <MenuItem Header="Supprimer" Command="{Binding DeleteCommand}" />
+                            <MenuItem Header="{l:T Modifier_2}" Command="{Binding EditCommand}" />
+                            <MenuItem Header="{l:T Dupliquer_2}" Command="{Binding DuplicateCommand}" />
+                            <MenuItem Header="{l:T Enregistrer_Comme_Modele_2}" Command="{Binding SaveAsTemplateCommand}" />
+                            <MenuItem Header="{l:T Supprimer}" Command="{Binding DeleteCommand}" />
                         </ContextMenu>
                     </TreeView.ContextMenu>
                     <TreeView.ItemContainerStyle>
@@ -106,7 +107,7 @@
                             <StackPanel Orientation="Horizontal" ToolTip="{Binding ToolTip}">
                                 <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
                                 <Button Content="✕" Margin="8,0,0,0" Padding="4,0" BorderThickness="0" Background="Transparent"
-                                        ToolTip="Fermer la session"
+                                        ToolTip="{l:T Fermer_La_Session}"
                                         Command="{Binding DataContext.CloseTabCommand, RelativeSource={RelativeSource AncestorType=TabControl}}"
                                         CommandParameter="{Binding}" />
                             </StackPanel>
@@ -117,7 +118,7 @@
                     </TabControl.ContentTemplate>
                 </TabControl>
                 <Grid>
-                    <TextBlock Text="Double-clique sur une entrée pour ouvrir une session." Foreground="{StaticResource Muted}"
+                    <TextBlock Text="{l:T Double_Clique_Sur_Une_Entree_Pour}" Foreground="{StaticResource Muted}"
                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                     <ItemsControl ItemsSource="{Binding Tabs}">
                         <ItemsControl.ItemsPanel>

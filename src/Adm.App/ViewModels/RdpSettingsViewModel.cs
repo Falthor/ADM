@@ -1,4 +1,5 @@
 using Adm.Core.Models;
+using Adm.Core.Localization;
 
 namespace Adm.App.ViewModels;
 
@@ -42,7 +43,7 @@ public sealed class RdpSettingsViewModel : ObservableObject
 
     public bool IsEditable => !_inherit;
 
-    public string InheritLabel => $"Hériter : {_inherited().Source}";
+    public string InheritLabel => Loc.F("Rdp_Inherit", _inherited().Source);
 
     /// <summary>Values shown: the inherited ones (read-only) or the entry's own.</summary>
     public RdpOptions Options

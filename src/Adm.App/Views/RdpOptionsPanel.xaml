@@ -1,22 +1,23 @@
 <UserControl x:Class="Adm.App.Views.RdpOptionsPanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:Adm.App.Infrastructure">
     <!-- DataContext: RdpSettingsViewModel -->
     <StackPanel>
         <CheckBox Content="{Binding InheritLabel}" IsChecked="{Binding Inherit}" FontWeight="SemiBold" Margin="0,0,0,4" />
         <TextBlock Style="{StaticResource Hint}" Margin="22,0,0,10"
-                   Text="Décoche pour définir des paramètres propres. Les valeurs héritées s'affichent en grisé." />
+                   Text="{l:T Decoche_Pour_Definir_Des_Parametres_Propres}" />
         <StackPanel IsEnabled="{Binding IsEditable}">
-            <TextBlock Style="{StaticResource SectionTitle}" Text="Affichage" Margin="0,0,0,6" />
-            <CheckBox Content="Plein écran à l'ouverture" IsChecked="{Binding Options.StartFullScreen}" />
-            <CheckBox Content="Adapter la résolution à la taille de l'onglet" IsChecked="{Binding Options.AutoResize}" />
-            <TextBlock Style="{StaticResource SectionTitle}" Text="Ressources locales" Margin="0,14,0,6" />
-            <CheckBox Content="Presse-papiers" IsChecked="{Binding Options.RedirectClipboard}" />
-            <CheckBox Content="Lecteurs locaux" IsChecked="{Binding Options.RedirectDrives}" />
-            <CheckBox Content="Imprimantes" IsChecked="{Binding Options.RedirectPrinters}" />
-            <CheckBox Content="Cartes à puce" IsChecked="{Binding Options.RedirectSmartCards}" />
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{l:T Affichage}" Margin="0,0,0,6" />
+            <CheckBox Content="{l:T Plein_Ecran_A_L_Ouverture}" IsChecked="{Binding Options.StartFullScreen}" />
+            <CheckBox Content="{l:T Adapter_La_Resolution_A_La_Taille}" IsChecked="{Binding Options.AutoResize}" />
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{l:T Ressources_Locales}" Margin="0,14,0,6" />
+            <CheckBox Content="{l:T Presse_Papiers}" IsChecked="{Binding Options.RedirectClipboard}" />
+            <CheckBox Content="{l:T Lecteurs_Locaux}" IsChecked="{Binding Options.RedirectDrives}" />
+            <CheckBox Content="{l:T Imprimantes}" IsChecked="{Binding Options.RedirectPrinters}" />
+            <CheckBox Content="{l:T Cartes_A_Puce}" IsChecked="{Binding Options.RedirectSmartCards}" />
         </StackPanel>
         <TextBlock Style="{StaticResource Hint}" Margin="0,10,0,0"
-                   Text="La politique CyberArk du PSM peut bloquer certaines redirections, quel que soit ce réglage." />
+                   Text="{l:T La_Politique_Cyberark_Du_Psm_Peut}" />
     </StackPanel>
 </UserControl>

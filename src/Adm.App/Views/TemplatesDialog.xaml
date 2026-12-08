@@ -1,30 +1,31 @@
 <Window x:Class="Adm.App.Views.TemplatesDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:Adm.App.Infrastructure"
         xmlns:local="clr-namespace:Adm.App.Views"
-        Title="Modèles d'entrée" Width="1000" Height="680"
+        Title="{l:T Modeles_D_Entree}" Width="1000" Height="680"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
     <DockPanel>
         <Border DockPanel.Dock="Top" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="12,8">
             <DockPanel>
                 <StackPanel Orientation="Horizontal">
-                    <Button Content="Nouveau modèle" Click="OnNew" Style="{StaticResource SmallButton}" />
-                    <Button Content="Dupliquer" Click="OnDuplicate" Style="{StaticResource SmallButton}" />
-                    <Button x:Name="DeleteButton" Content="Supprimer" Click="OnDelete" Style="{StaticResource SmallButton}" />
+                    <Button Content="{l:T Nouveau_Modele}" Click="OnNew" Style="{StaticResource SmallButton}" />
+                    <Button Content="{l:T Dupliquer}" Click="OnDuplicate" Style="{StaticResource SmallButton}" />
+                    <Button x:Name="DeleteButton" Content="{l:T Supprimer}" Click="OnDelete" Style="{StaticResource SmallButton}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Content="Importer…" Click="OnImport" Style="{StaticResource SmallButton}" />
-                    <Button Content="Exporter pour un collègue…" Click="OnExport" Style="{StaticResource SmallButton}" Margin="0" />
+                    <Button Content="{l:T Importer}" Click="OnImport" Style="{StaticResource SmallButton}" />
+                    <Button Content="{l:T Exporter_Pour_Un_Collegue}" Click="OnExport" Style="{StaticResource SmallButton}" Margin="0" />
                 </StackPanel>
             </DockPanel>
         </Border>
         <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="14,10">
             <DockPanel>
                 <TextBlock Style="{StaticResource Hint}" Margin="0" VerticalAlignment="Center" MaxWidth="620" HorizontalAlignment="Left"
-                           Text="Tes modèles sont enregistrés avec tes entrées, dans ton fichier personnel. « Exporter » permet d'en donner une copie à un collègue." />
+                           Text="{l:T Tes_Modeles_Sont_Enregistres_Avec_Tes}" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Content="Enregistrer" IsDefault="True" Click="OnOk" Style="{StaticResource PrimaryButton}" />
-                    <Button Content="Annuler" IsCancel="True" Style="{StaticResource DialogButton}" />
+                    <Button Content="{l:T Enregistrer}" IsDefault="True" Click="OnOk" Style="{StaticResource PrimaryButton}" />
+                    <Button Content="{l:T Annuler}" IsCancel="True" Style="{StaticResource DialogButton}" />
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -54,11 +55,11 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="Nom du modèle" />
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Nom_Du_Modele}" />
                             <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="Dossier proposé" />
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Dossier_Propose}" />
                             <ComboBox ItemsSource="{Binding Folders}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedFolder}" />
                         </StackPanel>
                     </Grid>
@@ -69,11 +70,11 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="Composant de connexion" />
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Composant_De_Connexion}" />
                             <ComboBox ItemsSource="{Binding Components}" SelectedItem="{Binding ConnectionComponent}" />
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="Plateforme CyberArk (liste IT)" />
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Plateforme_Cyberark_Liste_It}" />
                             <ComboBox ItemsSource="{Binding PlatformChoices}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedPlatform}" />
                         </StackPanel>
                     </Grid>
@@ -84,11 +85,11 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="Compte de support (vide = demander à la création)" />
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Compte_De_Support_Vide_Demander_A}" />
                             <ComboBox IsEditable="True" ItemsSource="{Binding AccountChoices}" Text="{Binding Account, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" />
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="FQDN (&lt;serveur&gt; = nom saisi)" />
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Fqdn_Serveur_Nom_Saisi}" />
                             <TextBox Text="{Binding AddressPattern, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" />
                         </StackPanel>
                     </Grid>
@@ -99,16 +100,16 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="Icône" />
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Icone}" />
                             <ComboBox ItemsSource="{Binding Icons}" ItemTemplate="{StaticResource IconChoiceTemplate}" SelectedValuePath="Key" SelectedValue="{Binding Icon}" />
                         </StackPanel>
                     </Grid>
 
-                    <TextBlock Style="{StaticResource SectionTitle}" Text="Paramètres RDP" />
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="{l:T Parametres_Rdp}" />
                     <local:RdpOptionsPanel DataContext="{Binding RdpSettings}" />
                 </StackPanel>
             </ScrollViewer>
-            <TextBlock x:Name="EmptyText" Grid.Column="1" Text="Aucun modèle. Crée-en un, ou utilise « Enregistrer comme modèle » sur une entrée."
+            <TextBlock x:Name="EmptyText" Grid.Column="1" Text="{l:T Aucun_Modele_Cree_En_Un_Ou}"
                        Foreground="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
         </Grid>
     </DockPanel>

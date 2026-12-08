@@ -10,6 +10,7 @@ using Adm.Core;
 using Adm.Core.Models;
 using Adm.Core.Storage;
 using Microsoft.Win32;
+using Adm.Core.Localization;
 
 namespace Adm.App.Views;
 
@@ -60,7 +61,7 @@ public partial class TemplatesDialog : Window
     }
 
     private void OnNew(object sender, RoutedEventArgs e) =>
-        Add(new EntryTemplate { Name = "Nouveau modèle", AddressPattern = EntryTemplate.ServerPlaceholder });
+        Add(new EntryTemplate { Name = Loc.T("Nouveau_Modele"), AddressPattern = EntryTemplate.ServerPlaceholder });
 
     private void OnDuplicate(object sender, RoutedEventArgs e)
     {
@@ -71,14 +72,14 @@ public partial class TemplatesDialog : Window
 
         var copy = EntryCloner.Clone(Selected.Template);
         copy.Id = Guid.NewGuid();
-        copy.Name += " (copie)";
+        copy.Name = Loc.F("Common_CopyName", copy.Name);
         Add(copy);
     }
 
     private void OnDelete(object sender, RoutedEventArgs e)
     {
         if (Selected is { } item
-            && MessageBox.Show(this, $"Supprimer le modèle « {item.Name} » ? Les entrées déjà créées ne changent pas.", "ADM",
+            && MessageBox.Show(this, Loc.F("Templates_Delete", item.Name), "ADM",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
         {
             _items.Remove(item);
@@ -92,7 +93,7 @@ public partial class TemplatesDialog : Window
             return;
         }
 
-        var dialog = new SaveFileDialog { Filter = "Modèle ADM (*.admtemplate.json)|*.admtemplate.json", FileName = Selected.Name + ".admtemplate.json" };
+        var dialog = new SaveFileDialog { Filter = Loc.T("Templates_FileFilter"), FileName = Selected.Name + ".admtemplate.json" };
         if (dialog.ShowDialog(this) == true)
         {
             TemplateFile.Write(dialog.FileName, Selected.Template);
@@ -101,7 +102,7 @@ public partial class TemplatesDialog : Window
 
     private void OnImport(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog { Filter = "Modèle ADM (*.admtemplate.json)|*.admtemplate.json|JSON (*.json)|*.json" };
+        var dialog = new OpenFileDialog { Filter = Loc.T("Templates_FileFilter") + "|JSON (*.json)|*.json" };
         if (dialog.ShowDialog(this) != true)
         {
             return;
@@ -121,7 +122,7 @@ public partial class TemplatesDialog : Window
         }
         catch (Exception ex) when (ex is JsonException or IOException)
         {
-            MessageBox.Show(this, $"Impossible de lire ce modèle : {ex.Message}", "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, Loc.F("Templates_ReadError", ex.Message), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
@@ -130,7 +131,7 @@ public partial class TemplatesDialog : Window
         var mine = _items.ToList();
         if (mine.Any(i => string.IsNullOrWhiteSpace(i.Name)))
         {
-            MessageBox.Show(this, "Chaque modèle doit avoir un nom.", "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, Loc.T("Templates_NameRequired"), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 

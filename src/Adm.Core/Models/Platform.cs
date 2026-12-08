@@ -29,4 +29,7 @@ public sealed class Platform
 public sealed class ItConfig
 {
     public List<Platform> Platforms { get; set; } = new();
+
+    /// <summary>Default interface language for users who keep "automatic": "fr" or "en"; empty = Windows language.</summary>
+    public string DefaultLanguage { get; set; } = string.Empty;
 }

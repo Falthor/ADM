@@ -5,6 +5,7 @@ using Adm.App.Infrastructure;
 using Adm.App.ViewModels;
 using Adm.Core;
 using Adm.Core.Models;
+using Adm.Core.Localization;
 
 namespace Adm.App.Views;
 
@@ -23,7 +24,7 @@ public partial class FolderDialog : Window
         _workspace = workspace;
         _rdpOptions = folder.DefaultRdpOptions;
         _rdp = new RdpSettingsViewModel(folder.DefaultRdpOptions, () => ChoiceLists.InheritedRdp(_workspace, SelectedParentId), o => _rdpOptions = o);
-        Title = string.IsNullOrEmpty(folder.Name) ? "Nouveau dossier" : $"Dossier – {folder.Name}";
+        Title = string.IsNullOrEmpty(folder.Name) ? Loc.T("Nouveau_Dossier") : Loc.F("Folder_EditTitle", folder.Name);
 
         _fields = folder.CustomFields.Select((f, i) => new FieldRow(i + 1, f.Title, f.Value)).ToList();
         FieldList.ItemsSource = _fields;
@@ -63,7 +64,7 @@ public partial class FolderDialog : Window
 
         var prefix = Workspace.Prefix(SelectedType);
         var name = NameBox.Text.Trim();
-        TypeHint.Text = $"Les entrées en dessous peuvent utiliser ${prefix}_NAME$ (ici « {name} ») et $PARENT_NAME$ (nom de leur dossier direct).";
+        TypeHint.Text = Loc.F("Folder_TypeHint", prefix, name);
         foreach (var field in _fields)
         {
             field.Prefix = prefix;
@@ -79,7 +80,7 @@ public partial class FolderDialog : Window
         var name = NameBox.Text.Trim();
         if (name.Length == 0)
         {
-            MessageBox.Show(this, "Le nom du dossier est obligatoire.", "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, Loc.T("Folder_NameRequired"), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -110,7 +111,7 @@ public partial class FolderDialog : Window
 
         public int Number { get; }
 
-        public string TitleLabel => $"Champ {Number} – titre";
+        public string TitleLabel => Loc.F("Folder_FieldTitle", Number);
 
         public string Title { get; set; }
 
@@ -125,6 +126,6 @@ public partial class FolderDialog : Window
             }
         }
 
-        public string Usage => $"$CUSTOM_FIELD{Number}$  ou  ${_prefix}_CUSTOM_FIELD{Number}$";
+        public string Usage => Loc.F("Folder_FieldUsage", Number, _prefix);
     }
 }

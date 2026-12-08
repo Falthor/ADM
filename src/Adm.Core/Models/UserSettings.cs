@@ -11,6 +11,9 @@ public sealed class UserSettings
     /// <summary>Overrides the default data file location when set.</summary>
     public string EntriesPath { get; set; } = string.Empty;
 
+    /// <summary>Interface language: "fr", "en", or empty = automatic (IT default, else Windows).</summary>
+    public string Language { get; set; } = string.Empty;
+
     /// <summary>KeePass entry holding the PSM login, per platform id.</summary>
     public Dictionary<string, KeePassEntryRef> PlatformCredentials
     {
@@ -25,6 +28,7 @@ public sealed class UserSettings
         KeePassPath = KeePassPath,
         KeePassExePath = KeePassExePath,
         EntriesPath = EntriesPath,
+        Language = Language,
         PlatformCredentials = new Dictionary<string, KeePassEntryRef>(PlatformCredentials, StringComparer.OrdinalIgnoreCase),
     };
 }

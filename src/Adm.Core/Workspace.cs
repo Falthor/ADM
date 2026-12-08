@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Adm.Core.Models;
+using Adm.Core.Localization;
 
 namespace Adm.Core;
 
@@ -91,11 +92,11 @@ public sealed partial class Workspace
     /// <summary>French label of each folder type.</summary>
     public static string TypeLabel(FolderType type) => type switch
     {
-        FolderType.Domain => "Domaine",
-        FolderType.Site => "Site",
-        FolderType.Company => "Société",
-        FolderType.Customer => "Client",
-        _ => "Dossier",
+        FolderType.Domain => Loc.T("FolderType_Domain"),
+        FolderType.Site => Loc.T("FolderType_Site"),
+        FolderType.Company => Loc.T("FolderType_Company"),
+        FolderType.Customer => Loc.T("FolderType_Customer"),
+        _ => Loc.T("FolderType_Folder"),
     };
 
     /// <summary>
@@ -108,27 +109,27 @@ public sealed partial class Workspace
         var list = new List<VariableInfo>();
         foreach (var variable in Variables.Where(v => v.Name != "USER"))
         {
-            list.Add(new VariableInfo("Mes variables (Paramètres)", variable.Name, variable.Value, "Créée dans Paramètres > Variables"));
+            list.Add(new VariableInfo(Loc.T("Catalog_Mine"), variable.Name, variable.Value, Loc.T("Catalog_MineDescription")));
         }
 
-        list.Add(new VariableInfo("Système", "USER", UserName, "Ton login PSM"));
-        list.Add(new VariableInfo("Dossier", "PARENT_NAME", Value("PARENT_NAME"), "Nom du dossier qui contient l'entrée"));
+        list.Add(new VariableInfo(Loc.T("Catalog_System"), "USER", UserName, Loc.T("Catalog_User")));
+        list.Add(new VariableInfo(Loc.T("Catalog_Folder"), "PARENT_NAME", Value("PARENT_NAME"), Loc.T("Catalog_ParentName")));
         var ancestors = withFolderContext ? Ancestors(parentId).ToList() : new List<FolderEntry>();
         for (var i = 1; i <= FolderEntry.CustomFieldCount; i++)
         {
             var title = ancestors.Select(f => f.CustomFields[i - 1]).FirstOrDefault(f => !string.IsNullOrEmpty(f.Value))?.Title;
-            list.Add(new VariableInfo("Champs personnalisés", $"CUSTOM_FIELD{i}", Value($"CUSTOM_FIELD{i}"),
-                $"Champ {i} du dossier le plus proche qui le renseigne" + (string.IsNullOrWhiteSpace(title) ? string.Empty : $" ({title})")));
+            list.Add(new VariableInfo(Loc.T("Catalog_CustomFields"), $"CUSTOM_FIELD{i}", Value($"CUSTOM_FIELD{i}"),
+                Loc.F("Catalog_CustomField", i) + (string.IsNullOrWhiteSpace(title) ? string.Empty : $" ({title})")));
         }
 
         foreach (var type in Enum.GetValues<FolderType>())
         {
             var prefix = Prefix(type);
-            var category = $"Dossier de type {TypeLabel(type)}";
-            list.Add(new VariableInfo(category, $"{prefix}_NAME", Value($"{prefix}_NAME"), $"Nom du dossier de type {TypeLabel(type)} le plus proche"));
+            var category = Loc.F("Catalog_TypedFolder", TypeLabel(type));
+            list.Add(new VariableInfo(category, $"{prefix}_NAME", Value($"{prefix}_NAME"), Loc.F("Catalog_TypedName", TypeLabel(type))));
             for (var i = 1; i <= FolderEntry.CustomFieldCount; i++)
             {
-                list.Add(new VariableInfo(category, $"{prefix}_CUSTOM_FIELD{i}", Value($"{prefix}_CUSTOM_FIELD{i}"), $"Champ {i} de ce dossier"));
+                list.Add(new VariableInfo(category, $"{prefix}_CUSTOM_FIELD{i}", Value($"{prefix}_CUSTOM_FIELD{i}"), Loc.F("Catalog_TypedField", i)));
             }
         }
 
@@ -209,8 +210,8 @@ public sealed partial class Workspace
         if (platform is null)
         {
             problems.Add(entry.PlatformId is null
-                ? "Aucune plateforme CyberArk : choisis-en une sur l'entrée ou sur un dossier parent."
-                : $"La plateforme « {entry.PlatformId} » n'existe plus dans la configuration IT.");
+                ? Loc.T("Problem_NoPlatform")
+                : Loc.F("Problem_UnknownPlatform", entry.PlatformId));
         }
 
         var account = Expand(entry.Account, entry.ParentId, out var missingAccount);
@@ -218,18 +219,18 @@ public sealed partial class Workspace
         foreach (var name in missingAccount.Concat(missingAddress).Distinct(StringComparer.OrdinalIgnoreCase))
         {
             problems.Add(IsBuiltInName(name)
-                ? $"Variable ${name}$ vide : aucun dossier parent ne la renseigne."
-                : $"Variable ${name}$ non définie dans Paramètres > Variables.");
+                ? Loc.F("Problem_EmptyBuiltIn", name)
+                : Loc.F("Problem_UnknownVariable", name));
         }
 
         if (string.IsNullOrWhiteSpace(account))
         {
-            problems.Add("Le compte de support est vide.");
+            problems.Add(Loc.T("Problem_EmptyAccount"));
         }
 
         if (string.IsNullOrWhiteSpace(address))
         {
-            problems.Add("Le FQDN du serveur cible est vide.");
+            problems.Add(Loc.T("Problem_EmptyFqdn"));
         }
 
         return new ResolvedConnection(entry, platform, account, address, EffectiveOptions(entry).Clone(), problems);

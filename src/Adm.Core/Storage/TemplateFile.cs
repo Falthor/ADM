@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Adm.Core.Models;
+using Adm.Core.Localization;
 
 namespace Adm.Core.Storage;
 
@@ -13,7 +14,7 @@ public static class TemplateFile
     public static EntryTemplate Read(string path)
     {
         var template = JsonSerializer.Deserialize<EntryTemplate>(File.ReadAllText(path), JsonFile.Options)
-            ?? throw new JsonException("Fichier vide.");
+            ?? throw new JsonException(Loc.T("Error_EmptyFile"));
         template.Id = Guid.NewGuid();
         return template;
     }

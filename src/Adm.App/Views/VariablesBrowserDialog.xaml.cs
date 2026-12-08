@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using Adm.Core;
+using Adm.Core.Localization;
 
 namespace Adm.App.Views;
 
@@ -16,11 +17,11 @@ public partial class VariablesBrowserDialog : Window
         InitializeComponent();
         _all = workspace.Catalog(parentId, withFolderContext);
         ContextText.Text = withFolderContext
-            ? $"Valeurs vues depuis : {(parentId is null ? "(racine)" : workspace.FolderPath(parentId))}. Double-clic ou « Copier » pour copier la variable, puis colle-la dans un champ."
-            : "Toutes les variables disponibles. Les valeurs des variables de dossier dépendent du dossier de chaque entrée.";
+            ? Loc.F("Browser_Context", parentId is null ? Loc.T("Common_Root") : workspace.FolderPath(parentId))
+            : Loc.T("Browser_NoContext");
         if (!withFolderContext)
         {
-            ValueColumn.Header = "Valeur";
+            ValueColumn.Header = Loc.T("Valeur");
         }
 
         Fill();
@@ -57,11 +58,11 @@ public partial class VariablesBrowserDialog : Window
         {
             Clipboard.SetText(variable.Token);
             CopiedToken = variable.Token;
-            StatusText.Text = $"{variable.Token} copiée.";
+            StatusText.Text = Loc.F("Browser_Copied", variable.Token);
         }
         catch (System.Runtime.InteropServices.ExternalException)
         {
-            StatusText.Text = "Presse-papiers occupé, réessaie.";
+            StatusText.Text = Loc.T("Browser_ClipboardBusy");
         }
     }
 }

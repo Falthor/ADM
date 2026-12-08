@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using Adm.App.Infrastructure;
 using Adm.Core;
 using Adm.Core.Models;
+using Adm.Core.Localization;
 
 namespace Adm.App.ViewModels;
 
@@ -68,7 +69,7 @@ public sealed class TreeItemViewModel : ObservableObject
                 }
 
                 var platform = workspace.FindPlatform(folder.PlatformId);
-                var tip = platform is null ? folder.Name : $"{folder.Name} – plateforme : {platform.Name}";
+                var tip = platform is null ? folder.Name : Loc.F("Tree_FolderPlatform", folder.Name, platform.Name);
                 var node = new TreeItemViewModel(folder, folder.Color, tip) { _isExpanded = filter.Length > 0 || expanded.Contains(folder.Id) };
                 sub.ForEach(node.Children.Add);
                 result.Add(node);

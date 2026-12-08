@@ -1,5 +1,6 @@
 using System.Windows;
 using Adm.App.ViewModels;
+using Adm.Core.Localization;
 
 namespace Adm.App.Views;
 
@@ -12,7 +13,7 @@ public partial class ConnectionDialog : Window
         InitializeComponent();
         _editor = editor;
         DataContext = editor;
-        Title = string.IsNullOrEmpty(editor.Name) ? "Nouvelle connexion PSM" : $"Connexion PSM – {editor.Name}";
+        Title = string.IsNullOrEmpty(editor.Name) ? Loc.T("Connection_NewTitle") : Loc.F("Connection_EditTitle", editor.Name);
         Loaded += (_, _) => NameBox.Focus();
     }
 
@@ -29,7 +30,7 @@ public partial class ConnectionDialog : Window
         }
 
         if (!_editor.PreviewIsValid
-            && MessageBox.Show(this, $"{_editor.Preview}{Environment.NewLine}{Environment.NewLine}Enregistrer quand même ?", "ADM",
+            && MessageBox.Show(this, _editor.Preview + Environment.NewLine + Environment.NewLine + Loc.T("Connection_SaveAnyway"), "ADM",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
         {
             return;

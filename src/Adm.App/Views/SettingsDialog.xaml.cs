@@ -8,6 +8,7 @@ using Adm.Core.KeePass;
 using Adm.Core.Models;
 using Adm.Core.Storage;
 using Microsoft.Win32;
+using Adm.Core.Localization;
 
 namespace Adm.App.Views;
 
@@ -33,21 +34,23 @@ public partial class SettingsDialog : Window
         KeePassPathBox.Text = settings.KeePassPath;
         KeePassExeBox.Text = settings.KeePassExePath;
         EntriesPathBox.Text = string.IsNullOrWhiteSpace(settings.EntriesPath) ? AppPaths.DefaultEntriesFile : settings.EntriesPath;
-        ConfigPathText.Text = $"Liste des plateformes PSM fournie par l'équipe IT : {AppPaths.ItConfigFile}";
+        ConfigPathText.Text = Loc.F("Settings_ItConfigPath", AppPaths.ItConfigFile);
 
         PlatformList.ItemsSource = workspace.Platforms
             .Select(p => new PlatformRow(p, settings.PlatformCredentials.GetValueOrDefault(p.Id)))
             .ToList();
         if (workspace.Platforms.Count == 0)
         {
-            NoPlatformText.Text = $"Aucune plateforme : le fichier {AppPaths.ItConfigFile} est absent ou vide. Contacte l'équipe IT.";
+            NoPlatformText.Text = Loc.F("Settings_NoPlatform", AppPaths.ItConfigFile);
             NoPlatformText.Visibility = Visibility.Visible;
         }
 
+        LanguageBox.ItemsSource = LanguageChoices;
+        LanguageBox.SelectedItem = LanguageChoices.FirstOrDefault(c => c.Code == settings.Language) ?? LanguageChoices[0];
         MenuList.SelectedIndex = 0;
     }
 
-    /// <summary>Opens a page: "KeePass", "Psm", "Variables" or "Storage".</summary>
+    /// <summary>Opens a page: "General", "KeePass", "Psm", "Variables" or "Storage".</summary>
     public void ShowPage(string name)
     {
         foreach (var item in MenuList.Items.OfType<ListBoxItem>())
@@ -114,15 +117,25 @@ public partial class SettingsDialog : Window
     private void OnRemoveVariable(object sender, RoutedEventArgs e)
     {
         if (VariablesGrid.SelectedItem is UserVariable variable
-            && MessageBox.Show(this, $"Supprimer la variable {variable.Token} ? Les entrées qui l'utilisent ne pourront plus se connecter tant qu'elle n'est pas redéfinie.",
+            && MessageBox.Show(this, Loc.F("Settings_DeleteVariable", variable.Token),
                 "ADM", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
         {
             _variables.Remove(variable);
         }
     }
 
+    private static readonly LanguageChoice[] LanguageChoices =
+    {
+        new(Loc.Automatic, Loc.T("Langue_Automatique")),
+        new(Loc.French, "Français"),
+        new(Loc.English, "English"),
+    };
+
+    private sealed record LanguageChoice(string Code, string Label);
+
     private void ApplyFields()
     {
+        _settings.Language = (LanguageBox.SelectedItem as LanguageChoice)?.Code ?? Loc.Automatic;
         _settings.KeePassPath = KeePassPathBox.Text.Trim();
         _settings.KeePassExePath = KeePassExeBox.Text.Trim();
         // The default location is stored as empty, so it follows the user's AppData.
@@ -155,13 +168,13 @@ public partial class SettingsDialog : Window
     }
 
     private void OnBrowseKeePass(object sender, RoutedEventArgs e) =>
-        Browse("Base KeePass (*.kdbx)|*.kdbx", KeePassPathBox, save: false);
+        Browse(Loc.T("Settings_KdbxFilter"), KeePassPathBox, save: false);
 
     private void OnBrowseKeePassExe(object sender, RoutedEventArgs e) =>
         Browse("KeePass.exe|KeePass.exe", KeePassExeBox, save: false);
 
     private void OnBrowseEntries(object sender, RoutedEventArgs e) =>
-        Browse("Entrées ADM (*.json)|*.json", EntriesPathBox, save: true);
+        Browse(Loc.T("Settings_EntriesFilter"), EntriesPathBox, save: true);
 
     private void OnDefaultEntries(object sender, RoutedEventArgs e) => EntriesPathBox.Text = AppPaths.DefaultEntriesFile;
 
@@ -220,7 +233,7 @@ public partial class SettingsDialog : Window
             }
         }
 
-        public string EntryLabel => _entry is null ? "Aucune entrée KeePass choisie" : $"Entrée KeePass : {_entry.Path}";
+        public string EntryLabel => _entry is null ? Loc.T("Settings_NoKeePassEntry") : Loc.F("Settings_KeePassEntry", _entry.Path);
 
         private void Changed([CallerMemberName] string? name = null) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));

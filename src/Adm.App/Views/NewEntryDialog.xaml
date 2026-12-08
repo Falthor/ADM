@@ -1,15 +1,16 @@
 <Window x:Class="Adm.App.Views.NewEntryDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Nouvelle entrée CyberArk PSM" Width="700" Height="600"
+        xmlns:l="clr-namespace:Adm.App.Infrastructure"
+        Title="{l:T Nouvelle_Entree_Cyberark_Psm}" Width="700" Height="600"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
     <DockPanel>
         <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="14,10">
             <DockPanel>
-                <Button DockPanel.Dock="Left" Content="Gérer mes modèles…" Click="OnManageTemplates" Style="{StaticResource SmallButton}" />
+                <Button DockPanel.Dock="Left" Content="{l:T Gerer_Mes_Modeles}" Click="OnManageTemplates" Style="{StaticResource SmallButton}" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Content="Continuer" IsDefault="True" Click="OnContinue" Style="{StaticResource PrimaryButton}" />
-                    <Button Content="Annuler" IsCancel="True" Style="{StaticResource DialogButton}" />
+                    <Button Content="{l:T Continuer}" IsDefault="True" Click="OnContinue" Style="{StaticResource PrimaryButton}" />
+                    <Button Content="{l:T Annuler}" IsCancel="True" Style="{StaticResource DialogButton}" />
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -17,27 +18,27 @@
             <UniformGrid DockPanel.Dock="Top" Columns="2" Margin="0,0,0,14">
                 <RadioButton x:Name="ScratchOption" GroupName="mode" Margin="0,0,7,0" Checked="OnModeChanged">
                     <StackPanel Margin="6,2">
-                        <TextBlock FontWeight="SemiBold" Text="Partir de zéro" />
-                        <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0" Text="Formulaire vide : plateforme, compte et serveur à choisir." />
+                        <TextBlock FontWeight="SemiBold" Text="{l:T Partir_De_Zero}" />
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0" Text="{l:T Formulaire_Vide_Plateforme_Compte_Et_Serveur}" />
                     </StackPanel>
                 </RadioButton>
                 <RadioButton x:Name="TemplateOption" GroupName="mode" Margin="7,0,0,0" IsChecked="True" Checked="OnModeChanged">
                     <StackPanel Margin="6,2">
-                        <TextBlock FontWeight="SemiBold" Text="À partir d'un modèle" />
-                        <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0" Text="Tout est pré-rempli, il reste le nom et le serveur." />
+                        <TextBlock FontWeight="SemiBold" Text="{l:T A_Partir_D_Un_Modele}" />
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0" Text="{l:T Tout_Est_Pre_Rempli_Il_Reste}" />
                     </StackPanel>
                 </RadioButton>
             </UniformGrid>
             <StackPanel DockPanel.Dock="Top" x:Name="SearchPanel">
-                <TextBlock Style="{StaticResource FieldLabel}" Text="Rechercher un modèle" />
+                <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Rechercher_Un_Modele}" />
                 <TextBox x:Name="SearchBox" TextChanged="OnSearch" />
             </StackPanel>
             <ListView x:Name="TemplateList" MouseDoubleClick="OnTemplateDoubleClick">
                 <ListView.View>
                     <GridView>
-                        <GridViewColumn Header="Modèle" Width="300" DisplayMemberBinding="{Binding Name}" />
-                        <GridViewColumn Header="Plateforme" Width="190" DisplayMemberBinding="{Binding Platform}" />
-                        <GridViewColumn Header="Compte" Width="150" DisplayMemberBinding="{Binding Account}" />
+                        <GridViewColumn Header="{l:T Modele}" Width="300" DisplayMemberBinding="{Binding Name}" />
+                        <GridViewColumn Header="{l:T Plateforme}" Width="190" DisplayMemberBinding="{Binding Platform}" />
+                        <GridViewColumn Header="{l:T Compte}" Width="150" DisplayMemberBinding="{Binding Account}" />
                     </GridView>
                 </ListView.View>
             </ListView>

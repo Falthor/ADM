@@ -1,4 +1,5 @@
 using Adm.Core.Models;
+using Adm.Core.Localization;
 
 namespace Adm.App.Infrastructure;
 
@@ -21,16 +22,16 @@ public static class IconGlyphs
 
     private static readonly Dictionary<string, string> Labels = new(StringComparer.OrdinalIgnoreCase)
     {
-        [EntryIcons.Folder] = "Dossier",
-        [EntryIcons.Windows] = "Serveur Windows",
-        [EntryIcons.Linux] = "Serveur Linux",
-        [EntryIcons.Database] = "Base de données",
-        [EntryIcons.Web] = "Web",
-        [EntryIcons.Shield] = "Sécurité / AD",
-        [EntryIcons.Network] = "Réseau",
-        [EntryIcons.Storage] = "Stockage",
-        [EntryIcons.Cloud] = "Cloud",
-        [EntryIcons.Star] = "Favori",
+        [EntryIcons.Folder] = Loc.T("Icon_Folder"),
+        [EntryIcons.Windows] = Loc.T("Icon_Windows"),
+        [EntryIcons.Linux] = Loc.T("Icon_Linux"),
+        [EntryIcons.Database] = Loc.T("Icon_Database"),
+        [EntryIcons.Web] = Loc.T("Icon_Web"),
+        [EntryIcons.Shield] = Loc.T("Icon_Shield"),
+        [EntryIcons.Network] = Loc.T("Icon_Network"),
+        [EntryIcons.Storage] = Loc.T("Icon_Storage"),
+        [EntryIcons.Cloud] = Loc.T("Icon_Cloud"),
+        [EntryIcons.Star] = Loc.T("Icon_Star"),
     };
 
     public static string Glyph(string key) => Glyphs.TryGetValue(key, out var g) ? g : Glyphs[EntryIcons.Windows];

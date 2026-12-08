@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Forms.Integration;
 using System.Windows.Threading;
 using Adm.App.ViewModels;
+using Adm.Core.Localization;
 
 namespace Adm.App.Rdp;
 
@@ -24,10 +25,10 @@ public sealed class RdpSessionView : DockPanel
         var status = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 6, 0) };
         status.SetBinding(TextBlock.TextProperty, nameof(SessionTabViewModel.Status));
 
-        var fullScreen = new Button { Content = "Plein écran", Padding = new Thickness(8, 1, 8, 1), Margin = new Thickness(4, 0, 0, 0) };
+        var fullScreen = new Button { Content = Loc.T("Session_FullScreen"), Padding = new Thickness(8, 1, 8, 1), Margin = new Thickness(4, 0, 0, 0) };
         fullScreen.SetBinding(System.Windows.Controls.Primitives.ButtonBase.CommandProperty, nameof(SessionTabViewModel.FullScreenCommand));
 
-        var reconnect = new Button { Content = "Reconnecter", Padding = new Thickness(8, 1, 8, 1), Margin = new Thickness(4, 0, 0, 0) };
+        var reconnect = new Button { Content = Loc.T("Session_Reconnect"), Padding = new Thickness(8, 1, 8, 1), Margin = new Thickness(4, 0, 0, 0) };
         reconnect.SetBinding(System.Windows.Controls.Primitives.ButtonBase.CommandProperty, nameof(SessionTabViewModel.ReconnectCommand));
 
         var bar = new DockPanel { Margin = new Thickness(0, 2, 0, 2), LastChildFill = true };
@@ -79,7 +80,7 @@ public sealed class RdpSessionView : DockPanel
 
         DisposeClient();
         _rdp = new MsRdpClientHost { Dock = System.Windows.Forms.DockStyle.Fill };
-        _rdp.Connected += (_, _) => _session.Status = "Connecté au PSM, ouverture de la session…";
+        _rdp.Connected += (_, _) => _session.Status = Loc.T("Session_ConnectedOpening");
         _rdp.LoginComplete += (_, _) =>
         {
             _session.Status = _session.ToolTip;
@@ -92,14 +93,14 @@ public sealed class RdpSessionView : DockPanel
         _rdp.Disconnected += OnDisconnected;
         _rdp.FatalError += (_, code) =>
         {
-            _session.Status = $"Erreur du client RDP (code {code}).";
+            _session.Status = Loc.F("Session_RdpError", code);
             _session.CanReconnect = true;
         };
 
         _formsHost.Child = _rdp;
         _rdp.CreateControl();
 
-        _session.Status = "Connexion au PSM…";
+        _session.Status = Loc.T("Session_ConnectingPsm");
         _session.CanReconnect = false;
         try
         {
@@ -108,7 +109,7 @@ public sealed class RdpSessionView : DockPanel
         }
         catch (Exception ex)
         {
-            _session.Status = $"Impossible de lancer la connexion : {ex.Message}";
+            _session.Status = Loc.F("Session_StartError", ex.Message);
             _session.CanReconnect = true;
         }
     }
@@ -127,7 +128,7 @@ public sealed class RdpSessionView : DockPanel
             return;
         }
 
-        _session.Status = $"Déconnecté : {e.Description}";
+        _session.Status = Loc.F("Session_Disconnected", e.Description);
         _session.CanReconnect = true;
     }
 

@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using Adm.Core;
 using Adm.Core.Models;
+using Adm.Core.Localization;
 
 namespace Adm.App.Views;
 
@@ -16,7 +17,7 @@ public partial class VariableDialog : Window
         InitializeComponent();
         Variable = variable;
         _otherNames = new HashSet<string>(otherNames, StringComparer.OrdinalIgnoreCase);
-        Title = string.IsNullOrEmpty(variable.Name) ? "Nouvelle variable" : "Modifier la variable";
+        Title = string.IsNullOrEmpty(variable.Name) ? Loc.T("Variable_NewTitle") : Loc.T("Variable_EditTitle");
         NameBox.Text = variable.Name;
         ValueBox.Text = variable.Value;
         Loaded += (_, _) => NameBox.Focus();
@@ -27,7 +28,7 @@ public partial class VariableDialog : Window
     private string CleanName => NameBox.Text.Trim().Trim('$');
 
     private void OnNameChanged(object sender, TextChangedEventArgs e) =>
-        TokenText.Text = CleanName.Length == 0 ? "S'utilise sous la forme $NOM$." : $"S'utilise sous la forme ${CleanName}$.";
+        TokenText.Text = Loc.F("Variable_Usage", CleanName.Length == 0 ? Loc.T("Variable_NamePlaceholder") : CleanName);
 
     private void OnOk(object sender, RoutedEventArgs e)
     {
@@ -35,15 +36,15 @@ public partial class VariableDialog : Window
         string? error = null;
         if (!Regex.IsMatch(name, "^[A-Za-z0-9_]+$"))
         {
-            error = "Le nom ne peut contenir que des lettres, des chiffres et _.";
+            error = Loc.T("Variable_InvalidName");
         }
         else if (Workspace.IsBuiltInName(name))
         {
-            error = $"${name}$ est calculée automatiquement par ADM ($USER$, $PARENT_NAME$, $DOMAIN_NAME$, $CUSTOM_FIELD1$…) : choisis un autre nom.";
+            error = Loc.F("Variable_BuiltIn", name);
         }
         else if (_otherNames.Contains(name))
         {
-            error = $"La variable ${name}$ existe déjà.";
+            error = Loc.F("Variable_Exists", name);
         }
 
         if (error is not null)
