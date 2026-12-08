@@ -102,6 +102,7 @@
             <EventSetter Event="Expanded" Handler="OnItemExpanded" />
             <EventSetter Event="Collapsed" Handler="OnItemCollapsed" />
             <EventSetter Event="PreviewMouseRightButtonDown" Handler="OnItemRightClick" />
+            <EventSetter Event="Selected" Handler="OnItemSelected" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TreeViewItem">
@@ -453,7 +454,7 @@
                     <Grid>
                         <TreeView x:Name="EntriesTree" ItemsSource="{Binding Tree}" BorderThickness="0" Background="Transparent" Padding="6,0"
                                   ItemContainerStyle="{StaticResource TreeRow}"
-                                  SelectedItemChanged="OnTreeSelectionChanged" MouseDoubleClick="OnTreeDoubleClick">
+                                  SelectedItemChanged="OnTreeSelectionChanged" MouseDoubleClick="OnTreeDoubleClick" PreviewMouseLeftButtonUp="OnTreeClick">
                             <TreeView.Resources>
                                 <Style TargetType="TreeViewItem" BasedOn="{StaticResource TreeRow}" />
                             </TreeView.Resources>

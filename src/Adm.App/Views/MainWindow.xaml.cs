@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 using Adm.App.Infrastructure;
 using Adm.App.ViewModels;
 using Adm.Core.Localization;
@@ -220,11 +221,72 @@ public partial class MainWindow : Window
 
     private void OnTreeDoubleClick(object sender, MouseButtonEventArgs e)
     {
+        _revealTimer?.Stop();
         if (ViewModel.SelectedItem?.IsFolder == false && ViewModel.ConnectCommand.CanExecute(null))
         {
+            var id = ViewModel.SelectedItem.Entry.Id;
             ViewModel.ConnectCommand.Execute(null);
+            if (ViewModel.IsFiltering)
+            {
+                ViewModel.RevealEntry(id);
+            }
+
             e.Handled = true;
         }
+    }
+
+    private DispatcherTimer? _revealTimer;
+
+    /// <summary>
+    /// Click on a search result: once it is clear the click is not a double-click,
+    /// the search is cleared and the entry is shown in place in the full tree.
+    /// </summary>
+    private void OnTreeClick(object sender, MouseButtonEventArgs e)
+    {
+        if (!ViewModel.IsFiltering)
+        {
+            return;
+        }
+
+        TreeViewItem? hit = null;
+        for (var d = e.OriginalSource as DependencyObject; d is not null && hit is null; d = VisualTreeHelper.GetParent(d))
+        {
+            hit = d as TreeViewItem;
+        }
+
+        if (hit?.DataContext is not TreeItemViewModel { IsFolder: false } item)
+        {
+            return;
+        }
+
+        var id = item.Entry.Id;
+        _revealTimer?.Stop();
+        _revealTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(NativeMethods.GetDoubleClickTime() + 50) };
+        _revealTimer.Tick += (_, _) =>
+        {
+            _revealTimer?.Stop();
+            if (ViewModel.IsFiltering)
+            {
+                ViewModel.RevealEntry(id);
+                EntriesTree.Focus();
+            }
+        };
+        _revealTimer.Start();
+    }
+
+    /// <summary>The selected row is scrolled into view (search result revealed, entry added, etc.).</summary>
+    private void OnItemSelected(object sender, RoutedEventArgs e)
+    {
+        if (ReferenceEquals(sender, e.OriginalSource) && sender is TreeViewItem item)
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(item.BringIntoView));
+        }
+    }
+
+    private static class NativeMethods
+    {
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        public static extern uint GetDoubleClickTime();
     }
 
     private void OnItemExpanded(object sender, RoutedEventArgs e) => Track(e, expanded: true);

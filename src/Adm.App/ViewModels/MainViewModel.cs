@@ -479,7 +479,8 @@ public sealed partial class MainViewModel : ObservableObject
         {
             if (Set(ref _filter, value))
             {
-                RebuildTree();
+                RebuildTree(SelectedEntry?.Id);
+                OnPropertyChanged(nameof(IsFiltering));
             }
         }
     }
@@ -515,8 +516,25 @@ public sealed partial class MainViewModel : ObservableObject
         _ => null,
     };
 
+    /// <summary>True while the tree shows search results only.</summary>
+    public bool IsFiltering => Filter.Trim().Length > 0;
+
+    /// <summary>Search result clicked: clears the search and shows the entry in place in the full tree, selected.</summary>
+    public void RevealEntry(Guid id)
+    {
+        _filter = string.Empty;
+        OnPropertyChanged(nameof(Filter));
+        OnPropertyChanged(nameof(IsFiltering));
+        SelectInTree(id);
+    }
+
     public void OnFolderExpanded(TreeItemViewModel item, bool expanded)
     {
+        if (IsFiltering)
+        {
+            return;
+        }
+
         if (expanded)
         {
             _expanded.Add(item.Entry.Id);
