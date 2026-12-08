@@ -53,7 +53,7 @@ public class KeePassBridgeClientTests
         var entry = await client.GetAsync("AB");
         await server;
 
-        Assert.Equal("GET AB", received);
+        Assert.Equal("GET AB fr", received);
         Assert.Equal("secret", entry.Credential.Password);
     }
 
@@ -69,5 +69,13 @@ public class KeePassBridgeClientTests
     public void PipeName_IsPerUserAndSession()
     {
         Assert.Equal("ADM.KeePassBridge.CORP.jdoe.3", BridgeProtocol.PipeName("CORP", "jdoe", 3));
+    }
+
+    [Fact]
+    public void LanguageToken_DefaultsToFrench()
+    {
+        Assert.Equal("en", BridgeProtocol.LanguageOf("SELECT en".Split(' ')));
+        Assert.Equal("fr", BridgeProtocol.LanguageOf("GET AB".Split(' ')));
+        Assert.Equal("fr", BridgeProtocol.LanguageOf("PING".Split(' ')));
     }
 }

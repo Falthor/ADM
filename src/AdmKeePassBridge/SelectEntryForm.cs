@@ -17,14 +17,14 @@ namespace AdmKeePassBridge
         {
             _choices = choices;
 
-            Text = "ADM - choisir l'entrée PSM";
+            Text = Texts.T("PickTitle");
             StartPosition = FormStartPosition.CenterParent;
             Size = new Size(520, 480);
             MinimizeBox = false;
             ShowInTaskbar = false;
 
             var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Width = 90 };
-            var cancel = new Button { Text = "Annuler", DialogResult = DialogResult.Cancel, Width = 90 };
+            var cancel = new Button { Text = Texts.T("Cancel"), DialogResult = DialogResult.Cancel, Width = 90 };
             var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, Height = 36 };
             buttons.Controls.Add(cancel);
             buttons.Controls.Add(ok);

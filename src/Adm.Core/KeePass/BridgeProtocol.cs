@@ -9,7 +9,7 @@ namespace Adm.Core.KeePass
     /// Line protocol spoken over a named pipe between ADM and the AdmKeePassBridge plugin
     /// loaded inside KeePass. KeePass keeps the master password; ADM only ever receives
     /// the PSM entry it asks for. Fields are base64 so no escaping is needed.
-    /// <para>Requests: <c>GET &lt;uuidHex&gt;</c>, <c>SELECT</c>, <c>PING</c>.</para>
+    /// <para>Requests: <c>GET &lt;uuidHex&gt; [lang]</c>, <c>SELECT [lang]</c>, <c>PING</c>; lang is "fr" or "en".</para>
     /// <para>Responses: <c>OK &lt;user&gt; &lt;password&gt; &lt;uuidHex&gt; &lt;path&gt;</c>, <c>ERR &lt;message&gt;</c>, <c>PONG</c>.</para>
     /// </summary>
     public static class BridgeProtocol
@@ -20,6 +20,10 @@ namespace Adm.Core.KeePass
         public const string Ok = "OK";
         public const string Error = "ERR";
         public const string Pong = "PONG";
+
+        /// <summary>Language token at the end of a request ("fr" when absent or unknown).</summary>
+        public static string LanguageOf(string[] parts) =>
+            parts.Length > 1 && parts[parts.Length - 1] == "en" ? "en" : "fr";
 
         /// <summary>
         /// Pipe names are machine-wide, and Citrix servers host many users and sessions,

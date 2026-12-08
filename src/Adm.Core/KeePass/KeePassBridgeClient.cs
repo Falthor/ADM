@@ -41,11 +41,14 @@ public sealed class KeePassBridgeClient
     /// <summary>How long the user has to unlock KeePass or pick an entry.</summary>
     public TimeSpan ResponseTimeout { get; init; } = TimeSpan.FromMinutes(4);
 
+    /// <summary>Language the plugin answers in ("fr" or "en"): ADM's interface language.</summary>
+    public string Language { get; init; } = Loc.Culture.TwoLetterISOLanguageName == Loc.English ? Loc.English : Loc.French;
+
     public Task<BridgeEntry> GetAsync(string uuidHex, CancellationToken cancellation = default) =>
-        SendAsync($"{BridgeProtocol.Get} {uuidHex}", cancellation);
+        SendAsync($"{BridgeProtocol.Get} {uuidHex} {Language}", cancellation);
 
     public Task<BridgeEntry> SelectAsync(CancellationToken cancellation = default) =>
-        SendAsync(BridgeProtocol.Select, cancellation);
+        SendAsync($"{BridgeProtocol.Select} {Language}", cancellation);
 
     public static BridgeEntry ParseResponse(string? line)
     {

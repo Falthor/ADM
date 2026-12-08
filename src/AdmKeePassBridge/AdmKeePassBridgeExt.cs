@@ -102,7 +102,7 @@ namespace AdmKeePassBridge
             string response;
             if (!IsAdmClient(pipe))
             {
-                response = BridgeProtocol.ErrorResponse("Client refusé : seul ADM peut interroger ce plugin.");
+                response = BridgeProtocol.ErrorResponse(Texts.T("ClientRefused"));
             }
             else
             {
@@ -116,16 +116,17 @@ namespace AdmKeePassBridge
         private string Handle(string request)
         {
             var parts = request.Split(' ');
+            Texts.Language = BridgeProtocol.LanguageOf(parts);
             switch (parts[0])
             {
                 case BridgeProtocol.Ping:
                     return BridgeProtocol.Pong;
-                case BridgeProtocol.Get when parts.Length == 2:
+                case BridgeProtocol.Get when parts.Length >= 2:
                     return WaitForUnlock() ?? OnUiThread(() => _entries.Get(parts[1]));
                 case BridgeProtocol.Select:
                     return WaitForUnlock() ?? OnUiThread(() => _entries.Select());
                 default:
-                    return BridgeProtocol.ErrorResponse("Requête inconnue.");
+                    return BridgeProtocol.ErrorResponse(Texts.T("UnknownRequest"));
             }
         }
 
@@ -143,7 +144,7 @@ namespace AdmKeePassBridge
                     case UnlockState.Unlocked:
                         return null;
                     case UnlockState.Locked when prompted:
-                        return BridgeProtocol.ErrorResponse("KeePass est resté verrouillé (déverrouillage annulé).");
+                        return BridgeProtocol.ErrorResponse(Texts.T("StillLocked"));
                     case UnlockState.Locked:
                         prompted = true;
                         break;
@@ -152,7 +153,7 @@ namespace AdmKeePassBridge
                 Thread.Sleep(500);
             }
 
-            return BridgeProtocol.ErrorResponse("KeePass n'a pas été déverrouillé à temps.");
+            return BridgeProtocol.ErrorResponse(Texts.T("UnlockTimeout"));
         }
 
         private static readonly TimeSpan UnlockTimeout = TimeSpan.FromMinutes(3);

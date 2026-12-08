@@ -27,7 +27,7 @@ namespace AdmKeePassBridge
             }
             catch (Exception)
             {
-                return BridgeProtocol.ErrorResponse("Identifiant d'entrée KeePass invalide.");
+                return BridgeProtocol.ErrorResponse(Texts.T("InvalidId"));
             }
 
             foreach (var database in OpenDatabases())
@@ -39,7 +39,7 @@ namespace AdmKeePassBridge
                 }
             }
 
-            return BridgeProtocol.ErrorResponse("Entrée introuvable dans KeePass. Choisis-la de nouveau dans le serveur PSM.");
+            return BridgeProtocol.ErrorResponse(Texts.T("NotFound"));
         }
 
         public string Select()
@@ -53,7 +53,7 @@ namespace AdmKeePassBridge
             {
                 if (form.ShowDialog(_host.MainWindow) != DialogResult.OK || form.Selected == null)
                 {
-                    return BridgeProtocol.ErrorResponse("Sélection annulée.");
+                    return BridgeProtocol.ErrorResponse(Texts.T("Cancelled"));
                 }
 
                 return Ok(form.Selected.Database, form.Selected.Entry);
