@@ -49,7 +49,7 @@ public sealed class MsRdpClientHost : AxHost
         var advanced = rdp.AdvancedSettings9;
         advanced.RDPPort = settings.Port;
         advanced.ClearTextPassword = settings.Password;
-        advanced.EnableCredSspSupport = true;
+        advanced.EnableCredSspSupport = settings.UseNla;
         advanced.AuthenticationLevel = 2;          // warn if the PSM certificate cannot be verified
         advanced.SmartSizing = false;
         advanced.RedirectClipboard = settings.Options.RedirectClipboard;

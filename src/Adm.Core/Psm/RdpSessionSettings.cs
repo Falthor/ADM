@@ -20,6 +20,13 @@ public sealed record RdpSessionSettings
     public RdpOptions Options { get; init; } = new();
 
     /// <summary>
+    /// Network Level Authentication (CredSSP). Off for the PSM, like RDM: the PSM checks the
+    /// CyberArk login itself in the session, so Windows NLA on the PSM server refuses it
+    /// ("Vos informations d'identification n'ont pas fonctionné"). On for direct RDP.
+    /// </summary>
+    public bool UseNla { get; init; } = true;
+
+    /// <summary>
     /// Both PSM-RDP and PSM-SSH are RDP sessions to the PSM: for SSH the PSM runs the
     /// SSH client itself, selected by the connection component.
     /// </summary>
@@ -39,6 +46,7 @@ public sealed record RdpSessionSettings
             StartProgram = PsmCommandBuilder.BuildStartProgram(
                 connection.Account, connection.TargetAddress, connection.Entry.ConnectionComponent),
             Options = connection.Options.Clone(),
+            UseNla = false,
         };
     }
 

@@ -264,6 +264,7 @@ public class RdpSessionSettingsTests
         Assert.Equal("psm-paris.corp.local", settings.Server);
         Assert.Equal("psm /u sup_win_admin /a srv-ad01.corp.local /c PSM-SSH", settings.StartProgram);
         Assert.DoesNotContain("secret", settings.ToString());
+        Assert.False(settings.UseNla);
     }
 }
 
