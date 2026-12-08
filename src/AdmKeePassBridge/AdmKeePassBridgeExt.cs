@@ -136,20 +136,24 @@ namespace AdmKeePassBridge
         private string WaitForUnlock()
         {
             var deadline = DateTime.UtcNow + UnlockTimeout;
-            var prompted = false;
+            var sawPrompt = false;
             while (DateTime.UtcNow < deadline && !_stopping)
             {
-                var prompt = !prompted;
+                // Ask KeePass to unlock only if no KeePass prompt has been shown yet: once the
+                // user has closed one (Cancel), everything stops, with no other KeePass window.
+                var prompt = !sawPrompt;
                 var state = (UnlockState)_host.MainWindow.Invoke(new Func<UnlockState>(() => _entries.CheckUnlock(prompt)));
                 switch (state)
                 {
                     case UnlockState.Unlocked:
                         return null;
-                    case UnlockState.Locked when prompted:
-                        return BridgeProtocol.ErrorResponse(Texts.T("StillLocked"));
-                    case UnlockState.Locked:
-                        prompted = true;
+                    case UnlockState.DialogOpen:
+                        // KeePass's own master password prompt (at start-up) is open: wait for it.
+                        sawPrompt = true;
                         break;
+                    case UnlockState.Locked:
+                        // Our prompt, or KeePass's own one, was closed without unlocking.
+                        return BridgeProtocol.Cancelled;
                 }
 
                 Thread.Sleep(500);

@@ -5,10 +5,19 @@ using Adm.Core.Localization;
 
 namespace Adm.Core.KeePass;
 
-public sealed class KeePassException : Exception
+public class KeePassException : Exception
 {
     public KeePassException(string message, Exception? inner = null)
         : base(message, inner)
+    {
+    }
+}
+
+/// <summary>The user cancelled in KeePass: the action stops, with no error message.</summary>
+public sealed class KeePassCancelledException : KeePassException
+{
+    public KeePassCancelledException()
+        : base("Cancelled")
     {
     }
 }
@@ -57,6 +66,11 @@ public sealed class KeePassBridgeClient
     public static KeePassTree ParseListResponse(string? line)
     {
         var parts = (line ?? string.Empty).Split(' ');
+        if (parts[0] == BridgeProtocol.Cancelled)
+        {
+            throw new KeePassCancelledException();
+        }
+
         try
         {
             if (parts[0] == BridgeProtocol.List && parts.Length == 2)
@@ -86,6 +100,11 @@ public sealed class KeePassBridgeClient
     public static BridgeEntry ParseResponse(string? line)
     {
         var parts = (line ?? string.Empty).Split(' ');
+        if (parts[0] == BridgeProtocol.Cancelled)
+        {
+            throw new KeePassCancelledException();
+        }
+
         try
         {
             if (parts[0] == BridgeProtocol.Ok && parts.Length == 5)

@@ -30,6 +30,9 @@ namespace Adm.Core.KeePass
         public const string Error = "ERR";
         public const string Pong = "PONG";
 
+        /// <summary>The user cancelled in KeePass (master password, entry list): ADM stops silently.</summary>
+        public const string Cancelled = "CANCEL";
+
         /// <summary>Language token at the end of a request ("fr" when absent or unknown).</summary>
         public static string LanguageOf(string[] parts) =>
             parts.Length > 1 && parts[parts.Length - 1] == "en" ? "en" : "fr";

@@ -956,6 +956,11 @@ public sealed partial class MainViewModel : ObservableObject
             KeePassState = KeePassState.Unlocked;
             return result;
         }
+        catch (KeePassCancelledException)
+        {
+            // Cancelled in KeePass (master password or list): the action stops, no message.
+            return null;
+        }
         catch (KeePassException ex)
         {
             KeePassState = KeePassState.Unavailable;

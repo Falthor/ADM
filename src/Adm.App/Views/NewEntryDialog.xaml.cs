@@ -160,7 +160,7 @@ public partial class NewEntryDialog : Window
         {
             if (TemplateList.SelectedItem is not TemplateRow row)
             {
-                MessageBox.Show(this, Loc.T("NewEntry_PickTemplate"), "ADM", MessageBoxButton.OK, MessageBoxImage.Information);
+                TopWindow.Show(Loc.T("NewEntry_PickTemplate"), "ADM", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 

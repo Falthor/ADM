@@ -1,3 +1,4 @@
+using Adm.App.Infrastructure;
 using System.Windows;
 using Adm.App.ViewModels;
 using Adm.Core.Localization;
@@ -26,7 +27,7 @@ public partial class RdpDialog : Window
         var errors = _editor.Validate();
         if (errors.Count > 0)
         {
-            MessageBox.Show(this, string.Join(Environment.NewLine, errors), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+            TopWindow.Show(string.Join(Environment.NewLine, errors), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 

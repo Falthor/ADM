@@ -124,7 +124,7 @@ public partial class TemplateEntryDialog : Window
 
         if (errors.Count > 0)
         {
-            MessageBox.Show(this, string.Join(Environment.NewLine, errors), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+            TopWindow.Show(string.Join(Environment.NewLine, errors), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 

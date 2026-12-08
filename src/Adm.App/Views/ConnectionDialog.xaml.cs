@@ -1,3 +1,4 @@
+using Adm.App.Infrastructure;
 using System.Windows;
 using Adm.App.ViewModels;
 using Adm.Core.Localization;
@@ -25,12 +26,12 @@ public partial class ConnectionDialog : Window
         var errors = _editor.Validate();
         if (errors.Count > 0)
         {
-            MessageBox.Show(this, string.Join(Environment.NewLine, errors), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+            TopWindow.Show(string.Join(Environment.NewLine, errors), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
         if (!_editor.PreviewIsValid
-            && MessageBox.Show(this, _editor.Preview + Environment.NewLine + Environment.NewLine + Loc.T("Connection_SaveAnyway"), "ADM",
+            && TopWindow.Show(_editor.Preview + Environment.NewLine + Environment.NewLine + Loc.T("Connection_SaveAnyway"), "ADM",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
         {
             return;

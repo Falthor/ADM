@@ -240,7 +240,7 @@ public partial class SettingsDialog : Window
     private void OnRemoveVariable(object sender, RoutedEventArgs e)
     {
         if (VariablesGrid.SelectedItem is UserVariable variable
-            && MessageBox.Show(this, Loc.F("Settings_DeleteVariable", variable.Token),
+            && TopWindow.Show(Loc.F("Settings_DeleteVariable", variable.Token),
                 "ADM", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
         {
             _variables.Remove(variable);
@@ -284,7 +284,7 @@ public partial class SettingsDialog : Window
 
         var toManual = combo.SelectedIndex == 1;
         if (row.HasConfiguration
-            && MessageBox.Show(this, Loc.F(toManual ? "Psm_SwitchToManual" : "Psm_SwitchToKeePass", row.Platform.Name), "ADM",
+            && TopWindow.Show(Loc.F(toManual ? "Psm_SwitchToManual" : "Psm_SwitchToKeePass", row.Platform.Name), "ADM",
                 MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
         {
             combo.SelectedIndex = row.MethodIndex;
@@ -376,7 +376,7 @@ public partial class SettingsDialog : Window
         {
             var (gesture, actions) = conflicts[0];
             ShowPage("Shortcuts");
-            MessageBox.Show(this, Loc.F("Raccourcis_Conflit", gesture, string.Join(", ", actions.Select(Shortcuts.Label))),
+            TopWindow.Show(Loc.F("Raccourcis_Conflit", gesture, string.Join(", ", actions.Select(Shortcuts.Label))),
                 "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }

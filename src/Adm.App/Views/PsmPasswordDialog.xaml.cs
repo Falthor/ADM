@@ -41,7 +41,7 @@ public partial class PsmPasswordDialog : Window
         var user = UserBox.Text.Trim();
         if (user.Length == 0 || PasswordBox.Password.Length == 0)
         {
-            MessageBox.Show(this, Loc.T("PsmPwd_Required"), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+            TopWindow.Show(Loc.T("PsmPwd_Required"), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 

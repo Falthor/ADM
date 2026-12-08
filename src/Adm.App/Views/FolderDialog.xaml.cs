@@ -112,13 +112,13 @@ public partial class FolderDialog : Window
         var name = NameBox.Text.Trim();
         if (name.Length == 0)
         {
-            MessageBox.Show(this, Loc.T("Folder_NameRequired"), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+            TopWindow.Show(Loc.T("Folder_NameRequired"), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
         if (_credentials.Validate() is { } credentialsError)
         {
-            MessageBox.Show(this, credentialsError, "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+            TopWindow.Show(credentialsError, "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 

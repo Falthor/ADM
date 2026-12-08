@@ -1,3 +1,4 @@
+using Adm.App.Infrastructure;
 using System.IO;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -79,7 +80,7 @@ public partial class TemplatesDialog : Window
     private void OnDelete(object sender, RoutedEventArgs e)
     {
         if (Selected is { } item
-            && MessageBox.Show(this, Loc.F("Templates_Delete", item.Name), "ADM",
+            && TopWindow.Show(Loc.F("Templates_Delete", item.Name), "ADM",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
         {
             _items.Remove(item);
@@ -122,7 +123,7 @@ public partial class TemplatesDialog : Window
         }
         catch (Exception ex) when (ex is JsonException or IOException)
         {
-            MessageBox.Show(this, Loc.F("Templates_ReadError", ex.Message), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+            TopWindow.Show(Loc.F("Templates_ReadError", ex.Message), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
@@ -131,7 +132,7 @@ public partial class TemplatesDialog : Window
         var mine = _items.ToList();
         if (mine.Any(i => string.IsNullOrWhiteSpace(i.Name)))
         {
-            MessageBox.Show(this, Loc.T("Templates_NameRequired"), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+            TopWindow.Show(Loc.T("Templates_NameRequired"), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 

@@ -1,4 +1,5 @@
 using System.Windows;
+using Adm.App.Infrastructure;
 using Adm.App.ViewModels;
 using Adm.Core;
 using Adm.Core.KeePass;
@@ -15,7 +16,8 @@ public sealed class DialogService : IDialogService
         _owner = owner;
     }
 
-    private Window Owner => _owner.OwnedWindows.OfType<Window>().LastOrDefault(w => w.IsActive) ?? _owner;
+    /// <summary>The ADM window on top (a dialog may be open over the main window).</summary>
+    private Window Owner => TopWindow.Find() ?? _owner;
 
     public FolderEntry? EditFolder(FolderEntry folder, Workspace workspace, PersonalCredentials personal, IKeePassAccess keePass) =>
         new FolderDialog(folder, workspace, personal, keePass) { Owner = Owner }.ShowDialog() == true ? folder : null;
@@ -81,9 +83,7 @@ public sealed class DialogService : IDialogService
 
     public KeePassEntryRef? PickKeePassEntry(KeePassTree tree, string forName, string kdbxPath, Func<Task<KeePassTree?>> reload, string? selectedUuid)
     {
-        // Over the window in use (an entry dialog may be open on top of the main window).
-        var owner = Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive) ?? Owner;
-        var dialog = new KeePassPickerDialog(tree, forName, kdbxPath, reload, selectedUuid) { Owner = owner };
+        var dialog = new KeePassPickerDialog(tree, forName, kdbxPath, reload, selectedUuid) { Owner = Owner };
         return dialog.ShowDialog() == true ? dialog.Selected : null;
     }
 
@@ -94,7 +94,7 @@ public sealed class DialogService : IDialogService
     }
 
     public bool? AskYesNoCancel(string message) =>
-        MessageBox.Show(Owner, message, "ADM", MessageBoxButton.YesNoCancel, MessageBoxImage.Question) switch
+        TopWindow.Show(message, "ADM", MessageBoxButton.YesNoCancel, MessageBoxImage.Question) switch
         {
             MessageBoxResult.Yes => true,
             MessageBoxResult.No => false,
@@ -102,8 +102,8 @@ public sealed class DialogService : IDialogService
         };
 
     public bool Confirm(string message) =>
-        MessageBox.Show(Owner, message, "ADM", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+        TopWindow.Show(message, "ADM", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 
     public void ShowError(string message) =>
-        MessageBox.Show(Owner, message, "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+        TopWindow.Show(message, "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
 }

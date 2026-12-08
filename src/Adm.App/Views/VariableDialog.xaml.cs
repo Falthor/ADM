@@ -1,3 +1,4 @@
+using Adm.App.Infrastructure;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
@@ -49,7 +50,7 @@ public partial class VariableDialog : Window
 
         if (error is not null)
         {
-            MessageBox.Show(this, error, "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+            TopWindow.Show(error, "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 

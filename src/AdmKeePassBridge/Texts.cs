@@ -16,7 +16,6 @@ namespace AdmKeePassBridge
             { "Cancelled", new[] { "Sélection annulée.", "Selection cancelled." } },
             { "ClientRefused", new[] { "Client refusé : seul ADM peut interroger ce plugin.", "Client refused: only ADM may query this plugin." } },
             { "UnknownRequest", new[] { "Requête inconnue.", "Unknown request." } },
-            { "StillLocked", new[] { "KeePass est resté verrouillé (déverrouillage annulé).", "KeePass stayed locked (unlock cancelled)." } },
             { "UnlockTimeout", new[] { "KeePass n'a pas été déverrouillé à temps.", "KeePass was not unlocked in time." } },
             { "PickTitle", new[] { "ADM - choisir l'entrée PSM", "ADM - choose the PSM entry" } },
             { "Cancel", new[] { "Annuler", "Cancel" } },

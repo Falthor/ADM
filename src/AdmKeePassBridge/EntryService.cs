@@ -54,7 +54,7 @@ namespace AdmKeePassBridge
             {
                 if (form.ShowDialog(_host.MainWindow) != DialogResult.OK || form.Selected == null)
                 {
-                    return BridgeProtocol.ErrorResponse(Texts.T("Cancelled"));
+                    return BridgeProtocol.Cancelled;
                 }
 
                 return Ok(form.Selected.Database, form.Selected.Entry);
@@ -142,7 +142,15 @@ namespace AdmKeePassBridge
             }
             else
             {
-                mainWindow.OpenDatabase(null, null, false);
+                // Never show KeePass's generic open / "Open from URL" dialog:
+                // only reopen the last used database, otherwise stay locked.
+                var last = KeePass.Program.Config.Application.LastUsedFile;
+                if (last == null || string.IsNullOrEmpty(last.Path))
+                {
+                    return UnlockState.Locked;
+                }
+
+                mainWindow.OpenDatabase(last, null, false);
             }
 
             return IsUnlocked ? UnlockState.Unlocked : UnlockState.Locked;
