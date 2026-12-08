@@ -6,6 +6,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using Adm.App.Infrastructure;
 using Adm.App.ViewModels;
+using Adm.Core.Localization;
 using Adm.Core.Models;
 
 namespace Adm.App.Views;
@@ -18,6 +19,7 @@ public partial class MainWindow : Window
         var viewModel = new MainViewModel(new DialogService(this));
         DataContext = viewModel;
         viewModel.ShortcutsChanged += (_, _) => ApplyShortcuts();
+        Closed += (_, _) => viewModel.ForgetPsmPasswords();
         viewModel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(MainViewModel.Pane))
@@ -197,6 +199,19 @@ public partial class MainWindow : Window
         p => Keyboard.FocusedElement is not (TextBoxBase or PasswordBox or System.Windows.Interop.HwndHost) && command.CanExecute(p));
 
     private MainViewModel ViewModel => (MainViewModel)DataContext;
+
+    /// <summary>Lists the PSM passwords kept in memory (never the passwords) and offers to forget them.</summary>
+    private void OnPsmPasswordsClick(object sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu { PlacementTarget = (UIElement)sender, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        foreach (var label in ViewModel.PsmPasswordLabels)
+        {
+            menu.Items.Add(new MenuItem { Header = label, Style = (Style)FindResource("MenuSection") });
+        }
+
+        menu.Items.Add(new MenuItem { Header = Loc.T("PsmPwd_Forget"), Command = ViewModel.ForgetPsmPasswordsCommand });
+        menu.IsOpen = true;
+    }
 
     private void OnTreeMenuOpened(object sender, RoutedEventArgs e) => ViewModel.OnContextMenuOpening();
 

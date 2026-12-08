@@ -22,6 +22,9 @@ public interface IDialogService
     /// <summary>Login and password of an RDP entry, password hidden until the eye is pressed.</summary>
     void ShowPassword(string entryName, string userName, string password);
 
+    /// <summary>"Mot de passe PSM" for a platform set to manual entry; null = Cancel.</summary>
+    PsmPasswordAnswer? AskPsmPassword(string platformName, string target, string psmHost, string userName);
+
     /// <summary>Yes = true, No = false, Cancel = null.</summary>
     bool? AskYesNoCancel(string message);
 
@@ -53,3 +56,5 @@ public sealed record NewEntryChoice(string Key, FolderType? FolderType = null, E
     public const string FolderPrefix = "folder:";
 }
 
+/// <summary>Answer of the PSM password window. <see cref="Keep"/>: keep it in memory until ADM closes.</summary>
+public sealed record PsmPasswordAnswer(Adm.Core.KeePass.PsmCredential Credential, bool Keep);

@@ -33,6 +33,26 @@ public partial class PasswordField : UserControl
         set => SetValue(IsReadOnlyProperty, value);
     }
 
+    /// <summary>False hides the Copy button (password typed by the user, like the PSM password window).</summary>
+    public bool CanCopy
+    {
+        get => CopyButton.Visibility == Visibility.Visible;
+        set => CopyButton.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>Puts the caret in the password.</summary>
+    public void FocusPassword()
+    {
+        if (Plain.Visibility == Visibility.Visible)
+        {
+            Plain.Focus();
+        }
+        else
+        {
+            Masked.Focus();
+        }
+    }
+
     /// <summary>Shows the password in clear (used after "Afficher" on KeePass or personal credentials).</summary>
     public void Reveal() => Eye.IsChecked = true;
 

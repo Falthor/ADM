@@ -144,6 +144,11 @@ public sealed class RdpSessionView : Grid
         }
 
         _revealTimer.Stop();
+        if (e.IsCredentialError)
+        {
+            _session.OnCredentialsRejected();
+        }
+
         _session.OnFailed(Loc.F("Session_Disconnected", e.Description));
     }
 

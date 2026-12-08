@@ -223,7 +223,18 @@
                                         <Button x:Name="PickButton" DockPanel.Dock="Right" Content="{l:T Psm_Change}" Click="OnPickEntry" Tag="{Binding}"
                                                 Style="{StaticResource SmallButton}" Margin="12,0,0,0" VerticalAlignment="Center" />
                                         <StackPanel>
-                                            <StackPanel Orientation="Horizontal">
+                                            <DockPanel>
+                                                <!-- KeePass entry or login typed by hand (password asked at connection time) -->
+                                                <Border DockPanel.Dock="Right" CornerRadius="6" Padding="2" Background="{DynamicResource InputBg}"
+                                                        BorderBrush="{DynamicResource InputBorder}" BorderThickness="1" VerticalAlignment="Center">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <RadioButton Style="{StaticResource Segment}" GroupName="{Binding ModeGroup}" FontSize="12"
+                                                                     Content="{l:T Psm_ModeKeePass}" IsChecked="{Binding IsKeePassMode}" />
+                                                        <RadioButton Style="{StaticResource Segment}" GroupName="{Binding ModeGroup}" FontSize="12"
+                                                                     Content="{l:T Psm_ModeManual}" IsChecked="{Binding IsManual}" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="{Binding Platform.Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
                                                 <Border x:Name="Pill" CornerRadius="9" Padding="8,1,9,2" Margin="8,0,0,0" VerticalAlignment="Center"
                                                         Background="{DynamicResource SuccessPillBg}">
@@ -234,7 +245,8 @@
                                                                    Foreground="{DynamicResource Success}" />
                                                     </StackPanel>
                                                 </Border>
-                                            </StackPanel>
+                                                </StackPanel>
+                                            </DockPanel>
                                             <TextBlock Text="{Binding Platform.PsmHost}" FontSize="12" FontFamily="Consolas" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" />
                                             <StackPanel x:Name="EntryLine" Orientation="Horizontal" Margin="0,3,0,0">
                                                 <TextBlock Text="&#xE8D7;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource Success}"
@@ -243,6 +255,13 @@
                                             </StackPanel>
                                             <TextBlock x:Name="NoEntryLine" Text="{l:T Psm_NoEntryText}" FontSize="12" Foreground="{DynamicResource TextMuted}"
                                                        Margin="0,3,0,0" TextWrapping="Wrap" Visibility="Collapsed" />
+                                            <StackPanel x:Name="ManualPanel" Visibility="Collapsed" Margin="0,6,0,0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{l:T Cred_Login}" FontSize="12" Foreground="{DynamicResource TextSoft}" Width="52" VerticalAlignment="Center" />
+                                                    <TextBox Text="{Binding ManualLogin, UpdateSourceTrigger=PropertyChanged}" Width="240" Margin="0" />
+                                                </StackPanel>
+                                                <TextBlock Text="{l:T Psm_ManualHint}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                                            </StackPanel>
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>
@@ -259,6 +278,20 @@
                                         <Setter TargetName="NoEntryLine" Property="Visibility" Value="Visible" />
                                         <Setter TargetName="PickButton" Property="Content" Value="{l:T Choisir_Dans_Keepass}" />
                                         <Setter TargetName="PickButton" Property="Style" Value="{StaticResource AccentButton}" />
+                                    </DataTrigger>
+                                    <!-- After the trigger above: manual entry wins (blue band, no KeePass button). -->
+                                    <DataTrigger Binding="{Binding IsManual}" Value="True">
+                                        <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                                        <Setter TargetName="Row" Property="Background" Value="{DynamicResource ManualBandBg}" />
+                                        <Setter TargetName="Pill" Property="Background" Value="{DynamicResource ManualPillBg}" />
+                                        <Setter TargetName="PillGlyph" Property="Text" Value="&#xE77B;" />
+                                        <Setter TargetName="PillGlyph" Property="Foreground" Value="{DynamicResource AccentText}" />
+                                        <Setter TargetName="PillText" Property="Text" Value="{l:T Psm_ModeManual}" />
+                                        <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource AccentText}" />
+                                        <Setter TargetName="EntryLine" Property="Visibility" Value="Collapsed" />
+                                        <Setter TargetName="NoEntryLine" Property="Visibility" Value="Collapsed" />
+                                        <Setter TargetName="ManualPanel" Property="Visibility" Value="Visible" />
+                                        <Setter TargetName="PickButton" Property="Visibility" Value="Collapsed" />
                                     </DataTrigger>
                                 </DataTemplate.Triggers>
                             </DataTemplate>

@@ -44,6 +44,24 @@ public sealed class UserSettings
 
     private Dictionary<string, KeePassEntryRef> _platformCredentials = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// Platforms set to "Saisie manuelle": platform id → PSM login. The password is never saved:
+    /// it is asked at connection time. A platform listed here ignores its KeePass entry.
+    /// </summary>
+    public Dictionary<string, string> PlatformManualLogins
+    {
+        get => _platformManualLogins;
+        set => _platformManualLogins = new Dictionary<string, string>(value ?? new(), StringComparer.OrdinalIgnoreCase);
+    }
+
+    private Dictionary<string, string> _platformManualLogins = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>How the PSM login of <paramref name="platformId"/> is obtained.</summary>
+    public PsmLoginMode LoginModeOf(string platformId) =>
+        PlatformManualLogins.ContainsKey(platformId) ? PsmLoginMode.Manual
+        : PlatformCredentials.ContainsKey(platformId) ? PsmLoginMode.KeePass
+        : PsmLoginMode.None;
+
     public UserSettings Clone() => new()
     {
         KeePassPath = KeePassPath,
@@ -56,7 +74,21 @@ public sealed class UserSettings
         AccentColor = AccentColor,
         Shortcuts = new Dictionary<string, string>(Shortcuts, StringComparer.OrdinalIgnoreCase),
         PlatformCredentials = new Dictionary<string, KeePassEntryRef>(PlatformCredentials, StringComparer.OrdinalIgnoreCase),
+        PlatformManualLogins = new Dictionary<string, string>(PlatformManualLogins, StringComparer.OrdinalIgnoreCase),
     };
+}
+
+/// <summary>Where the PSM login of a platform comes from.</summary>
+public enum PsmLoginMode
+{
+    /// <summary>Nothing chosen yet.</summary>
+    None,
+
+    /// <summary>A KeePass entry, read through the plugin.</summary>
+    KeePass,
+
+    /// <summary>Login saved, password typed at connection time and never saved.</summary>
+    Manual,
 }
 
 /// <summary>A KeePass entry picked in KeePass: its UUID, and its path for display.</summary>

@@ -31,7 +31,7 @@
   <data name="Catalog_User" xml:space="preserve"><value>Ton login PSM</value></data>
   <data name="Champs_Personnalises" xml:space="preserve"><value>Champs personnalisés</value></data>
   <data name="Choisir_Dans_Keepass" xml:space="preserve"><value>Choisir dans KeePass…</value></data>
-  <data name="Choisis_Dans_Keepass_L_Entree_Qui" xml:space="preserve"><value>Choisis, dans KeePass, l'entrée qui contient ton login et ton mot de passe pour chaque plateforme.</value></data>
+  <data name="Choisis_Dans_Keepass_L_Entree_Qui" xml:space="preserve"><value>Pour chaque plateforme : une entrée KeePass, ou ton login avec le mot de passe tapé à la connexion.</value></data>
   <data name="Choisis_Une_De_Tes_Variables_Parametres" xml:space="preserve"><value>Choisis une de tes variables (Paramètres &gt; Variables), ou saisis un compte ou une variable de dossier ($CUSTOM_FIELD1$, $DOMAIN_NAME$…).</value></data>
   <data name="Common_CopyName" xml:space="preserve"><value>{0} - Copie</value></data>
   <data name="Common_No" xml:space="preserve"><value>non</value></data>
@@ -675,5 +675,20 @@
   <data name="Psm_ToChoose" xml:space="preserve"><value>À choisir</value></data>
   <data name="Psm_Change" xml:space="preserve"><value>Changer…</value></data>
   <data name="Psm_NoEntryText" xml:space="preserve"><value>Aucune entrée KeePass liée : la connexion demandera de la choisir.</value></data>
-  <data name="Psm_LinkedCount" xml:space="preserve"><value>{0} plateformes sur {1} liées.</value></data>
+  <data name="PsmPwd_Title" xml:space="preserve"><value>Mot de passe PSM</value></data>
+  <data name="PsmPwd_For" xml:space="preserve"><value>Pour ouvrir {0} · {1}</value></data>
+  <data name="PsmPwd_Keep" xml:space="preserve"><value>Garder jusqu'à la fermeture d'ADM</value></data>
+  <data name="PsmPwd_KeepHint" xml:space="preserve"><value>Gardé chiffré en mémoire seulement, jamais sur le disque.</value></data>
+  <data name="PsmPwd_Connect" xml:space="preserve"><value>Se connecter</value></data>
+  <data name="PsmPwd_Required" xml:space="preserve"><value>Indique le login et le mot de passe PSM.</value></data>
+  <data name="PsmPwd_Source" xml:space="preserve"><value>Saisie manuelle</value></data>
+  <data name="PsmPwd_KeptOne" xml:space="preserve"><value>1 mot de passe PSM en mémoire</value></data>
+  <data name="PsmPwd_KeptMany" xml:space="preserve"><value>{0} mots de passe PSM en mémoire</value></data>
+  <data name="PsmPwd_Forget" xml:space="preserve"><value>Oublier les mots de passe PSM</value></data>
+  <data name="Psm_ModeKeePass" xml:space="preserve"><value>Entrée KeePass</value></data>
+  <data name="Psm_ModeManual" xml:space="preserve"><value>Saisie manuelle</value></data>
+  <data name="Psm_ManualHint" xml:space="preserve"><value>Le mot de passe n'est jamais enregistré : il est demandé à la première connexion.</value></data>
+  <data name="Psm_ConfiguredCount" xml:space="preserve"><value>{0} plateformes sur {1} configurées.</value></data>
+  <data name="Home_PlatformManual" xml:space="preserve"><value>● Saisie manuelle</value></data>
+  <data name="Session_StepPsmPassword" xml:space="preserve"><value>Mot de passe PSM</value></data>
 </root>

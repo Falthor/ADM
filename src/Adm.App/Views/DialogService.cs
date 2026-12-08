@@ -79,6 +79,12 @@ public sealed class DialogService : IDialogService
     public void ShowPassword(string entryName, string userName, string password) =>
         new PasswordViewDialog(entryName, userName, password) { Owner = Owner }.ShowDialog();
 
+    public PsmPasswordAnswer? AskPsmPassword(string platformName, string target, string psmHost, string userName)
+    {
+        var dialog = new PsmPasswordDialog(platformName, target, psmHost, userName) { Owner = Owner };
+        return dialog.ShowDialog() == true ? dialog.Answer : null;
+    }
+
     public bool? AskYesNoCancel(string message) =>
         MessageBox.Show(Owner, message, "ADM", MessageBoxButton.YesNoCancel, MessageBoxImage.Question) switch
         {

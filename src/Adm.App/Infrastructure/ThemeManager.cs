@@ -71,6 +71,8 @@ public static class ThemeManager
         ["WarnPillBg"] = ("#FCE7C4", "#473A28"),
         ["DangerBandBg"] = ("#FDEEEF", "#362C2D"),
         ["DangerPillBg"] = ("#F9D6D9", "#4A3436"),
+        ["ManualBandBg"] = ("#EEF5FC", "#263038"),
+        ["ManualPillBg"] = ("#D6E8F8", "#2C4250"),
         ["KbdBorder"] = ("#D1D1D1", "#4A4A4A"),
         ["AvatarBg"] = ("#C7E0F4", "#0C3B5E"),
         ["AvatarFg"] = ("#0C3B5E", "#C7E0F4"),

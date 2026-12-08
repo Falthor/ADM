@@ -36,13 +36,14 @@ public sealed class SessionTabViewModel : TabViewModel
         Steps = new ObservableCollection<SessionStep> { KeePassStep, PsmStep, OpenStep };
         KeePassStep.State = StepState.Active;
 
-        ReconnectCommand = new RelayCommand(_ => ReconnectRequested?.Invoke(this, EventArgs.Empty), _ => CanReconnect);
+        ReconnectCommand = new RelayCommand(_ => Reconnect(), _ => CanReconnect);
         FullScreenCommand = new RelayCommand(_ => FullScreenRequested?.Invoke(this, EventArgs.Empty), _ => State == SessionState.Connected);
         DisconnectCommand = new RelayCommand(_ => RequestClose());
     }
 
     /// <summary>CyberArk PSM session: KeePass, then the PSM, then the session on the target.</summary>
-    public static SessionTabViewModel ForPsm(ResolvedConnection connection, string path, string? stripeColor)
+    /// <param name="manualPassword">True when the PSM password is typed by hand (first step "Mot de passe PSM").</param>
+    public static SessionTabViewModel ForPsm(ResolvedConnection connection, string path, string? stripeColor, bool manualPassword = false)
     {
         var platform = connection.Platform;
         return new SessionTabViewModel(
@@ -50,7 +51,7 @@ public sealed class SessionTabViewModel : TabViewModel
             $"{connection.Account} @ {connection.TargetAddress} · {platform?.Name} · {connection.Entry.ConnectionComponent}",
             path,
             stripeColor,
-            new SessionStep(Loc.T("Session_StepKeePass"), platform?.Name ?? string.Empty),
+            new SessionStep(Loc.T(manualPassword ? "Session_StepPsmPassword" : "Session_StepKeePass"), platform?.Name ?? string.Empty),
             new SessionStep(Loc.T("Session_StepPsm"), platform is null ? string.Empty : $"{platform.PsmHost}:{platform.RdpPort}"),
             new SessionStep(
                 Loc.T("Session_StepOpen"),
@@ -76,6 +77,9 @@ public sealed class SessionTabViewModel : TabViewModel
     public event EventHandler? ReconnectRequested;
 
     public event EventHandler? FullScreenRequested;
+
+    /// <summary>The server refused the login or password (wrong, expired, unknown user).</summary>
+    public event EventHandler? CredentialsRejected;
 
     /// <summary>Raised when <see cref="Settings"/> is set: the view starts the RDP client.</summary>
     public event EventHandler? StartRequested;
@@ -210,6 +214,37 @@ public sealed class SessionTabViewModel : TabViewModel
 
         Error = message;
         State = SessionState.Failed;
+    }
+
+    /// <summary>
+    /// Asks new credentials when the server refused the previous ones (manual PSM password).
+    /// Returns null when the user cancels.
+    /// </summary>
+    public Func<(RdpSessionSettings Settings, string Detail)?>? AskNewCredentials { get; set; }
+
+    private bool _credentialsRejected;
+
+    public void OnCredentialsRejected()
+    {
+        _credentialsRejected = true;
+        CredentialsRejected?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void Reconnect()
+    {
+        if (_credentialsRejected && AskNewCredentials is not null)
+        {
+            if (AskNewCredentials() is not { } fresh)
+            {
+                return;
+            }
+
+            _credentialsRejected = false;
+            Start(fresh.Settings, fresh.Detail);
+            return;
+        }
+
+        ReconnectRequested?.Invoke(this, EventArgs.Empty);
     }
 
     public void RequestClose() => CloseRequested?.Invoke(this, EventArgs.Empty);

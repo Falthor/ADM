@@ -114,7 +114,7 @@ public sealed class HomeTabViewModel : TabViewModel
         Recents = workspace.Data.History.Take(6).Select(h => RecentRow.From(workspace, h, openHistory.Contains(h))).ToList();
 
         Platforms = workspace.Platforms
-            .Select(p => new PlatformRow(p.Name, settings.PlatformCredentials.ContainsKey(p.Id)))
+            .Select(p => new PlatformRow(p.Name, settings.LoginModeOf(p.Id)))
             .ToList();
 
         var incomplete = connections
@@ -133,11 +133,22 @@ public sealed class HomeTabViewModel : TabViewModel
         OnPropertyChanged(nameof(GlyphColor));
     }
 
-    public sealed record PlatformRow(string Name, bool IsLinked)
+    /// <summary>Green: KeePass entry linked. Blue: login typed by hand. Orange: to choose.</summary>
+    public sealed record PlatformRow(string Name, PsmLoginMode Mode)
     {
-        public string State => IsLinked ? Loc.T("Home_PlatformLinked") : Loc.T("Home_PlatformToConfigure");
+        public string State => Mode switch
+        {
+            PsmLoginMode.KeePass => Loc.T("Home_PlatformLinked"),
+            PsmLoginMode.Manual => Loc.T("Home_PlatformManual"),
+            _ => Loc.T("Home_PlatformToConfigure"),
+        };
 
-        public string StateColor => IsLinked ? (ThemeManager.IsDark ? "#6CCB5F" : "#107C10") : (ThemeManager.IsDark ? "#F0A35E" : "#B4530A");
+        public string StateColor => Mode switch
+        {
+            PsmLoginMode.KeePass => ThemeManager.IsDark ? "#6CCB5F" : "#107C10",
+            PsmLoginMode.Manual => ThemeManager.IsDark ? "#60CDFF" : "#0F6CBD",
+            _ => ThemeManager.IsDark ? "#FCB34B" : "#B4530A",
+        };
     }
 
     public sealed record ShortcutRow(string Label, string Gesture);

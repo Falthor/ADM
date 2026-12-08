@@ -46,8 +46,13 @@ public partial class SettingsDialog : Window
         PersonalUnreadableText.Visibility = _personalPasswordUnreadable ? Visibility.Visible : Visibility.Collapsed;
 
         _platformRows = workspace.Platforms
-            .Select(p => new PlatformRow(p, settings.PlatformCredentials.GetValueOrDefault(p.Id)))
+            .Select(p => new PlatformRow(p, settings.PlatformCredentials.GetValueOrDefault(p.Id), settings.PlatformManualLogins.GetValueOrDefault(p.Id)))
             .ToList();
+        foreach (var row in _platformRows)
+        {
+            row.StateChanged += (_, _) => UpdateLinkedCount();
+        }
+
         PlatformList.ItemsSource = _platformRows;
         UpdateLinkedCount();
         if (workspace.Platforms.Count == 0)
@@ -284,7 +289,6 @@ public partial class SettingsDialog : Window
             if (picked is not null)
             {
                 row.Entry = new KeePassEntryRef(picked.UuidHex, picked.Path);
-                UpdateLinkedCount();
             }
         }
         finally
@@ -322,7 +326,7 @@ public partial class SettingsDialog : Window
     }
 
     private void UpdateLinkedCount() =>
-        LinkedCountText.Text = _platformRows.Count == 0 ? string.Empty : Loc.F("Psm_LinkedCount", _platformRows.Count(r => r.IsLinked), _platformRows.Count);
+        LinkedCountText.Text = _platformRows.Count == 0 ? string.Empty : Loc.F("Psm_ConfiguredCount", _platformRows.Count(r => r.IsConfigured), _platformRows.Count);
 
     private void OnBrowseEntries(object sender, RoutedEventArgs e) =>
         Browse(Loc.T("Settings_EntriesFilter"), EntriesPathBox, save: true);
@@ -369,6 +373,16 @@ public partial class SettingsDialog : Window
             {
                 _settings.PlatformCredentials[row.Platform.Id] = row.Entry;
             }
+
+            // The KeePass entry stays saved in manual mode, so switching back keeps it.
+            if (row.IsManual)
+            {
+                _settings.PlatformManualLogins[row.Platform.Id] = row.ManualLogin.Trim();
+            }
+            else
+            {
+                _settings.PlatformManualLogins.Remove(row.Platform.Id);
+            }
         }
 
         DialogResult = true;
@@ -404,17 +418,24 @@ public partial class SettingsDialog : Window
         public string Display => _gesture.Length == 0 ? Loc.T("Raccourcis_Aucun") : _gesture;
     }
 
+    /// <summary>A platform on the "Connexion PSM" page: KeePass entry, or login typed by hand.</summary>
     private sealed class PlatformRow : INotifyPropertyChanged
     {
         private KeePassEntryRef? _entry;
+        private bool _isManual;
+        private string _manualLogin;
 
-        public PlatformRow(Platform platform, KeePassEntryRef? entry)
+        public PlatformRow(Platform platform, KeePassEntryRef? entry, string? manualLogin)
         {
             Platform = platform;
             _entry = entry;
+            _isManual = manualLogin is not null;
+            _manualLogin = manualLogin ?? string.Empty;
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
+
+        public event EventHandler? StateChanged;
 
         public Platform Platform { get; }
 
@@ -425,18 +446,58 @@ public partial class SettingsDialog : Window
             {
                 _entry = value;
                 Changed();
-                Changed(nameof(EntryLabel));
                 Changed(nameof(EntryPath));
                 Changed(nameof(IsLinked));
+                StateChanged?.Invoke(this, EventArgs.Empty);
             }
         }
 
-        public bool IsLinked => _entry is not null;
+        /// <summary>"Saisie manuelle": login saved here, password asked at connection time.</summary>
+        public bool IsManual
+        {
+            get => _isManual;
+            set
+            {
+                if (_isManual == value)
+                {
+                    return;
+                }
+
+                _isManual = value;
+                Changed();
+                Changed(nameof(IsKeePassMode));
+                Changed(nameof(IsLinked));
+                StateChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        public bool IsKeePassMode
+        {
+            get => !_isManual;
+            set => IsManual = !value;
+        }
+
+        public string ManualLogin
+        {
+            get => _manualLogin;
+            set
+            {
+                _manualLogin = value ?? string.Empty;
+                Changed();
+            }
+        }
+
+        /// <summary>Radio group of this row's two modes.</summary>
+        public string ModeGroup => "psm-mode-" + Platform.Id;
+
+        /// <summary>KeePass mode with an entry chosen (green band).</summary>
+        public bool IsLinked => !_isManual && _entry is not null;
+
+        /// <summary>Ready to connect: KeePass entry chosen, or manual entry.</summary>
+        public bool IsConfigured => _isManual || _entry is not null;
 
         /// <summary>Where the entry is in KeePass, with " › " between groups.</summary>
         public string EntryPath => _entry is null ? string.Empty : _entry.Path.Replace("\\", " › ", StringComparison.Ordinal);
-
-        public string EntryLabel => _entry is null ? Loc.T("Settings_NoKeePassEntry") : Loc.F("Settings_KeePassEntry", _entry.Path);
 
         private void Changed([CallerMemberName] string? name = null) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));

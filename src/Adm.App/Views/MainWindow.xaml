@@ -361,6 +361,21 @@
             <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                 <TextBlock Text="{Binding Status}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="0,0,14,0"
                            TextTrimming="CharacterEllipsis" MaxWidth="320" ToolTip="{Binding Status}" />
+                <!-- PSM passwords typed by hand and kept until ADM closes: click to forget them. -->
+                <Button Click="OnPsmPasswordsClick" Cursor="Hand" Margin="0,0,14,0" VerticalAlignment="Center"
+                        Visibility="{Binding HasPsmPasswords, Converter={StaticResource Visible}}">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border CornerRadius="12" Padding="10,3" Background="{DynamicResource ManualPillBg}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource AccentText}"
+                                               VerticalAlignment="Center" Margin="0,0,6,0" />
+                                    <TextBlock Text="{Binding PsmPasswordsLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentText}" />
+                                </StackPanel>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{Binding KeePassToolTip}">
                     <Ellipse x:Name="KeePassDot" Width="8" Height="8" Margin="0,0,6,0" Fill="{DynamicResource TextFaint}" />
                     <TextBlock Text="{Binding KeePassLabel}" Foreground="{DynamicResource TextSoft}" VerticalAlignment="Center" />

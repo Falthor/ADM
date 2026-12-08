@@ -64,6 +64,13 @@ public sealed partial class MainViewModel : ObservableObject
         CopyPasswordCommand = new RelayCommand(async _ => await CopyCredentialsAsync(CredentialPart.Password), _ => !IsBusy && SelectedEntry is RdpEntry);
         ShowPasswordCommand = new RelayCommand(async _ => await ShowPasswordAsync(), _ => !IsBusy && SelectedEntry is RdpEntry);
         _keePassAccess = new KeePassAccess(this);
+        _psmPasswords.Changed += (_, _) =>
+        {
+            OnPropertyChanged(nameof(HasPsmPasswords));
+            OnPropertyChanged(nameof(PsmPasswordsLabel));
+            OnPropertyChanged(nameof(PsmPasswordLabels));
+        };
+        ForgetPsmPasswordsCommand = new RelayCommand(_ => _psmPasswords.Clear(), _ => _psmPasswords.Count > 0);
         Home = new HomeTabViewModel(this);
         Tabs.Add(Home);
         SelectedTab = Home;
@@ -97,6 +104,20 @@ public sealed partial class MainViewModel : ObservableObject
     public const string PaneRecent = "Recent";
 
     private readonly IKeePassAccess _keePassAccess;
+
+    /// <summary>PSM passwords typed by hand and kept until ADM closes (memory only, DPAPI-encrypted).</summary>
+    private readonly SessionPasswordCache _psmPasswords = new(Secrets.Protect, Secrets.Unprotect);
+
+    public bool HasPsmPasswords => _psmPasswords.Count > 0;
+
+    public string PsmPasswordsLabel => _psmPasswords.Count == 1 ? Loc.T("PsmPwd_KeptOne") : Loc.F("PsmPwd_KeptMany", _psmPasswords.Count);
+
+    public IReadOnlyList<string> PsmPasswordLabels => _psmPasswords.Labels;
+
+    public RelayCommand ForgetPsmPasswordsCommand { get; }
+
+    /// <summary>Called when the main window closes.</summary>
+    public void ForgetPsmPasswords() => _psmPasswords.Clear();
     private string _pane = PaneConnections;
     private string _quickText = string.Empty;
     private IReadOnlyList<EntryRow> _quickMatches = Array.Empty<EntryRow>();
@@ -786,6 +807,12 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         var platform = resolved.Platform!;
+        if (_settings.LoginModeOf(platform.Id) == PsmLoginMode.Manual)
+        {
+            ConnectPsmManual(entry, resolved, platform, _settings.PlatformManualLogins[platform.Id]);
+            return;
+        }
+
         if (!_settings.PlatformCredentials.TryGetValue(platform.Id, out var keePassEntry))
         {
             _dialogs.ShowError(Loc.F("Main_NoKeePassEntry", platform.Name));
@@ -820,6 +847,57 @@ public sealed partial class MainViewModel : ObservableObject
             RdpSessionSettings.ForPsm(resolved, credential.Credential),
             $"{keePassEntry.Path} ({credential.Credential.UserName})");
         RefreshHome();
+    }
+
+    /// <summary>
+    /// PSM login typed by hand: the password kept in memory, else asked now. Never saved.
+    /// A password refused by the server is forgotten, so the next attempt asks again.
+    /// </summary>
+    private void ConnectPsmManual(ConnectionEntry entry, ResolvedConnection resolved, Platform platform, string userName)
+    {
+        var credential = _psmPasswords.Get(platform.Id, userName) ?? AskPsmPassword(entry, platform, userName);
+        if (credential is null)
+        {
+            return;
+        }
+
+        var tab = SessionTabViewModel.ForPsm(resolved, EntryVisuals.Path(_workspace, entry.ParentId), EntryVisuals.FolderColor(_workspace, entry.ParentId), manualPassword: true);
+        tab.CloseRequested += (_, _) => CloseTab(tab);
+        tab.CredentialsRejected += (_, _) => _psmPasswords.Forget(platform.Id);
+        tab.AskNewCredentials = () => AskPsmPassword(entry, platform, userName) is { } fresh
+            ? (RdpSessionSettings.ForPsm(resolved, fresh), PsmCredentialsDetail(fresh))
+            : null;
+        Tabs.Add(tab);
+        SelectedTab = tab;
+
+        _workspace.UserName = credential.UserName;
+        tab.History = _workspace.Data.AddHistory(entry, resolved.Account, DateTimeOffset.Now);
+        SaveQuietly();
+        tab.Start(RdpSessionSettings.ForPsm(resolved, credential), PsmCredentialsDetail(credential));
+        RefreshHome();
+    }
+
+    private static string PsmCredentialsDetail(PsmCredential credential) => $"{Loc.T("PsmPwd_Source")} ({credential.UserName})";
+
+    /// <summary>"Mot de passe PSM" window; keeps the password in memory when the box is ticked.</summary>
+    private PsmCredential? AskPsmPassword(ConnectionEntry entry, Platform platform, string userName)
+    {
+        var answer = _dialogs.AskPsmPassword(platform.Name, entry.Name, platform.PsmHost, userName);
+        if (answer is null)
+        {
+            return null;
+        }
+
+        if (answer.Keep)
+        {
+            _psmPasswords.Keep(platform.Id, platform.Name, answer.Credential);
+        }
+        else
+        {
+            _psmPasswords.Forget(platform.Id);
+        }
+
+        return answer.Credential;
     }
 
     private sealed class KeePassAccess : IKeePassAccess

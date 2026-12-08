@@ -31,7 +31,7 @@
   <data name="Catalog_User" xml:space="preserve"><value>Your PSM login</value></data>
   <data name="Champs_Personnalises" xml:space="preserve"><value>Custom fields</value></data>
   <data name="Choisir_Dans_Keepass" xml:space="preserve"><value>Pick in KeePass…</value></data>
-  <data name="Choisis_Dans_Keepass_L_Entree_Qui" xml:space="preserve"><value>For each platform, pick in KeePass the entry that holds your login and password.</value></data>
+  <data name="Choisis_Dans_Keepass_L_Entree_Qui" xml:space="preserve"><value>For each platform: a KeePass entry, or your login with the password typed when connecting.</value></data>
   <data name="Choisis_Une_De_Tes_Variables_Parametres" xml:space="preserve"><value>Pick one of your variables (Settings &gt; Variables), or type an account or a folder variable ($CUSTOM_FIELD1$, $DOMAIN_NAME$…).</value></data>
   <data name="Common_CopyName" xml:space="preserve"><value>{0} - Copy</value></data>
   <data name="Common_No" xml:space="preserve"><value>no</value></data>
@@ -675,5 +675,20 @@
   <data name="Psm_ToChoose" xml:space="preserve"><value>To choose</value></data>
   <data name="Psm_Change" xml:space="preserve"><value>Change…</value></data>
   <data name="Psm_NoEntryText" xml:space="preserve"><value>No KeePass entry linked: the connection will ask you to choose one.</value></data>
-  <data name="Psm_LinkedCount" xml:space="preserve"><value>{0} of {1} platforms linked.</value></data>
+  <data name="PsmPwd_Title" xml:space="preserve"><value>PSM password</value></data>
+  <data name="PsmPwd_For" xml:space="preserve"><value>To open {0} · {1}</value></data>
+  <data name="PsmPwd_Keep" xml:space="preserve"><value>Keep until ADM closes</value></data>
+  <data name="PsmPwd_KeepHint" xml:space="preserve"><value>Kept encrypted in memory only, never on disk.</value></data>
+  <data name="PsmPwd_Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="PsmPwd_Required" xml:space="preserve"><value>Enter the PSM login and password.</value></data>
+  <data name="PsmPwd_Source" xml:space="preserve"><value>Typed by hand</value></data>
+  <data name="PsmPwd_KeptOne" xml:space="preserve"><value>1 PSM password in memory</value></data>
+  <data name="PsmPwd_KeptMany" xml:space="preserve"><value>{0} PSM passwords in memory</value></data>
+  <data name="PsmPwd_Forget" xml:space="preserve"><value>Forget PSM passwords</value></data>
+  <data name="Psm_ModeKeePass" xml:space="preserve"><value>KeePass entry</value></data>
+  <data name="Psm_ModeManual" xml:space="preserve"><value>Typed by hand</value></data>
+  <data name="Psm_ManualHint" xml:space="preserve"><value>The password is never saved: it is asked at the first connection.</value></data>
+  <data name="Psm_ConfiguredCount" xml:space="preserve"><value>{0} of {1} platforms set up.</value></data>
+  <data name="Home_PlatformManual" xml:space="preserve"><value>● Typed by hand</value></data>
+  <data name="Session_StepPsmPassword" xml:space="preserve"><value>PSM password</value></data>
 </root>

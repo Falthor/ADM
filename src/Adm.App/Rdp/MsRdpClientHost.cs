@@ -157,6 +157,12 @@ public sealed class RdpDisconnectedEventArgs : EventArgs
 
     /// <summary>1 = local disconnect, 2 = remote logoff/disconnect by the user: not an error.</summary>
     public bool IsNormal => Reason is 1 or 2 or 3;
+
+    /// <summary>
+    /// The server refused the credentials: wrong password (0x807), unknown user (0xA07),
+    /// password expired (0xF07) or to change (0x1207).
+    /// </summary>
+    public bool IsCredentialError => Reason is 0x807 or 0xA07 or 0xF07 or 0x1207;
 }
 
 /// <summary>Event dispinterface of the RDP control (DIID_IMsTscAxEvents), only the members ADM uses.</summary>
