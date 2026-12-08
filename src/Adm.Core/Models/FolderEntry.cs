@@ -21,8 +21,8 @@ public sealed class FolderEntry : Entry
     /// <summary>Number of custom fields, as in RDM.</summary>
     public const int CustomFieldCount = 5;
 
-    /// <summary>Folder color as #RRGGBB.</summary>
-    public string Color { get; set; } = "#0F6CBD";
+    /// <summary>Icon color as #RRGGBB; empty = the default folder color.</summary>
+    public string Color { get; set; } = string.Empty;
 
     public FolderType FolderType { get; set; } = FolderType.Folder;
 

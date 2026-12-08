@@ -32,14 +32,12 @@ public partial class FolderDialog : Window
         NameBox.Text = folder.Name;
         TypeBox.ItemsSource = FolderTypeChoice.All;
         TypeBox.SelectedItem = FolderTypeChoice.All.First(c => c.Type == folder.FolderType);
-        IconBox.ItemsSource = IconGlyphs.Choices;
-        IconBox.SelectedValue = EntryIcons.Effective(folder);
         var parents = ChoiceLists.Folders(workspace, exclude: folder);
         ParentBox.ItemsSource = parents;
         ParentBox.SelectedItem = parents.FirstOrDefault(c => c.Id == folder.ParentId) ?? parents[0];
-        ColorBox.ItemsSource = IconGlyphs.FolderColors;
-        ColorBox.SelectedItem = IconGlyphs.FolderColors.FirstOrDefault(c => string.Equals(c, folder.Color, StringComparison.OrdinalIgnoreCase))
-            ?? IconGlyphs.FolderColors[0];
+        ColorBox.Kind = EntryIcons.Kind(folder.FolderType);
+        ColorBox.SelectedColor = folder.Color;
+        UpdateHeaderIcon();
         var platforms = ChoiceLists.ForFolder(workspace);
         PlatformBox.ItemsSource = platforms;
         PlatformBox.SelectedItem = platforms.FirstOrDefault(c => c.Id == folder.PlatformId) ?? platforms[0];
@@ -70,6 +68,8 @@ public partial class FolderDialog : Window
             return;
         }
 
+        ColorBox.Kind = EntryIcons.Kind(SelectedType);
+        UpdateHeaderIcon();
         var prefix = Workspace.Prefix(SelectedType);
         var name = NameBox.Text.Trim();
         TypeHint.Text = Loc.F("Folder_TypeHint", prefix, name);
@@ -77,6 +77,22 @@ public partial class FolderDialog : Window
         {
             field.Prefix = prefix;
         }
+    }
+
+    private void OnColorChanged(object sender, SelectionChangedEventArgs e) => UpdateHeaderIcon();
+
+    /// <summary>The header icon follows the folder type and the color as they change.</summary>
+    private void UpdateHeaderIcon()
+    {
+        if (HeaderIcon is null || ColorBox is null)
+        {
+            return;
+        }
+
+        var kind = EntryIcons.Kind(SelectedType);
+        var color = ColorBox.SelectedColor is { Length: > 0 } chosen ? chosen : EntryIcons.DefaultColor(kind);
+        HeaderIcon.Kind = kind;
+        HeaderIcon.Color = ThemeManager.Brush(ThemeManager.Adapt(color));
     }
 
     /// <summary>Values as the entries of this folder see them (saved state: edits apply on OK).</summary>
@@ -100,9 +116,9 @@ public partial class FolderDialog : Window
 
         _folder.Name = name;
         _folder.FolderType = SelectedType;
-        _folder.Icon = IconBox.SelectedValue as string == EntryIcons.Folder ? string.Empty : IconBox.SelectedValue as string ?? string.Empty;
+        _folder.Icon = null;
         _folder.ParentId = (ParentBox.SelectedItem as FolderChoice)?.Id;
-        _folder.Color = ColorBox.SelectedItem as string ?? IconGlyphs.FolderColors[0];
+        _folder.Color = ColorBox.SelectedColor ?? string.Empty;
         _folder.PlatformId = (PlatformBox.SelectedItem as PlatformChoice)?.Id;
         _folder.CustomFields = _fields.Select(f => new CustomField { Title = f.Title.Trim(), Value = f.Value }).ToList();
         _folder.Description = DescriptionBox.Text;

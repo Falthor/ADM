@@ -32,7 +32,7 @@ public sealed class TreeItemViewModel : ObservableObject
     /// <summary>Left padding of the row: the tree draws full-width rows and indents their content.</summary>
     public Thickness Indent => new(8 + (Depth * 16), 0, 10, 0);
 
-    public string Glyph => IconGlyphs.Glyph(EntryIcons.Effective(Entry));
+    public string Glyph => EntryVisuals.Glyph(Entry);
 
     public string GlyphColor { get; }
 
@@ -51,7 +51,7 @@ public sealed class TreeItemViewModel : ObservableObject
 
     public bool HasProblem { get; private init; }
 
-    public bool IsFavorite => Entry is SessionEntry { IsFavorite: true };
+    public bool IsFavorite => Entry.IsFavorite;
 
     public string ToolTip { get; }
 
@@ -95,7 +95,7 @@ public sealed class TreeItemViewModel : ObservableObject
                 var platform = workspace.FindPlatform(folder.PlatformId);
                 var tip = platform is null ? folder.Name : Loc.F("Tree_FolderPlatform", folder.Name, platform.Name);
                 var color = string.IsNullOrWhiteSpace(folder.Color) ? EntryVisuals.FolderColor(workspace, folder.ParentId) : folder.Color;
-                var node = new TreeItemViewModel(folder, depth, ThemeManager.Adapt(color), tip)
+                var node = new TreeItemViewModel(folder, depth, EntryVisuals.IconColor(folder), tip)
                 {
                     _isExpanded = filter.Length > 0 || expanded.Contains(folder.Id),
                     StripeColor = depth == 0 ? ThemeManager.Adapt(color) : null,

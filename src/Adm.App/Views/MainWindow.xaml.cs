@@ -170,6 +170,10 @@ public partial class MainWindow : Window
                 ShortcutAction.QuickConnect => focusQuickConnect,
                 _ => ViewModel.CommandFor(action),
             };
+            if (command is not null && TextLikeActions.Contains(action))
+            {
+                command = Guarded(command);
+            }
             if (command is null || !KeyGestures.TryParse(Shortcuts.Effective(ViewModel.Settings, action), out var key, out var modifiers))
             {
                 continue;
@@ -180,7 +184,21 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>Actions whose keys (Ctrl+C, Ctrl+V, Insert, Ctrl+Suppr…) also mean something in a text box or a remote session.</summary>
+    private static readonly HashSet<ShortcutAction> TextLikeActions = new()
+    {
+        ShortcutAction.AddEntry, ShortcutAction.Rename, ShortcutAction.Delete, ShortcutAction.CopyEntry,
+        ShortcutAction.PasteEntry, ShortcutAction.CopyHost, ShortcutAction.CopyUserName, ShortcutAction.CopyPassword,
+    };
+
+    /// <summary>Runs only when the focus is not in a text field or in the RDP session.</summary>
+    private static ICommand Guarded(ICommand command) => new RelayCommand(
+        p => command.Execute(p),
+        p => Keyboard.FocusedElement is not (TextBoxBase or PasswordBox or System.Windows.Interop.HwndHost) && command.CanExecute(p));
+
     private MainViewModel ViewModel => (MainViewModel)DataContext;
+
+    private void OnTreeMenuOpened(object sender, RoutedEventArgs e) => ViewModel.OnContextMenuOpening();
 
     private void OnTreeSelectionChanged(object sender, RoutedPropertyChangedEventArgs<object> e) =>
         ViewModel.SelectedItem = e.NewValue as TreeItemViewModel;

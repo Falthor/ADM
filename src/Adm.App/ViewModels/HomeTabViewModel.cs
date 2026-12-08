@@ -103,8 +103,9 @@ public sealed class HomeTabViewModel : TabViewModel
     {
         var connections = workspace.Data.Entries.OfType<SessionEntry>().ToList();
         var open = sessions.ToList();
-        Favorites = connections.Where(c => c.IsFavorite)
-            .OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase)
+        Favorites = workspace.Data.Entries.Where(e => e.IsFavorite)
+            .OrderBy(e => e is FolderEntry ? 0 : 1)
+            .ThenBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase)
             .Select(c => EntryRow.From(workspace, c))
             .ToList();
         Summary = Loc.F("Home_Summary", open.Count, Favorites.Count, connections.Count);
@@ -125,7 +126,7 @@ public sealed class HomeTabViewModel : TabViewModel
         IncompleteTitle = incomplete.Count == 1 ? Loc.T("Home_IncompleteOne") : Loc.F("Home_IncompleteMany", incomplete.Count);
         IncompleteText = incomplete.Count == 0 ? string.Empty : $"{incomplete[0].Entry.Name} : {incomplete[0].Problems[0]}";
 
-        Shortcuts = new[] { ShortcutAction.QuickConnect, ShortcutAction.NewEntry, ShortcutAction.QuickSearch, ShortcutAction.CloseTab }
+        Shortcuts = new[] { ShortcutAction.QuickConnect, ShortcutAction.AddEntry, ShortcutAction.QuickSearch, ShortcutAction.CloseTab }
             .Select(a => new ShortcutRow(Adm.Core.Models.Shortcuts.Label(a), Adm.Core.Models.Shortcuts.Effective(settings, a)))
             .Where(r => r.Gesture.Length > 0)
             .ToList();
@@ -143,10 +144,25 @@ public sealed class HomeTabViewModel : TabViewModel
 }
 
 /// <summary>A connection as shown on cards and in the Favorites and Recent lists.</summary>
-public sealed record EntryRow(SessionEntry Entry, string Name, string Address, string Path, string Platform, string Glyph, string GlyphColor, string StripeColor, bool IsValid)
+public sealed record EntryRow(Entry Entry, string Name, string Address, string Path, string Platform, string Glyph, string GlyphColor, string StripeColor, bool IsValid)
 {
-    public static EntryRow From(Workspace workspace, SessionEntry entry)
+    public static EntryRow From(Workspace workspace, Entry item)
     {
+        if (item is not SessionEntry entry)
+        {
+            var folder = (FolderEntry)item;
+            return new EntryRow(
+                folder,
+                folder.Name,
+                string.Empty,
+                EntryVisuals.Path(workspace, folder.ParentId),
+                Workspace.TypeLabel(folder.FolderType),
+                EntryVisuals.Glyph(folder),
+                EntryVisuals.IconColor(folder),
+                ThemeManager.Adapt(EntryVisuals.FolderColor(workspace, folder.Id)),
+                true);
+        }
+
         var valid = workspace.ProblemsOf(entry).Count == 0;
         var platform = entry switch
         {

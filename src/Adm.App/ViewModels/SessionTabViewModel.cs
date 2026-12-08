@@ -92,7 +92,7 @@ public sealed class SessionTabViewModel : TabViewModel
 
     public override string Title => Entry.Name;
 
-    public override string Glyph => IconGlyphs.Glyph(EntryIcons.Effective(Entry));
+    public override string Glyph => EntryVisuals.Glyph(Entry);
 
     public override string GlyphColor => EntryVisuals.ConnectionColor(Entry, true);
 

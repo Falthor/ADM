@@ -4,6 +4,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:Adm.App.Infrastructure"
         xmlns:local="clr-namespace:Adm.App.Views"
+        xmlns:c="clr-namespace:Adm.App.Controls"
         Title="{l:T Modeles_D_Entree}" Width="1000" Height="680"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
     <DockPanel>
@@ -94,17 +95,8 @@
                             <TextBox Text="{Binding AddressPattern, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" />
                         </StackPanel>
                     </Grid>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="14" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Icone}" />
-                            <ComboBox ItemsSource="{Binding Icons}" ItemTemplate="{StaticResource IconChoiceTemplate}" SelectedValuePath="Key" SelectedValue="{Binding Icon}" />
-                        </StackPanel>
-                    </Grid>
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Icon_Color}" Margin="0,8,0,6" />
+                    <c:IconColorPicker Kind="{Binding IconKind}" SelectedColor="{Binding IconColor}" />
 
                     <TextBlock Style="{StaticResource SectionTitle}" Text="{l:T Parametres_Rdp}" />
                     <local:RdpOptionsPanel DataContext="{Binding RdpSettings}" />

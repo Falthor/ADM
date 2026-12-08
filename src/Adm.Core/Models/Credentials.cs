@@ -67,6 +67,6 @@ public abstract class SessionEntry : Entry
     /// <summary>RDP options of this entry; null = inherit the folder's default RDP settings.</summary>
     public RdpOptions? Options { get; set; }
 
-    /// <summary>Shown in Favorites and on the home page.</summary>
-    public bool IsFavorite { get; set; }
+    /// <summary>Icon color as #RRGGBB; empty = the default color of the entry type.</summary>
+    public string IconColor { get; set; } = string.Empty;
 }

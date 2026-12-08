@@ -4,6 +4,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:Adm.App.Infrastructure"
         xmlns:local="clr-namespace:Adm.App.Views"
+        xmlns:c="clr-namespace:Adm.App.Controls"
         Title="{l:T Connexion_Psm}" Width="920" Height="740" MinHeight="540"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
     <DockPanel>
@@ -20,8 +21,7 @@
         <!-- Header: icon, name and chips, updated while typing -->
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,18,22,14">
             <Border Width="46" Height="46" CornerRadius="10" Background="{DynamicResource SelectedBg}" Margin="0,0,14,0">
-                <TextBlock Style="{StaticResource Glyph}" FontSize="26" HorizontalAlignment="Center" Foreground="{DynamicResource AccentText}"
-                           Text="{Binding SelectedItem.Glyph, ElementName=IconBox}" />
+                <c:TypeIcon Kind="{Binding IconKind}" Color="{Binding IconBrush}" Size="30" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
             <StackPanel VerticalAlignment="Center">
                 <TextBlock Style="{StaticResource PageTitle}" Text="{Binding Name}" />
@@ -71,19 +71,16 @@
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="14" />
-                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="0" />
+                                <ColumnDefinition Width="0" />
                             </Grid.ColumnDefinitions>
                             <StackPanel>
                                 <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Nom}" />
                                 <TextBox x:Name="NameBox" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
                             </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Icone}" />
-                                <ComboBox x:Name="IconBox" ItemsSource="{Binding Icons}" ItemTemplate="{StaticResource IconChoiceTemplate}"
-                                          SelectedValuePath="Key" SelectedValue="{Binding Icon}" />
-                            </StackPanel>
                         </Grid>
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Icon_Color}" Margin="0,8,0,6" />
+                        <c:IconColorPicker Kind="{Binding IconKind}" SelectedColor="{Binding IconColor}" />
 
                         <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Dossier}" />
                         <ComboBox ItemsSource="{Binding Folders}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedFolder}" Margin="0,2,0,0" />

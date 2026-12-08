@@ -26,8 +26,6 @@ public sealed class TemplateEditViewModel : ObservableObject
 
     public IReadOnlyList<string> AccountChoices { get; }
 
-    public IReadOnlyList<IconChoice> Icons => IconGlyphs.Choices;
-
     public IReadOnlyList<string> Components => ConnectionComponents.All;
 
     public string PlatformName { get; private set; }
@@ -40,11 +38,17 @@ public sealed class TemplateEditViewModel : ObservableObject
         set { Template.Name = value; OnPropertyChanged(); }
     }
 
-    public string Icon
+    /// <summary>Icon color; "" = default color of the type.</summary>
+    public string IconColor
     {
-        get => string.IsNullOrEmpty(Template.Icon) ? (Template.Protocol == ConnectionProtocol.Ssh ? EntryIcons.Linux : EntryIcons.Windows) : Template.Icon;
-        set => Template.Icon = value;
+        get => Template.IconColor;
+        set { Template.IconColor = value ?? string.Empty; OnPropertyChanged(); OnPropertyChanged(nameof(IconBrush)); }
     }
+
+    /// <summary>Color the header icon is drawn with.</summary>
+    public string IconBrush => ThemeManager.Adapt(Template.IconColor is { Length: > 0 } c ? c : EntryIcons.DefaultColor(IconKind));
+
+    public string IconKind => EntryIcons.Psm;
 
     public FolderChoice? SelectedFolder
     {

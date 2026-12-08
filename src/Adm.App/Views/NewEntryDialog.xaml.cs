@@ -17,7 +17,7 @@ public partial class NewEntryDialog : Window
     private readonly IReadOnlyList<string> _recent;
     private readonly List<TypeItem> _types;
 
-    public NewEntryDialog(Workspace workspace, IReadOnlyList<string> recentTypes, Func<bool> manageTemplates)
+    public NewEntryDialog(Workspace workspace, IReadOnlyList<string> recentTypes, Func<bool> manageTemplates, string? category = null)
     {
         InitializeComponent();
         _workspace = workspace;
@@ -32,7 +32,12 @@ public partial class NewEntryDialog : Window
             new Category("session", Loc.T("NewEntry_Session"), "", _types.Count(t => t.Section == "session")),
             new Category("folder", Loc.T("Dossier"), "", _types.Count(t => t.Section == "folder")),
         };
-        CategoryList.SelectedIndex = _recent.Count > 0 ? 0 : 2;
+        CategoryList.SelectedIndex = category switch
+        {
+            "session" => 2,
+            "folder" => 3,
+            _ => _recent.Count > 0 ? 0 : 2,
+        };
         FillTemplates();
         Loaded += (_, _) => TypeList.Focus();
     }
@@ -46,16 +51,16 @@ public partial class NewEntryDialog : Window
         var list = new List<TypeItem>
         {
             new(NewEntryChoice.Rdp, "session", "", ThemeManager.Adapt(null), Loc.T("EntryType_Rdp"), $"{session} · {Loc.T("EntryType_RdpSub")}", Loc.T("EntryType_RdpDesc"), true),
-            new(NewEntryChoice.Psm, "session", IconGlyphs.Glyph(EntryIcons.Shield), ThemeManager.Adapt("#2B88D8"), Loc.T("EntryType_Psm"), $"{session} · {Loc.T("EntryType_PsmSub")}", Loc.T("EntryType_PsmDesc"), true),
-            new(NewEntryChoice.Emergency, "session", "", ThemeManager.IsDark ? "#F0A35E" : "#B4530A", Loc.T("Emergency"), $"{session} · {Loc.T("EntryType_EmergencySub")}", Loc.T("Compte_Local_Emergency_Via_Cyberark_Prochaine"), false),
+            new(NewEntryChoice.Psm, "session", EntryIcons.Psm, ThemeManager.Adapt(EntryIcons.DefaultColor(EntryIcons.Psm)), Loc.T("EntryType_Psm"), $"{session} · {Loc.T("EntryType_PsmSub")}", Loc.T("EntryType_PsmDesc"), true),
+            new(NewEntryChoice.Emergency, "session", EntryIcons.Emergency, ThemeManager.Adapt(EntryIcons.DefaultColor(EntryIcons.Emergency)), Loc.T("Emergency"), $"{session} · {Loc.T("EntryType_EmergencySub")}", Loc.T("Compte_Local_Emergency_Via_Cyberark_Prochaine"), false),
         };
         foreach (var type in Enum.GetValues<FolderType>())
         {
             list.Add(new TypeItem(
                 NewEntryChoice.FolderPrefix + type,
                 "folder",
-                IconGlyphs.Glyph(EntryIcons.Folder),
-                ThemeManager.Adapt(FolderColor(type)),
+                EntryIcons.Kind(type),
+                ThemeManager.Adapt(EntryIcons.DefaultColor(EntryIcons.Kind(type))),
                 Workspace.TypeLabel(type),
                 folder,
                 Loc.F("EntryType_FolderDesc", Workspace.TypeLabel(type), Workspace.Prefix(type)),
@@ -64,15 +69,6 @@ public partial class NewEntryDialog : Window
 
         return list;
     }
-
-    private static string FolderColor(FolderType type) => type switch
-    {
-        FolderType.Domain => "#0F6CBD",
-        FolderType.Site => "#107C10",
-        FolderType.Company => "#8764B8",
-        FolderType.Customer => "#B4530A",
-        _ => "#616161",
-    };
 
     private void ShowTypes()
     {

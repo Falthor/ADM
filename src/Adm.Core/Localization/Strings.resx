@@ -33,7 +33,7 @@
   <data name="Choisir_Dans_Keepass" xml:space="preserve"><value>Choisir dans KeePass…</value></data>
   <data name="Choisis_Dans_Keepass_L_Entree_Qui" xml:space="preserve"><value>Choisis, dans KeePass, l'entrée qui contient ton login et ton mot de passe pour chaque plateforme.</value></data>
   <data name="Choisis_Une_De_Tes_Variables_Parametres" xml:space="preserve"><value>Choisis une de tes variables (Paramètres &gt; Variables), ou saisis un compte ou une variable de dossier ($CUSTOM_FIELD1$, $DOMAIN_NAME$…).</value></data>
-  <data name="Common_CopyName" xml:space="preserve"><value>{0} (copie)</value></data>
+  <data name="Common_CopyName" xml:space="preserve"><value>{0} - Copie</value></data>
   <data name="Common_No" xml:space="preserve"><value>non</value></data>
   <data name="Common_None" xml:space="preserve"><value>Aucune</value></data>
   <data name="Common_Root" xml:space="preserve"><value>(racine)</value></data>
@@ -256,7 +256,7 @@
   <data name="Shortcut_Delete" xml:space="preserve"><value>Supprimer</value></data>
   <data name="Shortcut_Duplicate" xml:space="preserve"><value>Dupliquer</value></data>
   <data name="Shortcut_Edit" xml:space="preserve"><value>Modifier l'entrée ou le dossier</value></data>
-  <data name="Shortcut_NewEntry" xml:space="preserve"><value>Nouvelle entrée</value></data>
+  <data name="Shortcut_NewEntry" xml:space="preserve"><value>Ajouter ▸ Session</value></data>
   <data name="Shortcut_NewFolder" xml:space="preserve"><value>Nouveau dossier</value></data>
   <data name="Shortcut_NextTab" xml:space="preserve"><value>Onglet suivant</value></data>
   <data name="Shortcut_PreviousTab" xml:space="preserve"><value>Onglet précédent</value></data>
@@ -481,5 +481,185 @@
   </data>
   <data name="Tree_RdpTip" xml:space="preserve">
     <value>RDP direct vers {0}:{1}</value>
+  </data>
+  <data name="AddEntry_Title" xml:space="preserve">
+    <value>Ajouter une entrée</value>
+  </data>
+  <data name="Clipboard_Copied" xml:space="preserve">
+    <value>Copié dans le presse-papiers.</value>
+  </data>
+  <data name="Clipboard_EntryCopied" xml:space="preserve">
+    <value>« {0} » copiée : Coller (Ctrl+V) dans un dossier pour en créer une copie.</value>
+  </data>
+  <data name="Clipboard_PasswordCopied" xml:space="preserve">
+    <value>Copié. Le presse-papiers sera vidé dans 30 secondes.</value>
+  </data>
+  <data name="Duplicate_FolderContents" xml:space="preserve">
+    <value>Le dossier « {0} » contient {1} élément(s). Dupliquer aussi tout son contenu (sous-dossiers et entrées) ?</value>
+  </data>
+  <data name="Icon_Color" xml:space="preserve">
+    <value>Couleur de l'icône</value>
+  </data>
+  <data name="Menu_Add" xml:space="preserve">
+    <value>Ajouter</value>
+  </data>
+  <data name="Menu_AddEntry" xml:space="preserve">
+    <value>Ajouter une entrée…</value>
+  </data>
+  <data name="Menu_AddFavorite" xml:space="preserve">
+    <value>Ajouter aux favoris</value>
+  </data>
+  <data name="Menu_RemoveFavorite" xml:space="preserve">
+    <value>Retirer des favoris</value>
+  </data>
+  <data name="Menu_Clipboard" xml:space="preserve">
+    <value>Presse-papiers</value>
+  </data>
+  <data name="Menu_Connect" xml:space="preserve">
+    <value>Se connecter</value>
+  </data>
+  <data name="Menu_CopyCredentials" xml:space="preserve">
+    <value>Copier login et mot de passe</value>
+  </data>
+  <data name="Menu_CopyEntry" xml:space="preserve">
+    <value>Copier l'entrée</value>
+  </data>
+  <data name="Menu_CopyHost" xml:space="preserve">
+    <value>Copier l'hôte</value>
+  </data>
+  <data name="Menu_CopyName" xml:space="preserve">
+    <value>Copier le nom</value>
+  </data>
+  <data name="Menu_CopyPassword" xml:space="preserve">
+    <value>Copier le mot de passe</value>
+  </data>
+  <data name="Menu_CopyUserName" xml:space="preserve">
+    <value>Copier le login</value>
+  </data>
+  <data name="Menu_Delete" xml:space="preserve">
+    <value>Supprimer…</value>
+  </data>
+  <data name="Menu_Duplicate" xml:space="preserve">
+    <value>Dupliquer…</value>
+  </data>
+  <data name="Menu_Edit" xml:space="preserve">
+    <value>Modifier</value>
+  </data>
+  <data name="Menu_EditEntry" xml:space="preserve">
+    <value>Modifier l'entrée…</value>
+  </data>
+  <data name="Menu_Folder" xml:space="preserve">
+    <value>Dossier…</value>
+  </data>
+  <data name="Menu_Move" xml:space="preserve">
+    <value>Déplacer…</value>
+  </data>
+  <data name="Menu_Paste" xml:space="preserve">
+    <value>Coller</value>
+  </data>
+  <data name="Menu_Properties" xml:space="preserve">
+    <value>Propriétés…</value>
+  </data>
+  <data name="Menu_Rename" xml:space="preserve">
+    <value>Renommer</value>
+  </data>
+  <data name="Menu_SectionClipboard" xml:space="preserve">
+    <value>PRESSE-PAPIERS</value>
+  </data>
+  <data name="Menu_SectionConnectionInfo" xml:space="preserve">
+    <value>INFOS DE CONNEXION</value>
+  </data>
+  <data name="Menu_SectionCredentials" xml:space="preserve">
+    <value>IDENTIFIANTS</value>
+  </data>
+  <data name="Menu_SectionEntry" xml:space="preserve">
+    <value>ENTRÉE</value>
+  </data>
+  <data name="Menu_SectionNew" xml:space="preserve">
+    <value>NOUVEAU</value>
+  </data>
+  <data name="Menu_Session" xml:space="preserve">
+    <value>Session…</value>
+  </data>
+  <data name="Menu_ShowPassword" xml:space="preserve">
+    <value>Afficher le mot de passe</value>
+  </data>
+  <data name="Move_Choose" xml:space="preserve">
+    <value>Choisir</value>
+  </data>
+  <data name="Move_Header" xml:space="preserve">
+    <value>Déplacer « {0} »</value>
+  </data>
+  <data name="Move_IntoItself" xml:space="preserve">
+    <value>Un dossier ne peut pas être déplacé dans lui-même ni dans un de ses sous-dossiers.</value>
+  </data>
+  <data name="Move_Title" xml:space="preserve">
+    <value>Déplacer</value>
+  </data>
+  <data name="Password_ClipboardHint" xml:space="preserve">
+    <value>L'œil affiche le mot de passe. Copier le met dans le presse-papiers pour 30 secondes.</value>
+  </data>
+  <data name="Rename_Title" xml:space="preserve">
+    <value>Renommer</value>
+  </data>
+  <data name="Color_Default" xml:space="preserve">
+    <value>Défaut</value>
+  </data>
+  <data name="Color_Blue" xml:space="preserve">
+    <value>Bleu</value>
+  </data>
+  <data name="Color_Forest" xml:space="preserve">
+    <value>Forêt</value>
+  </data>
+  <data name="Color_Green" xml:space="preserve">
+    <value>Vert</value>
+  </data>
+  <data name="Color_Grey" xml:space="preserve">
+    <value>Gris</value>
+  </data>
+  <data name="Color_Orange" xml:space="preserve">
+    <value>Orange</value>
+  </data>
+  <data name="Color_Purple" xml:space="preserve">
+    <value>Violet</value>
+  </data>
+  <data name="Color_Red" xml:space="preserve">
+    <value>Rouge</value>
+  </data>
+  <data name="Color_Royal" xml:space="preserve">
+    <value>Royal</value>
+  </data>
+  <data name="Color_Yellow" xml:space="preserve">
+    <value>Jaune</value>
+  </data>
+  <data name="Color_Black" xml:space="preserve">
+    <value>Noir</value>
+  </data>
+  <data name="Shortcut_AddEntry" xml:space="preserve">
+    <value>Ajouter une entrée</value>
+  </data>
+  <data name="Shortcut_Rename" xml:space="preserve">
+    <value>Renommer</value>
+  </data>
+  <data name="Shortcut_Move" xml:space="preserve">
+    <value>Déplacer</value>
+  </data>
+  <data name="Shortcut_Properties" xml:space="preserve">
+    <value>Propriétés</value>
+  </data>
+  <data name="Shortcut_CopyEntry" xml:space="preserve">
+    <value>Copier l'entrée</value>
+  </data>
+  <data name="Shortcut_PasteEntry" xml:space="preserve">
+    <value>Coller l'entrée</value>
+  </data>
+  <data name="Shortcut_CopyHost" xml:space="preserve">
+    <value>Copier l'hôte</value>
+  </data>
+  <data name="Shortcut_CopyUserName" xml:space="preserve">
+    <value>Copier le login (RDP)</value>
+  </data>
+  <data name="Shortcut_CopyPassword" xml:space="preserve">
+    <value>Copier le mot de passe (RDP)</value>
   </data>
 </root>

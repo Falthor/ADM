@@ -51,6 +51,26 @@ public static class KeyGestures
         return Enum.TryParse(last, ignoreCase: true, out key) && key != Key.None;
     }
 
+    /// <summary>Gesture as shown in menus, with French key names when the interface is in French (Ctrl+Maj+N, Inser, Suppr).</summary>
+    public static string Display(string gesture)
+    {
+        if (string.IsNullOrEmpty(gesture) || Adm.Core.Localization.Loc.Culture.TwoLetterISOLanguageName != "fr")
+        {
+            return gesture ?? string.Empty;
+        }
+
+        return string.Join("+", gesture.Split('+').Select(p => p switch
+        {
+            "Shift" => "Maj",
+            "Insert" => "Inser",
+            "Delete" => "Suppr",
+            "Enter" or "Return" => "Entrée",
+            "Escape" => "Échap",
+            "Tab" => "Tab",
+            _ => p,
+        }));
+    }
+
     public static string FormatModifiers(ModifierKeys modifiers) => string.Join("+", ModifierNames(modifiers));
 
     private static List<string> ModifierNames(ModifierKeys modifiers)

@@ -16,8 +16,12 @@ public abstract class Entry
     /// <summary>Containing folder; null = root.</summary>
     public Guid? ParentId { get; set; }
 
-    /// <summary>Icon key from <see cref="EntryIcons"/>; empty = default for the type.</summary>
-    public string Icon { get; set; } = string.Empty;
+    /// <summary>Former free icon choice, read from old files and no longer written: the icon now follows the type.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Icon { get; set; }
 
     public string Description { get; set; } = string.Empty;
+
+    /// <summary>Shown in Favorites (connections and folders).</summary>
+    public bool IsFavorite { get; set; }
 }

@@ -42,8 +42,6 @@ public sealed class ConnectionEditViewModel : ObservableObject
 
     public string TemplateBanner => Loc.F("Connection_FromTemplate", TemplateName);
 
-    public IReadOnlyList<IconChoice> Icons => IconGlyphs.Choices;
-
     public IReadOnlyList<FolderChoice> Folders { get; }
 
     public IReadOnlyList<string> Components => ConnectionComponents.All;
@@ -66,11 +64,17 @@ public sealed class ConnectionEditViewModel : ObservableObject
         set { Entry.Name = value; OnPropertyChanged(); }
     }
 
-    public string Icon
+    /// <summary>Icon color; "" = default color of the type.</summary>
+    public string IconColor
     {
-        get => EntryIcons.Effective(Entry);
-        set { Entry.Icon = value; OnPropertyChanged(); }
+        get => Entry.IconColor;
+        set { Entry.IconColor = value ?? string.Empty; OnPropertyChanged(); OnPropertyChanged(nameof(IconBrush)); }
     }
+
+    /// <summary>Color the header icon is drawn with.</summary>
+    public string IconBrush => ThemeManager.Adapt(Entry.IconColor is { Length: > 0 } c ? c : EntryIcons.DefaultColor(IconKind));
+
+    public string IconKind => EntryIcons.Psm;
 
     public Guid? FolderId
     {
@@ -91,7 +95,6 @@ public sealed class ConnectionEditViewModel : ObservableObject
         {
             Entry.Protocol = ConnectionComponents.ProtocolOf(value);
             OnPropertyChanged();
-            OnPropertyChanged(nameof(Icon));
             OnPropertyChanged(nameof(Preview));
         }
     }

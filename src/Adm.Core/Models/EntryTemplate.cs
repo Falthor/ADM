@@ -17,7 +17,12 @@ public sealed class EntryTemplate
     /// <summary>Folder proposed for new entries; null = the folder selected in the tree.</summary>
     public Guid? ParentId { get; set; }
 
-    public string Icon { get; set; } = string.Empty;
+    /// <summary>Former free icon choice, no longer written.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Icon { get; set; }
+
+    /// <summary>Icon color given to new entries; empty = default.</summary>
+    public string IconColor { get; set; } = string.Empty;
 
     public ConnectionProtocol Protocol { get; set; } = ConnectionProtocol.Rdp;
 
@@ -40,7 +45,7 @@ public sealed class EntryTemplate
     {
         Name = name,
         ParentId = parentId ?? ParentId,
-        Icon = Icon,
+        IconColor = IconColor,
         Protocol = Protocol,
         PlatformId = PlatformId,
         Account = Account ?? account ?? string.Empty,
@@ -55,7 +60,7 @@ public sealed class EntryTemplate
     {
         Name = name,
         ParentId = entry.ParentId,
-        Icon = entry.Icon,
+        IconColor = entry.IconColor,
         Protocol = entry.Protocol,
         PlatformId = entry.PlatformId,
         Account = string.IsNullOrWhiteSpace(entry.Account) ? null : entry.Account,

@@ -14,7 +14,16 @@ public interface IDialogService
     RdpEntry? EditRdp(RdpEntry entry, Workspace workspace, PersonalCredentials personal, IKeePassAccess keePass);
 
     /// <summary>"Nouvelle entrée": entry type (session or folder) or a template.</summary>
-    NewEntryChoice? ChooseNewEntry(Workspace workspace, IReadOnlyList<string> recentTypes);
+    NewEntryChoice? ChooseNewEntry(Workspace workspace, IReadOnlyList<string> recentTypes, string? category = null);
+
+    /// <summary>"Déplacer…": destination folder of <paramref name="entry"/>; null = Cancel.</summary>
+    MoveTarget? ChooseFolder(Workspace workspace, Entry entry);
+
+    /// <summary>Login and password of an RDP entry, password hidden until the eye is pressed.</summary>
+    void ShowPassword(string entryName, string userName, string password);
+
+    /// <summary>Yes = true, No = false, Cancel = null.</summary>
+    bool? AskYesNoCancel(string message);
 
     /// <summary>A CyberArk PSM connection from scratch or, with a template, the quick form.</summary>
     ConnectionEntry? CreateConnection(Workspace workspace, Guid? folderId, EntryTemplate? template);
@@ -31,6 +40,9 @@ public interface IDialogService
 
     void ShowError(string message);
 }
+
+/// <summary>Folder chosen in "Déplacer…"; null = root.</summary>
+public sealed record MoveTarget(Guid? FolderId);
 
 /// <summary>What the user chose in "Nouvelle entrée".</summary>
 public sealed record NewEntryChoice(string Key, FolderType? FolderType = null, EntryTemplate? Template = null)

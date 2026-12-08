@@ -21,8 +21,6 @@ public sealed class RdpEditViewModel : ObservableObject
 
     public Workspace Workspace { get; }
 
-    public IReadOnlyList<IconChoice> Icons => IconGlyphs.Choices;
-
     public IReadOnlyList<FolderChoice> Folders { get; }
 
     public CredentialsViewModel Credentials { get; }
@@ -41,11 +39,17 @@ public sealed class RdpEditViewModel : ObservableObject
         set { Entry.Host = value; OnPropertyChanged(); OnPropertyChanged(nameof(Preview)); }
     }
 
-    public string Icon
+    /// <summary>Icon color; "" = default color of the type.</summary>
+    public string IconColor
     {
-        get => EntryIcons.Effective(Entry);
-        set { Entry.Icon = value; OnPropertyChanged(); }
+        get => Entry.IconColor;
+        set { Entry.IconColor = value ?? string.Empty; OnPropertyChanged(); OnPropertyChanged(nameof(IconBrush)); }
     }
+
+    /// <summary>Color the header icon is drawn with.</summary>
+    public string IconBrush => ThemeManager.Adapt(Entry.IconColor is { Length: > 0 } c ? c : EntryIcons.DefaultColor(IconKind));
+
+    public string IconKind => EntryIcons.Rdp;
 
     public string Description
     {

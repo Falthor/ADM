@@ -14,17 +14,15 @@ public static class EntryVisuals
     public static string Path(Workspace workspace, Guid? folderId) =>
         string.Join(" › ", workspace.Ancestors(folderId).Reverse().Select(f => f.Name));
 
-    public static string Glyph(Entry entry) => IconGlyphs.Glyph(EntryIcons.Effective(entry));
+    /// <summary>Icon kind of the entry (drawn by <see cref="Controls.TypeIcon"/>).</summary>
+    public static string Glyph(Entry entry) => EntryIcons.Kind(entry);
 
-    /// <summary>Icon color: red when incomplete, green for PSM-SSH, teal for direct RDP, accent for PSM-RDP.</summary>
+    /// <summary>Icon color chosen for the entry (or its type's default), adapted to the theme.</summary>
+    public static string IconColor(Entry entry) => ThemeManager.Adapt(EntryIcons.EffectiveColor(entry));
+
+    /// <summary>Icon color of a session entry: red when it cannot open, else its icon color.</summary>
     public static string ConnectionColor(SessionEntry entry, bool valid) =>
-        !valid ? (ThemeManager.IsDark ? "#FF99A4" : "#C42B1C")
-        : entry switch
-        {
-            ConnectionEntry { Protocol: ConnectionProtocol.Ssh } => ThemeManager.Adapt("#107C10"),
-            RdpEntry => ThemeManager.Adapt("#038387"),
-            _ => ThemeManager.Adapt(null),
-        };
+        !valid ? (ThemeManager.IsDark ? "#FF99A4" : "#C42B1C") : IconColor(entry);
 
     /// <summary>"corp.local" for "srv-ad01.corp.local"; empty for a short name or an IP address.</summary>
     public static string Domain(string? address)

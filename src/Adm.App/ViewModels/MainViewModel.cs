@@ -10,7 +10,7 @@ using Adm.Core.Localization;
 
 namespace Adm.App.ViewModels;
 
-public sealed class MainViewModel : ObservableObject
+public sealed partial class MainViewModel : ObservableObject
 {
     private readonly IDialogService _dialogs;
     private readonly SettingsStore _settingsStore;
@@ -37,7 +37,7 @@ public sealed class MainViewModel : ObservableObject
         NewConnectionCommand = new RelayCommand(_ => NewConnection());
         NewFolderCommand = new RelayCommand(_ => NewFolder());
         EditCommand = new RelayCommand(_ => Edit(), _ => SelectedEntry is not null);
-        DuplicateCommand = new RelayCommand(_ => Duplicate(), _ => SelectedEntry is SessionEntry);
+        DuplicateCommand = new RelayCommand(_ => Duplicate(), _ => SelectedEntry is not null);
         DeleteCommand = new RelayCommand(_ => Delete(), _ => SelectedEntry is not null);
         SaveAsTemplateCommand = new RelayCommand(_ => SaveAsTemplate(), _ => SelectedEntry is ConnectionEntry);
         TemplatesCommand = new RelayCommand(_ => ManageTemplates());
@@ -46,10 +46,23 @@ public sealed class MainViewModel : ObservableObject
         CloseTabCommand = new RelayCommand(p => CloseTab(p as TabViewModel));
         ConnectEntryCommand = new RelayCommand(async p => await ConnectEntryAsync(p), _ => !IsBusy);
         EditEntryCommand = new RelayCommand(p => EditEntry(p));
-        ToggleFavoriteCommand = new RelayCommand(_ => ToggleFavorite(), _ => SelectedEntry is SessionEntry);
+        ToggleFavoriteCommand = new RelayCommand(_ => ToggleFavorite(), _ => SelectedEntry is not null);
         ShowHomeCommand = new RelayCommand(_ => ShowHome());
         QuickConnectCommand = new RelayCommand(async _ => await QuickConnectAsync(), _ => !IsBusy);
         ShowPaneCommand = new RelayCommand(p => Pane = p as string ?? PaneConnections);
+        AddEntryCommand = new RelayCommand(_ => NewConnection());
+        NewSessionCommand = new RelayCommand(_ => NewConnection("session"));
+        RenameCommand = new RelayCommand(_ => Rename(), _ => SelectedEntry is not null);
+        MoveCommand = new RelayCommand(_ => MoveEntry(), _ => SelectedEntry is not null);
+        PropertiesCommand = new RelayCommand(_ => Edit(), _ => SelectedEntry is not null);
+        CopyEntryCommand = new RelayCommand(_ => CopyEntry(), _ => SelectedEntry is not null);
+        PasteEntryCommand = new RelayCommand(_ => PasteEntry(), _ => _copiedId is { } id && _workspace.Find(id) is not null);
+        CopyNameCommand = new RelayCommand(_ => CopyText(SelectedEntry?.Name), _ => SelectedEntry is not null);
+        CopyHostCommand = new RelayCommand(_ => CopyText(SelectedEntry is SessionEntry s ? _workspace.AddressOf(s) : null), _ => SelectedEntry is SessionEntry);
+        CopyCredentialsCommand = new RelayCommand(async _ => await CopyCredentialsAsync(CredentialPart.Both), _ => !IsBusy && SelectedEntry is RdpEntry);
+        CopyUserNameCommand = new RelayCommand(async _ => await CopyCredentialsAsync(CredentialPart.UserName), _ => !IsBusy && SelectedEntry is RdpEntry);
+        CopyPasswordCommand = new RelayCommand(async _ => await CopyCredentialsAsync(CredentialPart.Password), _ => !IsBusy && SelectedEntry is RdpEntry);
+        ShowPasswordCommand = new RelayCommand(async _ => await ShowPasswordAsync(), _ => !IsBusy && SelectedEntry is RdpEntry);
         _keePassAccess = new KeePassAccess(this);
         Home = new HomeTabViewModel(this);
         Tabs.Add(Home);
@@ -238,16 +251,22 @@ public sealed class MainViewModel : ObservableObject
         if ((QuickSelected ?? QuickMatches.FirstOrDefault()) is { } row)
         {
             QuickText = string.Empty;
-            await ConnectEntryAsync(row.Entry);
+            await ConnectEntryAsync(row);
         }
     }
 
     private async Task ConnectEntryAsync(object? parameter)
     {
+        if (parameter is EntryRow { Entry: FolderEntry folder })
+        {
+            SelectInTree(folder.Id);
+            return;
+        }
+
         var entry = parameter switch
         {
             SessionEntry c => c,
-            EntryRow r => r.Entry,
+            EntryRow { Entry: SessionEntry s } => s,
             RecentRow r => r.Entry,
             _ => null,
         };
@@ -259,10 +278,17 @@ public sealed class MainViewModel : ObservableObject
 
     private void EditEntry(object? parameter)
     {
+        if (parameter is EntryRow { Entry: FolderEntry folder })
+        {
+            SelectInTree(folder.Id);
+            Edit();
+            return;
+        }
+
         var entry = parameter switch
         {
             SessionEntry c => c,
-            EntryRow r => r.Entry,
+            EntryRow { Entry: SessionEntry s } => s,
             _ => null,
         };
         if (entry is not null)
@@ -277,7 +303,7 @@ public sealed class MainViewModel : ObservableObject
 
     private void ToggleFavorite()
     {
-        if (SelectedEntry is SessionEntry entry)
+        if (SelectedEntry is { } entry)
         {
             entry.IsFavorite = !entry.IsFavorite;
             SaveAndRefresh(entry.Id);
@@ -349,11 +375,20 @@ public sealed class MainViewModel : ObservableObject
     {
         ShortcutAction.Connect => ConnectCommand,
         ShortcutAction.Home => ShowHomeCommand,
-        ShortcutAction.NewEntry => NewConnectionCommand,
+        ShortcutAction.AddEntry => AddEntryCommand,
+        ShortcutAction.NewEntry => NewSessionCommand,
         ShortcutAction.NewFolder => NewFolderCommand,
         ShortcutAction.Edit => EditCommand,
+        ShortcutAction.Rename => RenameCommand,
+        ShortcutAction.Move => MoveCommand,
         ShortcutAction.Duplicate => DuplicateCommand,
         ShortcutAction.Delete => DeleteCommand,
+        ShortcutAction.Properties => PropertiesCommand,
+        ShortcutAction.CopyEntry => CopyEntryCommand,
+        ShortcutAction.PasteEntry => PasteEntryCommand,
+        ShortcutAction.CopyHost => CopyHostCommand,
+        ShortcutAction.CopyUserName => CopyUserNameCommand,
+        ShortcutAction.CopyPassword => CopyPasswordCommand,
         ShortcutAction.Templates => TemplatesCommand,
         ShortcutAction.Settings => SettingsCommand,
         ShortcutAction.CloseTab => CloseCurrentTabCommand,
@@ -487,10 +522,10 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
-    /// <summary>"Nouvelle entrée": type chooser (RDP, CyberArk PSM, folders) or a template, then its form.</summary>
-    private void NewConnection()
+    /// <summary>"Ajouter une entrée": type chooser (RDP, CyberArk PSM, folders) or a template, then its form.</summary>
+    private void NewConnection(string? category = null)
     {
-        var choice = _dialogs.ChooseNewEntry(_workspace, _settings.RecentEntryTypes);
+        var choice = _dialogs.ChooseNewEntry(_workspace, _settings.RecentEntryTypes, category);
         if (choice is null)
         {
             // Templates may have been edited from the dialog.
@@ -540,6 +575,12 @@ public sealed class MainViewModel : ObservableObject
 
     private void Duplicate()
     {
+        if (SelectedEntry is FolderEntry folder)
+        {
+            DuplicateFolder(folder);
+            return;
+        }
+
         if (SelectedEntry is not SessionEntry source)
         {
             return;
@@ -893,6 +934,7 @@ public sealed class MainViewModel : ObservableObject
         OnThemeChanged();
         OnPropertyChanged(nameof(QuickConnectGesture));
         OnPropertyChanged(nameof(NewEntryGesture));
+        OnPropertyChanged(nameof(Gestures));
         OnPropertyChanged(nameof(NewFolderGesture));
         OnPropertyChanged(nameof(KeePassToolTip));
         ShortcutsChanged?.Invoke(this, EventArgs.Empty);

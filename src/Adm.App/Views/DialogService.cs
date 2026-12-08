@@ -23,9 +23,9 @@ public sealed class DialogService : IDialogService
     public RdpEntry? EditRdp(RdpEntry entry, Workspace workspace, PersonalCredentials personal, IKeePassAccess keePass) =>
         new RdpDialog(new RdpEditViewModel(entry, workspace, personal, keePass)) { Owner = Owner }.ShowDialog() == true ? entry : null;
 
-    public NewEntryChoice? ChooseNewEntry(Workspace workspace, IReadOnlyList<string> recentTypes)
+    public NewEntryChoice? ChooseNewEntry(Workspace workspace, IReadOnlyList<string> recentTypes, string? category = null)
     {
-        var chooser = new NewEntryDialog(workspace, recentTypes, () => ManageTemplates(workspace, ownerOverride: null)) { Owner = Owner };
+        var chooser = new NewEntryDialog(workspace, recentTypes, () => ManageTemplates(workspace, ownerOverride: null), category) { Owner = Owner };
         return chooser.ShowDialog() == true ? chooser.Choice : null;
     }
 
@@ -61,6 +61,23 @@ public sealed class DialogService : IDialogService
         var dialog = new TextPromptDialog(title, label, initial) { Owner = Owner };
         return dialog.ShowDialog() == true ? dialog.Value : null;
     }
+
+    public MoveTarget? ChooseFolder(Workspace workspace, Entry entry)
+    {
+        var dialog = new MoveDialog(workspace, entry) { Owner = Owner };
+        return dialog.ShowDialog() == true ? new MoveTarget(dialog.FolderId) : null;
+    }
+
+    public void ShowPassword(string entryName, string userName, string password) =>
+        new PasswordViewDialog(entryName, userName, password) { Owner = Owner }.ShowDialog();
+
+    public bool? AskYesNoCancel(string message) =>
+        MessageBox.Show(Owner, message, "ADM", MessageBoxButton.YesNoCancel, MessageBoxImage.Question) switch
+        {
+            MessageBoxResult.Yes => true,
+            MessageBoxResult.No => false,
+            _ => null,
+        };
 
     public bool Confirm(string message) =>
         MessageBox.Show(Owner, message, "ADM", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;

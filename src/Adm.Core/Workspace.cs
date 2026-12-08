@@ -317,6 +317,83 @@ public sealed partial class Workspace
     public bool IsSelfOrDescendant(Guid folderId, Entry entry) =>
         folderId == entry.Id || Ancestors(folderId).Any(f => f.Id == entry.Id);
 
+    /// <summary>Everything below <paramref name="folderId"/>, parents before children.</summary>
+    public IReadOnlyList<Entry> Descendants(Guid folderId)
+    {
+        var result = new List<Entry>();
+        var queue = new Queue<Guid>();
+        queue.Enqueue(folderId);
+        while (queue.Count > 0)
+        {
+            var id = queue.Dequeue();
+            foreach (var child in Data.Entries.Where(e => e.ParentId == id))
+            {
+                result.Add(child);
+                if (child is FolderEntry)
+                {
+                    queue.Enqueue(child.Id);
+                }
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Copies of everything below <paramref name="sourceFolderId"/>, with new ids, placed under
+    /// <paramref name="targetFolderId"/> (the copy of the folder). Nothing is added to the workspace.
+    /// </summary>
+    public List<Entry> CopyContents(Guid sourceFolderId, Guid targetFolderId)
+    {
+        var ids = new Dictionary<Guid, Guid> { [sourceFolderId] = targetFolderId };
+        var copies = new List<Entry>();
+        foreach (var entry in Descendants(sourceFolderId))
+        {
+            var copy = EntryCloner.Clone(entry);
+            copy.Id = Guid.NewGuid();
+            ids[entry.Id] = copy.Id;
+            copy.ParentId = ids[entry.ParentId!.Value];
+            copy.IsFavorite = false;
+
+            copies.Add(copy);
+        }
+
+        return copies;
+    }
+
+    /// <summary>Copy of <paramref name="entry"/> (and, for a folder, of its contents) under <paramref name="parentId"/>; added to the workspace.</summary>
+    public Entry Paste(Entry entry, Guid? parentId)
+    {
+        var copy = EntryCloner.Clone(entry);
+        copy.Id = Guid.NewGuid();
+        copy.ParentId = parentId;
+        copy.IsFavorite = false;
+        // Contents are read before the copy is added: pasting a folder into itself copies it once.
+        var contents = entry is FolderEntry ? CopyContents(entry.Id, copy.Id) : new List<Entry>();
+
+        if (Data.Entries.Any(e => e.ParentId == parentId && string.Equals(e.Name, copy.Name, StringComparison.OrdinalIgnoreCase)))
+        {
+            copy.Name = Loc.F("Common_CopyName", entry.Name);
+        }
+
+        Data.Entries.Add(copy);
+        Data.Entries.AddRange(contents);
+
+        return copy;
+    }
+
+    /// <summary>Moves the entry under <paramref name="parentId"/> (null = root); false when a folder would go inside itself.</summary>
+    public bool Move(Entry entry, Guid? parentId)
+    {
+        if (parentId is { } target && IsSelfOrDescendant(target, entry))
+        {
+            return false;
+        }
+
+        entry.ParentId = parentId;
+        return true;
+    }
+
     /// <summary>Removes the entry and, for a folder, everything below it.</summary>
     public int Remove(Entry entry)
     {
