@@ -7,7 +7,7 @@
   <data name="A_Partir_D_Un_Modele" xml:space="preserve"><value>From a template</value></data>
   <data name="Adapter_La_Resolution_A_La_Taille" xml:space="preserve"><value>Fit the resolution to the tab size</value></data>
   <data name="Adm_Connexions_Cyberark_Psm" xml:space="preserve"><value>ADM - CyberArk PSM connections</value></data>
-  <data name="Adm_Ouvre_Ce_Fichier_Dans_Keepass" xml:space="preserve"><value>ADM opens this file in KeePass, which asks for its master password itself. ADM never sees it. The ADM KeePass Bridge plugin must be in KeePass's Plugins folder.</value></data>
+  <data name="Adm_Ouvre_Ce_Fichier_Dans_Keepass" xml:space="preserve"><value>ADM opens this file in KeePass, which asks for its master password itself. ADM never sees it.</value></data>
   <data name="Affichage" xml:space="preserve"><value>Display</value></data>
   <data name="Annuler" xml:space="preserve"><value>Cancel</value></data>
   <data name="Apercu" xml:space="preserve"><value>Preview</value></data>
@@ -105,11 +105,10 @@
   <data name="Icone" xml:space="preserve"><value>Icon</value></data>
   <data name="Importer" xml:space="preserve"><value>Import…</value></data>
   <data name="Imprimantes" xml:space="preserve"><value>Printers</value></data>
-  <data name="KeePass_ExeNotFound" xml:space="preserve"><value>KeePass.exe not found. Set its path in the settings.</value></data>
+  <data name="KeePass_ExeNotFound" xml:space="preserve"><value>KeePass not found on this computer. Ask the IT team to install it (with the ADM KeePass Bridge plugin).</value></data>
   <data name="KeePass_NoPlugin" xml:space="preserve"><value>KeePass does not answer. Check that the AdmKeePassBridge plugin is installed in KeePass's Plugins folder.</value></data>
   <data name="KeePass_Timeout" xml:space="preserve"><value>KeePass did not answer in time.</value></data>
   <data name="KeePass_UnexpectedReply" xml:space="preserve"><value>Unexpected reply from the KeePass plugin.</value></data>
-  <data name="Keepass_Exe_Vide_Dossier_D_Installation" xml:space="preserve"><value>KeePass.exe (empty = usual installation folder)</value></data>
   <data name="La_Politique_Cyberark_Du_Psm_Peut" xml:space="preserve"><value>The PSM's CyberArk policy may block some redirections, whatever this setting.</value></data>
   <data name="Lecteurs_Locaux" xml:space="preserve"><value>Local drives</value></data>
   <data name="Les_Entrees_Et_Sous_Dossiers_De" xml:space="preserve"><value>Entries and subfolders of this folder can use these values, as in RDM.</value></data>
@@ -289,8 +288,8 @@
   <data name="Home_LessThanMinute" xml:space="preserve"><value>&lt; 1 min</value></data>
   <data name="Home_Minutes" xml:space="preserve"><value>{0} min</value></data>
   <data name="Home_NoPlatform" xml:space="preserve"><value>No PSM platform: the IT configuration file is missing or empty.</value></data>
-  <data name="Home_PlatformLinked" xml:space="preserve"><value>● linked to KeePass</value></data>
-  <data name="Home_PlatformToConfigure" xml:space="preserve"><value>● to configure</value></data>
+  <data name="Home_PlatformLinked" xml:space="preserve"><value>● Linked</value></data>
+  <data name="Home_PlatformToConfigure" xml:space="preserve"><value>● To choose</value></data>
   <data name="Home_Platforms" xml:space="preserve"><value>PSM platforms</value></data>
   <data name="Home_Recent" xml:space="preserve"><value>Last connections</value></data>
   <data name="Home_Summary" xml:space="preserve"><value>{0} open sessions · {1} favorites · {2} entries</value></data>
@@ -665,4 +664,16 @@
   <data name="Home_PlatformTip" xml:space="preserve">
     <value>Open Settings &gt; PSM connection</value>
   </data>
+  <data name="KeePass_Detected" xml:space="preserve"><value>KeePass {0} found on this computer</value></data>
+  <data name="KeePass_DetectedNoVersion" xml:space="preserve"><value>KeePass found on this computer</value></data>
+  <data name="KeePass_DetectedPlugin" xml:space="preserve"><value>ADM uses it automatically. ADM KeePass Bridge plugin: installed.</value></data>
+  <data name="KeePass_DetectedNoPlugin" xml:space="preserve"><value>ADM uses it automatically. ADM KeePass Bridge plugin: missing, ask the IT team.</value></data>
+  <data name="KeePass_NotFound" xml:space="preserve"><value>KeePass not found on this computer</value></data>
+  <data name="KeePass_NotFoundText" xml:space="preserve"><value>PSM connections need KeePass 2. Ask the IT team to install it (with the ADM KeePass Bridge plugin).</value></data>
+  <data name="KeePass_Rescan" xml:space="preserve"><value>Search again</value></data>
+  <data name="Psm_Linked" xml:space="preserve"><value>Linked</value></data>
+  <data name="Psm_ToChoose" xml:space="preserve"><value>To choose</value></data>
+  <data name="Psm_Change" xml:space="preserve"><value>Change…</value></data>
+  <data name="Psm_NoEntryText" xml:space="preserve"><value>No KeePass entry linked: the connection will ask you to choose one.</value></data>
+  <data name="Psm_LinkedCount" xml:space="preserve"><value>{0} of {1} platforms linked.</value></data>
 </root>

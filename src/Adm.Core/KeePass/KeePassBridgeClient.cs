@@ -147,17 +147,6 @@ public sealed class KeePassBridgeClient
         Process.Start(start)?.Dispose();
     }
 
-    /// <summary>Usual KeePass 2 install locations.</summary>
-    public static string FindKeePassExe()
-    {
-        var candidates = new[]
-        {
-            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
-            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
-        }
-        .Where(d => !string.IsNullOrEmpty(d))
-        .Select(d => Path.Combine(d, "KeePass Password Safe 2", "KeePass.exe"));
-
-        return candidates.FirstOrDefault(File.Exists) ?? string.Empty;
-    }
+    /// <summary>KeePass.exe found on this computer, or "" (see <see cref="KeePassLocator"/>).</summary>
+    public static string FindKeePassExe() => KeePassLocator.FindExe();
 }

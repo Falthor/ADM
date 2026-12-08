@@ -850,7 +850,7 @@ public sealed partial class MainViewModel : ObservableObject
             return null;
         }
 
-        var exe = string.IsNullOrWhiteSpace(settings.KeePassExePath) ? KeePassBridgeClient.FindKeePassExe() : settings.KeePassExePath;
+        var exe = KeePassLocator.FindExe(settings.KeePassExePath);
         IsBusy = true;
         Status = status;
         try

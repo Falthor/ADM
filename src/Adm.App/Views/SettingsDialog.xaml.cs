@@ -21,6 +21,7 @@ public partial class SettingsDialog : Window
     private readonly ObservableCollection<UserVariable> _variables;
     private readonly Func<UserSettings, Task<BridgeEntry?>> _pickKeePassEntry;
     private readonly Workspace _workspace;
+    private readonly List<PlatformRow> _platformRows;
 
     /// <param name="variables">Copy of the user's variables, replaced in place on OK.</param>
     public SettingsDialog(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<UserSettings, Task<BridgeEntry?>> pickKeePassEntry)
@@ -34,7 +35,7 @@ public partial class SettingsDialog : Window
         _workspace = workspace;
 
         KeePassPathBox.Text = settings.KeePassPath;
-        KeePassExeBox.Text = settings.KeePassExePath;
+        UpdateKeePassStatus();
         EntriesPathBox.Text = string.IsNullOrWhiteSpace(settings.EntriesPath) ? AppPaths.DefaultEntriesFile : settings.EntriesPath;
         ConfigPathText.Text = Loc.F("Settings_ItConfigPath", AppPaths.ItConfigFile);
 
@@ -44,9 +45,11 @@ public partial class SettingsDialog : Window
         PersonalPasswordBox.Password = personalPassword ?? string.Empty;
         PersonalUnreadableText.Visibility = _personalPasswordUnreadable ? Visibility.Visible : Visibility.Collapsed;
 
-        PlatformList.ItemsSource = workspace.Platforms
+        _platformRows = workspace.Platforms
             .Select(p => new PlatformRow(p, settings.PlatformCredentials.GetValueOrDefault(p.Id)))
             .ToList();
+        PlatformList.ItemsSource = _platformRows;
+        UpdateLinkedCount();
         if (workspace.Platforms.Count == 0)
         {
             NoPlatformText.Text = Loc.F("Settings_NoPlatform", AppPaths.ItConfigFile);
@@ -252,7 +255,6 @@ public partial class SettingsDialog : Window
     {
         _settings.Language = (LanguageBox.SelectedItem as LanguageChoice)?.Code ?? Loc.Automatic;
         _settings.KeePassPath = KeePassPathBox.Text.Trim();
-        _settings.KeePassExePath = KeePassExeBox.Text.Trim();
         var personalPassword = PersonalPasswordBox.Password;
         _settings.PersonalCredentials = new PersonalCredentials
         {
@@ -282,6 +284,7 @@ public partial class SettingsDialog : Window
             if (picked is not null)
             {
                 row.Entry = new KeePassEntryRef(picked.UuidHex, picked.Path);
+                UpdateLinkedCount();
             }
         }
         finally
@@ -294,8 +297,32 @@ public partial class SettingsDialog : Window
     private void OnBrowseKeePass(object sender, RoutedEventArgs e) =>
         Browse(Loc.T("Settings_KdbxFilter"), KeePassPathBox, save: false);
 
-    private void OnBrowseKeePassExe(object sender, RoutedEventArgs e) =>
-        Browse("KeePass.exe|KeePass.exe", KeePassExeBox, save: false);
+    private void OnRescanKeePass(object sender, RoutedEventArgs e) => UpdateKeePassStatus();
+
+    /// <summary>KeePass is found by ADM itself: green card when found, red card when missing.</summary>
+    private void UpdateKeePassStatus()
+    {
+        var install = KeePassLocator.Find(_settings.KeePassExePath);
+        var found = install is not null;
+        string Pick(string whenFound, string whenMissing) => found ? whenFound : whenMissing;
+        KeePassStatus.SetResourceReference(Border.BorderBrushProperty, Pick("Success", "Danger"));
+        KeePassStatus.SetResourceReference(Border.BackgroundProperty, Pick("SuccessBandBg", "DangerBandBg"));
+        KeePassStatusBadge.SetResourceReference(Border.BackgroundProperty, Pick("SuccessPillBg", "DangerPillBg"));
+        KeePassStatusGlyph.SetResourceReference(TextBlock.ForegroundProperty, Pick("Success", "Danger"));
+        KeePassStatusGlyph.FontFamily = new FontFamily(found ? "Segoe MDL2 Assets" : "Segoe UI");
+        KeePassStatusGlyph.Text = found ? "\uE73E" : "!";
+        KeePassStatusText.SetResourceReference(TextBlock.ForegroundProperty, Pick("TextMuted", "TextSoft"));
+        KeePassRescanButton.Visibility = found ? Visibility.Collapsed : Visibility.Visible;
+        KeePassStatusTitle.Text = install is null
+            ? Loc.T("KeePass_NotFound")
+            : install.Version.Length > 0 ? Loc.F("KeePass_Detected", install.Version) : Loc.T("KeePass_DetectedNoVersion");
+        KeePassStatusText.Text = install is null
+            ? Loc.T("KeePass_NotFoundText")
+            : Loc.T(install.HasPlugin ? "KeePass_DetectedPlugin" : "KeePass_DetectedNoPlugin");
+    }
+
+    private void UpdateLinkedCount() =>
+        LinkedCountText.Text = _platformRows.Count == 0 ? string.Empty : Loc.F("Psm_LinkedCount", _platformRows.Count(r => r.IsLinked), _platformRows.Count);
 
     private void OnBrowseEntries(object sender, RoutedEventArgs e) =>
         Browse(Loc.T("Settings_EntriesFilter"), EntriesPathBox, save: true);
@@ -399,8 +426,15 @@ public partial class SettingsDialog : Window
                 _entry = value;
                 Changed();
                 Changed(nameof(EntryLabel));
+                Changed(nameof(EntryPath));
+                Changed(nameof(IsLinked));
             }
         }
+
+        public bool IsLinked => _entry is not null;
+
+        /// <summary>Where the entry is in KeePass, with " › " between groups.</summary>
+        public string EntryPath => _entry is null ? string.Empty : _entry.Path.Replace("\\", " › ", StringComparison.Ordinal);
 
         public string EntryLabel => _entry is null ? Loc.T("Settings_NoKeePassEntry") : Loc.F("Settings_KeePassEntry", _entry.Path);
 

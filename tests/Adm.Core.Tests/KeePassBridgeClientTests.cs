@@ -62,7 +62,7 @@ public class KeePassBridgeClientTests
     {
         var client = new KeePassBridgeClient("", "", "adm-test-none-" + Guid.NewGuid().ToString("N"));
         var ex = await Assert.ThrowsAsync<KeePassException>(() => client.GetAsync("AB"));
-        Assert.Contains("KeePass.exe introuvable", ex.Message);
+        Assert.Contains("KeePass introuvable", ex.Message);
     }
 
     [Fact]
