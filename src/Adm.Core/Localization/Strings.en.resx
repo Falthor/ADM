@@ -263,4 +263,61 @@
   <data name="Shortcut_QuickSearch" xml:space="preserve"><value>Search entries</value></data>
   <data name="Shortcut_Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="Shortcut_Templates" xml:space="preserve"><value>Manage templates</value></data>
+  <data name="Accent_Blue" xml:space="preserve"><value>Blue</value></data>
+  <data name="Accent_Graphite" xml:space="preserve"><value>Graphite</value></data>
+  <data name="Accent_Green" xml:space="preserve"><value>Green</value></data>
+  <data name="Accent_Orange" xml:space="preserve"><value>Orange</value></data>
+  <data name="Accent_Pink" xml:space="preserve"><value>Pink</value></data>
+  <data name="Accent_Purple" xml:space="preserve"><value>Purple</value></data>
+  <data name="Accent_Red" xml:space="preserve"><value>Red</value></data>
+  <data name="Accent_Teal" xml:space="preserve"><value>Teal</value></data>
+  <data name="Accent_Title" xml:space="preserve"><value>Accent color</value></data>
+  <data name="Apparence" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Appearance_Hint" xml:space="preserve"><value>Changes apply at once; Cancel goes back to the previous theme.</value></data>
+  <data name="Card_Appearance" xml:space="preserve"><value>Appearance and location</value></data>
+  <data name="Card_Identity" xml:space="preserve"><value>Identity</value></data>
+  <data name="Card_Platform" xml:space="preserve"><value>CyberArk platform</value></data>
+  <data name="Favorites_Empty" xml:space="preserve"><value>No favorites. Right-click an entry &gt; "Add to or remove from favorites".</value></data>
+  <data name="Filtrer" xml:space="preserve"><value>Filter</value></data>
+  <data name="Home_AllShortcuts" xml:space="preserve"><value>All shortcuts</value></data>
+  <data name="Home_Fix" xml:space="preserve"><value>Fix</value></data>
+  <data name="Home_Greeting" xml:space="preserve"><value>Hello {0}</value></data>
+  <data name="Home_Hours" xml:space="preserve"><value>{0} h {1}</value></data>
+  <data name="Home_InProgress" xml:space="preserve"><value>in progress</value></data>
+  <data name="Home_IncompleteMany" xml:space="preserve"><value>{0} incomplete entries</value></data>
+  <data name="Home_IncompleteOne" xml:space="preserve"><value>1 incomplete entry</value></data>
+  <data name="Home_LessThanMinute" xml:space="preserve"><value>&lt; 1 min</value></data>
+  <data name="Home_Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Home_NoPlatform" xml:space="preserve"><value>No PSM platform: the IT configuration file is missing or empty.</value></data>
+  <data name="Home_PlatformLinked" xml:space="preserve"><value>● linked to KeePass</value></data>
+  <data name="Home_PlatformToConfigure" xml:space="preserve"><value>● to configure</value></data>
+  <data name="Home_Platforms" xml:space="preserve"><value>PSM platforms</value></data>
+  <data name="Home_Recent" xml:space="preserve"><value>Last connections</value></data>
+  <data name="Home_Summary" xml:space="preserve"><value>{0} open sessions · {1} favorites · {2} entries</value></data>
+  <data name="Home_Title" xml:space="preserve"><value>Home</value></data>
+  <data name="Home_Yesterday" xml:space="preserve"><value>yesterday {0}</value></data>
+  <data name="KeePass_LastRead" xml:space="preserve"><value>Last read at {0}</value></data>
+  <data name="KeePass_NotUsed" xml:space="preserve"><value>KeePass</value></data>
+  <data name="KeePass_Unavailable" xml:space="preserve"><value>KeePass unavailable</value></data>
+  <data name="KeePass_Unlocked" xml:space="preserve"><value>KeePass unlocked</value></data>
+  <data name="Menu_ToggleFavorite" xml:space="preserve"><value>Add to or remove from favorites</value></data>
+  <data name="Nouvelle" xml:space="preserve"><value>New</value></data>
+  <data name="QuickConnect_NoMatch" xml:space="preserve"><value>No entry matches.</value></data>
+  <data name="QuickConnect_Placeholder" xml:space="preserve"><value>Quick connect: type a server name and press Enter</value></data>
+  <data name="Rail_Connections" xml:space="preserve"><value>Connections</value></data>
+  <data name="Rail_Favorites" xml:space="preserve"><value>Favorites</value></data>
+  <data name="Rail_Recent" xml:space="preserve"><value>Recent</value></data>
+  <data name="Recent_Empty" xml:space="preserve"><value>Your connections will show here.</value></data>
+  <data name="Session_ConnectingTo" xml:space="preserve"><value>Connecting to {0}</value></data>
+  <data name="Session_Disconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="Session_StepKeePass" xml:space="preserve"><value>Credentials read from KeePass</value></data>
+  <data name="Session_StepOpen" xml:space="preserve"><value>Opening the session on the target</value></data>
+  <data name="Session_StepPsm" xml:space="preserve"><value>PSM reached</value></data>
+  <data name="Shortcut_Home" xml:space="preserve"><value>Show home page</value></data>
+  <data name="Shortcut_QuickConnect" xml:space="preserve"><value>Quick connect</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Theme_System" xml:space="preserve"><value>Windows</value></data>
+  <data name="Theme_Title" xml:space="preserve"><value>Theme</value></data>
+  <data name="Top_Subtitle" xml:space="preserve"><value>CyberArk PSM connections</value></data>
 </root>

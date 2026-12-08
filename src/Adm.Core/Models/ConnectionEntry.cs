@@ -28,6 +28,9 @@ public sealed class ConnectionEntry : Entry
     /// <summary>Template the entry was created from, for information.</summary>
     public Guid? TemplateId { get; set; }
 
+    /// <summary>Shown in Favorites and on the home page.</summary>
+    public bool IsFavorite { get; set; }
+
     /// <summary>CyberArk connection component (the /c of the PSM command), given by the protocol.</summary>
     [JsonIgnore]
     public string ConnectionComponent => ConnectionComponents.For(Protocol);

@@ -14,6 +14,24 @@ public sealed class DataFile
     /// <summary>User variables (Paramètres &gt; Variables), usable as $NAME$ in every entry.</summary>
     public List<UserVariable> Variables { get; set; } = new();
 
+    /// <summary>Last connections, newest first (home page and "Recent").</summary>
+    public List<HistoryItem> History { get; set; } = new();
+
+    public const int MaxHistory = 50;
+
+    /// <summary>Records a connection that starts now and returns its line, to close it later.</summary>
+    public HistoryItem AddHistory(ConnectionEntry entry, string account, DateTimeOffset started)
+    {
+        var item = new HistoryItem { EntryId = entry.Id, Name = entry.Name, Account = account, Started = started };
+        History.Insert(0, item);
+        if (History.Count > MaxHistory)
+        {
+            History.RemoveRange(MaxHistory, History.Count - MaxHistory);
+        }
+
+        return item;
+    }
+
     /// <summary>Moves variables that earlier builds kept on folders into <see cref="Variables"/>. The first value of a name wins.</summary>
     public void MigrateFolderVariables()
     {

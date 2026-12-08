@@ -1,11 +1,74 @@
 <Window x:Class="Adm.App.Views.SettingsDialog"
+        Style="{StaticResource AdmWindow}"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:Adm.App.Infrastructure"
         Title="{l:T Parametres}" Width="900" Height="580" MinWidth="700" MinHeight="420"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Window.Resources>
+        <!-- Theme pastille (Chrome-like): a big round swatch with its label below -->
+        <Style x:Key="ThemeSwatch" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Margin" Value="0,0,22,0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <StackPanel Background="Transparent">
+                            <Grid Width="64" Height="64">
+                                <Ellipse x:Name="Ring" Stroke="{DynamicResource Accent}" StrokeThickness="3" Visibility="Hidden" />
+                                <Ellipse Margin="6" Fill="{TemplateBinding Background}" Stroke="{DynamicResource InputBorder}" StrokeThickness="1" />
+                                <Border x:Name="Check" Width="20" Height="20" CornerRadius="10" Background="{DynamicResource Accent}" Visibility="Hidden"
+                                        HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE73E;" FontSize="10" Foreground="{DynamicResource AccentFg}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </Grid>
+                            <TextBlock Text="{TemplateBinding Content}" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="AccentSwatch" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Margin" Value="0,0,10,0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid Width="38" Height="38" Background="Transparent">
+                            <Ellipse x:Name="Ring" Stroke="{DynamicResource Text}" StrokeThickness="2" Visibility="Hidden" />
+                            <Ellipse Margin="5" Fill="{TemplateBinding Background}" />
+                            <TextBlock x:Name="Check" FontFamily="Segoe MDL2 Assets" Text="&#xE73E;" FontSize="12" Foreground="White"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Hidden" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
     <DockPanel>
-        <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="14,10">
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="OK" IsDefault="True" Click="OnOk" Style="{StaticResource PrimaryButton}" />
                 <Button Content="{l:T Annuler}" IsCancel="True" Style="{StaticResource DialogButton}" />
@@ -13,18 +76,19 @@
         </Border>
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="200" />
+                <ColumnDefinition Width="230" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!-- Menu -->
-            <ListBox x:Name="MenuList" Background="{StaticResource Panel}" BorderThickness="0,0,1,0" BorderBrush="{StaticResource Line}"
-                     Padding="6,10" SelectionChanged="OnMenuChanged">
-                <ListBox.ItemContainerStyle>
-                    <Style TargetType="ListBoxItem">
-                        <Setter Property="Padding" Value="10,8" />
-                    </Style>
-                </ListBox.ItemContainerStyle>
+            <ListBox x:Name="MenuList" BorderThickness="0" Padding="14,16,8,10" ItemContainerStyle="{StaticResource SideMenuItem}"
+                     SelectionChanged="OnMenuChanged">
+                <ListBoxItem Tag="AppearancePage">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE790;" Margin="0,0,10,0" />
+                        <TextBlock Text="{l:T Apparence}" />
+                    </StackPanel>
+                </ListBoxItem>
                 <ListBoxItem Tag="GeneralPage">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource Glyph}" Text="&#xE774;" Margin="0,0,10,0" />
@@ -63,8 +127,25 @@
                 </ListBoxItem>
             </ListBox>
 
+            <!-- Apparence -->
+            <StackPanel x:Name="AppearancePage" Grid.Column="1" Margin="10,16,22,16" Visibility="Collapsed">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,14" Text="{l:T Theme_Title}" />
+                        <StackPanel x:Name="ThemePanel" Orientation="Horizontal" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,12" Text="{l:T Accent_Title}" />
+                        <WrapPanel x:Name="AccentPanel" />
+                    </StackPanel>
+                </Border>
+                <TextBlock Style="{StaticResource Hint}" Margin="2,0,0,0" Text="{l:T Appearance_Hint}" />
+            </StackPanel>
+
             <!-- Langue -->
-            <StackPanel x:Name="GeneralPage" Grid.Column="1" Margin="22,16" Visibility="Collapsed">
+            <StackPanel x:Name="GeneralPage" Grid.Column="1" Margin="10,16,22,16" Visibility="Collapsed">
                 <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,6" Text="{l:T Langue}" />
                 <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Langue_Interface}" />
                 <ComboBox x:Name="LanguageBox" DisplayMemberPath="Label" Width="380" HorizontalAlignment="Left" />
@@ -72,7 +153,7 @@
             </StackPanel>
 
             <!-- KeePass -->
-            <StackPanel x:Name="KeePassPage" Grid.Column="1" Margin="22,16" Visibility="Collapsed">
+            <StackPanel x:Name="KeePassPage" Grid.Column="1" Margin="10,16,22,16" Visibility="Collapsed">
                 <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,6" Text="KeePass" />
                 <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Ton_Fichier_Keepass_Kdbx}" />
                 <DockPanel>
@@ -89,7 +170,7 @@
             </StackPanel>
 
             <!-- Connexion PSM -->
-            <DockPanel x:Name="PsmPage" Grid.Column="1" Margin="22,16" Visibility="Collapsed">
+            <DockPanel x:Name="PsmPage" Grid.Column="1" Margin="10,16,22,16" Visibility="Collapsed">
                 <StackPanel DockPanel.Dock="Top">
                     <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,2" Text="{l:T Login_Psm_Par_Plateforme}" />
                     <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8"
@@ -100,13 +181,13 @@
                     <ItemsControl x:Name="PlatformList">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="0,6">
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6">
                                     <DockPanel>
                                         <Button DockPanel.Dock="Right" Content="{l:T Choisir_Dans_Keepass}" Click="OnPickEntry" Tag="{Binding}" Padding="10,3" VerticalAlignment="Center" />
                                         <StackPanel>
                                             <TextBlock Text="{Binding Platform.Name}" FontWeight="SemiBold" />
-                                            <TextBlock Text="{Binding Platform.PsmHost}" FontSize="12" FontFamily="Consolas" Foreground="{StaticResource Muted}" />
-                                            <TextBlock Text="{Binding EntryLabel}" FontSize="12" Foreground="{StaticResource Muted}" />
+                                            <TextBlock Text="{Binding Platform.PsmHost}" FontSize="12" FontFamily="Consolas" Foreground="{DynamicResource Muted}" />
+                                            <TextBlock Text="{Binding EntryLabel}" FontSize="12" Foreground="{DynamicResource Muted}" />
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>
@@ -117,7 +198,7 @@
             </DockPanel>
 
             <!-- Variables -->
-            <DockPanel x:Name="VariablesPage" Grid.Column="1" Margin="22,16" Visibility="Collapsed">
+            <DockPanel x:Name="VariablesPage" Grid.Column="1" Margin="10,16,22,16" Visibility="Collapsed">
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
                     <Button DockPanel.Dock="Right" Content="{l:T Toutes_Les_Variables}" Click="OnShowAllVariables" Style="{StaticResource SmallButton}" Margin="16,0,0,0" />
                     <Button DockPanel.Dock="Right" Content="{l:T Supprimer}" Click="OnRemoveVariable" Style="{StaticResource SmallButton}" Margin="6,0,0,0" />
@@ -129,7 +210,7 @@
                            Text="{l:T Utilisables_Dans_Toutes_Tes_Entrees_Et}" />
                 <DataGrid x:Name="VariablesGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True"
                           SelectionMode="Single" HeadersVisibility="Column" MouseDoubleClick="OnEditVariable"
-                          GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource Line}">
+                          GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource Line}">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="{l:T Nom}" Binding="{Binding Token}" Width="260" FontFamily="Consolas" />
                         <DataGridTextColumn Header="{l:T Valeur}" Binding="{Binding Value}" Width="*" />
@@ -138,7 +219,7 @@
             </DockPanel>
 
             <!-- Raccourcis -->
-            <DockPanel x:Name="ShortcutsPage" Grid.Column="1" Margin="22,16" Visibility="Collapsed">
+            <DockPanel x:Name="ShortcutsPage" Grid.Column="1" Margin="10,16,22,16" Visibility="Collapsed">
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
                     <Button DockPanel.Dock="Right" Content="{l:T Raccourcis_ToutReinitialiser}" Click="OnResetAllShortcuts" Style="{StaticResource SmallButton}" Margin="16,0,0,0" />
                     <Button DockPanel.Dock="Right" Content="{l:T Par_Defaut}" Click="OnDefaultShortcut" Style="{StaticResource SmallButton}" Margin="6,0,0,0" />
@@ -149,7 +230,7 @@
                 <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="0,6,0,0" TextWrapping="Wrap" Text="{l:T Raccourcis_Hint}" />
                 <DataGrid x:Name="ShortcutsGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True"
                           SelectionMode="Single" HeadersVisibility="Column" MouseDoubleClick="OnEditShortcut"
-                          GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource Line}">
+                          GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource Line}">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="{l:T Raccourcis_Action}" Binding="{Binding Label}" Width="*" />
                         <DataGridTextColumn Header="{l:T Raccourcis_Touches}" Binding="{Binding Display}" Width="220" FontFamily="Consolas" />
@@ -158,7 +239,7 @@
             </DockPanel>
 
             <!-- Stockage -->
-            <StackPanel x:Name="StoragePage" Grid.Column="1" Margin="22,16" Visibility="Collapsed">
+            <StackPanel x:Name="StoragePage" Grid.Column="1" Margin="10,16,22,16" Visibility="Collapsed">
                 <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,6" Text="{l:T Mon_Fichier_Adm}" />
                 <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Fichier_De_Tes_Entrees_Modeles_Et}" />
                 <DockPanel>

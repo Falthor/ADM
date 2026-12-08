@@ -8,38 +8,24 @@ using Adm.Core.Localization;
 namespace Adm.App.Rdp;
 
 /// <summary>
-/// Tab content: the RDP control plus a thin status bar. Created once per session and
-/// kept alive while the session is open (see MainWindow), so switching tabs never
-/// reconnects.
+/// The RDP control of a session tab. Created once per session and kept alive while the
+/// session is open (see MainWindow), so switching tabs never reconnects. The control stays
+/// hidden behind the steps card until the session is open: WPF cannot draw over it.
 /// </summary>
-public sealed class RdpSessionView : DockPanel
+public sealed class RdpSessionView : Grid
 {
-    private readonly WindowsFormsHost _formsHost = new();
+    /// <summary>Shows the session even if the PSM never reports the logon (a banner may wait for a click).</summary>
+    private static readonly TimeSpan RevealDelay = TimeSpan.FromSeconds(10);
+
+    private readonly WindowsFormsHost _formsHost = new() { Visibility = Visibility.Hidden };
     private readonly DispatcherTimer _resizeTimer = new() { Interval = TimeSpan.FromMilliseconds(600) };
+    private readonly DispatcherTimer _revealTimer = new() { Interval = RevealDelay };
     private MsRdpClientHost? _rdp;
     private SessionTabViewModel? _session;
     private bool _started;
 
     public RdpSessionView()
     {
-        var status = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 6, 0) };
-        status.SetBinding(TextBlock.TextProperty, nameof(SessionTabViewModel.Status));
-
-        var fullScreen = new Button { Content = Loc.T("Session_FullScreen"), Padding = new Thickness(8, 1, 8, 1), Margin = new Thickness(4, 0, 0, 0) };
-        fullScreen.SetBinding(System.Windows.Controls.Primitives.ButtonBase.CommandProperty, nameof(SessionTabViewModel.FullScreenCommand));
-
-        var reconnect = new Button { Content = Loc.T("Session_Reconnect"), Padding = new Thickness(8, 1, 8, 1), Margin = new Thickness(4, 0, 0, 0) };
-        reconnect.SetBinding(System.Windows.Controls.Primitives.ButtonBase.CommandProperty, nameof(SessionTabViewModel.ReconnectCommand));
-
-        var bar = new DockPanel { Margin = new Thickness(0, 2, 0, 2), LastChildFill = true };
-        DockPanel.SetDock(fullScreen, Dock.Right);
-        DockPanel.SetDock(reconnect, Dock.Right);
-        bar.Children.Add(fullScreen);
-        bar.Children.Add(reconnect);
-        bar.Children.Add(status);
-
-        SetDock(bar, Dock.Top);
-        Children.Add(bar);
         Children.Add(_formsHost);
 
         Loaded += OnLoaded;
@@ -48,9 +34,17 @@ public sealed class RdpSessionView : DockPanel
         _resizeTimer.Tick += (_, _) =>
         {
             _resizeTimer.Stop();
-            if (_session?.Settings.Options.AutoResize == true)
+            if (_session?.Settings?.Options.AutoResize == true && _session.ShowSession)
             {
                 _rdp?.UpdateRemoteSize(_rdp.ClientSize.Width, _rdp.ClientSize.Height);
+            }
+        };
+        _revealTimer.Tick += (_, _) =>
+        {
+            _revealTimer.Stop();
+            if (_session?.State == SessionState.OpeningSession)
+            {
+                _session.OnSessionOpen();
             }
         };
     }
@@ -65,27 +59,44 @@ public sealed class RdpSessionView : DockPanel
         _started = true;
         _session = session;
         session.ReconnectRequested += (_, _) => Start();
+        session.StartRequested += (_, _) => Dispatcher.BeginInvoke(Start, DispatcherPriority.Loaded);
         session.FullScreenRequested += (_, _) => _rdp?.EnterFullScreen();
+        session.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(SessionTabViewModel.ShowSession))
+            {
+                _formsHost.Visibility = session.ShowSession ? Visibility.Visible : Visibility.Hidden;
+            }
+        };
 
-        // Let layout give the host its real size before connecting.
-        Dispatcher.BeginInvoke(Start, DispatcherPriority.Loaded);
+        // Credentials may already be there; let layout give the host its real size before connecting.
+        if (session.Settings is not null)
+        {
+            Dispatcher.BeginInvoke(Start, DispatcherPriority.Loaded);
+        }
     }
 
     private void Start()
     {
-        if (_session is null)
+        if (_session?.Settings is not { } settings)
         {
             return;
         }
 
         DisposeClient();
         _rdp = new MsRdpClientHost { Dock = System.Windows.Forms.DockStyle.Fill };
-        _rdp.Connected += (_, _) => _session.Status = Loc.T("Session_ConnectedOpening");
+        var session = _session;
+        _rdp.Connected += (_, _) =>
+        {
+            session.OnPsmConnected();
+            _revealTimer.Stop();
+            _revealTimer.Start();
+        };
         _rdp.LoginComplete += (_, _) =>
         {
-            _session.Status = _session.ToolTip;
-            _session.CanReconnect = false;
-            if (_session.Settings.Options.StartFullScreen)
+            _revealTimer.Stop();
+            session.OnSessionOpen();
+            if (settings.Options.StartFullScreen)
             {
                 _rdp?.EnterFullScreen();
             }
@@ -93,24 +104,28 @@ public sealed class RdpSessionView : DockPanel
         _rdp.Disconnected += OnDisconnected;
         _rdp.FatalError += (_, code) =>
         {
-            _session.Status = Loc.F("Session_RdpError", code);
-            _session.CanReconnect = true;
+            _revealTimer.Stop();
+            session.OnFailed(Loc.F("Session_RdpError", code));
         };
 
+        // The control is created visible (ActiveX needs its window), then hidden by the steps card.
+        _formsHost.Visibility = Visibility.Visible;
         _formsHost.Child = _rdp;
         _rdp.CreateControl();
 
-        _session.Status = Loc.T("Session_ConnectingPsm");
-        _session.CanReconnect = false;
+        session.OnConnecting();
         try
         {
             var size = _formsHost.Child.ClientSize;
-            _rdp.Connect(_session.Settings, size.Width, size.Height);
+            _rdp.Connect(settings, size.Width, size.Height);
         }
         catch (Exception ex)
         {
-            _session.Status = Loc.F("Session_StartError", ex.Message);
-            _session.CanReconnect = true;
+            session.OnFailed(Loc.F("Session_StartError", ex.Message));
+        }
+        finally
+        {
+            _formsHost.Visibility = session.ShowSession ? Visibility.Visible : Visibility.Hidden;
         }
     }
 
@@ -128,12 +143,16 @@ public sealed class RdpSessionView : DockPanel
             return;
         }
 
-        _session.Status = Loc.F("Session_Disconnected", e.Description);
-        _session.CanReconnect = true;
+        _revealTimer.Stop();
+        _session.OnFailed(Loc.F("Session_Disconnected", e.Description));
     }
 
     /// <summary>Fires when the tab is closed (the session leaves the list) or the window closes.</summary>
-    private void OnUnloaded(object sender, RoutedEventArgs e) => DisposeClient();
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        _revealTimer.Stop();
+        DisposeClient();
+    }
 
     private void DisposeClient()
     {

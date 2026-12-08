@@ -6,7 +6,9 @@ namespace Adm.Core.Models;
 public enum ShortcutAction
 {
     Connect,
+    QuickConnect,
     QuickSearch,
+    Home,
     NewEntry,
     NewFolder,
     Edit,
@@ -28,7 +30,9 @@ public static class Shortcuts
     public static IReadOnlyDictionary<ShortcutAction, string> Defaults { get; } = new Dictionary<ShortcutAction, string>
     {
         [ShortcutAction.Connect] = "Enter",
+        [ShortcutAction.QuickConnect] = "Ctrl+K",
         [ShortcutAction.QuickSearch] = "Ctrl+F",
+        [ShortcutAction.Home] = "Ctrl+H",
         [ShortcutAction.NewEntry] = "Ctrl+N",
         [ShortcutAction.NewFolder] = "Ctrl+Shift+N",
         [ShortcutAction.Edit] = "F2",
@@ -45,7 +49,9 @@ public static class Shortcuts
     public static string Label(ShortcutAction action) => Loc.T(action switch
     {
         ShortcutAction.Connect => "Shortcut_Connect",
+        ShortcutAction.QuickConnect => "Shortcut_QuickConnect",
         ShortcutAction.QuickSearch => "Shortcut_QuickSearch",
+        ShortcutAction.Home => "Shortcut_Home",
         ShortcutAction.NewEntry => "Shortcut_NewEntry",
         ShortcutAction.NewFolder => "Shortcut_NewFolder",
         ShortcutAction.Edit => "Shortcut_Edit",

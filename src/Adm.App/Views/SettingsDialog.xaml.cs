@@ -3,6 +3,8 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
+using Adm.App.Infrastructure;
 using Adm.Core;
 using Adm.Core.KeePass;
 using Adm.Core.Models;
@@ -44,6 +46,18 @@ public partial class SettingsDialog : Window
             NoPlatformText.Text = Loc.F("Settings_NoPlatform", AppPaths.ItConfigFile);
             NoPlatformText.Visibility = Visibility.Visible;
         }
+
+        _originalTheme = settings.Theme;
+        _originalAccent = settings.AccentColor;
+        BuildAppearance();
+        Closed += (_, _) =>
+        {
+            if (DialogResult != true)
+            {
+                // Cancel: the live preview goes back to the saved theme.
+                ThemeManager.Apply(_originalTheme, _originalAccent);
+            }
+        };
 
         LanguageBox.ItemsSource = LanguageChoices;
         LanguageBox.SelectedItem = LanguageChoices.FirstOrDefault(c => c.Code == settings.Language) ?? LanguageChoices[0];
@@ -90,7 +104,61 @@ public partial class SettingsDialog : Window
         }
     }
 
-    /// <summary>Opens a page: "General", "KeePass", "Psm", "Variables", "Shortcuts" or "Storage".</summary>
+    private readonly string _originalTheme;
+    private readonly string _originalAccent;
+
+    /// <summary>Theme and accent pastilles, applied at once (live preview).</summary>
+    private void BuildAppearance()
+    {
+        var themes = new (string Value, string LabelKey, Brush Fill)[]
+        {
+            (Themes.Light, "Theme_Light", ThemeManager.Brush("#F3F3F3")),
+            (Themes.Dark, "Theme_Dark", ThemeManager.Brush("#202020")),
+            (Themes.System, "Theme_System", new LinearGradientBrush(new GradientStopCollection
+            {
+                new(ThemeManager.Color("#F3F3F3"), 0), new(ThemeManager.Color("#F3F3F3"), 0.5),
+                new(ThemeManager.Color("#202020"), 0.5), new(ThemeManager.Color("#202020"), 1),
+            }, new Point(0, 0), new Point(1, 1))),
+        };
+        foreach (var (value, labelKey, fill) in themes)
+        {
+            var swatch = new RadioButton
+            {
+                Style = (Style)FindResource("ThemeSwatch"),
+                Content = Loc.T(labelKey),
+                Background = fill,
+                GroupName = "Theme",
+                IsChecked = string.Equals(_settings.Theme, value, StringComparison.OrdinalIgnoreCase),
+            };
+            swatch.Checked += (_, _) =>
+            {
+                _settings.Theme = value;
+                ThemeManager.Apply(_settings);
+            };
+            ThemePanel.Children.Add(swatch);
+        }
+
+        var current = string.IsNullOrEmpty(_settings.AccentColor) ? ThemeManager.DefaultAccent : _settings.AccentColor;
+        foreach (var accent in ThemeManager.Accents)
+        {
+            var swatch = new RadioButton
+            {
+                Style = (Style)FindResource("AccentSwatch"),
+                Background = ThemeManager.Brush(accent.Light),
+                ToolTip = Loc.T(accent.LabelKey),
+                GroupName = "Accent",
+                IsChecked = string.Equals(current, accent.Light, StringComparison.OrdinalIgnoreCase),
+            };
+            swatch.Checked += (_, _) =>
+            {
+                _settings.AccentColor = accent.Light == ThemeManager.DefaultAccent ? string.Empty : accent.Light;
+                ThemeManager.Apply(_settings);
+            };
+            AccentPanel.Children.Add(swatch);
+        }
+    }
+
+    /// <summary>Opens a page: "Appearance", "General", "KeePass", "Psm", "Variables", "Shortcuts" or "Storage".</summary>
     public void ShowPage(string name)
     {
         foreach (var item in MenuList.Items.OfType<ListBoxItem>())

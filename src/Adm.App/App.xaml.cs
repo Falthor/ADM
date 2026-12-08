@@ -1,7 +1,9 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Threading;
+using Adm.App.Infrastructure;
 using Adm.Core.Localization;
+using Adm.Core.Models;
 using Adm.Core.Storage;
 
 namespace Adm.App;
@@ -12,7 +14,24 @@ public partial class App : Application
     {
         DispatcherUnhandledException += OnUnhandledException;
         ApplyLanguage();
+        ApplyTheme();
         base.OnStartup(e);
+    }
+
+    /// <summary>Loads the user's theme (dark by default) before the first window is created.</summary>
+    private static void ApplyTheme()
+    {
+        var settings = new UserSettings();
+        try
+        {
+            settings = new SettingsStore(AppPaths.SettingsFile).Load();
+        }
+        catch (Exception)
+        {
+            // Unreadable settings are reported by the main window; use the default theme.
+        }
+
+        ThemeManager.Apply(settings);
     }
 
     /// <summary>Chooses the interface language before the first window is created.</summary>

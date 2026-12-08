@@ -1,23 +1,54 @@
 <Window x:Class="Adm.App.Views.ConnectionDialog"
+        Style="{StaticResource AdmWindow}"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:Adm.App.Infrastructure"
         xmlns:local="clr-namespace:Adm.App.Views"
-        Title="{l:T Connexion_Psm}" Width="860" Height="700" MinHeight="520"
+        Title="{l:T Connexion_Psm}" Width="920" Height="740" MinHeight="540"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
     <DockPanel>
-        <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="14,10">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="OK" IsDefault="True" Click="OnOk" Style="{StaticResource PrimaryButton}" />
-                <Button Content="{l:T Annuler}" IsCancel="True" Style="{StaticResource DialogButton}" />
-            </StackPanel>
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}" Margin="0,12,0,0">
+            <DockPanel>
+                <Button Content="{l:T Toutes_Les_Variables}" Click="OnShowVariables" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="OK" IsDefault="True" Click="OnOk" Style="{StaticResource PrimaryButton}" />
+                    <Button Content="{l:T Annuler}" IsCancel="True" Style="{StaticResource DialogButton}" />
+                </StackPanel>
+            </DockPanel>
         </Border>
+
+        <!-- Header: icon, name and chips, updated while typing -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,18,22,14">
+            <Border Width="46" Height="46" CornerRadius="10" Background="{DynamicResource SelectedBg}" Margin="0,0,14,0">
+                <TextBlock Style="{StaticResource Glyph}" FontSize="26" HorizontalAlignment="Center" Foreground="{DynamicResource AccentText}"
+                           Text="{Binding SelectedItem.Glyph, ElementName=IconBox}" />
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource PageTitle}" Text="{Binding Name}" />
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <Border Style="{StaticResource Chip}" Background="{DynamicResource SelectedBg}">
+                        <TextBlock Text="{Binding ConnectionComponent}" />
+                    </Border>
+                    <Border Style="{StaticResource Chip}">
+                        <TextBlock Text="{Binding SelectedFolder.Label}" />
+                    </Border>
+                    <Border Style="{StaticResource Chip}">
+                        <TextBlock Text="{Binding SelectedPlatform.Label}" />
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
         <TabControl Style="{StaticResource SideTabs}">
-            <TabItem Header="{l:T General}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE946;" Margin="0,0,10,0" />
+                        <TextBlock Text="{l:T General}" />
+                    </StackPanel>
+                </TabItem.Header>
                     <StackPanel>
-                        <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6"
-                                Padding="10,7" Margin="0,0,0,12">
+                        <Border Background="{DynamicResource InfoCardBg}" BorderBrush="{DynamicResource InfoCardBorder}" BorderThickness="1" CornerRadius="8"
+                                Padding="12,8" Margin="0,0,0,12">
                             <Border.Style>
                                 <Style TargetType="Border">
                                     <Setter Property="Visibility" Value="Collapsed" />
@@ -29,16 +60,19 @@
                                 </Style>
                             </Border.Style>
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Style="{StaticResource Glyph}" Text="&#xE8A5;" Margin="0,0,8,0" Foreground="{StaticResource Muted}" />
+                                <TextBlock Style="{StaticResource Glyph}" Text="&#xE8A5;" Margin="0,0,8,0" Foreground="{DynamicResource Muted}" />
                                 <TextBlock Text="{Binding TemplateBanner}" FontSize="12" />
                             </StackPanel>
                         </Border>
 
+                        <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,12" Text="{l:T Card_Identity}" />
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="14" />
-                                <ColumnDefinition Width="190" />
+                                <ColumnDefinition Width="200" />
                             </Grid.ColumnDefinitions>
                             <StackPanel>
                                 <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Nom}" />
@@ -46,13 +80,19 @@
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Icone}" />
-                                <ComboBox ItemsSource="{Binding Icons}" ItemTemplate="{StaticResource IconChoiceTemplate}"
+                                <ComboBox x:Name="IconBox" ItemsSource="{Binding Icons}" ItemTemplate="{StaticResource IconChoiceTemplate}"
                                           SelectedValuePath="Key" SelectedValue="{Binding Icon}" />
                             </StackPanel>
                         </Grid>
 
                         <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Dossier}" />
-                        <ComboBox ItemsSource="{Binding Folders}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedFolder}" />
+                        <ComboBox ItemsSource="{Binding Folders}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedFolder}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,12" Text="{l:T Card_Platform}" />
 
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -71,7 +111,7 @@
                                         <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsPlatformInherited}" Value="True">
-                                                    <Setter Property="Foreground" Value="{StaticResource Muted}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource Muted}" />
                                                     <Setter Property="FontStyle" Value="Italic" />
                                                 </DataTrigger>
                                             </Style.Triggers>
@@ -96,25 +136,39 @@
                         <TextBlock Style="{StaticResource Hint}" Text="{l:T Choisis_Une_De_Tes_Variables_Parametres}" TextWrapping="Wrap" />
 
                         <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Fqdn_Du_Serveur_Cible}" />
-                        <TextBox Text="{Binding TargetAddress, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" />
+                        <TextBox Text="{Binding TargetAddress, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" Margin="0,2,0,0" />
+                        </StackPanel>
+                        </Border>
 
-                        <DockPanel Margin="0,14,0,6">
-                            <Button DockPanel.Dock="Right" Content="{l:T Toutes_Les_Variables}" Click="OnShowVariables" Style="{StaticResource SmallButton}" Margin="0" />
-                            <TextBlock Style="{StaticResource SectionTitle}" Margin="0" VerticalAlignment="Center" Text="{l:T Apercu}" />
-                        </DockPanel>
-                        <Border Background="{StaticResource Panel}" CornerRadius="6" Padding="10,8">
-                            <TextBlock Text="{Binding Preview}" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" />
+                        <Border Style="{StaticResource Card}" Background="{DynamicResource InfoCardBg}" BorderBrush="{DynamicResource InfoCardBorder}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8" Text="{l:T Apercu}" />
+                                <TextBlock Text="{Binding Preview}" Style="{StaticResource Mono}" TextWrapping="Wrap" />
+                            </StackPanel>
                         </Border>
                     </StackPanel>
-                </ScrollViewer>
             </TabItem>
-            <TabItem Header="{l:T Parametres_Rdp}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE7F4;" Margin="0,0,10,0" />
+                        <TextBlock Text="{l:T Parametres_Rdp}" />
+                    </StackPanel>
+                </TabItem.Header>
+                <Border Style="{StaticResource Card}">
                     <local:RdpOptionsPanel DataContext="{Binding RdpSettings}" />
-                </ScrollViewer>
+                </Border>
             </TabItem>
-            <TabItem Header="{l:T Description}">
-                <TextBox Text="{Binding Description}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE8A5;" Margin="0,0,10,0" />
+                        <TextBlock Text="{l:T Description}" />
+                    </StackPanel>
+                </TabItem.Header>
+                <Border Style="{StaticResource Card}">
+                    <TextBox Text="{Binding Description}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MinHeight="300" Margin="0" />
+                </Border>
             </TabItem>
         </TabControl>
     </DockPanel>

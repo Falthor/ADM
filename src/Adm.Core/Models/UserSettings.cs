@@ -14,6 +14,12 @@ public sealed class UserSettings
     /// <summary>Interface language: "fr", "en", or empty = automatic (IT default, else Windows).</summary>
     public string Language { get; set; } = string.Empty;
 
+    /// <summary>Interface theme: <see cref="Themes.Dark"/> (default), <see cref="Themes.Light"/> or <see cref="Themes.System"/>.</summary>
+    public string Theme { get; set; } = Themes.Dark;
+
+    /// <summary>Accent color chosen in Settings &gt; Appearance ("#0F6CBD"); empty = default blue.</summary>
+    public string AccentColor { get; set; } = string.Empty;
+
     /// <summary>The user's own shortcuts: action name → gesture ("Ctrl+N"; empty = disabled). Missing = default.</summary>
     public Dictionary<string, string> Shortcuts
     {
@@ -38,6 +44,8 @@ public sealed class UserSettings
         KeePassExePath = KeePassExePath,
         EntriesPath = EntriesPath,
         Language = Language,
+        Theme = Theme,
+        AccentColor = AccentColor,
         Shortcuts = new Dictionary<string, string>(Shortcuts, StringComparer.OrdinalIgnoreCase),
         PlatformCredentials = new Dictionary<string, KeePassEntryRef>(PlatformCredentials, StringComparer.OrdinalIgnoreCase),
     };
@@ -45,3 +53,13 @@ public sealed class UserSettings
 
 /// <summary>A KeePass entry picked in KeePass: its UUID, and its path for display.</summary>
 public sealed record KeePassEntryRef(string Uuid, string Path);
+
+/// <summary>Values of <see cref="UserSettings.Theme"/>.</summary>
+public static class Themes
+{
+    public const string Dark = "dark";
+    public const string Light = "light";
+
+    /// <summary>Follows the Windows "app mode" (light or dark).</summary>
+    public const string System = "system";
+}
