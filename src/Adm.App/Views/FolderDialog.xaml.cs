@@ -30,8 +30,9 @@ public partial class FolderDialog : Window
         FieldList.ItemsSource = _fields;
 
         NameBox.Text = folder.Name;
-        TypeBox.ItemsSource = FolderTypeChoice.All;
-        TypeBox.SelectedItem = FolderTypeChoice.All.First(c => c.Type == folder.FolderType);
+        _types = FolderTypeChoice.All.Select(c => new TypeRow(c.Type, c.Label)).ToList();
+        TypeBox.ItemsSource = _types;
+        TypeBox.SelectedItem = _types.First(c => c.Type == folder.FolderType);
         var parents = ChoiceLists.Folders(workspace, exclude: folder);
         ParentBox.ItemsSource = parents;
         ParentBox.SelectedItem = parents.FirstOrDefault(c => c.Id == folder.ParentId) ?? parents[0];
@@ -59,7 +60,9 @@ public partial class FolderDialog : Window
         _credentials?.RefreshInherited();
     }
 
-    private FolderType SelectedType => (TypeBox?.SelectedItem as FolderTypeChoice)?.Type ?? FolderType.Folder;
+    private readonly List<TypeRow> _types;
+
+    private FolderType SelectedType => (TypeBox?.SelectedItem as TypeRow)?.Type ?? FolderType.Folder;
 
     private void OnTypeOrNameChanged(object sender, EventArgs e)
     {
@@ -84,7 +87,7 @@ public partial class FolderDialog : Window
     /// <summary>The header icon follows the folder type and the color as they change.</summary>
     private void UpdateHeaderIcon()
     {
-        if (HeaderIcon is null || ColorBox is null)
+        if (HeaderIcon is null || ColorBox is null || _types is null)
         {
             return;
         }
@@ -93,6 +96,11 @@ public partial class FolderDialog : Window
         var color = ColorBox.SelectedColor is { Length: > 0 } chosen ? chosen : EntryIcons.DefaultColor(kind);
         HeaderIcon.Kind = kind;
         HeaderIcon.Color = ThemeManager.Brush(ThemeManager.Adapt(color));
+        // The type list shows each type's icon in the chosen color.
+        foreach (var row in _types)
+        {
+            row.Color = ThemeManager.Adapt(ColorBox.SelectedColor is { Length: > 0 } c ? c : EntryIcons.DefaultColor(row.Kind));
+        }
     }
 
     /// <summary>Values as the entries of this folder see them (saved state: edits apply on OK).</summary>
@@ -126,6 +134,41 @@ public partial class FolderDialog : Window
         // "From the parent folder" is stored as no credentials.
         _folder.Credentials = _credentials.Mode == CredentialMode.Inherited ? null : _credentials.ToSettings();
         DialogResult = true;
+    }
+
+    /// <summary>A folder type in the list, with its icon in the folder's current color.</summary>
+    private sealed class TypeRow : INotifyPropertyChanged
+    {
+        private string _color;
+
+        public TypeRow(FolderType type, string label)
+        {
+            Type = type;
+            Label = label;
+            Kind = EntryIcons.Kind(type);
+            _color = ThemeManager.Adapt(EntryIcons.DefaultColor(Kind));
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        public FolderType Type { get; }
+
+        public string Label { get; }
+
+        public string Kind { get; }
+
+        public string Color
+        {
+            get => _color;
+            set
+            {
+                if (_color != value)
+                {
+                    _color = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Color)));
+                }
+            }
+        }
     }
 
     private sealed class FieldRow : INotifyPropertyChanged

@@ -60,7 +60,16 @@
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
                                     <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Type_De_Dossier}" />
-                                    <ComboBox x:Name="TypeBox" DisplayMemberPath="Label" SelectionChanged="OnTypeOrNameChanged" />
+                                    <ComboBox x:Name="TypeBox" SelectionChanged="OnTypeOrNameChanged">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <c:TypeIcon Kind="{Binding Kind}" Color="{Binding Color}" Size="18" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
                                 </StackPanel>
                             </Grid>
                             <TextBlock x:Name="TypeHint" Style="{StaticResource Hint}" Margin="0" TextWrapping="Wrap" />
