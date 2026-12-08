@@ -2,12 +2,14 @@ name: build
 
 on:
   push:
-    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -15,16 +17,46 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
+      # The plugin must reference the official, strong-named KeePass.exe (see AdmKeePassBridge.csproj).
+      - name: Get official KeePass 2.50 (compile reference for the plugin)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force lib/KeePass | Out-Null
+          curl.exe -sSL -o kp.zip "https://sourceforge.net/projects/keepass/files/KeePass%202.x/2.50/KeePass-2.50.zip/download"
+          Expand-Archive kp.zip -DestinationPath kp -Force
+          $hash = (Get-FileHash kp/KeePass.exe -Algorithm SHA256).Hash
+          if ($hash -ne "1692D1BC1D95C27BE004FCE4A13E946CD7B2C3769948A971ED0E662A27B97997") { throw "Unexpected KeePass.exe hash $hash" }
+          Copy-Item kp/KeePass.exe lib/KeePass/
+
       - name: Build
         run: dotnet build ADM.sln -c Debug
 
       - name: Test
         run: dotnet test tests/Adm.Core.Tests -c Debug --no-build
 
-      - name: Publish (self-contained win-x64)
-        run: dotnet publish src/Adm.App -c Release -o publish
+      - name: Publish (self-contained win-x64, single ADM.exe)
+        run: dotnet publish src/Adm.App -c Release -o publish -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none
+
+      - name: Build KeePass plugin
+        run: dotnet build src/AdmKeePassBridge -c Release -o publish-plugin
 
       - uses: actions/upload-artifact@v4
         with:
           name: ADM-win-x64
           path: publish/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AdmKeePassBridge-plugin
+          path: publish-plugin/AdmKeePassBridge.dll
+
+      # Latest build of ui-v1 as the "dev" prerelease: ADM.exe + plugin, replaced on each green push.
+      - name: Publish dev prerelease
+        if: github.event_name == 'push' && github.ref == 'refs/heads/ui-v1'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete dev --yes --cleanup-tag 2>$null
+          $global:LASTEXITCODE = 0
+          gh release create dev publish/ADM.exe publish-plugin/AdmKeePassBridge.dll --prerelease --target $env:GITHUB_SHA --title "ADM dev ($($env:GITHUB_SHA.Substring(0,7)))" --notes "Dernière version de la branche ui-v1."

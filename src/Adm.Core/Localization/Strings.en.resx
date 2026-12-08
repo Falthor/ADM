@@ -1,0 +1,726 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="A_Partir_D_Un_Modele" xml:space="preserve"><value>From a template</value></data>
+  <data name="Adapter_La_Resolution_A_La_Taille" xml:space="preserve"><value>Fit the resolution to the tab size</value></data>
+  <data name="Adm_Connexions_Cyberark_Psm" xml:space="preserve"><value>ADM - CyberArk PSM connections</value></data>
+  <data name="Adm_Ouvre_Ce_Fichier_Dans_Keepass" xml:space="preserve"><value>ADM opens this file in KeePass, which asks for its master password itself. ADM never sees it.</value></data>
+  <data name="Affichage" xml:space="preserve"><value>Display</value></data>
+  <data name="Annuler" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Apercu" xml:space="preserve"><value>Preview</value></data>
+  <data name="App_ErrorTitle" xml:space="preserve"><value>ADM - error</value></data>
+  <data name="Aucun_Modele_Cree_En_Un_Ou" xml:space="preserve"><value>No template. Create one, or use "Save as template" on an entry.</value></data>
+  <data name="Browser_ClipboardBusy" xml:space="preserve"><value>Clipboard busy, try again.</value></data>
+  <data name="Browser_Context" xml:space="preserve"><value>Values as seen from: {0}. Double-click or "Copy" to copy the variable, then paste it into a field.</value></data>
+  <data name="Browser_Copied" xml:space="preserve"><value>{0} copied.</value></data>
+  <data name="Browser_NoContext" xml:space="preserve"><value>Every available variable. Folder variable values depend on each entry's folder.</value></data>
+  <data name="Cartes_A_Puce" xml:space="preserve"><value>Smart cards</value></data>
+  <data name="Catalog_CustomField" xml:space="preserve"><value>Field {0} of the closest folder that fills it</value></data>
+  <data name="Catalog_CustomFields" xml:space="preserve"><value>Custom fields</value></data>
+  <data name="Catalog_Folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="Catalog_Mine" xml:space="preserve"><value>My variables (Settings)</value></data>
+  <data name="Catalog_MineDescription" xml:space="preserve"><value>Created in Settings &gt; Variables</value></data>
+  <data name="Catalog_ParentName" xml:space="preserve"><value>Name of the folder holding the entry</value></data>
+  <data name="Catalog_System" xml:space="preserve"><value>System</value></data>
+  <data name="Catalog_TypedField" xml:space="preserve"><value>Field {0} of this folder</value></data>
+  <data name="Catalog_TypedFolder" xml:space="preserve"><value>{0} folder</value></data>
+  <data name="Catalog_TypedName" xml:space="preserve"><value>Name of the closest {0} folder</value></data>
+  <data name="Catalog_User" xml:space="preserve"><value>Your PSM login</value></data>
+  <data name="Champs_Personnalises" xml:space="preserve"><value>Custom fields</value></data>
+  <data name="Choisir_Dans_Keepass" xml:space="preserve"><value>Pick in KeePass…</value></data>
+  <data name="Choisis_Dans_Keepass_L_Entree_Qui" xml:space="preserve"><value>For each platform: Keepass, or Manual (login saved, password typed when connecting).</value></data>
+  <data name="Choisis_Une_De_Tes_Variables_Parametres" xml:space="preserve"><value>Pick one of your variables (Settings &gt; Variables), or type an account or a folder variable ($CUSTOM_FIELD1$, $DOMAIN_NAME$…).</value></data>
+  <data name="Common_CopyName" xml:space="preserve"><value>{0} - Copy</value></data>
+  <data name="Common_No" xml:space="preserve"><value>no</value></data>
+  <data name="Common_None" xml:space="preserve"><value>None</value></data>
+  <data name="Common_Root" xml:space="preserve"><value>(root)</value></data>
+  <data name="Common_Yes" xml:space="preserve"><value>yes</value></data>
+  <data name="Composant_De_Connexion" xml:space="preserve"><value>Connection component</value></data>
+  <data name="Compte" xml:space="preserve"><value>Account</value></data>
+  <data name="Compte_De_Support_A_Choisir" xml:space="preserve"><value>Support account (to choose)</value></data>
+  <data name="Compte_De_Support_Cyberark" xml:space="preserve"><value>CyberArk support account</value></data>
+  <data name="Compte_De_Support_Vide_Demander_A" xml:space="preserve"><value>Support account (empty = ask when creating)</value></data>
+  <data name="Compte_Local_Emergency_Via_Cyberark_Prochaine" xml:space="preserve"><value>Local emergency account through CyberArk: next version</value></data>
+  <data name="Configuration_It" xml:space="preserve"><value>IT configuration</value></data>
+  <data name="Connection_EditTitle" xml:space="preserve"><value>PSM connection – {0}</value></data>
+  <data name="Connection_FromTemplate" xml:space="preserve"><value>Created from the template "{0}"</value></data>
+  <data name="Connection_NewTitle" xml:space="preserve"><value>New PSM connection</value></data>
+  <data name="Connection_SaveAnyway" xml:space="preserve"><value>Save anyway?</value></data>
+  <data name="Connexion_Psm" xml:space="preserve"><value>PSM connection</value></data>
+  <data name="Continuer" xml:space="preserve"><value>Continue</value></data>
+  <data name="Copier" xml:space="preserve"><value>Copy</value></data>
+  <data name="Couleur" xml:space="preserve"><value>Color</value></data>
+  <data name="Creer" xml:space="preserve"><value>Create</value></data>
+  <data name="Decoche_Pour_Definir_Des_Parametres_Propres" xml:space="preserve"><value>Clear to set its own settings. Inherited values are shown greyed out.</value></data>
+  <data name="Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Dossier" xml:space="preserve"><value>Folder</value></data>
+  <data name="Dossier_Parent" xml:space="preserve"><value>Parent folder</value></data>
+  <data name="Dossier_Propose" xml:space="preserve"><value>Suggested folder</value></data>
+  <data name="Double_Clique_Sur_Une_Entree_Pour" xml:space="preserve"><value>Double-click an entry to open a session.</value></data>
+  <data name="Dupliquer" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Dupliquer_2" xml:space="preserve"><value>Duplicate…</value></data>
+  <data name="Emergency" xml:space="preserve"><value>Emergency</value></data>
+  <data name="Enregistrer" xml:space="preserve"><value>Save</value></data>
+  <data name="Enregistrer_Comme_Modele" xml:space="preserve"><value>Save as template</value></data>
+  <data name="Enregistrer_Comme_Modele_2" xml:space="preserve"><value>Save as template…</value></data>
+  <data name="Error_AccountRequired" xml:space="preserve"><value>The support account is required.</value></data>
+  <data name="Error_EmptyFile" xml:space="preserve"><value>Empty file.</value></data>
+  <data name="Error_FieldRequired" xml:space="preserve"><value>The field "{0}" is required.</value></data>
+  <data name="Error_FqdnRequired" xml:space="preserve"><value>The target server FQDN is required.</value></data>
+  <data name="Error_NameRequired" xml:space="preserve"><value>The name is required.</value></data>
+  <data name="Error_PickAccount" xml:space="preserve"><value>Choose the support account.</value></data>
+  <data name="Error_ServerRequired" xml:space="preserve"><value>The server is required.</value></data>
+  <data name="Exporter_Pour_Un_Collegue" xml:space="preserve"><value>Export for a colleague…</value></data>
+  <data name="Fermer" xml:space="preserve"><value>Close</value></data>
+  <data name="Fermer_La_Session" xml:space="preserve"><value>Close the session</value></data>
+  <data name="Fichier_De_Tes_Entrees_Modeles_Et" xml:space="preserve"><value>File holding your entries, templates and variables</value></data>
+  <data name="FolderType_Company" xml:space="preserve"><value>Company</value></data>
+  <data name="FolderType_Customer" xml:space="preserve"><value>Customer</value></data>
+  <data name="FolderType_Domain" xml:space="preserve"><value>Domain</value></data>
+  <data name="FolderType_Folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="FolderType_Site" xml:space="preserve"><value>Site</value></data>
+  <data name="Folder_EditTitle" xml:space="preserve"><value>Folder – {0}</value></data>
+  <data name="Folder_FieldTitle" xml:space="preserve"><value>Field {0} – title</value></data>
+  <data name="Folder_FieldUsage" xml:space="preserve"><value>$CUSTOM_FIELD{0}$  or  ${1}_CUSTOM_FIELD{0}$</value></data>
+  <data name="Folder_NameRequired" xml:space="preserve"><value>The folder name is required.</value></data>
+  <data name="Folder_TypeHint" xml:space="preserve"><value>Entries below can use ${0}_NAME$ (here "{1}") and $PARENT_NAME$ (name of their own folder).</value></data>
+  <data name="Formulaire_Vide_Plateforme_Compte_Et_Serveur" xml:space="preserve"><value>Empty form: choose the platform, account and server.</value></data>
+  <data name="Fqdn_Du_Serveur_Cible" xml:space="preserve"><value>Target server FQDN</value></data>
+  <data name="Fqdn_Serveur_Nom_Saisi" xml:space="preserve"><value>FQDN (&lt;serveur&gt; = name typed)</value></data>
+  <data name="General" xml:space="preserve"><value>General</value></data>
+  <data name="Gerer_Mes_Modeles" xml:space="preserve"><value>Manage my templates…</value></data>
+  <data name="Icon_Cloud" xml:space="preserve"><value>Cloud</value></data>
+  <data name="Icon_Database" xml:space="preserve"><value>Database</value></data>
+  <data name="Icon_Folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="Icon_Linux" xml:space="preserve"><value>Linux server</value></data>
+  <data name="Icon_Network" xml:space="preserve"><value>Network</value></data>
+  <data name="Icon_Shield" xml:space="preserve"><value>Security / AD</value></data>
+  <data name="Icon_Star" xml:space="preserve"><value>Favorite</value></data>
+  <data name="Icon_Storage" xml:space="preserve"><value>Storage</value></data>
+  <data name="Icon_Web" xml:space="preserve"><value>Web</value></data>
+  <data name="Icon_Windows" xml:space="preserve"><value>Windows server</value></data>
+  <data name="Icone" xml:space="preserve"><value>Icon</value></data>
+  <data name="Importer" xml:space="preserve"><value>Import…</value></data>
+  <data name="Imprimantes" xml:space="preserve"><value>Printers</value></data>
+  <data name="KeePass_ExeNotFound" xml:space="preserve"><value>KeePass not found on this computer. Ask the IT team to install it (with the ADM KeePass Bridge plugin).</value></data>
+  <data name="KeePass_NoPlugin" xml:space="preserve"><value>KeePass does not answer. Check that the AdmKeePassBridge plugin is installed in KeePass's Plugins folder.</value></data>
+  <data name="KeePass_Timeout" xml:space="preserve"><value>KeePass did not answer in time.</value></data>
+  <data name="KeePass_UnexpectedReply" xml:space="preserve"><value>Unexpected reply from the KeePass plugin.</value></data>
+  <data name="La_Politique_Cyberark_Du_Psm_Peut" xml:space="preserve"><value>The PSM's CyberArk policy may block some redirections, whatever this setting.</value></data>
+  <data name="Lecteurs_Locaux" xml:space="preserve"><value>Local drives</value></data>
+  <data name="Les_Entrees_Et_Sous_Dossiers_De" xml:space="preserve"><value>Entries and subfolders of this folder can use these values, as in RDM.</value></data>
+  <data name="Login_Psm_Par_Plateforme" xml:space="preserve"><value>PSM login per platform</value></data>
+  <data name="Main_CannotOpen" xml:space="preserve"><value>Cannot open "{0}":</value></data>
+  <data name="Main_DeleteEntry" xml:space="preserve"><value>Delete "{0}"?</value></data>
+  <data name="Main_DeleteFolder" xml:space="preserve"><value>Delete the folder "{0}" and everything in it?</value></data>
+  <data name="Main_NoKdbx" xml:space="preserve"><value>First set your KeePass file (.kdbx) in the settings.</value></data>
+  <data name="Main_NoKeePassEntry" xml:space="preserve"><value>First configure the KeePass entry of "{0}" in Settings &gt; PSM connection.</value></data>
+  <data name="Main_NoPlatform" xml:space="preserve"><value>No CyberArk platform configured: file {0} is missing or empty. Contact the IT team.</value></data>
+  <data name="Main_PickInKeePass" xml:space="preserve"><value>Pick the entry in the KeePass window…</value></data>
+  <data name="Main_SaveBlocked" xml:space="preserve"><value>The file {0} could not be read: nothing is saved so it is not overwritten. Choose another file in the settings.</value></data>
+  <data name="Main_TemplateSaved" xml:space="preserve"><value>Template "{0}" saved.</value></data>
+  <data name="Main_WaitingKeePass" xml:space="preserve"><value>Waiting for KeePass (unlock your database if KeePass asks)…</value></data>
+  <data name="Mes_Variables" xml:space="preserve"><value>My variables</value></data>
+  <data name="Modele" xml:space="preserve"><value>Template</value></data>
+  <data name="Modeles" xml:space="preserve"><value>Templates</value></data>
+  <data name="Modeles_D_Entree" xml:space="preserve"><value>Entry templates</value></data>
+  <data name="Modifier" xml:space="preserve"><value>Edit</value></data>
+  <data name="Modifier_2" xml:space="preserve"><value>Edit…</value></data>
+  <data name="Mon_Fichier_Adm" xml:space="preserve"><value>My ADM file</value></data>
+  <data name="NewEntry_AnyAccount" xml:space="preserve"><value>to choose</value></data>
+  <data name="NewEntry_InheritsFolder" xml:space="preserve"><value>Inherits from folder</value></data>
+  <data name="NewEntry_PickTemplate" xml:space="preserve"><value>Choose a template, or "Start from scratch".</value></data>
+  <data name="Nom" xml:space="preserve"><value>Name</value></data>
+  <data name="Nom_Du_Dossier" xml:space="preserve"><value>Folder name</value></data>
+  <data name="Nom_Du_Modele" xml:space="preserve"><value>Template name</value></data>
+  <data name="Nom_Fqdn_Compte" xml:space="preserve"><value>Name, FQDN, account</value></data>
+  <data name="Nouveau" xml:space="preserve"><value>New</value></data>
+  <data name="Nouveau_Dossier" xml:space="preserve"><value>New folder</value></data>
+  <data name="Nouveau_Dossier_2" xml:space="preserve"><value>New folder…</value></data>
+  <data name="Nouveau_Modele" xml:space="preserve"><value>New template</value></data>
+  <data name="Nouvelle_Entree" xml:space="preserve"><value>New entry</value></data>
+  <data name="Nouvelle_Entree_2" xml:space="preserve"><value>New entry…</value></data>
+  <data name="Nouvelle_Entree_Cyberark_Psm" xml:space="preserve"><value>New CyberArk PSM entry</value></data>
+  <data name="Ouvrir" xml:space="preserve"><value>Open</value></data>
+  <data name="Ouvrir_La_Session_Entree" xml:space="preserve"><value>Open the session (Enter)</value></data>
+  <data name="Ouvrir_Le_Formulaire_Complet_Pre_Rempli" xml:space="preserve"><value>Open the full form, pre-filled from the template</value></data>
+  <data name="Par_Defaut" xml:space="preserve"><value>Default</value></data>
+  <data name="Par_Defaut_Ton_Dossier_Appdata_Change" xml:space="preserve"><value>By default, your AppData folder. Only change it to keep the file elsewhere, for example on a personal network drive. If the file does not exist yet, ADM creates it.</value></data>
+  <data name="Parametres" xml:space="preserve"><value>Settings</value></data>
+  <data name="Parametres_Rdp" xml:space="preserve"><value>RDP settings</value></data>
+  <data name="Parametres_Rdp_Par_Defaut" xml:space="preserve"><value>Default RDP settings</value></data>
+  <data name="Partir_De_Zero" xml:space="preserve"><value>Start from scratch</value></data>
+  <data name="Plateforme" xml:space="preserve"><value>Platform</value></data>
+  <data name="Plateforme_Cyberark_Du_Dossier_Facultatif" xml:space="preserve"><value>Folder CyberArk platform (optional)</value></data>
+  <data name="Plateforme_Cyberark_Liste_It" xml:space="preserve"><value>CyberArk platform (IT list)</value></data>
+  <data name="Platform_InheritFolder" xml:space="preserve"><value>Inherit from folder</value></data>
+  <data name="Platform_InheritedFrom" xml:space="preserve"><value>Inherited from {0}: {1}</value></data>
+  <data name="Platform_InheritedNone" xml:space="preserve"><value>Inherited from folder: no platform set</value></data>
+  <data name="Plein_Ecran_A_L_Ouverture" xml:space="preserve"><value>Full screen when opening</value></data>
+  <data name="Presse_Papiers" xml:space="preserve"><value>Clipboard</value></data>
+  <data name="Problem_EmptyAccount" xml:space="preserve"><value>The support account is empty.</value></data>
+  <data name="Problem_EmptyBuiltIn" xml:space="preserve"><value>Variable ${0}$ is empty: no parent folder fills it.</value></data>
+  <data name="Problem_EmptyFqdn" xml:space="preserve"><value>The target server FQDN is empty.</value></data>
+  <data name="Problem_NoPlatform" xml:space="preserve"><value>No CyberArk platform: choose one on the entry or on a parent folder.</value></data>
+  <data name="Problem_UnknownPlatform" xml:space="preserve"><value>The platform "{0}" no longer exists in the IT configuration.</value></data>
+  <data name="Problem_UnknownVariable" xml:space="preserve"><value>Variable ${0}$ is not defined in Settings &gt; Variables.</value></data>
+  <data name="Psm_Account" xml:space="preserve"><value>support account</value></data>
+  <data name="Psm_Address" xml:space="preserve"><value>target address</value></data>
+  <data name="Psm_Component" xml:space="preserve"><value>connection component</value></data>
+  <data name="Rdp_Inherit" xml:space="preserve"><value>Inherit: {0}</value></data>
+  <data name="Rdp_SourceDefaults" xml:space="preserve"><value>ADM defaults</value></data>
+  <data name="Rdp_SourceFolder" xml:space="preserve"><value>folder {0}</value></data>
+  <data name="Rdp_SourceNewEntryFolder" xml:space="preserve"><value>folder of the new entry</value></data>
+  <data name="Rechercher" xml:space="preserve"><value>Search</value></data>
+  <data name="Rechercher_Un_Modele" xml:space="preserve"><value>Search for a template</value></data>
+  <data name="Rechercher_Une_Variable" xml:space="preserve"><value>Search for a variable</value></data>
+  <data name="Repris_Du_Modele" xml:space="preserve"><value>Taken from the template</value></data>
+  <data name="Ressources_Locales" xml:space="preserve"><value>Local resources</value></data>
+  <data name="Serveur" xml:space="preserve"><value>Server</value></data>
+  <data name="Session_ConnectedOpening" xml:space="preserve"><value>Connected to the PSM, opening the session…</value></data>
+  <data name="Session_ConnectingPsm" xml:space="preserve"><value>Connecting to the PSM…</value></data>
+  <data name="Session_Disconnected" xml:space="preserve"><value>Disconnected: {0}</value></data>
+  <data name="Session_FullScreen" xml:space="preserve"><value>Full screen</value></data>
+  <data name="Session_RdpError" xml:space="preserve"><value>RDP client error (code {0}).</value></data>
+  <data name="Session_RdpNotReady" xml:space="preserve"><value>The RDP control is not initialized.</value></data>
+  <data name="Session_Reconnect" xml:space="preserve"><value>Reconnect</value></data>
+  <data name="Session_StartError" xml:space="preserve"><value>Cannot start the connection: {0}</value></data>
+  <data name="Settings_DeleteVariable" xml:space="preserve"><value>Delete the variable {0}? Entries that use it cannot connect until it is defined again.</value></data>
+  <data name="Settings_EntriesFilter" xml:space="preserve"><value>ADM entries (*.json)|*.json</value></data>
+  <data name="Settings_ItConfigPath" xml:space="preserve"><value>PSM platform list provided by the IT team: {0}</value></data>
+  <data name="Settings_KdbxFilter" xml:space="preserve"><value>KeePass database (*.kdbx)|*.kdbx</value></data>
+  <data name="Settings_KeePassEntry" xml:space="preserve"><value>KeePass entry: {0}</value></data>
+  <data name="Settings_NoKeePassEntry" xml:space="preserve"><value>No KeePass entry chosen</value></data>
+  <data name="Settings_NoPlatform" xml:space="preserve"><value>No platform: the file {0} is missing or empty. Contact the IT team.</value></data>
+  <data name="Si_Elle_Est_Renseignee_Les_Entrees" xml:space="preserve"><value>When set, the folder's entries show it as "Inherited from …" and each one can override it.</value></data>
+  <data name="Stockage" xml:space="preserve"><value>Storage</value></data>
+  <data name="Store_DevVersion" xml:space="preserve"><value>The file {0} comes from a development build of ADM and cannot be used. Rename it to start from an empty file.</value></data>
+  <data name="Store_NewerVersion" xml:space="preserve"><value>The file {0} was created by a newer version of the application (v{1}).</value></data>
+  <data name="Suppr" xml:space="preserve"><value>Del</value></data>
+  <data name="Supprimer" xml:space="preserve"><value>Delete</value></data>
+  <data name="TemplateEntry_Banner" xml:space="preserve"><value>Template "{0}". Fill in the name and server; everything else comes from the template and can be changed later.</value></data>
+  <data name="TemplateEntry_InheritedPlatform" xml:space="preserve"><value>inherited from folder ({0})</value></data>
+  <data name="TemplateEntry_Summary" xml:space="preserve"><value>{0} · Platform: {1}</value></data>
+  <data name="TemplateEntry_SummaryAccount" xml:space="preserve"><value> · Account: {0}</value></data>
+  <data name="TemplateEntry_SummaryRdp" xml:space="preserve"><value>RDP: full screen {0} · clipboard {1} · drives {2} · printers {3}</value></data>
+  <data name="TemplateEntry_SummaryRdpInherited" xml:space="preserve"><value>RDP (inherited): full screen {0} · clipboard {1} · drives {2} · printers {3}</value></data>
+  <data name="Template_AnyAccount" xml:space="preserve"><value>account to choose</value></data>
+  <data name="Template_InheritsFolder" xml:space="preserve"><value>inherits from folder</value></data>
+  <data name="Templates_Delete" xml:space="preserve"><value>Delete the template "{0}"? Entries already created do not change.</value></data>
+  <data name="Templates_FileFilter" xml:space="preserve"><value>ADM template (*.admtemplate.json)|*.admtemplate.json</value></data>
+  <data name="Templates_NameRequired" xml:space="preserve"><value>Each template must have a name.</value></data>
+  <data name="Templates_ReadError" xml:space="preserve"><value>Cannot read this template: {0}</value></data>
+  <data name="Tes_Modeles_Sont_Enregistres_Avec_Tes" xml:space="preserve"><value>Your templates are saved with your entries, in your personal file. "Export" gives a copy to a colleague.</value></data>
+  <data name="Ton_Fichier_Keepass_Kdbx" xml:space="preserve"><value>Your KeePass file (.kdbx)</value></data>
+  <data name="Tous_Les_Champs" xml:space="preserve"><value>All fields…</value></data>
+  <data name="Tout_Est_Pre_Rempli_Il_Reste" xml:space="preserve"><value>Everything is pre-filled; only the name and server are left.</value></data>
+  <data name="Toutes_Les_Variables" xml:space="preserve"><value>All variables…</value></data>
+  <data name="Tree_FolderPlatform" xml:space="preserve"><value>{0} – platform: {1}</value></data>
+  <data name="Type_De_Dossier" xml:space="preserve"><value>Folder type</value></data>
+  <data name="Utilisables_Dans_Toutes_Tes_Entrees_Et" xml:space="preserve"><value>Usable in all your entries and templates as $NAME$ (e.g. $SUPPORT_WIN$). $USER$ is automatically your PSM login.</value></data>
+  <data name="Utilises_Par_Les_Entrees_Et_Sous" xml:space="preserve"><value>Used by the entries and subfolders of this folder that are set to "Inherit". Each one can override them.</value></data>
+  <data name="Valeur" xml:space="preserve"><value>Value</value></data>
+  <data name="Valeur_Ici" xml:space="preserve"><value>Value here</value></data>
+  <data name="Variable" xml:space="preserve"><value>Variable</value></data>
+  <data name="Variable_BuiltIn" xml:space="preserve"><value>${0}$ is computed by ADM ($USER$, $PARENT_NAME$, $DOMAIN_NAME$, $CUSTOM_FIELD1$…): choose another name.</value></data>
+  <data name="Variable_EditTitle" xml:space="preserve"><value>Edit variable</value></data>
+  <data name="Variable_Exists" xml:space="preserve"><value>The variable ${0}$ already exists.</value></data>
+  <data name="Variable_InvalidName" xml:space="preserve"><value>The name can only contain letters, digits and _.</value></data>
+  <data name="Variable_NamePlaceholder" xml:space="preserve"><value>NAME</value></data>
+  <data name="Variable_NewTitle" xml:space="preserve"><value>New variable</value></data>
+  <data name="Variable_Usage" xml:space="preserve"><value>Used as ${0}$.</value></data>
+  <data name="Variables" xml:space="preserve"><value>Variables</value></data>
+  <data name="Langue" xml:space="preserve"><value>Language</value></data>
+  <data name="Langue_Automatique" xml:space="preserve"><value>Automatic (IT choice, else Windows language)</value></data>
+  <data name="Langue_Interface" xml:space="preserve"><value>Interface language</value></data>
+  <data name="Langue_Redemarrage" xml:space="preserve"><value>The language change applies the next time ADM starts.</value></data>
+  <data name="Main_FileLabel" xml:space="preserve"><value>File: {0}</value></data>
+  <data name="Raccourcis" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="Raccourcis_Action" xml:space="preserve"><value>Action</value></data>
+  <data name="Raccourcis_Aucun" xml:space="preserve"><value>(none)</value></data>
+  <data name="Raccourcis_Conflit" xml:space="preserve"><value>The shortcut {0} is used by several actions: {1}.</value></data>
+  <data name="Raccourcis_Desactiver" xml:space="preserve"><value>Disable</value></data>
+  <data name="Raccourcis_Hint" xml:space="preserve"><value>Double-click or "Edit" to choose another combination. Your shortcuts are saved in your personal settings. While the keyboard is inside an RDP session, keys go to the remote server.</value></data>
+  <data name="Raccourcis_Touches" xml:space="preserve"><value>Shortcut</value></data>
+  <data name="Raccourcis_ToutReinitialiser" xml:space="preserve"><value>Reset all</value></data>
+  <data name="ShortcutDialog_Empty" xml:space="preserve"><value>No combination pressed.</value></data>
+  <data name="ShortcutDialog_Invalid" xml:space="preserve"><value>Add Ctrl or Alt: only F1 to F12, Enter, Delete, Insert and Escape can be used alone or with Shift.</value></data>
+  <data name="ShortcutDialog_Prompt" xml:space="preserve"><value>Press the key combination for "{0}".</value></data>
+  <data name="ShortcutDialog_Title" xml:space="preserve"><value>New shortcut</value></data>
+  <data name="Shortcut_CloseTab" xml:space="preserve"><value>Close the tab</value></data>
+  <data name="Shortcut_Connect" xml:space="preserve"><value>Open the session</value></data>
+  <data name="Shortcut_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Shortcut_Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Shortcut_Edit" xml:space="preserve"><value>Edit the entry or folder</value></data>
+  <data name="Shortcut_NewEntry" xml:space="preserve"><value>Add ▸ Session</value></data>
+  <data name="Shortcut_NewFolder" xml:space="preserve"><value>New folder</value></data>
+  <data name="Shortcut_NextTab" xml:space="preserve"><value>Next tab</value></data>
+  <data name="Shortcut_PreviousTab" xml:space="preserve"><value>Previous tab</value></data>
+  <data name="Shortcut_QuickSearch" xml:space="preserve"><value>Search entries</value></data>
+  <data name="Shortcut_Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Shortcut_Templates" xml:space="preserve"><value>Manage templates</value></data>
+  <data name="Accent_Blue" xml:space="preserve"><value>Blue</value></data>
+  <data name="Accent_Graphite" xml:space="preserve"><value>Graphite</value></data>
+  <data name="Accent_Green" xml:space="preserve"><value>Green</value></data>
+  <data name="Accent_Orange" xml:space="preserve"><value>Orange</value></data>
+  <data name="Accent_Pink" xml:space="preserve"><value>Pink</value></data>
+  <data name="Accent_Purple" xml:space="preserve"><value>Purple</value></data>
+  <data name="Accent_Red" xml:space="preserve"><value>Red</value></data>
+  <data name="Accent_Teal" xml:space="preserve"><value>Teal</value></data>
+  <data name="Accent_Title" xml:space="preserve"><value>Accent color</value></data>
+  <data name="Apparence" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Appearance_Hint" xml:space="preserve"><value>Changes apply at once; Cancel goes back to the previous theme.</value></data>
+  <data name="Card_Appearance" xml:space="preserve"><value>Appearance and location</value></data>
+  <data name="Card_Identity" xml:space="preserve"><value>Identity</value></data>
+  <data name="Card_Platform" xml:space="preserve"><value>CyberArk platform</value></data>
+  <data name="Favorites_Empty" xml:space="preserve"><value>No favorites. Right-click an entry &gt; "Add to or remove from favorites".</value></data>
+  <data name="Filtrer" xml:space="preserve"><value>Filter</value></data>
+  <data name="Home_AllShortcuts" xml:space="preserve"><value>All shortcuts</value></data>
+  <data name="Home_Fix" xml:space="preserve"><value>Fix</value></data>
+  <data name="Home_Greeting" xml:space="preserve"><value>Hello {0}</value></data>
+  <data name="Home_Hours" xml:space="preserve"><value>{0} h {1}</value></data>
+  <data name="Home_InProgress" xml:space="preserve"><value>in progress</value></data>
+  <data name="Home_IncompleteMany" xml:space="preserve"><value>{0} incomplete entries</value></data>
+  <data name="Home_IncompleteOne" xml:space="preserve"><value>1 incomplete entry</value></data>
+  <data name="Home_LessThanMinute" xml:space="preserve"><value>&lt; 1 min</value></data>
+  <data name="Home_Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Home_NoPlatform" xml:space="preserve"><value>No PSM platform: the IT configuration file is missing or empty.</value></data>
+  <data name="Home_PlatformLinked" xml:space="preserve"><value>● Linked</value></data>
+  <data name="Home_PlatformToConfigure" xml:space="preserve"><value>● To configure</value></data>
+  <data name="Home_Platforms" xml:space="preserve"><value>PSM platforms</value></data>
+  <data name="Home_Recent" xml:space="preserve"><value>Last connections</value></data>
+  <data name="Home_Summary" xml:space="preserve"><value>{0} open sessions · {1} favorites · {2} entries</value></data>
+  <data name="Home_Title" xml:space="preserve"><value>Home</value></data>
+  <data name="Home_Yesterday" xml:space="preserve"><value>yesterday {0}</value></data>
+  <data name="KeePass_LastRead" xml:space="preserve"><value>Last read at {0}</value></data>
+  <data name="KeePass_NotUsed" xml:space="preserve"><value>KeePass</value></data>
+  <data name="KeePass_Unavailable" xml:space="preserve"><value>KeePass unavailable</value></data>
+  <data name="KeePass_Unlocked" xml:space="preserve"><value>KeePass unlocked</value></data>
+  <data name="Menu_ToggleFavorite" xml:space="preserve"><value>Add to or remove from favorites</value></data>
+  <data name="Nouvelle" xml:space="preserve"><value>New</value></data>
+  <data name="QuickConnect_NoMatch" xml:space="preserve"><value>No entry matches.</value></data>
+  <data name="QuickConnect_Placeholder" xml:space="preserve"><value>Quick connect: type a server name and press Enter</value></data>
+  <data name="Rail_Connections" xml:space="preserve"><value>Connections</value></data>
+  <data name="Rail_Favorites" xml:space="preserve"><value>Favorites</value></data>
+  <data name="Rail_Recent" xml:space="preserve"><value>Recent</value></data>
+  <data name="Recent_Empty" xml:space="preserve"><value>Your connections will show here.</value></data>
+  <data name="Session_ConnectingTo" xml:space="preserve"><value>Connecting to {0}</value></data>
+  <data name="Session_Disconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="Session_StepKeePass" xml:space="preserve"><value>Credentials read from KeePass</value></data>
+  <data name="Session_StepOpen" xml:space="preserve"><value>Opening the session on the target</value></data>
+  <data name="Session_StepPsm" xml:space="preserve"><value>PSM reached</value></data>
+  <data name="Shortcut_Home" xml:space="preserve"><value>Show home page</value></data>
+  <data name="Shortcut_QuickConnect" xml:space="preserve"><value>Quick connect</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Theme_System" xml:space="preserve"><value>Windows</value></data>
+  <data name="Theme_Title" xml:space="preserve"><value>Theme</value></data>
+  <data name="Top_Subtitle" xml:space="preserve"><value>CyberArk PSM connections</value></data>
+  <data name="Card_Connection" xml:space="preserve">
+    <value>Connection</value>
+  </data>
+  <data name="Cred_DpapiHint" xml:space="preserve">
+    <value>The password is encrypted with your Windows account (DPAPI): only you can read it.</value>
+  </data>
+  <data name="Cred_FolderHint" xml:space="preserve">
+    <value>Entries of this folder set to "Inherited" use these credentials (or those of the closest parent folder).</value>
+  </data>
+  <data name="Cred_FolderNoneAbove" xml:space="preserve">
+    <value>No parent folder defines credentials.</value>
+  </data>
+  <data name="Cred_FromParent" xml:space="preserve">
+    <value>From parent folder</value>
+  </data>
+  <data name="Cred_Inherited" xml:space="preserve">
+    <value>Inherited</value>
+  </data>
+  <data name="Cred_InheritedFrom" xml:space="preserve">
+    <value>Inherited from "{0}": {1}</value>
+  </data>
+  <data name="Cred_KeePass" xml:space="preserve">
+    <value>KeePass entry</value>
+  </data>
+  <data name="Cred_KeePassLinked" xml:space="preserve">
+    <value>Linked entry: {0}</value>
+  </data>
+  <data name="Cred_KeePassNone" xml:space="preserve">
+    <value>No KeePass entry linked.</value>
+  </data>
+  <data name="Cred_Login" xml:space="preserve">
+    <value>Login</value>
+  </data>
+  <data name="Cred_LoginPassword" xml:space="preserve">
+    <value>Login / password</value>
+  </data>
+  <data name="Cred_NoneInherited" xml:space="preserve">
+    <value>No parent folder defines credentials: set them on a folder or choose another mode.</value>
+  </data>
+  <data name="Cred_Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Cred_PasswordUnreadable" xml:space="preserve">
+    <value>Password unreadable with this Windows profile: type it again.</value>
+  </data>
+  <data name="Cred_Personal" xml:space="preserve">
+    <value>My credentials</value>
+  </data>
+  <data name="Cred_PersonalIs" xml:space="preserve">
+    <value>Your personal credentials: {0}</value>
+  </data>
+  <data name="Cred_PersonalNotSet" xml:space="preserve">
+    <value>Your personal credentials are not set (Settings &gt; My credentials).</value>
+  </data>
+  <data name="Cred_Show" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="Cred_Title" xml:space="preserve">
+    <value>Credentials</value>
+  </data>
+  <data name="EntryType_EmergencySub" xml:space="preserve">
+    <value>coming soon</value>
+  </data>
+  <data name="EntryType_FolderDesc" xml:space="preserve">
+    <value>{0} folder: variables $CUSTOM_FIELDn$ and ${1}_NAME$.</value>
+  </data>
+  <data name="EntryType_Psm" xml:space="preserve">
+    <value>CyberArk PSM</value>
+  </data>
+  <data name="EntryType_PsmDesc" xml:space="preserve">
+    <value>RDP or SSH connection through CyberArk PSM, with a support account.</value>
+  </data>
+  <data name="EntryType_PsmSub" xml:space="preserve">
+    <value>through CyberArk</value>
+  </data>
+  <data name="EntryType_Rdp" xml:space="preserve">
+    <value>Classic RDP</value>
+  </data>
+  <data name="EntryType_RdpDesc" xml:space="preserve">
+    <value>Direct RDP connection to the server (port 3389), with login and password, inherited, personal or from KeePass.</value>
+  </data>
+  <data name="EntryType_RdpShort" xml:space="preserve">
+    <value>RDP</value>
+  </data>
+  <data name="EntryType_RdpSub" xml:space="preserve">
+    <value>direct</value>
+  </data>
+  <data name="Main_PasswordUnreadable" xml:space="preserve">
+    <value>The password of "{0}" cannot be decrypted with this Windows profile. Type it again in the entry.</value>
+  </data>
+  <data name="NewEntry_All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="NewEntry_Hint" xml:space="preserve">
+    <value>Choose an entry type or a template.</value>
+  </data>
+  <data name="NewEntry_Recent" xml:space="preserve">
+    <value>Recent</value>
+  </data>
+  <data name="NewEntry_SearchResults" xml:space="preserve">
+    <value>Results</value>
+  </data>
+  <data name="NewEntry_SearchType" xml:space="preserve">
+    <value>Search a type…</value>
+  </data>
+  <data name="NewEntry_Session" xml:space="preserve">
+    <value>Session</value>
+  </data>
+  <data name="NewEntry_Types" xml:space="preserve">
+    <value>Entry types</value>
+  </data>
+  <data name="Password_Show" xml:space="preserve">
+    <value>Show / hide password</value>
+  </data>
+  <data name="Personal_Hint" xml:space="preserve">
+    <value>Used by RDP entries set to "My credentials". Yours only, never shared.</value>
+  </data>
+  <data name="Problem_EmptyHost" xml:space="preserve">
+    <value>Empty host.</value>
+  </data>
+  <data name="Problem_EmptyLogin" xml:space="preserve">
+    <value>Empty login.</value>
+  </data>
+  <data name="Problem_NoInheritedCredentials" xml:space="preserve">
+    <value>No inherited credentials: no parent folder defines any.</value>
+  </data>
+  <data name="Problem_NoKeePassEntry" xml:space="preserve">
+    <value>No KeePass entry linked.</value>
+  </data>
+  <data name="Rdp_DirectChip" xml:space="preserve">
+    <value>Direct · 3389</value>
+  </data>
+  <data name="Rdp_EditTitle" xml:space="preserve">
+    <value>Edit "{0}"</value>
+  </data>
+  <data name="Rdp_Host" xml:space="preserve">
+    <value>Host (name or IP)</value>
+  </data>
+  <data name="Rdp_NewTitle" xml:space="preserve">
+    <value>New RDP entry</value>
+  </data>
+  <data name="Rdp_PreviewMissing" xml:space="preserve">
+    <value>Variables without value: {0}</value>
+  </data>
+  <data name="Session_CredEntry" xml:space="preserve">
+    <value>Entry credentials</value>
+  </data>
+  <data name="Session_CredFolder" xml:space="preserve">
+    <value>Inherited from "{0}"</value>
+  </data>
+  <data name="Session_StepCredentials" xml:space="preserve">
+    <value>Credentials</value>
+  </data>
+  <data name="Session_StepServer" xml:space="preserve">
+    <value>Connecting to server</value>
+  </data>
+  <data name="Session_StepWindows" xml:space="preserve">
+    <value>Windows sign-in</value>
+  </data>
+  <data name="Tree_RdpTip" xml:space="preserve">
+    <value>Direct RDP to {0}:{1}</value>
+  </data>
+  <data name="AddEntry_Title" xml:space="preserve">
+    <value>Add entry</value>
+  </data>
+  <data name="Clipboard_Copied" xml:space="preserve">
+    <value>Copied to the clipboard.</value>
+  </data>
+  <data name="Clipboard_EntryCopied" xml:space="preserve">
+    <value>"{0}" copied: Paste (Ctrl+V) in a folder to create a copy.</value>
+  </data>
+  <data name="Clipboard_PasswordCopied" xml:space="preserve">
+    <value>Copied. The clipboard will be cleared in 30 seconds.</value>
+  </data>
+  <data name="Duplicate_FolderContents" xml:space="preserve">
+    <value>The folder "{0}" contains {1} item(s). Also duplicate all its contents (subfolders and entries)?</value>
+  </data>
+  <data name="Icon_Color" xml:space="preserve">
+    <value>Icon color</value>
+  </data>
+  <data name="Menu_Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Menu_AddEntry" xml:space="preserve">
+    <value>Add entry…</value>
+  </data>
+  <data name="Menu_AddFavorite" xml:space="preserve">
+    <value>Add to favorites</value>
+  </data>
+  <data name="Menu_RemoveFavorite" xml:space="preserve">
+    <value>Remove from favorites</value>
+  </data>
+  <data name="Menu_Clipboard" xml:space="preserve">
+    <value>Clipboard</value>
+  </data>
+  <data name="Menu_Connect" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="Menu_CopyCredentials" xml:space="preserve">
+    <value>Copy username and password</value>
+  </data>
+  <data name="Menu_CopyEntry" xml:space="preserve">
+    <value>Copy entry</value>
+  </data>
+  <data name="Menu_CopyHost" xml:space="preserve">
+    <value>Copy host</value>
+  </data>
+  <data name="Menu_CopyName" xml:space="preserve">
+    <value>Copy name</value>
+  </data>
+  <data name="Menu_CopyPassword" xml:space="preserve">
+    <value>Copy password</value>
+  </data>
+  <data name="Menu_CopyUserName" xml:space="preserve">
+    <value>Copy username</value>
+  </data>
+  <data name="Menu_Delete" xml:space="preserve">
+    <value>Delete…</value>
+  </data>
+  <data name="Menu_Duplicate" xml:space="preserve">
+    <value>Duplicate…</value>
+  </data>
+  <data name="Menu_Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Menu_EditEntry" xml:space="preserve">
+    <value>Edit entry…</value>
+  </data>
+  <data name="Menu_Folder" xml:space="preserve">
+    <value>Folder…</value>
+  </data>
+  <data name="Menu_Move" xml:space="preserve">
+    <value>Move…</value>
+  </data>
+  <data name="Menu_Paste" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="Menu_Properties" xml:space="preserve">
+    <value>Properties…</value>
+  </data>
+  <data name="Menu_Rename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="Menu_SectionClipboard" xml:space="preserve">
+    <value>CLIPBOARD</value>
+  </data>
+  <data name="Menu_SectionConnectionInfo" xml:space="preserve">
+    <value>CONNECTION INFO</value>
+  </data>
+  <data name="Menu_SectionCredentials" xml:space="preserve">
+    <value>CREDENTIALS</value>
+  </data>
+  <data name="Menu_SectionEntry" xml:space="preserve">
+    <value>ENTRY</value>
+  </data>
+  <data name="Menu_SectionNew" xml:space="preserve">
+    <value>NEW</value>
+  </data>
+  <data name="Menu_Session" xml:space="preserve">
+    <value>Session…</value>
+  </data>
+  <data name="Menu_ShowPassword" xml:space="preserve">
+    <value>View password</value>
+  </data>
+  <data name="Move_Choose" xml:space="preserve">
+    <value>Select</value>
+  </data>
+  <data name="Move_Header" xml:space="preserve">
+    <value>Move "{0}"</value>
+  </data>
+  <data name="Move_IntoItself" xml:space="preserve">
+    <value>A folder cannot be moved into itself or one of its subfolders.</value>
+  </data>
+  <data name="Move_Title" xml:space="preserve">
+    <value>Move</value>
+  </data>
+  <data name="Password_ClipboardHint" xml:space="preserve">
+    <value>The eye shows the password. Copy puts it on the clipboard for 30 seconds.</value>
+  </data>
+  <data name="Rename_Title" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="Color_Default" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="Color_Blue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="Color_Forest" xml:space="preserve">
+    <value>Forest</value>
+  </data>
+  <data name="Color_Green" xml:space="preserve">
+    <value>Green</value>
+  </data>
+  <data name="Color_Grey" xml:space="preserve">
+    <value>Grey</value>
+  </data>
+  <data name="Color_Orange" xml:space="preserve">
+    <value>Orange</value>
+  </data>
+  <data name="Color_Purple" xml:space="preserve">
+    <value>Purple</value>
+  </data>
+  <data name="Color_Red" xml:space="preserve">
+    <value>Red</value>
+  </data>
+  <data name="Color_Royal" xml:space="preserve">
+    <value>Royal</value>
+  </data>
+  <data name="Color_Yellow" xml:space="preserve">
+    <value>Yellow</value>
+  </data>
+  <data name="Color_Black" xml:space="preserve">
+    <value>Black</value>
+  </data>
+  <data name="Shortcut_AddEntry" xml:space="preserve">
+    <value>Add entry</value>
+  </data>
+  <data name="Shortcut_Rename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="Shortcut_Move" xml:space="preserve">
+    <value>Move</value>
+  </data>
+  <data name="Shortcut_Properties" xml:space="preserve">
+    <value>Properties</value>
+  </data>
+  <data name="Shortcut_CopyEntry" xml:space="preserve">
+    <value>Copy entry</value>
+  </data>
+  <data name="Shortcut_PasteEntry" xml:space="preserve">
+    <value>Paste entry</value>
+  </data>
+  <data name="Shortcut_CopyHost" xml:space="preserve">
+    <value>Copy host</value>
+  </data>
+  <data name="Shortcut_CopyUserName" xml:space="preserve">
+    <value>Copy username (RDP)</value>
+  </data>
+  <data name="Shortcut_CopyPassword" xml:space="preserve">
+    <value>Copy password (RDP)</value>
+  </data>
+  <data name="Home_PlatformTip" xml:space="preserve">
+    <value>Open Settings &gt; PSM connection</value>
+  </data>
+  <data name="KeePass_Detected" xml:space="preserve"><value>KeePass {0} found on this computer</value></data>
+  <data name="KeePass_DetectedNoVersion" xml:space="preserve"><value>KeePass found on this computer</value></data>
+  <data name="KeePass_DetectedPlugin" xml:space="preserve"><value>ADM uses it automatically. ADM KeePass Bridge plugin: installed.</value></data>
+  <data name="KeePass_DetectedNoPlugin" xml:space="preserve"><value>ADM uses it automatically. ADM KeePass Bridge plugin: missing, ask the IT team.</value></data>
+  <data name="KeePass_NotFound" xml:space="preserve"><value>KeePass not found on this computer</value></data>
+  <data name="KeePass_NotFoundText" xml:space="preserve"><value>PSM connections need KeePass 2. Ask the IT team to install it (with the ADM KeePass Bridge plugin).</value></data>
+  <data name="KeePass_Rescan" xml:space="preserve"><value>Search again</value></data>
+  <data name="Psm_Linked" xml:space="preserve"><value>Linked</value></data>
+  <data name="Psm_ToChoose" xml:space="preserve"><value>To choose</value></data>
+  <data name="Psm_Change" xml:space="preserve"><value>Change…</value></data>
+  <data name="Psm_NoEntryText" xml:space="preserve"><value>No KeePass entry linked: the connection will ask you to choose one.</value></data>
+  <data name="PsmPwd_Title" xml:space="preserve"><value>PSM password</value></data>
+  <data name="PsmPwd_For" xml:space="preserve"><value>To open {0} · {1}</value></data>
+  <data name="PsmPwd_Keep" xml:space="preserve"><value>Keep until ADM closes</value></data>
+  <data name="PsmPwd_KeepHint" xml:space="preserve"><value>Kept encrypted in memory only, never on disk.</value></data>
+  <data name="PsmPwd_Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="PsmPwd_Required" xml:space="preserve"><value>Enter the PSM login and password.</value></data>
+  <data name="PsmPwd_Source" xml:space="preserve"><value>Typed by hand</value></data>
+  <data name="PsmPwd_KeptOne" xml:space="preserve"><value>1 PSM password in memory</value></data>
+  <data name="PsmPwd_KeptMany" xml:space="preserve"><value>{0} PSM passwords in memory</value></data>
+  <data name="PsmPwd_Forget" xml:space="preserve"><value>Forget PSM passwords</value></data>
+  <data name="Psm_ModeKeePass" xml:space="preserve"><value>KeePass entry</value></data>
+  <data name="Psm_ModeManual" xml:space="preserve"><value>Manual</value></data>
+  <data name="Psm_ManualHint" xml:space="preserve"><value>The password is never saved: it is asked at the first connection.</value></data>
+  <data name="Psm_ConfiguredCount" xml:space="preserve"><value>{0} of {1} platforms set up.</value></data>
+  <data name="Home_PlatformManual" xml:space="preserve"><value>● Manual</value></data>
+  <data name="Session_StepPsmPassword" xml:space="preserve"><value>PSM password</value></data>
+  <data name="Psm_Method" xml:space="preserve"><value>Method</value></data>
+  <data name="Psm_Configure" xml:space="preserve"><value>Configure…</value></data>
+  <data name="Psm_ToConfigure" xml:space="preserve"><value>To configure</value></data>
+  <data name="Psm_NotConfiguredText" xml:space="preserve"><value>KeePass chosen, not configured yet.</value></data>
+  <data name="Psm_ListEachTime" xml:space="preserve"><value>List at each connection</value></data>
+  <data name="Psm_ListEachTimeText" xml:space="preserve"><value>List of KeePass entries at each connection</value></data>
+  <data name="Psm_LinkedEntry" xml:space="preserve"><value>Linked entry: {0}</value></data>
+  <data name="Psm_SwitchToManual" xml:space="preserve"><value>Switch {0} to Manual?
+
+The KeePass configuration of this platform will be removed.</value></data>
+  <data name="Psm_SwitchToKeePass" xml:space="preserve"><value>Switch {0} to Keepass?
+
+The login typed in Manual will be removed.</value></data>
+  <data name="Home_PlatformList" xml:space="preserve"><value>● List at each connection</value></data>
+  <data name="KpCfg_Title" xml:space="preserve"><value>Configure KeePass – {0}</value></data>
+  <data name="KpCfg_Question" xml:space="preserve"><value>Which KeePass entry should be used?</value></data>
+  <data name="KpCfg_Specific" xml:space="preserve"><value>Automatic: a specific entry</value></data>
+  <data name="KpCfg_SpecificHint" xml:space="preserve"><value>ADM always uses this entry, without asking.</value></data>
+  <data name="KpCfg_Browse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="KpCfg_NoEntry" xml:space="preserve"><value>No entry chosen</value></data>
+  <data name="KpCfg_List" xml:space="preserve"><value>Always prompt with the list</value></data>
+  <data name="KpCfg_ListHint" xml:space="preserve"><value>At each connection, the list of KeePass entries opens and you choose.</value></data>
+  <data name="KpPick_Title" xml:space="preserve"><value>KeePass entries</value></data>
+  <data name="KpPick_Header" xml:space="preserve"><value>Choose the KeePass entry</value></data>
+  <data name="KpPick_For" xml:space="preserve"><value>For {0} · {1}</value></data>
+  <data name="KpPick_Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="KpPick_Search" xml:space="preserve"><value>Search an entry, a group or a login…</value></data>
+  <data name="KpPick_ExpandAll" xml:space="preserve"><value>Expand all</value></data>
+  <data name="KpPick_CollapseAll" xml:space="preserve"><value>Collapse all</value></data>
+  <data name="KpPick_NoPassword" xml:space="preserve"><value>Login shown, never the password</value></data>
+  <data name="KpPick_Choose" xml:space="preserve"><value>Choose</value></data>
+  <data name="KpPick_Empty" xml:space="preserve"><value>No entry. Check that your KeePass database is open, then click Refresh.</value></data>
+</root>

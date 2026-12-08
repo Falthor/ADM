@@ -1,44 +1,59 @@
 using System.Collections.ObjectModel;
+using System.Windows;
+using Adm.App.Infrastructure;
 using Adm.Core;
 using Adm.Core.Models;
+using Adm.Core.Localization;
 
 namespace Adm.App.ViewModels;
 
-/// <summary>Node of the left tree: either a folder or an entry.</summary>
+/// <summary>Node of the left tree: a folder or a connection.</summary>
 public sealed class TreeItemViewModel : ObservableObject
 {
-    private bool _isExpanded = true;
+    private bool _isExpanded;
+    private bool _isSelected;
 
-    private TreeItemViewModel(string name, string folderPath, Entry? entry)
+    private TreeItemViewModel(Entry entry, int depth, string glyphColor, string toolTip)
     {
-        Name = name;
-        FolderPath = folderPath;
         Entry = entry;
+        Depth = depth;
+        GlyphColor = glyphColor;
+        ToolTip = toolTip;
     }
 
-    public string Name { get; }
+    public Entry Entry { get; }
 
-    /// <summary>Folder of this node (for an entry, the folder that contains it).</summary>
-    public string FolderPath { get; }
+    public string Name => Entry.Name;
 
-    public Entry? Entry { get; }
+    public bool IsFolder => Entry is FolderEntry;
 
-    public bool IsFolder => Entry is null;
+    public int Depth { get; }
 
-    public string Glyph => Entry switch
-    {
-        null => "",                                                    // folder
-        PsmServerEntry => "",                                          // shield / vault
-        PsmConnectionEntry { Protocol: ConnectionProtocol.Ssh } => "", // command prompt
-        _ => "",                                                       // monitor
-    };
+    /// <summary>Left padding of the row: the tree draws full-width rows and indents their content.</summary>
+    public Thickness Indent => new(8 + (Depth * 16), 0, 10, 0);
 
-    public string Subtitle => Entry switch
-    {
-        PsmConnectionEntry c => $"{c.TargetAccount} @ {c.TargetAddress}",
-        PsmServerEntry s => s.Host,
-        _ => string.Empty,
-    };
+    public string Glyph => EntryVisuals.Glyph(Entry);
+
+    public string GlyphColor { get; }
+
+    /// <summary>Colored bar in front of top-level folders.</summary>
+    public string? StripeColor { get; private init; }
+
+    public bool HasStripe => StripeColor is not null;
+
+    /// <summary>Muted text after the name: folder type, or the domain of the server.</summary>
+    public string Suffix { get; private init; } = string.Empty;
+
+    /// <summary>Number of connections below a folder.</summary>
+    public int Count { get; private set; }
+
+    public bool HasCount => IsFolder && Count > 0;
+
+    public bool HasProblem { get; private init; }
+
+    public bool IsFavorite => Entry.IsFavorite;
+
+    public string ToolTip { get; }
 
     public ObservableCollection<TreeItemViewModel> Children { get; } = new();
 
@@ -48,22 +63,87 @@ public sealed class TreeItemViewModel : ObservableObject
         set => Set(ref _isExpanded, value);
     }
 
-    public static IEnumerable<TreeItemViewModel> FromFolder(FolderNode node)
+    public bool IsSelected
     {
-        foreach (var folder in node.Folders)
-        {
-            var vm = new TreeItemViewModel(folder.Name, folder.Path, null);
-            foreach (var child in FromFolder(folder))
-            {
-                vm.Children.Add(child);
-            }
-
-            yield return vm;
-        }
-
-        foreach (var entry in node.Entries)
-        {
-            yield return new TreeItemViewModel(entry.Name, entry.Folder, entry);
-        }
+        get => _isSelected;
+        set => Set(ref _isSelected, value);
     }
+
+    /// <summary>Builds the tree. With a filter, keeps matching connections and their folders, expanded.</summary>
+    public static List<TreeItemViewModel> Build(Workspace workspace, string filter, ISet<Guid> expanded)
+    {
+        return BuildLevel(workspace, null, 0, filter.Trim(), expanded);
+    }
+
+    private static List<TreeItemViewModel> BuildLevel(Workspace workspace, Guid? parentId, int depth, string filter, ISet<Guid> expanded)
+    {
+        var result = new List<TreeItemViewModel>();
+        var children = workspace.Children(parentId)
+            .OrderBy(e => e is FolderEntry ? 0 : 1)
+            .ThenBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase);
+
+        foreach (var entry in children)
+        {
+            if (entry is FolderEntry folder)
+            {
+                var sub = BuildLevel(workspace, folder.Id, depth + 1, filter, expanded);
+                if (filter.Length > 0 && sub.Count == 0 && !Matches(folder.Name, filter))
+                {
+                    continue;
+                }
+
+                var platform = workspace.FindPlatform(folder.PlatformId);
+                var tip = platform is null ? folder.Name : Loc.F("Tree_FolderPlatform", folder.Name, platform.Name);
+                var color = string.IsNullOrWhiteSpace(folder.Color) ? EntryVisuals.FolderColor(workspace, folder.ParentId) : folder.Color;
+                var node = new TreeItemViewModel(folder, depth, EntryVisuals.IconColor(folder), tip)
+                {
+                    _isExpanded = filter.Length > 0 || expanded.Contains(folder.Id),
+                    StripeColor = depth == 0 ? ThemeManager.Adapt(color) : null,
+                    Suffix = folder.FolderType == FolderType.Folder ? string.Empty : Workspace.TypeLabel(folder.FolderType),
+                };
+                sub.ForEach(node.Children.Add);
+                node.Count = sub.Sum(c => c.IsFolder ? c.Count : 1);
+                result.Add(node);
+            }
+            else if (entry is ConnectionEntry connection)
+            {
+                var resolved = workspace.Resolve(connection);
+                if (filter.Length > 0 && !Matches(connection.Name, filter) && !Matches(resolved.TargetAddress, filter) && !Matches(resolved.Account, filter))
+                {
+                    continue;
+                }
+
+                var tip = resolved.IsValid
+                    ? $"{resolved.Account} @ {resolved.TargetAddress} via {resolved.Platform!.Name} ({connection.ConnectionComponent})"
+                    : string.Join(Environment.NewLine, resolved.Problems);
+                result.Add(new TreeItemViewModel(connection, depth, EntryVisuals.ConnectionColor(connection, resolved.IsValid), tip)
+                {
+                    Suffix = EntryVisuals.Domain(resolved.TargetAddress),
+                    HasProblem = !resolved.IsValid,
+                });
+            }
+            else if (entry is RdpEntry rdp)
+            {
+                var resolved = workspace.Resolve(rdp);
+                if (filter.Length > 0 && !Matches(rdp.Name, filter) && !Matches(resolved.Host, filter) && !Matches(resolved.UserName, filter))
+                {
+                    continue;
+                }
+
+                var tip = resolved.IsValid
+                    ? Loc.F("Tree_RdpTip", resolved.Host, RdpEntry.Port)
+                    : string.Join(Environment.NewLine, resolved.Problems);
+                result.Add(new TreeItemViewModel(rdp, depth, EntryVisuals.ConnectionColor(rdp, resolved.IsValid), tip)
+                {
+                    Suffix = EntryVisuals.Domain(resolved.Host),
+                    HasProblem = !resolved.IsValid,
+                });
+            }
+        }
+
+        return result;
+    }
+
+    private static bool Matches(string? text, string filter) =>
+        text?.Contains(filter, StringComparison.CurrentCultureIgnoreCase) == true;
 }

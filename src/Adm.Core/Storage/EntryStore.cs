@@ -1,4 +1,5 @@
 using Adm.Core.Models;
+using Adm.Core.Localization;
 
 namespace Adm.Core.Storage;
 
@@ -15,12 +16,20 @@ public sealed class EntryStore
     public DataFile Load()
     {
         var data = JsonFile.Read<DataFile>(Path) ?? new DataFile();
+        if (data.Version < DataFile.CurrentVersion)
+        {
+            // Version 1 was only used by development builds before the V1 model.
+            throw new InvalidDataException(
+                Loc.F("Store_DevVersion", Path));
+        }
+
         if (data.Version > DataFile.CurrentVersion)
         {
             throw new InvalidDataException(
-                $"Le fichier {Path} a été créé par une version plus récente de l'application (v{data.Version}).");
+                Loc.F("Store_NewerVersion", Path, data.Version));
         }
 
+        data.MigrateFolderVariables();
         return data;
     }
 

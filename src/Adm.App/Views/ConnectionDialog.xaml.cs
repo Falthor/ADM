@@ -1,32 +1,39 @@
+using Adm.App.Infrastructure;
 using System.Windows;
-using Adm.Core.Models;
+using Adm.App.ViewModels;
+using Adm.Core.Localization;
 
 namespace Adm.App.Views;
 
 public partial class ConnectionDialog : Window
 {
-    public ConnectionDialog(PsmConnectionEntry entry, IReadOnlyList<PsmServerEntry> psmServers)
+    private readonly ConnectionEditViewModel _editor;
+
+    public ConnectionDialog(ConnectionEditViewModel editor)
     {
         InitializeComponent();
-        Entry = entry;
-        PsmServers = psmServers;
-        DataContext = this;
+        _editor = editor;
+        DataContext = editor;
+        Title = string.IsNullOrEmpty(editor.Name) ? Loc.T("Connection_NewTitle") : Loc.F("Connection_EditTitle", editor.Name);
+        Loaded += (_, _) => NameBox.Focus();
     }
 
-    public PsmConnectionEntry Entry { get; }
-
-    public IReadOnlyList<PsmServerEntry> PsmServers { get; }
-
-    public IReadOnlyList<ConnectionProtocol> Protocols { get; } = Enum.GetValues<ConnectionProtocol>();
+    private void OnShowVariables(object sender, RoutedEventArgs e) =>
+        new VariablesBrowserDialog(_editor.Workspace, _editor.FolderId, withFolderContext: true) { Owner = this }.ShowDialog();
 
     private void OnOk(object sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(Entry.Name)
-            || string.IsNullOrWhiteSpace(Entry.TargetAccount)
-            || string.IsNullOrWhiteSpace(Entry.TargetAddress)
-            || PsmServers.All(p => p.Id != Entry.PsmServerId))
+        var errors = _editor.Validate();
+        if (errors.Count > 0)
         {
-            MessageBox.Show(this, "Nom, serveur PSM, compte et FQDN sont obligatoires.", "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+            TopWindow.Show(string.Join(Environment.NewLine, errors), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (!_editor.PreviewIsValid
+            && TopWindow.Show(_editor.Preview + Environment.NewLine + Environment.NewLine + Loc.T("Connection_SaveAnyway"), "ADM",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+        {
             return;
         }
 

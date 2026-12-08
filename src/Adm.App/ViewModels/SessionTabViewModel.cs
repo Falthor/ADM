@@ -1,27 +1,286 @@
+using System.Collections.ObjectModel;
+using Adm.App.Infrastructure;
+using Adm.Core;
 using Adm.Core.Models;
 using Adm.Core.Psm;
+using Adm.Core.Localization;
 
 namespace Adm.App.ViewModels;
 
-/// <summary>
-/// One open session tab. The embedded RDP / SSH clients come in the next steps;
-/// for now the tab shows exactly what would be sent to the PSM.
-/// </summary>
-public sealed class SessionTabViewModel : ObservableObject
+/// <summary>Where a session stands, shown by the steps card and the tab's dot.</summary>
+public enum SessionState
 {
-    public SessionTabViewModel(PsmConnectionEntry connection, PsmServerEntry psm)
+    ReadingKeePass,
+    ConnectingPsm,
+    OpeningSession,
+    Connected,
+    Failed,
+}
+
+/// <summary>One open PSM session (PSM-RDP or PSM-SSH, both are RDP to the PSM).</summary>
+public sealed class SessionTabViewModel : TabViewModel
+{
+    private SessionState _state = SessionState.ReadingKeePass;
+    private RdpSessionSettings? _settings;
+    private string _error = string.Empty;
+
+    private SessionTabViewModel(SessionEntry entry, string details, string path, string? stripeColor, SessionStep credentials, SessionStep server, SessionStep open)
     {
-        Connection = connection;
-        Psm = psm;
+        Entry = entry;
+        Details = details;
+        Path = path;
+        _stripe = stripeColor;
+        KeePassStep = credentials;
+        PsmStep = server;
+        OpenStep = open;
+        Steps = new ObservableCollection<SessionStep> { KeePassStep, PsmStep, OpenStep };
+        KeePassStep.State = StepState.Active;
+
+        ReconnectCommand = new RelayCommand(_ => Reconnect(), _ => CanReconnect);
+        FullScreenCommand = new RelayCommand(_ => FullScreenRequested?.Invoke(this, EventArgs.Empty), _ => State == SessionState.Connected);
+        DisconnectCommand = new RelayCommand(_ => RequestClose());
     }
 
-    public PsmConnectionEntry Connection { get; }
+    /// <summary>CyberArk PSM session: KeePass, then the PSM, then the session on the target.</summary>
+    /// <param name="manualPassword">True when the PSM password is typed by hand (first step "Mot de passe PSM").</param>
+    public static SessionTabViewModel ForPsm(ResolvedConnection connection, string path, string? stripeColor, bool manualPassword = false)
+    {
+        var platform = connection.Platform;
+        return new SessionTabViewModel(
+            connection.Entry,
+            $"{connection.Account} @ {connection.TargetAddress} · {platform?.Name} · {connection.Entry.ConnectionComponent}",
+            path,
+            stripeColor,
+            new SessionStep(Loc.T(manualPassword ? "Session_StepPsmPassword" : "Session_StepKeePass"), platform?.Name ?? string.Empty),
+            new SessionStep(Loc.T("Session_StepPsm"), platform is null ? string.Empty : $"{platform.PsmHost}:{platform.RdpPort}"),
+            new SessionStep(
+                Loc.T("Session_StepOpen"),
+                PsmCommandBuilder.BuildStartProgram(connection.Account, connection.TargetAddress, connection.Entry.ConnectionComponent)));
+    }
 
-    public PsmServerEntry Psm { get; }
+    /// <summary>Direct RDP session: credentials, then the server, then the Windows session.</summary>
+    public static SessionTabViewModel ForRdp(ResolvedRdp connection, string userName, string credentialsSource, string path, string? stripeColor) =>
+        new(
+            connection.Entry,
+            $"{userName} @ {connection.Host}:{RdpEntry.Port} · {Loc.T("EntryType_Rdp")}",
+            path,
+            stripeColor,
+            new SessionStep(Loc.T("Session_StepCredentials"), credentialsSource),
+            new SessionStep(Loc.T("Session_StepServer"), $"{connection.Host}:{RdpEntry.Port}"),
+            new SessionStep(Loc.T("Session_StepWindows"), userName));
 
-    public string Title => Connection.Name;
+    private readonly string? _stripe;
 
-    public string Summary => Connection.Protocol == ConnectionProtocol.Rdp
-        ? $"RDP vers {Psm.Host}:{Psm.RdpPort}\nProgramme de démarrage : {PsmCommandBuilder.BuildRdpStartProgram(Connection)}"
-        : $"SSH vers {Psm.EffectiveSshHost}:{Psm.SshPort}\nIdentifiant : {PsmCommandBuilder.BuildPsmpUsername("<utilisateur KeePass>", Connection)}";
+    /// <summary>Asked by the view: the user closed the session from the remote side, or clicked Disconnect.</summary>
+    public event EventHandler? CloseRequested;
+
+    public event EventHandler? ReconnectRequested;
+
+    public event EventHandler? FullScreenRequested;
+
+    /// <summary>The server refused the login or password (wrong, expired, unknown user).</summary>
+    public event EventHandler? CredentialsRejected;
+
+    /// <summary>Raised when <see cref="Settings"/> is set: the view starts the RDP client.</summary>
+    public event EventHandler? StartRequested;
+
+    public SessionEntry Entry { get; }
+
+    /// <summary>Folders of the entry, "Production › Windows".</summary>
+    public string Path { get; }
+
+    /// <summary>History line of this session, closed when the tab closes.</summary>
+    public HistoryItem? History { get; set; }
+
+    public RdpSessionSettings? Settings => _settings;
+
+    public override string Title => Entry.Name;
+
+    public override string Glyph => EntryVisuals.Glyph(Entry);
+
+    public override string GlyphColor => EntryVisuals.ConnectionColor(Entry, true);
+
+    public override string? StripeColor => _stripe is null ? null : ThemeManager.Adapt(_stripe);
+
+    public override string? StatusColor => State switch
+    {
+        SessionState.Connected => "#13A10E",
+        SessionState.Failed => "#C42B1C",
+        _ => "#F7A600",
+    };
+
+    public override string ToolTip => Details;
+
+    /// <summary>"account @ fqdn · platform · component", for the session bar.</summary>
+    public string Details { get; }
+
+    public string ConnectingTitle => Loc.F("Session_ConnectingTo", Title);
+
+    public ObservableCollection<SessionStep> Steps { get; }
+
+    public SessionStep KeePassStep { get; }
+
+    public SessionStep PsmStep { get; }
+
+    public SessionStep OpenStep { get; }
+
+    public RelayCommand ReconnectCommand { get; }
+
+    public RelayCommand FullScreenCommand { get; }
+
+    public RelayCommand DisconnectCommand { get; }
+
+    public SessionState State
+    {
+        get => _state;
+        private set
+        {
+            if (Set(ref _state, value))
+            {
+                OnPropertyChanged(nameof(StatusColor));
+                OnPropertyChanged(nameof(ShowSession));
+                OnPropertyChanged(nameof(ShowSteps));
+                OnPropertyChanged(nameof(CanReconnect));
+                OnPropertyChanged(nameof(Progress));
+                OnPropertyChanged(nameof(IsFailed));
+                System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+            }
+        }
+    }
+
+    /// <summary>The RDP control is shown only once the session is open; before, the steps card is.</summary>
+    public bool ShowSession => State == SessionState.Connected;
+
+    public bool ShowSteps => State != SessionState.Connected;
+
+    public bool IsFailed => State == SessionState.Failed;
+
+    public bool CanReconnect => State == SessionState.Failed && _settings is not null;
+
+    public string Error
+    {
+        get => _error;
+        private set => Set(ref _error, value);
+    }
+
+    /// <summary>Progress bar of the steps card, 0..100.</summary>
+    public double Progress => State switch
+    {
+        SessionState.ReadingKeePass => 12,
+        SessionState.ConnectingPsm => 40,
+        SessionState.OpeningSession => 68,
+        SessionState.Connected => 100,
+        _ => 100,
+    };
+
+    /// <summary>Credentials read: the session can start.</summary>
+    public void Start(RdpSessionSettings settings, string credentialsDetail)
+    {
+        _settings = settings;
+        KeePassStep.Detail = credentialsDetail;
+        KeePassStep.State = StepState.Done;
+        OnConnecting();
+        StartRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void OnConnecting()
+    {
+        Error = string.Empty;
+        PsmStep.State = StepState.Active;
+        OpenStep.State = StepState.Pending;
+        State = SessionState.ConnectingPsm;
+    }
+
+    public void OnPsmConnected()
+    {
+        PsmStep.State = StepState.Done;
+        OpenStep.State = StepState.Active;
+        State = SessionState.OpeningSession;
+    }
+
+    public void OnSessionOpen()
+    {
+        PsmStep.State = StepState.Done;
+        OpenStep.State = StepState.Done;
+        State = SessionState.Connected;
+    }
+
+    public void OnFailed(string message)
+    {
+        foreach (var step in Steps.Where(s => s.State == StepState.Active))
+        {
+            step.State = StepState.Failed;
+        }
+
+        Error = message;
+        State = SessionState.Failed;
+    }
+
+    /// <summary>
+    /// Asks new credentials when the server refused the previous ones (manual PSM password).
+    /// Returns null when the user cancels.
+    /// </summary>
+    public Func<(RdpSessionSettings Settings, string Detail)?>? AskNewCredentials { get; set; }
+
+    private bool _credentialsRejected;
+
+    public void OnCredentialsRejected()
+    {
+        _credentialsRejected = true;
+        CredentialsRejected?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void Reconnect()
+    {
+        if (_credentialsRejected && AskNewCredentials is not null)
+        {
+            if (AskNewCredentials() is not { } fresh)
+            {
+                return;
+            }
+
+            _credentialsRejected = false;
+            Start(fresh.Settings, fresh.Detail);
+            return;
+        }
+
+        ReconnectRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void RequestClose() => CloseRequested?.Invoke(this, EventArgs.Empty);
+}
+
+public enum StepState
+{
+    Pending,
+    Active,
+    Done,
+    Failed,
+}
+
+/// <summary>One line of the connection steps card.</summary>
+public sealed class SessionStep : ObservableObject
+{
+    private StepState _state;
+    private string _detail;
+
+    public SessionStep(string title, string detail)
+    {
+        Title = title;
+        _detail = detail;
+    }
+
+    public string Title { get; }
+
+    public string Detail
+    {
+        get => _detail;
+        set => Set(ref _detail, value);
+    }
+
+    public StepState State
+    {
+        get => _state;
+        set => Set(ref _state, value);
+    }
 }

@@ -1,0 +1,37 @@
+using Adm.App.Infrastructure;
+using System.Windows;
+using Adm.App.ViewModels;
+using Adm.Core.Localization;
+
+namespace Adm.App.Views;
+
+/// <summary>Direct RDP entry (outside CyberArk), with its credentials.</summary>
+public partial class RdpDialog : Window
+{
+    private readonly RdpEditViewModel _editor;
+
+    public RdpDialog(RdpEditViewModel editor)
+    {
+        InitializeComponent();
+        _editor = editor;
+        DataContext = editor;
+        Title = string.IsNullOrEmpty(editor.Name) ? Loc.T("Rdp_NewTitle") : Loc.F("Rdp_EditTitle", editor.Name);
+        Loaded += (_, _) => NameBox.Focus();
+    }
+
+    private void OnShowVariables(object sender, RoutedEventArgs e) =>
+        new VariablesBrowserDialog(_editor.Workspace, _editor.Entry.ParentId, withFolderContext: true) { Owner = this }.ShowDialog();
+
+    private void OnOk(object sender, RoutedEventArgs e)
+    {
+        var errors = _editor.Validate();
+        if (errors.Count > 0)
+        {
+            TopWindow.Show(string.Join(Environment.NewLine, errors), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        _editor.Apply();
+        DialogResult = true;
+    }
+}

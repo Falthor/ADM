@@ -1,17 +1,63 @@
+using Adm.Core;
+using Adm.Core.KeePass;
 using Adm.Core.Models;
 
 namespace Adm.App.ViewModels;
 
+/// <summary>Dialogs edit copies: a null result means Cancel.</summary>
 public interface IDialogService
 {
-    /// <summary>Edits a copy of the entry; returns the edited copy, or null on cancel.</summary>
-    PsmServerEntry? EditPsmServer(PsmServerEntry entry);
+    FolderEntry? EditFolder(FolderEntry folder, Workspace workspace, PersonalCredentials personal, IKeePassAccess keePass);
 
-    PsmConnectionEntry? EditConnection(PsmConnectionEntry entry, IReadOnlyList<PsmServerEntry> psmServers);
+    ConnectionEntry? EditConnection(ConnectionEntry entry, Workspace workspace, string? templateName = null);
 
-    UserSettings? EditSettings(UserSettings settings);
+    RdpEntry? EditRdp(RdpEntry entry, Workspace workspace, PersonalCredentials personal, IKeePassAccess keePass);
+
+    /// <summary>"Nouvelle entrée": entry type (session or folder) or a template.</summary>
+    NewEntryChoice? ChooseNewEntry(Workspace workspace, IReadOnlyList<string> recentTypes, string? category = null);
+
+    /// <summary>"Déplacer…": destination folder of <paramref name="entry"/>; null = Cancel.</summary>
+    MoveTarget? ChooseFolder(Workspace workspace, Entry entry);
+
+    /// <summary>Login and password of an RDP entry, password hidden until the eye is pressed.</summary>
+    void ShowPassword(string entryName, string userName, string password);
+
+    /// <summary>"Mot de passe PSM" for a platform set to manual entry; null = Cancel.</summary>
+    PsmPasswordAnswer? AskPsmPassword(string platformName, string target, string psmHost, string userName);
+
+    /// <summary>Yes = true, No = false, Cancel = null.</summary>
+    bool? AskYesNoCancel(string message);
+
+    /// <summary>A CyberArk PSM connection from scratch or, with a template, the quick form.</summary>
+    ConnectionEntry? CreateConnection(Workspace workspace, Guid? folderId, EntryTemplate? template);
+
+    /// <summary>Template manager. Returns true when the user's templates changed.</summary>
+    bool ManageTemplates(Workspace workspace);
+
+    /// <summary>Edits the settings and, in place on OK, the copy of the user's variables.</summary>
+    UserSettings? EditSettings(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<UserSettings, Task<KeePassTree?>> listKeePass, string? page = null);
+
+    /// <summary>"Choisis l'entrée KeePass" (tree, search); null = Cancel.</summary>
+    KeePassEntryRef? PickKeePassEntry(KeePassTree tree, string forName, string kdbxPath, Func<Task<KeePassTree?>> reload, string? selectedUuid);
+
+    string? AskText(string title, string label, string initial);
 
     bool Confirm(string message);
 
     void ShowError(string message);
 }
+
+/// <summary>Folder chosen in "Déplacer…"; null = root.</summary>
+public sealed record MoveTarget(Guid? FolderId);
+
+/// <summary>What the user chose in "Nouvelle entrée".</summary>
+public sealed record NewEntryChoice(string Key, FolderType? FolderType = null, EntryTemplate? Template = null)
+{
+    public const string Rdp = "rdp";
+    public const string Psm = "psm";
+    public const string Emergency = "emergency";
+    public const string FolderPrefix = "folder:";
+}
+
+/// <summary>Answer of the PSM password window. <see cref="Keep"/>: keep it in memory until ADM closes.</summary>
+public sealed record PsmPasswordAnswer(Adm.Core.KeePass.PsmCredential Credential, bool Keep);

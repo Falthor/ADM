@@ -1,0 +1,90 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Windows;
+using System.Windows.Threading;
+
+namespace Adm.App.Infrastructure;
+
+/// <summary>
+/// Passwords kept in the ADM file are encrypted with DPAPI for the current Windows user:
+/// only the same user, on the same profile (roaming profiles included), can read them.
+/// </summary>
+public static class Secrets
+{
+    private const string Prefix = "dpapi:";
+    private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("ADM.Credentials.v1");
+
+    public static string Protect(string? password)
+    {
+        if (string.IsNullOrEmpty(password))
+        {
+            return string.Empty;
+        }
+
+        var data = ProtectedData.Protect(Encoding.UTF8.GetBytes(password), Entropy, DataProtectionScope.CurrentUser);
+        return Prefix + Convert.ToBase64String(data);
+    }
+
+    /// <summary>The password, empty when none, or null when it cannot be decrypted (another user or profile).</summary>
+    public static string? Unprotect(string? protectedPassword)
+    {
+        if (string.IsNullOrEmpty(protectedPassword))
+        {
+            return string.Empty;
+        }
+
+        if (!protectedPassword.StartsWith(Prefix, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        try
+        {
+            var data = ProtectedData.Unprotect(Convert.FromBase64String(protectedPassword[Prefix.Length..]), Entropy, DataProtectionScope.CurrentUser);
+            return Encoding.UTF8.GetString(data);
+        }
+        catch (Exception ex) when (ex is CryptographicException or FormatException)
+        {
+            return null;
+        }
+    }
+}
+
+/// <summary>Copies a secret and clears the clipboard 30 seconds later if it still holds it.</summary>
+public static class SecretClipboard
+{
+    public static readonly TimeSpan Lifetime = TimeSpan.FromSeconds(30);
+
+    private static DispatcherTimer? _timer;
+
+    public static void Copy(string secret)
+    {
+        try
+        {
+            Clipboard.SetText(secret);
+        }
+        catch (System.Runtime.InteropServices.COMException)
+        {
+            return;
+        }
+
+        _timer?.Stop();
+        _timer = new DispatcherTimer { Interval = Lifetime };
+        _timer.Tick += (_, _) =>
+        {
+            _timer?.Stop();
+            try
+            {
+                if (Clipboard.ContainsText() && Clipboard.GetText() == secret)
+                {
+                    Clipboard.Clear();
+                }
+            }
+            catch (System.Runtime.InteropServices.COMException)
+            {
+                // Clipboard busy: leave it.
+            }
+        };
+        _timer.Start();
+    }
+}
