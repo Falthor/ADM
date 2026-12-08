@@ -162,7 +162,7 @@ public class WorkspaceTests
         Assert.Null(catalog.Single(v => v.Name == "SITE_NAME").Value);
         Assert.Equal("Windows", catalog.Single(v => v.Name == "PARENT_NAME").Value);
         Assert.All(catalog.Where(v => v.Category != "Mes variables (Paramètres)"), v => Assert.True(Workspace.IsBuiltInName(v.Name), v.Name));
-        Assert.Equal(2 + 1 + 1 + 5 + 5 * 6, catalog.Count);
+        Assert.Equal(2 + 2 + 1 + 5 + 5 * 6, catalog.Count);
     }
 
     [Fact]

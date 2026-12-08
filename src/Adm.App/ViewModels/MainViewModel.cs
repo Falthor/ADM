@@ -78,6 +78,16 @@ public sealed partial class MainViewModel : ObservableObject
         CloseCurrentTabCommand = new RelayCommand(_ => CloseTab(SelectedTab), _ => SelectedTab is not null);
         NextTabCommand = new RelayCommand(_ => MoveTab(1), _ => Tabs.Count > 1);
         PreviousTabCommand = new RelayCommand(_ => MoveTab(-1), _ => Tabs.Count > 1);
+        ReconnectCommand = new RelayCommand(p => SessionFor(p)?.Reconnect(), p => SessionFor(p)?.CanReconnect == true);
+        DisconnectCommand = new RelayCommand(p => CloseTab(SessionFor(p)), p => SessionFor(p) is not null);
+        GoToSessionCommand = new RelayCommand(p => SelectedTab = SessionFor(p), p => SessionFor(p) is not null);
+        FullScreenTabCommand = new RelayCommand(p => SessionFor(p)?.FullScreenCommand.Execute(null), p => SessionFor(p)?.FullScreenCommand.CanExecute(null) == true);
+        ShowInTreeCommand = new RelayCommand(p => { if (SessionFor(p) is { } t) { SelectInTree(t.Entry.Id); } }, p => SessionFor(p) is not null);
+        CloseOtherTabsCommand = new RelayCommand(p => CloseOtherTabs(p as TabViewModel), p => p is TabViewModel && Tabs.Count > 1);
+        ImportCommand = new RelayCommand(_ => OpenImport(null));
+        ExportCommand = new RelayCommand(_ => OpenExport(null));
+        ImportHereCommand = new RelayCommand(_ => OpenImport(SelectedEntry as FolderEntry), _ => SelectedEntry is FolderEntry);
+        ExportSelectedCommand = new RelayCommand(_ => OpenExport(SelectedEntry), _ => SelectedEntry is not null);
 
         RebuildTree();
         CloseStaleHistory();
@@ -331,6 +341,77 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>Workspace in use (it changes when the user picks another data file).</summary>
+    internal Workspace CurrentWorkspace => _workspace;
+
+    internal IDialogService Dialogs => _dialogs;
+
+    /// <summary>Rail "Importer" / "Exporter", and the folder or entry right-click items.</summary>
+    public RelayCommand ImportCommand { get; }
+
+    public RelayCommand ExportCommand { get; }
+
+    public RelayCommand ImportHereCommand { get; }
+
+    public RelayCommand ExportSelectedCommand { get; }
+
+    /// <summary>Opens the Import tab (one only), on <paramref name="folder"/> as destination when given.</summary>
+    private void OpenImport(FolderEntry? folder)
+    {
+        if (Tabs.OfType<ImportTabViewModel>().FirstOrDefault() is { } tab)
+        {
+            if (folder is not null)
+            {
+                tab.UseDestination(folder.Id);
+            }
+        }
+        else
+        {
+            tab = new ImportTabViewModel(this, folder?.Id);
+            Tabs.Add(tab);
+        }
+
+        SelectedTab = tab;
+    }
+
+    /// <summary>Opens the Export tab (one only), set on <paramref name="selection"/> when given.</summary>
+    private void OpenExport(Entry? selection)
+    {
+        if (Tabs.OfType<ExportTabViewModel>().FirstOrDefault() is { } tab)
+        {
+            tab.Use(selection);
+        }
+        else
+        {
+            tab = new ExportTabViewModel(this, selection);
+            Tabs.Add(tab);
+        }
+
+        SelectedTab = tab;
+    }
+
+    /// <summary>Adds the import to the user's file and saves.</summary>
+    internal Adm.Core.Transfer.ImportResult ApplyImport(Adm.Core.Transfer.ImportPackage package, Adm.Core.Transfer.ImportOptions options)
+    {
+        var result = Adm.Core.Transfer.ImportPlanner.Apply(_workspace.Data, package, options, _workspace.Platforms);
+        if (options.DestinationId is { } destination)
+        {
+            _expanded.Add(destination);
+        }
+
+        SaveAndRefresh(result.FirstId);
+        return result;
+    }
+
+    /// <summary>"Voir dans l'arbre" after an import.</summary>
+    internal void ShowImported(Guid? id)
+    {
+        if (id is { } entryId)
+        {
+            SelectInTree(entryId);
+        }
+    }
+
     private void ShowHome()
     {
         if (!Tabs.Contains(Home))
@@ -415,8 +496,55 @@ public sealed partial class MainViewModel : ObservableObject
         ShortcutAction.CloseTab => CloseCurrentTabCommand,
         ShortcutAction.NextTab => NextTabCommand,
         ShortcutAction.PreviousTab => PreviousTabCommand,
+        ShortcutAction.Reconnect => ReconnectCommand,
         _ => null,
     };
+
+    /// <summary>Reconnect, Disconnect… (tab menu, tree menu, shortcut).</summary>
+    public RelayCommand ReconnectCommand { get; }
+
+    public RelayCommand DisconnectCommand { get; }
+
+    public RelayCommand GoToSessionCommand { get; }
+
+    public RelayCommand FullScreenTabCommand { get; }
+
+    public RelayCommand ShowInTreeCommand { get; }
+
+    public RelayCommand CloseOtherTabsCommand { get; }
+
+    /// <summary>
+    /// The session a command acts on: the tab given (tab menu), else the open session of the
+    /// selected tree entry (tree menu), else the current tab (shortcut).
+    /// </summary>
+    private SessionTabViewModel? SessionFor(object? parameter) => parameter switch
+    {
+        SessionTabViewModel tab => tab,
+        "tree" => SelectedEntry is SessionEntry entry ? OpenSessionOf(entry.Id) : null,
+        _ => SelectedTab as SessionTabViewModel,
+    };
+
+    private SessionTabViewModel? OpenSessionOf(Guid entryId) =>
+        Tabs.OfType<SessionTabViewModel>().FirstOrDefault(t => t.Entry.Id == entryId);
+
+    /// <summary>True when the selected tree entry has an open session tab (menu: Go to session, Reconnect, Disconnect).</summary>
+    public bool IsSelectedSessionOpen => SelectedEntry is SessionEntry entry && OpenSessionOf(entry.Id) is not null;
+
+    /// <summary>"Se connecter" is shown for a session entry that has no open tab.</summary>
+    public bool ShowConnectItem => IsSessionSelected && !IsSelectedSessionOpen;
+
+    private void CloseOtherTabs(TabViewModel? keep)
+    {
+        foreach (var tab in Tabs.Where(t => !ReferenceEquals(t, keep)).ToList())
+        {
+            CloseTab(tab);
+        }
+
+        if (keep is not null && Tabs.Contains(keep))
+        {
+            SelectedTab = keep;
+        }
+    }
 
     private void MoveTab(int step)
     {

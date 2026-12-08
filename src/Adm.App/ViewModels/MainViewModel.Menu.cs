@@ -55,11 +55,16 @@ public sealed partial class MainViewModel
     /// <summary>True when the selected item is a connection (the menu then starts with "Se connecter").</summary>
     public bool IsSessionSelected => SelectedEntry is SessionEntry;
 
+    public bool IsFolderSelected => SelectedEntry is FolderEntry;
+
     /// <summary>Called when the context menu opens: labels that depend on the selection.</summary>
     public void OnContextMenuOpening()
     {
         OnPropertyChanged(nameof(FavoriteMenuLabel));
         OnPropertyChanged(nameof(IsSessionSelected));
+        OnPropertyChanged(nameof(IsSelectedSessionOpen));
+        OnPropertyChanged(nameof(ShowConnectItem));
+        OnPropertyChanged(nameof(IsFolderSelected));
     }
 
     private void DuplicateFolder(FolderEntry folder)

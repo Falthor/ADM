@@ -301,6 +301,58 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>Right-click on a tab: Reconnect, Disconnect, Full screen, Show in tree, Close (like RDM).</summary>
+    private void OnTabRightClick(object sender, MouseButtonEventArgs e)
+    {
+        var d = e.OriginalSource as DependencyObject;
+        while (d is not null && d is not ListBoxItem)
+        {
+            d = VisualTreeHelper.GetParent(d);
+        }
+
+        if (d is not ListBoxItem { DataContext: TabViewModel tab } item)
+        {
+            return;
+        }
+
+        var vm = ViewModel;
+        var gestures = vm.Gestures;
+        MenuItem Item(string text, string glyph, ICommand command, string gesture = "", bool bold = false)
+        {
+            var menuItem = new MenuItem
+            {
+                Header = text,
+                Icon = new TextBlock { Text = glyph },
+                Command = command,
+                CommandParameter = tab,
+                InputGestureText = gesture,
+            };
+            if (bold)
+            {
+                menuItem.FontWeight = FontWeights.SemiBold;
+            }
+
+            return menuItem;
+        }
+
+        var menu = new ContextMenu { PlacementTarget = item };
+        if (tab is SessionTabViewModel)
+        {
+            menu.Items.Add(Item(Loc.T("Menu_Reconnect"), "\uE72C", vm.ReconnectCommand, gestures["Reconnect"], bold: true));
+            menu.Items.Add(Item(Loc.T("Menu_Disconnect"), "\uE7E8", vm.DisconnectCommand));
+            menu.Items.Add(Item(Loc.T("Session_FullScreen"), "\uE740", vm.FullScreenTabCommand));
+            menu.Items.Add(new Separator());
+            menu.Items.Add(Item(Loc.T("Menu_ShowInTree"), "\uE8B7", vm.ShowInTreeCommand));
+            menu.Items.Add(new Separator());
+        }
+
+        menu.Items.Add(Item(Loc.T("Menu_CloseTab"), "\uE711", vm.CloseTabCommand, gestures["CloseTab"]));
+        menu.Items.Add(Item(Loc.T("Menu_CloseOtherTabs"), "\uE711", vm.CloseOtherTabsCommand));
+        vm.SelectedTab = tab;
+        menu.IsOpen = true;
+        e.Handled = true;
+    }
+
     /// <summary>Right-click selects the item first, so the context menu acts on it.</summary>
     private void OnItemRightClick(object sender, MouseButtonEventArgs e)
     {

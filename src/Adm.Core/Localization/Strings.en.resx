@@ -723,4 +723,132 @@ The login typed in Manual will be removed.</value></data>
   <data name="KpPick_NoPassword" xml:space="preserve"><value>Login shown, never the password</value></data>
   <data name="KpPick_Choose" xml:space="preserve"><value>Choose</value></data>
   <data name="KpPick_Empty" xml:space="preserve"><value>No entry. Check that your KeePass database is open, then click Refresh.</value></data>
+  <data name="Catalog_EntryName" xml:space="preserve"><value>Name of the entry itself (as in RDM)</value></data>
+  <data name="Import_RdmUnreadable" xml:space="preserve"><value>This .rdm file cannot be read. In RDM, export without encryption (unprotected .rdm), then try again.</value></data>
+  <data name="Import_RdmEmpty" xml:space="preserve"><value>No entry found in this .rdm file.</value></data>
+  <data name="Import_NoComponent" xml:space="preserve"><value>No PSM component given</value></data>
+  <data name="Import_UnsupportedComponent" xml:space="preserve"><value>Component {0} not supported (only PSM-RDP and PSM-SSH)</value></data>
+  <data name="Import_UnsupportedType" xml:space="preserve"><value>Type {0} not supported</value></data>
+  <data name="Import_JsonUnreadable" xml:space="preserve"><value>This file is not an ADM export.</value></data>
+  <data name="Import_CsvEmpty" xml:space="preserve"><value>The CSV file is empty: it needs a header line and at least one line.</value></data>
+  <data name="Import_CsvColumns" xml:space="preserve"><value>Columns not found: at least "Name" and "Host" are needed (or Nom and Hôte).</value></data>
+  <data name="Import_CopyName" xml:space="preserve"><value>{0} (imported)</value></data>
+  <data name="Menu_GoToSession" xml:space="preserve"><value>Go to session</value></data>
+  <data name="Menu_Reconnect" xml:space="preserve"><value>Reconnect</value></data>
+  <data name="Menu_Disconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="Menu_ShowInTree" xml:space="preserve"><value>Show in tree</value></data>
+  <data name="Menu_CloseTab" xml:space="preserve"><value>Close tab</value></data>
+  <data name="Menu_CloseOtherTabs" xml:space="preserve"><value>Close other tabs</value></data>
+  <data name="Menu_ImportHere" xml:space="preserve"><value>Import into this folder…</value></data>
+  <data name="Menu_ExportFolder" xml:space="preserve"><value>Export this folder…</value></data>
+  <data name="Menu_ExportEntry" xml:space="preserve"><value>Export this entry…</value></data>
+  <data name="Rail_Import" xml:space="preserve"><value>Import</value></data>
+  <data name="Rail_Export" xml:space="preserve"><value>Export</value></data>
+  <data name="Session_ReconnectingTo" xml:space="preserve"><value>Reconnecting to {0}…</value></data>
+  <data name="Shortcut_Reconnect" xml:space="preserve"><value>Reconnect session</value></data>
+  <data name="Transfer_RdmTitle" xml:space="preserve"><value>Remote Desktop Manager</value></data>
+  <data name="Transfer_RdpTitle" xml:space="preserve"><value>Microsoft RDP file</value></data>
+  <data name="Transfer_RdpTitleExport" xml:space="preserve"><value>RDP files</value></data>
+  <data name="Transfer_JsonTitle" xml:space="preserve"><value>ADM file</value></data>
+  <data name="Transfer_CsvTitle" xml:space="preserve"><value>CSV spreadsheet</value></data>
+  <data name="Import_RdmHint" xml:space="preserve"><value>RDM .rdm export. Folders, CyberArk PSM sessions and PSM servers.</value></data>
+  <data name="Import_RdpHint" xml:space="preserve"><value>One or more .rdp files (mstsc). Creates classic RDP entries.</value></data>
+  <data name="Import_JsonHint" xml:space="preserve"><value>A colleague's ADM export or a backup. Restores everything as is.</value></data>
+  <data name="Import_CsvHint" xml:space="preserve"><value>A list from Excel: one row per server.</value></data>
+  <data name="Export_RdmHint" xml:space="preserve"><value>To open these connections again in RDM.</value></data>
+  <data name="Export_RdpHint" xml:space="preserve"><value>One .rdp per session (PSM included), in a .zip.</value></data>
+  <data name="Export_JsonHint" xml:space="preserve"><value>Complete and re-importable: backup, or sharing with an ADM colleague.</value></data>
+  <data name="Export_CsvHint" xml:space="preserve"><value>Inventory for Excel: name, folder, host, platform, account.</value></data>
+  <data name="Import_Root" xml:space="preserve"><value>Root</value></data>
+  <data name="Import_Title" xml:space="preserve"><value>Import</value></data>
+  <data name="Import_Subtitle" xml:space="preserve"><value>Adds connections from another tool or a file</value></data>
+  <data name="Import_Step1" xml:space="preserve"><value>Format and file</value></data>
+  <data name="Import_Step2" xml:space="preserve"><value>Preview and options</value></data>
+  <data name="Import_Step3" xml:space="preserve"><value>Done</value></data>
+  <data name="Import_DropHint" xml:space="preserve"><value>Drop your {0} file here, or</value></data>
+  <data name="Import_FilesCount" xml:space="preserve"><value>{0} files</value></data>
+  <data name="Import_AllFiles" xml:space="preserve"><value>All files</value></data>
+  <data name="Import_NothingFound" xml:space="preserve"><value>No connection found in this file.</value></data>
+  <data name="Import_ChoosePlatform" xml:space="preserve"><value>Choose a platform…</value></data>
+  <data name="Import_Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Import_Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Import_ShowInTree" xml:space="preserve"><value>Show in tree</value></data>
+  <data name="Import_Again" xml:space="preserve"><value>Import another file</value></data>
+  <data name="Import_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Import_ChooseFormat" xml:space="preserve"><value>File format</value></data>
+  <data name="Import_Browse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="Import_NothingBeforePreview" xml:space="preserve"><value>Nothing is imported before the "Preview" step.</value></data>
+  <data name="Import_Into" xml:space="preserve"><value>Import into</value></data>
+  <data name="Import_IntoHint" xml:space="preserve"><value>The file's folders are recreated inside.</value></data>
+  <data name="Import_CsvTemplateHint" xml:space="preserve"><value>Expected columns: Name, Folder, Host, Platform, Account…</value></data>
+  <data name="Import_CsvTemplate" xml:space="preserve"><value>Save a .csv template</value></data>
+  <data name="Import_TemplateFileName" xml:space="preserve"><value>ADM_import_template.csv</value></data>
+  <data name="Import_SourceLabel" xml:space="preserve"><value>{0}: {1} entries in {2} folders</value></data>
+  <data name="Import_Counts" xml:space="preserve"><value>{0} new · {1} already exist · {2} unknown platform · {3} not supported</value></data>
+  <data name="Import_ButtonOne" xml:space="preserve"><value>Import 1 entry</value></data>
+  <data name="Import_ButtonMany" xml:space="preserve"><value>Import {0} entries</value></data>
+  <data name="Import_Summary" xml:space="preserve"><value>{0} entries will be imported into {1}</value></data>
+  <data name="Import_TypeFolder" xml:space="preserve"><value>Folder</value></data>
+  <data name="Import_StateExists" xml:space="preserve"><value>Already exists</value></data>
+  <data name="Import_StateUnknown" xml:space="preserve"><value>Unknown platform</value></data>
+  <data name="Import_StateUnsupported" xml:space="preserve"><value>Not supported</value></data>
+  <data name="Import_StateNew" xml:space="preserve"><value>New</value></data>
+  <data name="Import_CheckAll" xml:space="preserve"><value>Check all</value></data>
+  <data name="Import_ColType" xml:space="preserve"><value>Type</value></data>
+  <data name="Import_ColHost" xml:space="preserve"><value>Host</value></data>
+  <data name="Import_ColPlatform" xml:space="preserve"><value>Platform</value></data>
+  <data name="Import_ColState" xml:space="preserve"><value>State</value></data>
+  <data name="Import_VariableUsedOnce" xml:space="preserve"><value>Used by 1 entry</value></data>
+  <data name="Import_VariableUsedMany" xml:space="preserve"><value>Used by {0} entries</value></data>
+  <data name="Import_VariablesTitle" xml:space="preserve"><value>Personal variables to fill ({0})</value></data>
+  <data name="Import_VariablesHint" xml:space="preserve"><value>These entries use your variables. Give their value here: they will be added in Settings &gt; My variables.</value></data>
+  <data name="Import_VariablesEmptyHint" xml:space="preserve"><value>Left empty, the variable is still created and the entries are flagged "to complete".</value></data>
+  <data name="Import_ServersTitle" xml:space="preserve"><value>PSM servers in the file</value></data>
+  <data name="Import_ServersHint" xml:space="preserve"><value>In ADM, the PSM server is a platform. The server credentials are not imported.</value></data>
+  <data name="Import_Auto" xml:space="preserve"><value>auto</value></data>
+  <data name="Import_ExportPasswordTitle" xml:space="preserve"><value>Export password</value></data>
+  <data name="Import_ExportPasswordHint" xml:space="preserve"><value>This file contains protected passwords. Without the export password, entries are imported without them.</value></data>
+  <data name="Import_DuplicatesTitle" xml:space="preserve"><value>Duplicates</value></data>
+  <data name="Import_DupIgnore" xml:space="preserve"><value>Skip</value></data>
+  <data name="Import_DupIgnoreHint" xml:space="preserve"><value>Keeps the existing entry</value></data>
+  <data name="Import_DupReplace" xml:space="preserve"><value>Replace</value></data>
+  <data name="Import_DupReplaceHint" xml:space="preserve"><value>Overwrites with the file version</value></data>
+  <data name="Import_DupKeepBoth" xml:space="preserve"><value>Keep both</value></data>
+  <data name="Import_DupKeepBothHint" xml:space="preserve"><value>Adds " - Copy" to the name</value></data>
+  <data name="Import_PasswordsHint" xml:space="preserve"><value>PSM server and KeePass passwords are never imported.</value></data>
+  <data name="Import_WrongExportPassword" xml:space="preserve"><value>Wrong export password.</value></data>
+  <data name="Import_Result" xml:space="preserve"><value>{0} added, {1} replaced, {2} skipped, in {3}.</value></data>
+  <data name="Import_ResultEmptyVariables" xml:space="preserve"><value>Variables still empty: {0}. Entries using them need completing.</value></data>
+  <data name="Import_DoneTitle" xml:space="preserve"><value>Import complete</value></data>
+  <data name="Import_OpenVariables" xml:space="preserve"><value>Open My variables</value></data>
+  <data name="Export_Title" xml:space="preserve"><value>Export</value></data>
+  <data name="Export_Subtitle" xml:space="preserve"><value>Saves connections to a file</value></data>
+  <data name="Export_Format" xml:space="preserve"><value>Format</value></data>
+  <data name="Export_What" xml:space="preserve"><value>What to export</value></data>
+  <data name="Export_ScopeAll" xml:space="preserve"><value>All connections</value></data>
+  <data name="Export_ScopeFolder" xml:space="preserve"><value>A folder</value></data>
+  <data name="Export_ScopeEntry" xml:space="preserve"><value>The selected entry</value></data>
+  <data name="Export_SubFolders" xml:space="preserve"><value>Include subfolders</value></data>
+  <data name="Export_AllCount" xml:space="preserve"><value>{0} entries</value></data>
+  <data name="Export_Count" xml:space="preserve"><value>{0} entries in {1} folders</value></data>
+  <data name="Export_PasswordsTitle" xml:space="preserve"><value>Passwords of classic RDP entries</value></data>
+  <data name="Export_NoPasswords" xml:space="preserve"><value>Do not export</value></data>
+  <data name="Export_NoPasswordsHint" xml:space="preserve"><value>Recommended. Credentials stay empty in the file.</value></data>
+  <data name="Export_WithPasswords" xml:space="preserve"><value>Export, protected by an export password</value></data>
+  <data name="Export_WithPasswordsHint" xml:space="preserve"><value>Asked at import. 8 characters minimum.</value></data>
+  <data name="Export_PasswordLabel" xml:space="preserve"><value>Password</value></data>
+  <data name="Export_PasswordConfirmLabel" xml:space="preserve"><value>Confirm</value></data>
+  <data name="Export_PasswordsOnlyJson" xml:space="preserve"><value>Never exported in this format. Only the ADM .json format can hold them, protected.</value></data>
+  <data name="Export_VariablesTitle" xml:space="preserve"><value>My personal variables</value></data>
+  <data name="Export_WithVariables" xml:space="preserve"><value>Include my personal variables (with their values)</value></data>
+  <data name="Export_WithVariablesHint" xml:space="preserve"><value>Unchecked: only names are exported, your colleague fills in values at import.</value></data>
+  <data name="Export_NeverExported" xml:space="preserve"><value>Never exported: your settings, your personal credentials, your PSM logins, your KeePass passwords.</value></data>
+  <data name="Export_File" xml:space="preserve"><value>File</value></data>
+  <data name="Export_SaveAs" xml:space="preserve"><value>Save as…</value></data>
+  <data name="Export_Button" xml:space="preserve"><value>Export</value></data>
+  <data name="Export_PasswordTooShort" xml:space="preserve"><value>The export password must be at least 8 characters.</value></data>
+  <data name="Export_PasswordMismatch" xml:space="preserve"><value>The two passwords do not match.</value></data>
+  <data name="Export_ZipTitle" xml:space="preserve"><value>ZIP archive</value></data>
+  <data name="Export_WriteError" xml:space="preserve"><value>Cannot write the file: {0}</value></data>
+  <data name="Export_Done" xml:space="preserve"><value>{0} entries exported to {1}</value></data>
 </root>

@@ -312,6 +312,14 @@
         <DataTemplate DataType="{x:Type vm:HomeTabViewModel}">
             <v:HomeView />
         </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:ImportTabViewModel}">
+            <v:ImportView />
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:ExportTabViewModel}">
+            <v:ExportView />
+        </DataTemplate>
     </Window.Resources>
 
     <DockPanel>
@@ -398,6 +406,9 @@
             <!-- Rail -->
             <DockPanel Margin="8,6,8,8">
                 <Button DockPanel.Dock="Bottom" Style="{StaticResource RailAction}" Tag="&#xE713;" Content="{l:T Parametres}" Command="{Binding SettingsCommand}" />
+                <Border DockPanel.Dock="Bottom" Height="1" Margin="6,4" Background="{DynamicResource Line}" />
+                <Button DockPanel.Dock="Bottom" Style="{StaticResource RailAction}" Tag="&#xE898;" Content="{l:T Rail_Export}" Command="{Binding ExportCommand}" Margin="0,0,0,4" />
+                <Button DockPanel.Dock="Bottom" Style="{StaticResource RailAction}" Tag="&#xE896;" Content="{l:T Rail_Import}" Command="{Binding ImportCommand}" Margin="0,0,0,4" />
                 <StackPanel>
                     <RadioButton x:Name="RailConnections" Style="{StaticResource RailButton}" Tag="&#xE8F1;" Content="{l:T Rail_Connections}" GroupName="Rail"
                                  Command="{Binding ShowPaneCommand}" CommandParameter="Connections" IsChecked="True" />
@@ -460,7 +471,10 @@
                             </TreeView.Resources>
                             <TreeView.ContextMenu>
                                 <ContextMenu Opened="OnTreeMenuOpened">
-                                    <MenuItem Header="{l:T Menu_Connect}" Command="{Binding ConnectCommand}" InputGestureText="{Binding Gestures[Connect]}" Visibility="{Binding IsSessionSelected, Converter={StaticResource Visible}}" FontWeight="SemiBold"><MenuItem.Icon><TextBlock Text="&#xE768;" /></MenuItem.Icon></MenuItem>
+                                    <MenuItem Header="{l:T Menu_GoToSession}" Command="{Binding GoToSessionCommand}" CommandParameter="tree" InputGestureText="{Binding Gestures[Connect]}" Visibility="{Binding IsSelectedSessionOpen, Converter={StaticResource Visible}}" FontWeight="SemiBold"><MenuItem.Icon><TextBlock Text="&#xE8A7;" /></MenuItem.Icon></MenuItem>
+                                    <MenuItem Header="{l:T Menu_Reconnect}" Command="{Binding ReconnectCommand}" CommandParameter="tree" InputGestureText="{Binding Gestures[Reconnect]}" Visibility="{Binding IsSelectedSessionOpen, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE72C;" /></MenuItem.Icon></MenuItem>
+                                    <MenuItem Header="{l:T Menu_Disconnect}" Command="{Binding DisconnectCommand}" CommandParameter="tree" Visibility="{Binding IsSelectedSessionOpen, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE7E8;" /></MenuItem.Icon></MenuItem>
+                                    <MenuItem Header="{l:T Menu_Connect}" Command="{Binding ConnectCommand}" InputGestureText="{Binding Gestures[Connect]}" Visibility="{Binding ShowConnectItem, Converter={StaticResource Visible}}" FontWeight="SemiBold"><MenuItem.Icon><TextBlock Text="&#xE768;" /></MenuItem.Icon></MenuItem>
                                     <Separator Visibility="{Binding IsSessionSelected, Converter={StaticResource Visible}}" />
                                     <MenuItem Header="{l:T Menu_ShowPassword}" Command="{Binding ShowPasswordCommand}" Visibility="{Binding IsSessionSelected, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE7B3;" /></MenuItem.Icon></MenuItem>
                                     <MenuItem Header="{l:T Menu_CopyCredentials}" Command="{Binding CopyCredentialsCommand}" Visibility="{Binding IsSessionSelected, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE8C8;" /></MenuItem.Icon></MenuItem>
@@ -500,6 +514,10 @@
                                         <MenuItem Header="{l:T Menu_CopyEntry}" Command="{Binding CopyEntryCommand}" InputGestureText="{Binding Gestures[CopyEntry]}"><MenuItem.Icon><TextBlock Text="&#xE8C8;" /></MenuItem.Icon></MenuItem>
                                         <MenuItem Header="{l:T Menu_Paste}" Command="{Binding PasteEntryCommand}" InputGestureText="{Binding Gestures[PasteEntry]}"><MenuItem.Icon><TextBlock Text="&#xE77F;" /></MenuItem.Icon></MenuItem>
                                     </MenuItem>
+                                    <Separator />
+                                    <MenuItem Header="{l:T Menu_ImportHere}" Command="{Binding ImportHereCommand}" Visibility="{Binding IsFolderSelected, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE896;" /></MenuItem.Icon></MenuItem>
+                                    <MenuItem Header="{l:T Menu_ExportFolder}" Command="{Binding ExportSelectedCommand}" Visibility="{Binding IsFolderSelected, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE898;" /></MenuItem.Icon></MenuItem>
+                                    <MenuItem Header="{l:T Menu_ExportEntry}" Command="{Binding ExportSelectedCommand}" Visibility="{Binding IsSessionSelected, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE898;" /></MenuItem.Icon></MenuItem>
                                     <Separator />
                                     <MenuItem Header="{l:T Menu_Properties}" Command="{Binding PropertiesCommand}" InputGestureText="{Binding Gestures[Properties]}"><MenuItem.Icon><TextBlock Text="&#xE946;" /></MenuItem.Icon></MenuItem>
                                 </ContextMenu>
@@ -552,7 +570,7 @@
             <GridSplitter Grid.Column="2" Width="8" HorizontalAlignment="Stretch" Background="Transparent" />
             <DockPanel Grid.Column="3" Margin="0,0,8,8">
                 <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1" Padding="4,0,0,0">
-                    <ListBox x:Name="TabStrip" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" BorderThickness="0" Background="Transparent"
+                    <ListBox x:Name="TabStrip" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" PreviewMouseRightButtonUp="OnTabRightClick" BorderThickness="0" Background="Transparent"
                              ItemContainerStyle="{StaticResource DocTab}" ScrollViewer.HorizontalScrollBarVisibility="Hidden"
                              ScrollViewer.VerticalScrollBarVisibility="Disabled" Margin="0,0,0,-1" Padding="0">
                         <ListBox.ItemsPanel>

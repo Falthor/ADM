@@ -81,7 +81,7 @@ public sealed class RdpEditViewModel : ObservableObject
     {
         get
         {
-            var host = Workspace.Expand(Entry.Host, Entry.ParentId, out var missing);
+            var host = Workspace.Expand(Entry.Host, Entry.ParentId, out var missing, Entry.Name);
             return missing.Count > 0
                 ? Loc.F("Rdp_PreviewMissing", string.Join(", ", missing.Select(m => $"${m}$")))
                 : $"{host}:{RdpEntry.Port}";

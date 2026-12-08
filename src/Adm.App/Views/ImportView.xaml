@@ -1,0 +1,297 @@
+<UserControl x:Class="Adm.App.Views.ImportView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Adm.App.Controls"
+             xmlns:l="clr-namespace:Adm.App.Infrastructure">
+    <!-- "Importer" tab: 1. format and file, 2. preview and options, 3. result. -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="TransferResources.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <l:VisibleWhen x:Key="Visible" />
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <!-- Footer of each step -->
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource TransferFooter}">
+            <Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="{Binding IsStep1, Converter={StaticResource Visible}}">
+                    <Button Style="{StaticResource PrimaryButton}" Content="{l:T Import_Next}" Command="{Binding NextCommand}" />
+                    <Button Style="{StaticResource DialogButton}" Content="{l:T Annuler}" Command="{Binding CancelCommand}" />
+                </StackPanel>
+                <DockPanel VerticalAlignment="Center" Visibility="{Binding IsStep2, Converter={StaticResource Visible}}">
+                    <Button DockPanel.Dock="Left" Style="{StaticResource DialogButton}" Content="{l:T Import_Previous}" Command="{Binding BackCommand}" Margin="0" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <TextBlock Text="{Binding ImportSummary}" Foreground="{DynamicResource TextSoft}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <Button Style="{StaticResource PrimaryButton}" Content="{Binding ImportButtonText}" Command="{Binding ImportCommand}" />
+                        <Button Style="{StaticResource DialogButton}" Content="{l:T Annuler}" Command="{Binding CancelCommand}" />
+                    </StackPanel>
+                </DockPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="{Binding IsStep3, Converter={StaticResource Visible}}">
+                    <Button Style="{StaticResource PrimaryButton}" Content="{l:T Import_ShowInTree}" Command="{Binding ShowImportedCommand}" />
+                    <Button Style="{StaticResource DialogButton}" Content="{l:T Import_Again}" Command="{Binding AgainCommand}" />
+                    <Button Style="{StaticResource DialogButton}" Content="{l:T Import_Close}" Command="{Binding CancelCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <DockPanel Margin="26,22,26,12">
+            <!-- Title and steps -->
+            <StackPanel DockPanel.Dock="Top">
+                <StackPanel Orientation="Horizontal">
+                    <Border Style="{StaticResource TransferIcon}">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE896;" FontSize="22" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource PageTitle}" Text="{l:T Import_Title}" />
+                        <TextBlock Foreground="{DynamicResource TextMuted}" Text="{l:T Import_Subtitle}" Visibility="{Binding IsStep1, Converter={StaticResource Visible}}" />
+                        <TextBlock Foreground="{DynamicResource TextMuted}" Text="{Binding SourceLabel}" Visibility="{Binding IsStep1, Converter={StaticResource Visible}, ConverterParameter=Invert}" />
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel x:Name="Stepper" Orientation="Horizontal" Margin="0,18,0,16" />
+            </StackPanel>
+
+            <Grid>
+                <!-- 1. Format and file -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding IsStep1, Converter={StaticResource Visible}}">
+                    <StackPanel>
+                        <TextBlock FontWeight="SemiBold" Text="{l:T Import_ChooseFormat}" Margin="0,0,0,10" />
+                        <ItemsControl ItemsSource="{Binding Tiles}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource FormatTileButton}" Margin="0,0,14,14"
+                                            Command="{Binding DataContext.SelectFormatCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Border x:Name="DropZone" AllowDrop="True" Drop="OnDrop" DragOver="OnDragOver" Margin="0,4,0,0" MinHeight="110" CornerRadius="10"
+                                BorderBrush="{DynamicResource InputBorder}" BorderThickness="2" Background="Transparent">
+                            <Border.Resources>
+                                <VisualBrush x:Key="Dash" />
+                            </Border.Resources>
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,14">
+                                <TextBlock Style="{StaticResource Glyph}" Text="&#xE896;" FontSize="24" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+                                    <TextBlock Text="{Binding DropHint}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <Button Style="{StaticResource SmallButton}" Content="{l:T Import_Browse}" Command="{Binding BrowseCommand}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0" Visibility="{Binding HasFile, Converter={StaticResource Visible}}">
+                                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE8A5;" Foreground="{DynamicResource Success}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding FileLabel}" FontWeight="SemiBold" />
+                                </StackPanel>
+                                <TextBlock Text="{l:T Import_NothingBeforePreview}" Foreground="{DynamicResource TextMuted}" FontSize="12" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding HasError, Converter={StaticResource Visible}}" />
+
+                        <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                            <TextBlock Text="{l:T Import_Into}" Width="120" VerticalAlignment="Center" Foreground="{DynamicResource TextSoft}" />
+                            <ComboBox Width="300" ItemsSource="{Binding Destinations}" SelectedItem="{Binding Destination}" DisplayMemberPath="Label" />
+                            <TextBlock Text="{l:T Import_IntoHint}" Foreground="{DynamicResource TextMuted}" FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0" Visibility="{Binding IsCsv, Converter={StaticResource Visible}}">
+                            <TextBlock Text="{l:T Import_CsvTemplateHint}" Foreground="{DynamicResource TextMuted}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <Button Style="{StaticResource LinkButton}" Content="{l:T Import_CsvTemplate}" Command="{Binding TemplateCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 2. Preview and options -->
+                <Grid Visibility="{Binding IsStep2, Converter={StaticResource Visible}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="18" />
+                        <ColumnDefinition Width="310" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource CardBorder}" Background="{DynamicResource CardBg}">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Margin="10,8">
+                                <Button DockPanel.Dock="Left" Style="{StaticResource LinkButton}" Content="{l:T Import_CheckAll}" Command="{Binding CheckAllCommand}" />
+                                <TextBlock Text="{Binding CountsLabel}" Foreground="{DynamicResource TextMuted}" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <Grid DockPanel.Dock="Top" Margin="10,0" Height="28">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*" MinWidth="180" />
+                                    <ColumnDefinition Width="60" />
+                                    <ColumnDefinition Width="1.6*" />
+                                    <ColumnDefinition Width="1.1*" />
+                                    <ColumnDefinition Width="140" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{l:T Nom}" Foreground="{DynamicResource TextMuted}" FontSize="12" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{l:T Import_ColType}" Foreground="{DynamicResource TextMuted}" FontSize="12" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text="{l:T Import_ColHost}" Foreground="{DynamicResource TextMuted}" FontSize="12" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="3" Text="{l:T Import_ColPlatform}" Foreground="{DynamicResource TextMuted}" FontSize="12" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="4" Text="{l:T Import_ColState}" Foreground="{DynamicResource TextMuted}" FontSize="12" VerticalAlignment="Center" />
+                            </Grid>
+                            <Border DockPanel.Dock="Top" Height="1" Background="{DynamicResource CardBorder}" />
+                            <ListBox ItemsSource="{Binding Rows}" BorderThickness="0" Background="Transparent" Padding="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="Focusable" Value="False" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource RowLine}" Padding="10,0" Height="32">
+                                                        <ContentPresenter VerticalAlignment="Center" />
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ToolTip="{Binding ToolTip}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="2*" MinWidth="180" />
+                                                <ColumnDefinition Width="60" />
+                                                <ColumnDefinition Width="1.6*" />
+                                                <ColumnDefinition Width="1.1*" />
+                                                <ColumnDefinition Width="140" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Orientation="Horizontal" Margin="{Binding Indent}">
+                                                <CheckBox IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsEnabled}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                <c:TypeIcon Kind="{Binding Glyph}" Color="{Binding GlyphColor}" Size="15" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="{Binding TypeLabel}" Foreground="{DynamicResource TextSoft}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Host}" Style="{StaticResource Mono}" Foreground="{DynamicResource TextSoft}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                                            <TextBlock Grid.Column="3" Text="{Binding Platform}" Foreground="{DynamicResource TextSoft}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                                            <Border Grid.Column="4" Style="{StaticResource StatePill}" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding StateLabel}" Style="{StaticResource StatePillText}" />
+                                            </Border>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </Border>
+
+                    <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <!-- Personal variables to fill: must not be missed -->
+                            <Border Style="{StaticResource OptionCard}" Background="{DynamicResource WarnBandBg}" BorderBrush="{DynamicResource Warning}"
+                                    Visibility="{Binding HasVariables, Converter={StaticResource Visible}}">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE7BA;" Foreground="{DynamicResource Warning}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding VariablesTitle}" FontWeight="SemiBold" Foreground="{DynamicResource Warning}" />
+                                    </StackPanel>
+                                    <TextBlock Text="{l:T Import_VariablesHint}" FontSize="12" Foreground="{DynamicResource TextSoft}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                                    <ItemsControl ItemsSource="{Binding Variables}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Margin="0,0,0,8">
+                                                    <DockPanel>
+                                                        <TextBox DockPanel.Dock="Right" Width="120" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" />
+                                                        <TextBlock Text="{Binding Token}" Style="{StaticResource Mono}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                                                    </DockPanel>
+                                                    <TextBlock Text="{Binding UsesLabel}" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="{l:T Import_VariablesEmptyHint}" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- PSM servers of the file -> ADM platforms -->
+                            <Border Style="{StaticResource OptionCard}" Visibility="{Binding HasServers, Converter={StaticResource Visible}}">
+                                <StackPanel>
+                                    <TextBlock Text="{l:T Import_ServersTitle}" FontWeight="SemiBold" Margin="0,0,0,8" />
+                                    <ItemsControl ItemsSource="{Binding Servers}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Margin="0,0,0,10">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock x:Name="Mark" Style="{StaticResource Glyph}" Text="&#xE73E;" Foreground="{DynamicResource Success}" Margin="0,0,6,0" VerticalAlignment="Center" FontSize="11" />
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="240" />
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding Host}" Style="{StaticResource Mono}" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="17,1,0,4"
+                                                               Visibility="{Binding HasHost, Converter={StaticResource Visible}}" />
+                                                    <StackPanel Orientation="Horizontal" Margin="17,0,0,0">
+                                                        <TextBlock Text="→" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                        <ComboBox Width="170" ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" DisplayMemberPath="Label" />
+                                                        <TextBlock Text="{l:T Import_Auto}" Foreground="{DynamicResource Success}" FontSize="11" VerticalAlignment="Center" Margin="6,0,0,0"
+                                                                   Visibility="{Binding IsAuto, Converter={StaticResource Visible}}" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding IsMapped}" Value="False">
+                                                        <Setter TargetName="Mark" Property="Text" Value="&#xEA3B;" />
+                                                        <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource Danger}" />
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="{l:T Import_ServersHint}" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Export password of an ADM file -->
+                            <Border Style="{StaticResource OptionCard}" Visibility="{Binding NeedsExportPassword, Converter={StaticResource Visible}}">
+                                <StackPanel>
+                                    <TextBlock Text="{l:T Import_ExportPasswordTitle}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                    <TextBlock Text="{l:T Import_ExportPasswordHint}" FontSize="12" Foreground="{DynamicResource TextSoft}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                                    <PasswordBox x:Name="ExportPasswordBox" PasswordChanged="OnExportPasswordChanged" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource OptionCard}">
+                                <StackPanel>
+                                    <TextBlock Text="{l:T Import_DuplicatesTitle}" FontWeight="SemiBold" Margin="0,0,0,8" />
+                                    <RadioButton GroupName="dup" IsChecked="{Binding DuplicatesIgnore}" Margin="0,0,0,6">
+                                        <StackPanel>
+                                            <TextBlock Text="{l:T Import_DupIgnore}" />
+                                            <TextBlock Text="{l:T Import_DupIgnoreHint}" FontSize="11" Foreground="{DynamicResource TextMuted}" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton GroupName="dup" IsChecked="{Binding DuplicatesReplace}" Margin="0,0,0,6">
+                                        <StackPanel>
+                                            <TextBlock Text="{l:T Import_DupReplace}" />
+                                            <TextBlock Text="{l:T Import_DupReplaceHint}" FontSize="11" Foreground="{DynamicResource TextMuted}" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton GroupName="dup" IsChecked="{Binding DuplicatesKeepBoth}">
+                                        <StackPanel>
+                                            <TextBlock Text="{l:T Import_DupKeepBoth}" />
+                                            <TextBlock Text="{l:T Import_DupKeepBothHint}" FontSize="11" Foreground="{DynamicResource TextMuted}" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <TextBlock Text="{l:T Import_PasswordsHint}" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- 3. Result -->
+                <StackPanel Visibility="{Binding IsStep3, Converter={StaticResource Visible}}" MaxWidth="640" HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,10">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE930;" FontSize="22" Foreground="{DynamicResource Success}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{l:T Import_DoneTitle}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" Foreground="{DynamicResource TextSoft}" />
+                    <Border Style="{StaticResource OptionCard}" Background="{DynamicResource WarnBandBg}" BorderBrush="{DynamicResource Warning}" Margin="0,14,0,0"
+                            Visibility="{Binding HasResultWarning, Converter={StaticResource Visible}}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding ResultWarning}" TextWrapping="Wrap" />
+                            <Button Style="{StaticResource LinkButton}" Content="{l:T Import_OpenVariables}" Command="{Binding VariablesCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </DockPanel>
+    </DockPanel>
+</UserControl>

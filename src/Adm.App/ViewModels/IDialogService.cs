@@ -45,6 +45,14 @@ public interface IDialogService
     bool Confirm(string message);
 
     void ShowError(string message);
+
+    void ShowInfo(string message);
+
+    /// <summary>"Ouvrir" window; null = Cancel.</summary>
+    string[]? OpenFiles(string filter, bool multiple);
+
+    /// <summary>"Enregistrer sous" window; null = Cancel.</summary>
+    string? SaveFile(string filter, string defaultName);
 }
 
 /// <summary>Folder chosen in "Déplacer…"; null = root.</summary>

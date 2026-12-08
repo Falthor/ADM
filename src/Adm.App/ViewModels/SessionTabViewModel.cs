@@ -114,7 +114,9 @@ public sealed class SessionTabViewModel : TabViewModel
     /// <summary>"account @ fqdn · platform · component", for the session bar.</summary>
     public string Details { get; }
 
-    public string ConnectingTitle => Loc.F("Session_ConnectingTo", Title);
+    public string ConnectingTitle => Loc.F(_reconnecting ? "Session_ReconnectingTo" : "Session_ConnectingTo", Title);
+
+    private bool _reconnecting;
 
     public ObservableCollection<SessionStep> Steps { get; }
 
@@ -155,7 +157,8 @@ public sealed class SessionTabViewModel : TabViewModel
 
     public bool IsFailed => State == SessionState.Failed;
 
-    public bool CanReconnect => State == SessionState.Failed && _settings is not null;
+    /// <summary>Reconnect closes the session and opens it again in the same tab: once it is open, or after a failure.</summary>
+    public bool CanReconnect => _settings is not null && State is SessionState.Failed or SessionState.Connected;
 
     public string Error
     {
@@ -200,6 +203,12 @@ public sealed class SessionTabViewModel : TabViewModel
 
     public void OnSessionOpen()
     {
+        if (_reconnecting)
+        {
+            _reconnecting = false;
+            OnPropertyChanged(nameof(ConnectingTitle));
+        }
+
         PsmStep.State = StepState.Done;
         OpenStep.State = StepState.Done;
         State = SessionState.Connected;
@@ -230,8 +239,16 @@ public sealed class SessionTabViewModel : TabViewModel
         CredentialsRejected?.Invoke(this, EventArgs.Empty);
     }
 
-    private void Reconnect()
+    /// <summary>Closes the session and opens it again in this tab, with the same credentials.</summary>
+    public void Reconnect()
     {
+        if (!CanReconnect)
+        {
+            return;
+        }
+
+        _reconnecting = true;
+        OnPropertyChanged(nameof(ConnectingTitle));
         if (_credentialsRejected && AskNewCredentials is not null)
         {
             if (AskNewCredentials() is not { } fresh)

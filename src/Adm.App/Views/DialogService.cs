@@ -106,4 +106,19 @@ public sealed class DialogService : IDialogService
 
     public void ShowError(string message) =>
         TopWindow.Show(message, "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+
+    public void ShowInfo(string message) =>
+        TopWindow.Show(message, "ADM", MessageBoxButton.OK, MessageBoxImage.Information);
+
+    public string[]? OpenFiles(string filter, bool multiple)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = filter, Multiselect = multiple, CheckFileExists = true };
+        return dialog.ShowDialog(Owner) == true ? dialog.FileNames : null;
+    }
+
+    public string? SaveFile(string filter, string defaultName)
+    {
+        var dialog = new Microsoft.Win32.SaveFileDialog { Filter = filter, FileName = defaultName, OverwritePrompt = true, AddExtension = true };
+        return dialog.ShowDialog(Owner) == true ? dialog.FileName : null;
+    }
 }

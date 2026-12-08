@@ -28,6 +28,7 @@ public enum ShortcutAction
     CloseTab,
     NextTab,
     PreviousTab,
+    Reconnect,
 }
 
 /// <summary>
@@ -61,6 +62,7 @@ public static class Shortcuts
         [ShortcutAction.CloseTab] = "Ctrl+W",
         [ShortcutAction.NextTab] = "Ctrl+Tab",
         [ShortcutAction.PreviousTab] = "Ctrl+Shift+Tab",
+        [ShortcutAction.Reconnect] = "Ctrl+Shift+R",
     };
 
     /// <summary>Label shown in Settings > Shortcuts.</summary>
@@ -88,6 +90,7 @@ public static class Shortcuts
         ShortcutAction.Settings => "Shortcut_Settings",
         ShortcutAction.CloseTab => "Shortcut_CloseTab",
         ShortcutAction.NextTab => "Shortcut_NextTab",
+        ShortcutAction.Reconnect => "Shortcut_Reconnect",
         _ => "Shortcut_PreviousTab",
     });
 
