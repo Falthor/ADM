@@ -5,6 +5,7 @@ using System.Windows.Forms;
 using Adm.Core.KeePass;
 using KeePass.Plugins;
 using KeePassLib;
+using KeePassLib.Utility;
 
 namespace AdmKeePassBridge
 {
@@ -57,6 +58,50 @@ namespace AdmKeePassBridge
                 }
 
                 return Ok(form.Selected.Database, form.Selected.Entry);
+            }
+        }
+
+        /// <summary>
+        /// Tree of the open databases for ADM's own picker: group names, entry titles and logins.
+        /// Never a password; the recycle bin is left out.
+        /// </summary>
+        public string List()
+        {
+            var records = new List<string[]>();
+            foreach (var database in OpenDatabases())
+            {
+                var root = database.RootGroup;
+                var name = UrlUtil.StripExtension(UrlUtil.GetFileName(database.IOConnectionInfo.Path));
+                records.Add(new[] { BridgeProtocol.GroupRecord, root.Uuid.ToHexString(), string.Empty, string.IsNullOrEmpty(name) ? root.Name : name });
+                AddGroup(database, root, records);
+            }
+
+            return BridgeProtocol.ListResponse(records);
+        }
+
+        private static void AddGroup(PwDatabase database, PwGroup group, List<string[]> records)
+        {
+            foreach (var entry in group.Entries)
+            {
+                records.Add(new[]
+                {
+                    BridgeProtocol.EntryRecord,
+                    entry.Uuid.ToHexString(),
+                    group.Uuid.ToHexString(),
+                    entry.Strings.ReadSafe(PwDefs.TitleField),
+                    entry.Strings.ReadSafe(PwDefs.UserNameField),
+                });
+            }
+
+            foreach (var child in group.Groups)
+            {
+                if (database.RecycleBinEnabled && child.Uuid.Equals(database.RecycleBinUuid))
+                {
+                    continue;
+                }
+
+                records.Add(new[] { BridgeProtocol.GroupRecord, child.Uuid.ToHexString(), group.Uuid.ToHexString(), child.Name });
+                AddGroup(database, child, records);
             }
         }
 

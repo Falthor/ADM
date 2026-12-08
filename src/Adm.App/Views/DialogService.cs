@@ -53,9 +53,9 @@ public sealed class DialogService : IDialogService
     private bool ManageTemplates(Workspace workspace, Window? ownerOverride) =>
         new TemplatesDialog(workspace) { Owner = ownerOverride ?? Owner }.ShowDialog() == true;
 
-    public UserSettings? EditSettings(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<UserSettings, Task<BridgeEntry?>> pickKeePassEntry, string? page = null)
+    public UserSettings? EditSettings(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<UserSettings, Task<KeePassTree?>> listKeePass, string? page = null)
     {
-        var dialog = new SettingsDialog(settings, variables, workspace, pickKeePassEntry) { Owner = Owner };
+        var dialog = new SettingsDialog(settings, variables, workspace, listKeePass) { Owner = Owner };
         if (page is not null)
         {
             dialog.ShowPage(page);
@@ -78,6 +78,14 @@ public sealed class DialogService : IDialogService
 
     public void ShowPassword(string entryName, string userName, string password) =>
         new PasswordViewDialog(entryName, userName, password) { Owner = Owner }.ShowDialog();
+
+    public KeePassEntryRef? PickKeePassEntry(KeePassTree tree, string forName, string kdbxPath, Func<Task<KeePassTree?>> reload, string? selectedUuid)
+    {
+        // Over the window in use (an entry dialog may be open on top of the main window).
+        var owner = Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive) ?? Owner;
+        var dialog = new KeePassPickerDialog(tree, forName, kdbxPath, reload, selectedUuid) { Owner = owner };
+        return dialog.ShowDialog() == true ? dialog.Selected : null;
+    }
 
     public PsmPasswordAnswer? AskPsmPassword(string platformName, string target, string psmHost, string userName)
     {

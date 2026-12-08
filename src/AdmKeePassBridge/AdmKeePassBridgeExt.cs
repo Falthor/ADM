@@ -125,6 +125,8 @@ namespace AdmKeePassBridge
                     return WaitForUnlock() ?? OnUiThread(() => _entries.Get(parts[1]));
                 case BridgeProtocol.Select:
                     return WaitForUnlock() ?? OnUiThread(() => _entries.Select());
+                case BridgeProtocol.List:
+                    return WaitForUnlock() ?? OnUiThread(() => _entries.List());
                 default:
                     return BridgeProtocol.ErrorResponse(Texts.T("UnknownRequest"));
             }

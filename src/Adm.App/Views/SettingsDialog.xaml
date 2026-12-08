@@ -216,45 +216,46 @@
                     <ItemsControl x:Name="PlatformList">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <!-- Linked: green band, "Liée" pill and the entry path. Not linked: orange band, "À choisir", accent button. -->
+                                <!-- Method Keepass or Manual. Green: configured; orange: Keepass not configured yet; blue: Manual. -->
                                 <Border x:Name="Row" CornerRadius="6" BorderThickness="3,0,0,0" Padding="12,9" Margin="0,0,0,8"
                                         BorderBrush="{DynamicResource Success}" Background="{DynamicResource SuccessBandBg}">
                                     <DockPanel>
-                                        <Button x:Name="PickButton" DockPanel.Dock="Right" Content="{l:T Psm_Change}" Click="OnPickEntry" Tag="{Binding}"
-                                                Style="{StaticResource SmallButton}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                                        <!-- Two buttons: a template trigger cannot replace a Style set on the element. -->
+                                        <Button x:Name="ConfigureButton" DockPanel.Dock="Right" Content="{l:T Psm_Configure}" Click="OnConfigureKeePass" Tag="{Binding}"
+                                                Style="{StaticResource SmallButton}" Margin="12,0,0,0" VerticalAlignment="Bottom" />
+                                        <Button x:Name="ConfigureAccentButton" DockPanel.Dock="Right" Content="{l:T Psm_Configure}" Click="OnConfigureKeePass" Tag="{Binding}"
+                                                Style="{StaticResource AccentButton}" Margin="12,0,0,0" VerticalAlignment="Bottom" Visibility="Collapsed" />
                                         <StackPanel>
                                             <DockPanel>
-                                                <!-- KeePass entry or login typed by hand (password asked at connection time) -->
-                                                <Border DockPanel.Dock="Right" CornerRadius="6" Padding="2" Background="{DynamicResource InputBg}"
-                                                        BorderBrush="{DynamicResource InputBorder}" BorderThickness="1" VerticalAlignment="Center">
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <RadioButton Style="{StaticResource Segment}" GroupName="{Binding ModeGroup}" FontSize="12"
-                                                                     Content="{l:T Psm_ModeKeePass}" IsChecked="{Binding IsKeePassMode}" />
-                                                        <RadioButton Style="{StaticResource Segment}" GroupName="{Binding ModeGroup}" FontSize="12"
-                                                                     Content="{l:T Psm_ModeManual}" IsChecked="{Binding IsManual}" />
-                                                    </StackPanel>
-                                                </Border>
+                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock Text="{l:T Psm_Method}" FontSize="12" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                    <ComboBox Width="130" Margin="0" Tag="{Binding}" SelectedIndex="{Binding MethodIndex, Mode=OneWay}"
+                                                              SelectionChanged="OnMethodChanged">
+                                                        <ComboBoxItem Content="Keepass" />
+                                                        <ComboBoxItem Content="Manual" />
+                                                    </ComboBox>
+                                                </StackPanel>
                                                 <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="{Binding Platform.Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                                <Border x:Name="Pill" CornerRadius="9" Padding="8,1,9,2" Margin="8,0,0,0" VerticalAlignment="Center"
-                                                        Background="{DynamicResource SuccessPillBg}">
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <TextBlock x:Name="PillGlyph" Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="9" FontWeight="Bold"
-                                                                   Foreground="{DynamicResource Success}" VerticalAlignment="Center" Margin="0,1,5,0" />
-                                                        <TextBlock x:Name="PillText" Text="{l:T Psm_Linked}" FontSize="11" FontWeight="SemiBold"
-                                                                   Foreground="{DynamicResource Success}" />
-                                                    </StackPanel>
-                                                </Border>
+                                                    <TextBlock Text="{Binding Platform.Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                    <Border x:Name="Pill" CornerRadius="9" Padding="8,1,9,2" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                            Background="{DynamicResource SuccessPillBg}">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock x:Name="PillGlyph" Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="9" FontWeight="Bold"
+                                                                       Foreground="{DynamicResource Success}" VerticalAlignment="Center" Margin="0,1,5,0" />
+                                                            <TextBlock x:Name="PillText" Text="{l:T Psm_Linked}" FontSize="11" FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource Success}" />
+                                                        </StackPanel>
+                                                    </Border>
                                                 </StackPanel>
                                             </DockPanel>
                                             <TextBlock Text="{Binding Platform.PsmHost}" FontSize="12" FontFamily="Consolas" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" />
-                                            <StackPanel x:Name="EntryLine" Orientation="Horizontal" Margin="0,3,0,0">
-                                                <TextBlock Text="&#xE8D7;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource Success}"
+                                            <StackPanel x:Name="EntryLine" Orientation="Horizontal" Margin="0,4,0,0">
+                                                <TextBlock x:Name="EntryGlyph" Text="&#xE8D7;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource Success}"
                                                            VerticalAlignment="Center" Margin="0,0,6,0" />
-                                                <TextBlock Text="{Binding EntryPath}" FontSize="12" Foreground="{DynamicResource TextSoft}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock x:Name="EntryText" Text="{Binding EntryLabel}" FontSize="12" Foreground="{DynamicResource TextSoft}" TextTrimming="CharacterEllipsis" />
                                             </StackPanel>
-                                            <TextBlock x:Name="NoEntryLine" Text="{l:T Psm_NoEntryText}" FontSize="12" Foreground="{DynamicResource TextMuted}"
-                                                       Margin="0,3,0,0" TextWrapping="Wrap" Visibility="Collapsed" />
+                                            <TextBlock x:Name="NoEntryLine" Text="{l:T Psm_NotConfiguredText}" FontSize="12" Foreground="{DynamicResource TextMuted}"
+                                                       Margin="0,4,0,0" TextWrapping="Wrap" Visibility="Collapsed" />
                                             <StackPanel x:Name="ManualPanel" Visibility="Collapsed" Margin="0,6,0,0">
                                                 <StackPanel Orientation="Horizontal">
                                                     <TextBlock Text="{l:T Cred_Login}" FontSize="12" Foreground="{DynamicResource TextSoft}" Width="52" VerticalAlignment="Center" />
@@ -266,32 +267,34 @@
                                     </DockPanel>
                                 </Border>
                                 <DataTemplate.Triggers>
-                                    <DataTrigger Binding="{Binding IsLinked}" Value="False">
+                                    <DataTrigger Binding="{Binding State}" Value="List">
+                                        <Setter TargetName="PillText" Property="Text" Value="{l:T Psm_ListEachTime}" />
+                                        <Setter TargetName="EntryGlyph" Property="Text" Value="&#xE8FD;" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding State}" Value="ToConfigure">
                                         <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource WarnBand}" />
                                         <Setter TargetName="Row" Property="Background" Value="{DynamicResource WarnBandBg}" />
                                         <Setter TargetName="Pill" Property="Background" Value="{DynamicResource WarnPillBg}" />
                                         <Setter TargetName="PillGlyph" Property="Text" Value="&#xEA3A;" />
                                         <Setter TargetName="PillGlyph" Property="Foreground" Value="{DynamicResource WarnBand}" />
-                                        <Setter TargetName="PillText" Property="Text" Value="{l:T Psm_ToChoose}" />
+                                        <Setter TargetName="PillText" Property="Text" Value="{l:T Psm_ToConfigure}" />
                                         <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource WarnBand}" />
                                         <Setter TargetName="EntryLine" Property="Visibility" Value="Collapsed" />
                                         <Setter TargetName="NoEntryLine" Property="Visibility" Value="Visible" />
-                                        <Setter TargetName="PickButton" Property="Content" Value="{l:T Choisir_Dans_Keepass}" />
-                                        <Setter TargetName="PickButton" Property="Style" Value="{StaticResource AccentButton}" />
+                                        <Setter TargetName="ConfigureButton" Property="Visibility" Value="Collapsed" />
+                                        <Setter TargetName="ConfigureAccentButton" Property="Visibility" Value="Visible" />
                                     </DataTrigger>
-                                    <!-- After the trigger above: manual entry wins (blue band, no KeePass button). -->
-                                    <DataTrigger Binding="{Binding IsManual}" Value="True">
+                                    <DataTrigger Binding="{Binding State}" Value="Manual">
                                         <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource Accent}" />
                                         <Setter TargetName="Row" Property="Background" Value="{DynamicResource ManualBandBg}" />
                                         <Setter TargetName="Pill" Property="Background" Value="{DynamicResource ManualPillBg}" />
                                         <Setter TargetName="PillGlyph" Property="Text" Value="&#xE77B;" />
                                         <Setter TargetName="PillGlyph" Property="Foreground" Value="{DynamicResource AccentText}" />
-                                        <Setter TargetName="PillText" Property="Text" Value="{l:T Psm_ModeManual}" />
+                                        <Setter TargetName="PillText" Property="Text" Value="Manual" />
                                         <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource AccentText}" />
                                         <Setter TargetName="EntryLine" Property="Visibility" Value="Collapsed" />
-                                        <Setter TargetName="NoEntryLine" Property="Visibility" Value="Collapsed" />
                                         <Setter TargetName="ManualPanel" Property="Visibility" Value="Visible" />
-                                        <Setter TargetName="PickButton" Property="Visibility" Value="Collapsed" />
+                                        <Setter TargetName="ConfigureButton" Property="Visibility" Value="Collapsed" />
                                     </DataTrigger>
                                 </DataTemplate.Triggers>
                             </DataTemplate>

@@ -50,6 +50,39 @@ public sealed class KeePassBridgeClient
     public Task<BridgeEntry> SelectAsync(CancellationToken cancellation = default) =>
         SendAsync($"{BridgeProtocol.Select} {Language}", cancellation);
 
+    /// <summary>Groups and entries of the open databases (titles and logins, never passwords).</summary>
+    public async Task<KeePassTree> ListAsync(CancellationToken cancellation = default) =>
+        ParseListResponse(await SendRawAsync($"{BridgeProtocol.List} {Language}", cancellation).ConfigureAwait(false));
+
+    public static KeePassTree ParseListResponse(string? line)
+    {
+        var parts = (line ?? string.Empty).Split(' ');
+        try
+        {
+            if (parts[0] == BridgeProtocol.List && parts.Length == 2)
+            {
+                return KeePassTree.FromRecords(BridgeProtocol.DecodeList(parts[1]));
+            }
+
+            if (parts[0] == BridgeProtocol.Error && parts.Length == 2)
+            {
+                throw new KeePassException(BridgeProtocol.Decode(parts[1]));
+            }
+
+            if (parts[0] == BridgeProtocol.Error || line is null)
+            {
+                throw new KeePassException(Loc.T("KeePass_UnexpectedReply"));
+            }
+        }
+        catch (FormatException)
+        {
+            throw new KeePassException(Loc.T("KeePass_UnexpectedReply"));
+        }
+
+        // An older plugin answers "unknown request" with ERR, handled above.
+        throw new KeePassException(Loc.T("KeePass_UnexpectedReply"));
+    }
+
     public static BridgeEntry ParseResponse(string? line)
     {
         var parts = (line ?? string.Empty).Split(' ');
@@ -75,7 +108,10 @@ public sealed class KeePassBridgeClient
         throw new KeePassException(Loc.T("KeePass_UnexpectedReply"));
     }
 
-    private async Task<BridgeEntry> SendAsync(string request, CancellationToken cancellation)
+    private async Task<BridgeEntry> SendAsync(string request, CancellationToken cancellation) =>
+        ParseResponse(await SendRawAsync(request, cancellation).ConfigureAwait(false));
+
+    private async Task<string?> SendRawAsync(string request, CancellationToken cancellation)
     {
         using var pipe = await ConnectAsync(cancellation).ConfigureAwait(false);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
@@ -90,7 +126,7 @@ public sealed class KeePassBridgeClient
 
         try
         {
-            return ParseResponse(await reader.ReadLineAsync(timeout.Token).ConfigureAwait(false));
+            return await reader.ReadLineAsync(timeout.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)
         {

@@ -139,13 +139,14 @@ public sealed class HomeTabViewModel : TabViewModel
         public string State => Mode switch
         {
             PsmLoginMode.KeePass => Loc.T("Home_PlatformLinked"),
+            PsmLoginMode.KeePassList => Loc.T("Home_PlatformList"),
             PsmLoginMode.Manual => Loc.T("Home_PlatformManual"),
             _ => Loc.T("Home_PlatformToConfigure"),
         };
 
         public string StateColor => Mode switch
         {
-            PsmLoginMode.KeePass => ThemeManager.IsDark ? "#6CCB5F" : "#107C10",
+            PsmLoginMode.KeePass or PsmLoginMode.KeePassList => ThemeManager.IsDark ? "#6CCB5F" : "#107C10",
             PsmLoginMode.Manual => ThemeManager.IsDark ? "#60CDFF" : "#0F6CBD",
             _ => ThemeManager.IsDark ? "#FCB34B" : "#B4530A",
         };

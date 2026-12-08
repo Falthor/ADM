@@ -813,7 +813,17 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
 
-        if (!_settings.PlatformCredentials.TryGetValue(platform.Id, out var keePassEntry))
+        KeePassEntryRef? keePassEntry;
+        if (_settings.LoginModeOf(platform.Id) == PsmLoginMode.KeePassList)
+        {
+            // "Toujours demander avec la liste": choose the entry for this connection.
+            keePassEntry = await PickKeePassEntryAsync(_settings, platform.Name, null);
+            if (keePassEntry is null)
+            {
+                return;
+            }
+        }
+        else if (!_settings.PlatformCredentials.TryGetValue(platform.Id, out keePassEntry))
         {
             _dialogs.ShowError(Loc.F("Main_NoKeePassEntry", platform.Name));
             return;
@@ -909,18 +919,26 @@ public sealed partial class MainViewModel : ObservableObject
             _main = main;
         }
 
-        public Task<BridgeEntry?> PickAsync() =>
-            _main.RunKeePassAsync(_main._settings, Loc.T("Main_PickInKeePass"), bridge => bridge.SelectAsync());
+        public Task<KeePassEntryRef?> PickAsync(string? currentUuid = null) =>
+            _main.PickKeePassEntryAsync(_main._settings, string.Empty, currentUuid);
 
         public Task<BridgeEntry?> ReadAsync(KeePassEntryRef entry) =>
             _main.RunKeePassAsync(_main._settings, Loc.T("Main_WaitingKeePass"), bridge => bridge.GetAsync(entry.Uuid));
     }
 
     /// <summary>Used by the settings dialog, with the settings being edited.</summary>
-    private Task<BridgeEntry?> PickKeePassEntryAsync(UserSettings settings) =>
-        RunKeePassAsync(settings, Loc.T("Main_PickInKeePass"), bridge => bridge.SelectAsync());
+    private Task<KeePassTree?> ListKeePassAsync(UserSettings settings) =>
+        RunKeePassAsync(settings, Loc.T("Main_PickInKeePass"), bridge => bridge.ListAsync());
 
-    private async Task<BridgeEntry?> RunKeePassAsync(UserSettings settings, string status, Func<KeePassBridgeClient, Task<BridgeEntry>> action)
+    /// <summary>Reads the KeePass tree (no passwords), then lets the user choose an entry in ADM's list.</summary>
+    private async Task<KeePassEntryRef?> PickKeePassEntryAsync(UserSettings settings, string forName, string? currentUuid)
+    {
+        var tree = await ListKeePassAsync(settings);
+        return tree is null ? null : _dialogs.PickKeePassEntry(tree, forName, settings.KeePassPath, () => ListKeePassAsync(settings), currentUuid);
+    }
+
+    private async Task<T?> RunKeePassAsync<T>(UserSettings settings, string status, Func<KeePassBridgeClient, Task<T>> action)
+        where T : class
     {
         if (string.IsNullOrWhiteSpace(settings.KeePassPath))
         {
@@ -987,7 +1005,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void EditSettings(string? page = null)
     {
         var variables = _workspace.Data.Variables.Select(v => v.Clone()).ToList();
-        var edited = _dialogs.EditSettings(_settings.Clone(), variables, _workspace, PickKeePassEntryAsync, page);
+        var edited = _dialogs.EditSettings(_settings.Clone(), variables, _workspace, ListKeePassAsync, page);
         if (edited is null)
         {
             return;

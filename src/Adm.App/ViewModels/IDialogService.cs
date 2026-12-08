@@ -35,7 +35,10 @@ public interface IDialogService
     bool ManageTemplates(Workspace workspace);
 
     /// <summary>Edits the settings and, in place on OK, the copy of the user's variables.</summary>
-    UserSettings? EditSettings(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<UserSettings, Task<BridgeEntry?>> pickKeePassEntry, string? page = null);
+    UserSettings? EditSettings(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<UserSettings, Task<KeePassTree?>> listKeePass, string? page = null);
+
+    /// <summary>"Choisis l'entrée KeePass" (tree, search); null = Cancel.</summary>
+    KeePassEntryRef? PickKeePassEntry(KeePassTree tree, string forName, string kdbxPath, Func<Task<KeePassTree?>> reload, string? selectedUuid);
 
     string? AskText(string title, string label, string initial);
 

@@ -46,3 +46,41 @@ public class SessionPasswordCacheTests
         Assert.Equal("agoreau", settings.Clone().PlatformManualLogins["p"]);
     }
 }
+
+public class KeePassListTests
+{
+    [Fact]
+    public void ListResponse_RoundTripsTree_WithoutPasswords()
+    {
+        var line = BridgeProtocol.ListResponse(new[]
+        {
+            new[] { BridgeProtocol.GroupRecord, "R", "", "Pass_BDD2" },
+            new[] { BridgeProtocol.GroupRecord, "G1", "R", "Général" },
+            new[] { BridgeProtocol.EntryRecord, "AB12", "G1", "Login GAD", "CORP\\agoreau" },
+            new[] { BridgeProtocol.EntryRecord, "CD34", "R", "Sans nom", "" },
+        });
+
+        var tree = KeePassBridgeClient.ParseListResponse(line);
+        Assert.Equal(new[] { "Pass_BDD2" }, tree.Databases.Select(d => d.Name));
+        Assert.Equal("Général", tree.ChildGroups("R").Single().Name);
+        var entry = tree.EntriesOf("G1").Single();
+        Assert.Equal("CORP\\agoreau", entry.UserName);
+        Assert.Equal("Général\\Login GAD", tree.PathOf(entry));
+        Assert.Equal("Sans nom", tree.PathOf(tree.EntriesOf("R").Single()));
+    }
+
+    [Fact]
+    public void SetLoginMode_RemovesOtherMethods()
+    {
+        var settings = new UserSettings();
+        settings.SetLoginMode("p", PsmLoginMode.Manual, manualLogin: "agoreau");
+        settings.SetLoginMode("p", PsmLoginMode.KeePassList);
+        Assert.Equal(PsmLoginMode.KeePassList, settings.LoginModeOf("p"));
+        Assert.Empty(settings.PlatformManualLogins);
+        settings.SetLoginMode("P", PsmLoginMode.KeePass, new KeePassEntryRef("AB", "x"));
+        Assert.Equal(PsmLoginMode.KeePass, settings.LoginModeOf("p"));
+        Assert.Empty(settings.PlatformKeePassPrompt);
+        settings.SetLoginMode("p", PsmLoginMode.None);
+        Assert.Equal(PsmLoginMode.None, settings.LoginModeOf("p"));
+    }
+}

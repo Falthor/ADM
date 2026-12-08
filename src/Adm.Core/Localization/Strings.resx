@@ -31,7 +31,7 @@
   <data name="Catalog_User" xml:space="preserve"><value>Ton login PSM</value></data>
   <data name="Champs_Personnalises" xml:space="preserve"><value>Champs personnalisés</value></data>
   <data name="Choisir_Dans_Keepass" xml:space="preserve"><value>Choisir dans KeePass…</value></data>
-  <data name="Choisis_Dans_Keepass_L_Entree_Qui" xml:space="preserve"><value>Pour chaque plateforme : une entrée KeePass, ou ton login avec le mot de passe tapé à la connexion.</value></data>
+  <data name="Choisis_Dans_Keepass_L_Entree_Qui" xml:space="preserve"><value>Pour chaque plateforme : Keepass, ou Manual (login enregistré, mot de passe tapé à la connexion).</value></data>
   <data name="Choisis_Une_De_Tes_Variables_Parametres" xml:space="preserve"><value>Choisis une de tes variables (Paramètres &gt; Variables), ou saisis un compte ou une variable de dossier ($CUSTOM_FIELD1$, $DOMAIN_NAME$…).</value></data>
   <data name="Common_CopyName" xml:space="preserve"><value>{0} - Copie</value></data>
   <data name="Common_No" xml:space="preserve"><value>non</value></data>
@@ -117,7 +117,7 @@
   <data name="Main_DeleteEntry" xml:space="preserve"><value>Supprimer « {0} » ?</value></data>
   <data name="Main_DeleteFolder" xml:space="preserve"><value>Supprimer le dossier « {0} » et tout son contenu ?</value></data>
   <data name="Main_NoKdbx" xml:space="preserve"><value>Indique d'abord ton fichier KeePass (.kdbx) dans les paramètres.</value></data>
-  <data name="Main_NoKeePassEntry" xml:space="preserve"><value>Choisis d'abord, dans les paramètres, l'entrée KeePass qui contient ton login pour « {0} ».</value></data>
+  <data name="Main_NoKeePassEntry" xml:space="preserve"><value>Configure d'abord, dans Paramètres &gt; Connexion PSM, l'entrée KeePass de « {0} ».</value></data>
   <data name="Main_NoPlatform" xml:space="preserve"><value>Aucune plateforme CyberArk configurée : fichier {0} absent ou vide. Contacte l'équipe IT.</value></data>
   <data name="Main_PickInKeePass" xml:space="preserve"><value>Choisis l'entrée dans la fenêtre de KeePass…</value></data>
   <data name="Main_SaveBlocked" xml:space="preserve"><value>Le fichier {0} n'a pas pu être lu : rien n'est enregistré pour ne pas l'écraser. Choisis un autre fichier dans les paramètres.</value></data>
@@ -289,7 +289,7 @@
   <data name="Home_Minutes" xml:space="preserve"><value>{0} min</value></data>
   <data name="Home_NoPlatform" xml:space="preserve"><value>Aucune plateforme PSM : le fichier de configuration IT est absent ou vide.</value></data>
   <data name="Home_PlatformLinked" xml:space="preserve"><value>● Liée</value></data>
-  <data name="Home_PlatformToConfigure" xml:space="preserve"><value>● À choisir</value></data>
+  <data name="Home_PlatformToConfigure" xml:space="preserve"><value>● À configurer</value></data>
   <data name="Home_Platforms" xml:space="preserve"><value>Plateformes PSM</value></data>
   <data name="Home_Recent" xml:space="preserve"><value>Dernières connexions</value></data>
   <data name="Home_Summary" xml:space="preserve"><value>{0} sessions ouvertes · {1} favoris · {2} entrées</value></data>
@@ -686,9 +686,41 @@
   <data name="PsmPwd_KeptMany" xml:space="preserve"><value>{0} mots de passe PSM en mémoire</value></data>
   <data name="PsmPwd_Forget" xml:space="preserve"><value>Oublier les mots de passe PSM</value></data>
   <data name="Psm_ModeKeePass" xml:space="preserve"><value>Entrée KeePass</value></data>
-  <data name="Psm_ModeManual" xml:space="preserve"><value>Saisie manuelle</value></data>
+  <data name="Psm_ModeManual" xml:space="preserve"><value>Manual</value></data>
   <data name="Psm_ManualHint" xml:space="preserve"><value>Le mot de passe n'est jamais enregistré : il est demandé à la première connexion.</value></data>
   <data name="Psm_ConfiguredCount" xml:space="preserve"><value>{0} plateformes sur {1} configurées.</value></data>
-  <data name="Home_PlatformManual" xml:space="preserve"><value>● Saisie manuelle</value></data>
+  <data name="Home_PlatformManual" xml:space="preserve"><value>● Manual</value></data>
   <data name="Session_StepPsmPassword" xml:space="preserve"><value>Mot de passe PSM</value></data>
+  <data name="Psm_Method" xml:space="preserve"><value>Méthode</value></data>
+  <data name="Psm_Configure" xml:space="preserve"><value>Configurer…</value></data>
+  <data name="Psm_ToConfigure" xml:space="preserve"><value>À configurer</value></data>
+  <data name="Psm_NotConfiguredText" xml:space="preserve"><value>KeePass choisi, mais pas encore configuré.</value></data>
+  <data name="Psm_ListEachTime" xml:space="preserve"><value>Liste à chaque connexion</value></data>
+  <data name="Psm_ListEachTimeText" xml:space="preserve"><value>Liste des entrées KeePass à chaque connexion</value></data>
+  <data name="Psm_LinkedEntry" xml:space="preserve"><value>Entrée liée : {0}</value></data>
+  <data name="Psm_SwitchToManual" xml:space="preserve"><value>Passer {0} en Manual ?
+
+La configuration KeePass de cette plateforme sera supprimée.</value></data>
+  <data name="Psm_SwitchToKeePass" xml:space="preserve"><value>Passer {0} en Keepass ?
+
+Le login saisi en Manual sera supprimé.</value></data>
+  <data name="Home_PlatformList" xml:space="preserve"><value>● Liste à chaque connexion</value></data>
+  <data name="KpCfg_Title" xml:space="preserve"><value>Configurer KeePass – {0}</value></data>
+  <data name="KpCfg_Question" xml:space="preserve"><value>Quelle entrée KeePass utiliser ?</value></data>
+  <data name="KpCfg_Specific" xml:space="preserve"><value>Automatique : une entrée précise</value></data>
+  <data name="KpCfg_SpecificHint" xml:space="preserve"><value>ADM utilise toujours cette entrée, sans rien demander.</value></data>
+  <data name="KpCfg_Browse" xml:space="preserve"><value>Parcourir…</value></data>
+  <data name="KpCfg_NoEntry" xml:space="preserve"><value>Aucune entrée choisie</value></data>
+  <data name="KpCfg_List" xml:space="preserve"><value>Toujours demander avec la liste</value></data>
+  <data name="KpCfg_ListHint" xml:space="preserve"><value>À chaque connexion, la liste des entrées KeePass s'ouvre et tu choisis.</value></data>
+  <data name="KpPick_Title" xml:space="preserve"><value>Entrées KeePass</value></data>
+  <data name="KpPick_Header" xml:space="preserve"><value>Choisis l'entrée KeePass</value></data>
+  <data name="KpPick_For" xml:space="preserve"><value>Pour {0} · {1}</value></data>
+  <data name="KpPick_Refresh" xml:space="preserve"><value>Actualiser</value></data>
+  <data name="KpPick_Search" xml:space="preserve"><value>Rechercher une entrée, un groupe ou un login…</value></data>
+  <data name="KpPick_ExpandAll" xml:space="preserve"><value>Tout déplier</value></data>
+  <data name="KpPick_CollapseAll" xml:space="preserve"><value>Tout replier</value></data>
+  <data name="KpPick_NoPassword" xml:space="preserve"><value>Login affiché, jamais le mot de passe</value></data>
+  <data name="KpPick_Choose" xml:space="preserve"><value>Choisir</value></data>
+  <data name="KpPick_Empty" xml:space="preserve"><value>Aucune entrée. Vérifie que ta base KeePass est ouverte, puis clique sur Actualiser.</value></data>
 </root>

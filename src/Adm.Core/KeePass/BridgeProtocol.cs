@@ -1,6 +1,7 @@
 // Shared between ADM (.NET 8) and the KeePass plugin (.NET Framework 4.8):
 // keep this file free of newer APIs.
 using System;
+using System.Collections.Generic;
 using System.Text;
 
 namespace Adm.Core.KeePass
@@ -9,14 +10,22 @@ namespace Adm.Core.KeePass
     /// Line protocol spoken over a named pipe between ADM and the AdmKeePassBridge plugin
     /// loaded inside KeePass. KeePass keeps the master password; ADM only ever receives
     /// the PSM entry it asks for. Fields are base64 so no escaping is needed.
-    /// <para>Requests: <c>GET &lt;uuidHex&gt; [lang]</c>, <c>SELECT [lang]</c>, <c>PING</c>; lang is "fr" or "en".</para>
-    /// <para>Responses: <c>OK &lt;user&gt; &lt;password&gt; &lt;uuidHex&gt; &lt;path&gt;</c>, <c>ERR &lt;message&gt;</c>, <c>PONG</c>.</para>
+    /// <para>Requests: <c>GET &lt;uuidHex&gt; [lang]</c>, <c>SELECT [lang]</c>, <c>LIST [lang]</c>, <c>PING</c>; lang is "fr" or "en".</para>
+    /// <para>Responses: <c>OK &lt;user&gt; &lt;password&gt; &lt;uuidHex&gt; &lt;path&gt;</c>, <c>LIST &lt;payload&gt;</c>, <c>ERR &lt;message&gt;</c>, <c>PONG</c>.</para>
+    /// <para>
+    /// LIST gives the tree of the open databases, never a password: one record per line, fields
+    /// base64 and separated by spaces: <c>G id parentId name</c> (parentId empty for a database)
+    /// and <c>E uuidHex groupId title userName</c>.
+    /// </para>
     /// </summary>
     public static class BridgeProtocol
     {
         public const string Get = "GET";
         public const string Select = "SELECT";
+        public const string List = "LIST";
         public const string Ping = "PING";
+        public const string GroupRecord = "G";
+        public const string EntryRecord = "E";
         public const string Ok = "OK";
         public const string Error = "ERR";
         public const string Pong = "PONG";
@@ -42,5 +51,31 @@ namespace Adm.Core.KeePass
             Ok + " " + Encode(user) + " " + Encode(password) + " " + uuidHex + " " + Encode(path);
 
         public static string ErrorResponse(string message) => Error + " " + Encode(message);
+
+        public static string ListResponse(IEnumerable<string[]> records)
+        {
+            var text = new StringBuilder();
+            foreach (var record in records)
+            {
+                text.Append(string.Join(" ", Array.ConvertAll(record, Encode))).Append('\n');
+            }
+
+            return List + " " + Encode(text.ToString());
+        }
+
+        /// <summary>Records of a LIST payload, fields decoded.</summary>
+        public static List<string[]> DecodeList(string payload)
+        {
+            var records = new List<string[]>();
+            foreach (var line in Decode(payload).Split('\n'))
+            {
+                if (line.Length > 0)
+                {
+                    records.Add(Array.ConvertAll(line.Split(' '), Decode));
+                }
+            }
+
+            return records;
+        }
     }
 }

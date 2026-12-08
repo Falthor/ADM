@@ -19,19 +19,19 @@ public partial class SettingsDialog : Window
     private readonly UserSettings _settings;
     private readonly List<UserVariable> _variablesResult;
     private readonly ObservableCollection<UserVariable> _variables;
-    private readonly Func<UserSettings, Task<BridgeEntry?>> _pickKeePassEntry;
+    private readonly Func<UserSettings, Task<KeePassTree?>> _listKeePass;
     private readonly Workspace _workspace;
     private readonly List<PlatformRow> _platformRows;
 
     /// <param name="variables">Copy of the user's variables, replaced in place on OK.</param>
-    public SettingsDialog(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<UserSettings, Task<BridgeEntry?>> pickKeePassEntry)
+    public SettingsDialog(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<UserSettings, Task<KeePassTree?>> listKeePass)
     {
         InitializeComponent();
         _settings = settings;
         _variablesResult = variables;
         _variables = new ObservableCollection<UserVariable>(variables.Select(v => v.Clone()).OrderBy(v => v.Name, StringComparer.OrdinalIgnoreCase));
         VariablesGrid.ItemsSource = _variables;
-        _pickKeePassEntry = pickKeePassEntry;
+        _listKeePass = listKeePass;
         _workspace = workspace;
 
         KeePassPathBox.Text = settings.KeePassPath;
@@ -46,7 +46,7 @@ public partial class SettingsDialog : Window
         PersonalUnreadableText.Visibility = _personalPasswordUnreadable ? Visibility.Visible : Visibility.Collapsed;
 
         _platformRows = workspace.Platforms
-            .Select(p => new PlatformRow(p, settings.PlatformCredentials.GetValueOrDefault(p.Id), settings.PlatformManualLogins.GetValueOrDefault(p.Id)))
+            .Select(p => new PlatformRow(p, settings.LoginModeOf(p.Id), settings.PlatformCredentials.GetValueOrDefault(p.Id), settings.PlatformManualLogins.GetValueOrDefault(p.Id)))
             .ToList();
         foreach (var row in _platformRows)
         {
@@ -274,28 +274,54 @@ public partial class SettingsDialog : Window
         _settings.EntriesPath = string.Equals(entriesPath, AppPaths.DefaultEntriesFile, StringComparison.OrdinalIgnoreCase) ? string.Empty : entriesPath;
     }
 
-    private async void OnPickEntry(object sender, RoutedEventArgs e)
+    /// <summary>Keepass ⇄ Manual: what the other method had configured is removed, after confirmation.</summary>
+    private void OnMethodChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (sender is not Button { Tag: PlatformRow row } button)
+        if (sender is not ComboBox { Tag: PlatformRow row } combo || combo.SelectedIndex < 0 || combo.SelectedIndex == row.MethodIndex)
+        {
+            return;
+        }
+
+        var toManual = combo.SelectedIndex == 1;
+        if (row.HasConfiguration
+            && MessageBox.Show(this, Loc.F(toManual ? "Psm_SwitchToManual" : "Psm_SwitchToKeePass", row.Platform.Name), "ADM",
+                MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+        {
+            combo.SelectedIndex = row.MethodIndex;
+            return;
+        }
+
+        row.SwitchMethod(toManual);
+    }
+
+    /// <summary>Keepass > Configurer… : a specific entry (Parcourir…) or the list at each connection.</summary>
+    private void OnConfigureKeePass(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: PlatformRow row })
         {
             return;
         }
 
         ApplyFields();
-        button.IsEnabled = false;
-        try
+        KeePassConfigDialog? dialog = null;
+        dialog = new KeePassConfigDialog(row.Platform.Name, row.Mode, row.Entry, async uuid =>
         {
-            var picked = await _pickKeePassEntry(_settings);
-            if (picked is not null)
+            var tree = await _listKeePass(_settings);
+            if (tree is null)
             {
-                row.Entry = new KeePassEntryRef(picked.UuidHex, picked.Path);
+                return null;
             }
-        }
-        finally
+
+            var picker = new KeePassPickerDialog(tree, row.Platform.Name, _settings.KeePassPath, () => _listKeePass(_settings), uuid) { Owner = dialog };
+            return picker.ShowDialog() == true ? picker.Selected : null;
+        })
+        { Owner = this };
+        if (dialog.ShowDialog() == true)
         {
-            button.IsEnabled = true;
-            Activate();
+            row.Configure(dialog.Mode, dialog.Entry);
         }
+
+        Activate();
     }
 
     private void OnBrowseKeePass(object sender, RoutedEventArgs e) =>
@@ -365,24 +391,7 @@ public partial class SettingsDialog : Window
         ApplyFields();
         foreach (var row in PlatformList.Items.OfType<PlatformRow>())
         {
-            if (row.Entry is null)
-            {
-                _settings.PlatformCredentials.Remove(row.Platform.Id);
-            }
-            else
-            {
-                _settings.PlatformCredentials[row.Platform.Id] = row.Entry;
-            }
-
-            // The KeePass entry stays saved in manual mode, so switching back keeps it.
-            if (row.IsManual)
-            {
-                _settings.PlatformManualLogins[row.Platform.Id] = row.ManualLogin.Trim();
-            }
-            else
-            {
-                _settings.PlatformManualLogins.Remove(row.Platform.Id);
-            }
+            _settings.SetLoginMode(row.Platform.Id, row.Mode, row.Entry, row.ManualLogin.Trim());
         }
 
         DialogResult = true;
@@ -418,19 +427,22 @@ public partial class SettingsDialog : Window
         public string Display => _gesture.Length == 0 ? Loc.T("Raccourcis_Aucun") : _gesture;
     }
 
-    /// <summary>A platform on the "Connexion PSM" page: KeePass entry, or login typed by hand.</summary>
+    /// <summary>
+    /// A platform on the "Connexion PSM" page. Method Keepass (a specific entry, or the list at
+    /// each connection; not configured yet = orange) or Manual (login saved, password asked).
+    /// </summary>
     private sealed class PlatformRow : INotifyPropertyChanged
     {
+        private PsmLoginMode _mode;
         private KeePassEntryRef? _entry;
-        private bool _isManual;
         private string _manualLogin;
 
-        public PlatformRow(Platform platform, KeePassEntryRef? entry, string? manualLogin)
+        public PlatformRow(Platform platform, PsmLoginMode mode, KeePassEntryRef? entry, string? manualLogin)
         {
             Platform = platform;
-            _entry = entry;
-            _isManual = manualLogin is not null;
-            _manualLogin = manualLogin ?? string.Empty;
+            _mode = mode;
+            _entry = mode == PsmLoginMode.KeePass ? entry : null;
+            _manualLogin = mode == PsmLoginMode.Manual ? manualLogin ?? string.Empty : string.Empty;
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -439,43 +451,31 @@ public partial class SettingsDialog : Window
 
         public Platform Platform { get; }
 
-        public KeePassEntryRef? Entry
-        {
-            get => _entry;
-            set
-            {
-                _entry = value;
-                Changed();
-                Changed(nameof(EntryPath));
-                Changed(nameof(IsLinked));
-                StateChanged?.Invoke(this, EventArgs.Empty);
-            }
-        }
+        /// <summary>None means "Keepass, not configured yet".</summary>
+        public PsmLoginMode Mode => _mode;
 
-        /// <summary>"Saisie manuelle": login saved here, password asked at connection time.</summary>
-        public bool IsManual
-        {
-            get => _isManual;
-            set
-            {
-                if (_isManual == value)
-                {
-                    return;
-                }
+        public KeePassEntryRef? Entry => _entry;
 
-                _isManual = value;
-                Changed();
-                Changed(nameof(IsKeePassMode));
-                Changed(nameof(IsLinked));
-                StateChanged?.Invoke(this, EventArgs.Empty);
-            }
-        }
+        /// <summary>0 = Keepass, 1 = Manual (the "Méthode" list).</summary>
+        public int MethodIndex => _mode == PsmLoginMode.Manual ? 1 : 0;
 
-        public bool IsKeePassMode
+        /// <summary>"Linked", "List", "ToConfigure" or "Manual": drives the colors of the row.</summary>
+        public string State => _mode switch
         {
-            get => !_isManual;
-            set => IsManual = !value;
-        }
+            PsmLoginMode.Manual => "Manual",
+            PsmLoginMode.KeePassList => "List",
+            PsmLoginMode.KeePass when _entry is not null => "Linked",
+            _ => "ToConfigure",
+        };
+
+        public bool IsConfigured => State != "ToConfigure";
+
+        /// <summary>Something would be lost by switching method.</summary>
+        public bool HasConfiguration => _mode is PsmLoginMode.KeePassList || _entry is not null || _manualLogin.Trim().Length > 0;
+
+        public string EntryLabel => _mode == PsmLoginMode.KeePassList
+            ? Loc.T("Psm_ListEachTimeText")
+            : _entry is null ? string.Empty : Loc.F("Psm_LinkedEntry", _entry.Path.Replace("\\", " › ", StringComparison.Ordinal));
 
         public string ManualLogin
         {
@@ -487,17 +487,32 @@ public partial class SettingsDialog : Window
             }
         }
 
-        /// <summary>Radio group of this row's two modes.</summary>
-        public string ModeGroup => "psm-mode-" + Platform.Id;
+        /// <summary>Changes the method and forgets what the other one had.</summary>
+        public void SwitchMethod(bool toManual)
+        {
+            _mode = toManual ? PsmLoginMode.Manual : PsmLoginMode.None;
+            _entry = null;
+            _manualLogin = string.Empty;
+            ChangedAll();
+        }
 
-        /// <summary>KeePass mode with an entry chosen (green band).</summary>
-        public bool IsLinked => !_isManual && _entry is not null;
+        public void Configure(PsmLoginMode mode, KeePassEntryRef? entry)
+        {
+            _mode = mode == PsmLoginMode.KeePass && entry is null ? PsmLoginMode.None : mode;
+            _entry = mode == PsmLoginMode.KeePass ? entry : null;
+            ChangedAll();
+        }
 
-        /// <summary>Ready to connect: KeePass entry chosen, or manual entry.</summary>
-        public bool IsConfigured => _isManual || _entry is not null;
-
-        /// <summary>Where the entry is in KeePass, with " › " between groups.</summary>
-        public string EntryPath => _entry is null ? string.Empty : _entry.Path.Replace("\\", " › ", StringComparison.Ordinal);
+        private void ChangedAll()
+        {
+            Changed(nameof(Mode));
+            Changed(nameof(Entry));
+            Changed(nameof(MethodIndex));
+            Changed(nameof(State));
+            Changed(nameof(EntryLabel));
+            Changed(nameof(ManualLogin));
+            StateChanged?.Invoke(this, EventArgs.Empty);
+        }
 
         private void Changed([CallerMemberName] string? name = null) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));

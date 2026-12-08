@@ -9,8 +9,8 @@ namespace Adm.App.ViewModels;
 /// <summary>KeePass through the plugin, for the credential editors.</summary>
 public interface IKeePassAccess
 {
-    /// <summary>Lets the user pick an entry in KeePass.</summary>
-    Task<BridgeEntry?> PickAsync();
+    /// <summary>Lets the user choose a KeePass entry in ADM's list (tree read from the plugin, no passwords).</summary>
+    Task<KeePassEntryRef?> PickAsync(string? currentUuid = null);
 
     /// <summary>Reads an entry (login and password), to show it on demand.</summary>
     Task<BridgeEntry?> ReadAsync(KeePassEntryRef entry);
@@ -190,9 +190,9 @@ public sealed class CredentialsViewModel : ObservableObject
         _busy = true;
         try
         {
-            if (await _keePass.PickAsync() is { } picked)
+            if (await _keePass.PickAsync(KeePassEntry?.Uuid) is { } picked)
             {
-                KeePassEntry = new KeePassEntryRef(picked.UuidHex, picked.Path);
+                KeePassEntry = picked;
             }
         }
         finally

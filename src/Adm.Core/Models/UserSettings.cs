@@ -56,11 +56,38 @@ public sealed class UserSettings
 
     private Dictionary<string, string> _platformManualLogins = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Platforms set to KeePass "Toujours demander avec la liste": the KeePass list opens at each connection.</summary>
+    public List<string> PlatformKeePassPrompt { get; set; } = new();
+
+    public bool PromptsKeePassList(string platformId) =>
+        PlatformKeePassPrompt.Contains(platformId, StringComparer.OrdinalIgnoreCase);
+
     /// <summary>How the PSM login of <paramref name="platformId"/> is obtained.</summary>
     public PsmLoginMode LoginModeOf(string platformId) =>
         PlatformManualLogins.ContainsKey(platformId) ? PsmLoginMode.Manual
+        : PromptsKeePassList(platformId) ? PsmLoginMode.KeePassList
         : PlatformCredentials.ContainsKey(platformId) ? PsmLoginMode.KeePass
         : PsmLoginMode.None;
+
+    /// <summary>Sets how the PSM login of a platform is obtained, removing what the other methods had saved.</summary>
+    public void SetLoginMode(string platformId, PsmLoginMode mode, KeePassEntryRef? entry = null, string? manualLogin = null)
+    {
+        PlatformCredentials.Remove(platformId);
+        PlatformManualLogins.Remove(platformId);
+        PlatformKeePassPrompt.RemoveAll(id => string.Equals(id, platformId, StringComparison.OrdinalIgnoreCase));
+        switch (mode)
+        {
+            case PsmLoginMode.KeePass when entry is not null:
+                PlatformCredentials[platformId] = entry;
+                break;
+            case PsmLoginMode.KeePassList:
+                PlatformKeePassPrompt.Add(platformId);
+                break;
+            case PsmLoginMode.Manual:
+                PlatformManualLogins[platformId] = manualLogin ?? string.Empty;
+                break;
+        }
+    }
 
     public UserSettings Clone() => new()
     {
@@ -75,6 +102,7 @@ public sealed class UserSettings
         Shortcuts = new Dictionary<string, string>(Shortcuts, StringComparer.OrdinalIgnoreCase),
         PlatformCredentials = new Dictionary<string, KeePassEntryRef>(PlatformCredentials, StringComparer.OrdinalIgnoreCase),
         PlatformManualLogins = new Dictionary<string, string>(PlatformManualLogins, StringComparer.OrdinalIgnoreCase),
+        PlatformKeePassPrompt = new List<string>(PlatformKeePassPrompt),
     };
 }
 
@@ -84,8 +112,11 @@ public enum PsmLoginMode
     /// <summary>Nothing chosen yet.</summary>
     None,
 
-    /// <summary>A KeePass entry, read through the plugin.</summary>
+    /// <summary>A specific KeePass entry (by UUID), read through the plugin without asking.</summary>
     KeePass,
+
+    /// <summary>The list of KeePass entries opens at each connection.</summary>
+    KeePassList,
 
     /// <summary>Login saved, password typed at connection time and never saved.</summary>
     Manual,
