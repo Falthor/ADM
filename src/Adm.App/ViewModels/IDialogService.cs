@@ -7,12 +7,17 @@ namespace Adm.App.ViewModels;
 /// <summary>Dialogs edit copies: a null result means Cancel.</summary>
 public interface IDialogService
 {
-    FolderEntry? EditFolder(FolderEntry folder, Workspace workspace);
+    FolderEntry? EditFolder(FolderEntry folder, Workspace workspace, PersonalCredentials personal, IKeePassAccess keePass);
 
     ConnectionEntry? EditConnection(ConnectionEntry entry, Workspace workspace, string? templateName = null);
 
-    /// <summary>"From scratch or from a template" then the matching form. Returns the new entry.</summary>
-    ConnectionEntry? CreateConnection(Workspace workspace, Guid? folderId);
+    RdpEntry? EditRdp(RdpEntry entry, Workspace workspace, PersonalCredentials personal, IKeePassAccess keePass);
+
+    /// <summary>"Nouvelle entrée": entry type (session or folder) or a template.</summary>
+    NewEntryChoice? ChooseNewEntry(Workspace workspace, IReadOnlyList<string> recentTypes);
+
+    /// <summary>A CyberArk PSM connection from scratch or, with a template, the quick form.</summary>
+    ConnectionEntry? CreateConnection(Workspace workspace, Guid? folderId, EntryTemplate? template);
 
     /// <summary>Template manager. Returns true when the user's templates changed.</summary>
     bool ManageTemplates(Workspace workspace);
@@ -26,3 +31,13 @@ public interface IDialogService
 
     void ShowError(string message);
 }
+
+/// <summary>What the user chose in "Nouvelle entrée".</summary>
+public sealed record NewEntryChoice(string Key, FolderType? FolderType = null, EntryTemplate? Template = null)
+{
+    public const string Rdp = "rdp";
+    public const string Psm = "psm";
+    public const string Emergency = "emergency";
+    public const string FolderPrefix = "folder:";
+}
+

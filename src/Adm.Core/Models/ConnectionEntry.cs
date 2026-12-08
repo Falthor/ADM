@@ -9,7 +9,7 @@ public enum ConnectionProtocol
 }
 
 /// <summary>A connection to a target server through a CyberArk PSM.</summary>
-public sealed class ConnectionEntry : Entry
+public sealed class ConnectionEntry : SessionEntry
 {
     public ConnectionProtocol Protocol { get; set; } = ConnectionProtocol.Rdp;
 
@@ -22,14 +22,8 @@ public sealed class ConnectionEntry : Entry
     /// <summary>Target FQDN (the /a of the PSM command); may contain $VARIABLES$.</summary>
     public string TargetAddress { get; set; } = string.Empty;
 
-    /// <summary>RDP options of this entry; null = inherit the folder's default RDP settings.</summary>
-    public RdpOptions? Options { get; set; }
-
     /// <summary>Template the entry was created from, for information.</summary>
     public Guid? TemplateId { get; set; }
-
-    /// <summary>Shown in Favorites and on the home page.</summary>
-    public bool IsFavorite { get; set; }
 
     /// <summary>CyberArk connection component (the /c of the PSM command), given by the protocol.</summary>
     [JsonIgnore]

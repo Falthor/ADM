@@ -17,7 +17,7 @@ public partial class FolderDialog : Window
     private readonly RdpSettingsViewModel _rdp;
     private RdpOptions? _rdpOptions;
 
-    public FolderDialog(FolderEntry folder, Workspace workspace)
+    public FolderDialog(FolderEntry folder, Workspace workspace, PersonalCredentials personal, IKeePassAccess keePass)
     {
         InitializeComponent();
         _folder = folder;
@@ -45,13 +45,21 @@ public partial class FolderDialog : Window
         PlatformBox.SelectedItem = platforms.FirstOrDefault(c => c.Id == folder.PlatformId) ?? platforms[0];
         DescriptionBox.Text = folder.Description;
         RdpPanel.DataContext = _rdp;
+        _credentials = new CredentialsViewModel(folder.Credentials, isFolder: true, () => _workspace.InheritedCredentials(SelectedParentId), personal, keePass);
+        CredentialsPanel.DataContext = _credentials;
 
         Loaded += (_, _) => NameBox.Focus();
     }
 
+    private readonly CredentialsViewModel _credentials;
+
     private Guid? SelectedParentId => (ParentBox?.SelectedItem as FolderChoice)?.Id;
 
-    private void OnParentChanged(object sender, SelectionChangedEventArgs e) => _rdp?.Refresh();
+    private void OnParentChanged(object sender, SelectionChangedEventArgs e)
+    {
+        _rdp?.Refresh();
+        _credentials?.RefreshInherited();
+    }
 
     private FolderType SelectedType => (TypeBox?.SelectedItem as FolderTypeChoice)?.Type ?? FolderType.Folder;
 
@@ -84,6 +92,12 @@ public partial class FolderDialog : Window
             return;
         }
 
+        if (_credentials.Validate() is { } credentialsError)
+        {
+            MessageBox.Show(this, credentialsError, "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
         _folder.Name = name;
         _folder.FolderType = SelectedType;
         _folder.Icon = IconBox.SelectedValue as string == EntryIcons.Folder ? string.Empty : IconBox.SelectedValue as string ?? string.Empty;
@@ -93,6 +107,8 @@ public partial class FolderDialog : Window
         _folder.CustomFields = _fields.Select(f => new CustomField { Title = f.Title.Trim(), Value = f.Value }).ToList();
         _folder.Description = DescriptionBox.Text;
         _folder.DefaultRdpOptions = _rdpOptions;
+        // "From the parent folder" is stored as no credentials.
+        _folder.Credentials = _credentials.Mode == CredentialMode.Inherited ? null : _credentials.ToSettings();
         DialogResult = true;
     }
 

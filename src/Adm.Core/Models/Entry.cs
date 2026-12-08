@@ -6,6 +6,7 @@ namespace Adm.Core.Models;
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(FolderEntry), "folder")]
 [JsonDerivedType(typeof(ConnectionEntry), "connection")]
+[JsonDerivedType(typeof(RdpEntry), "rdp")]
 public abstract class Entry
 {
     public Guid Id { get; set; } = Guid.NewGuid();

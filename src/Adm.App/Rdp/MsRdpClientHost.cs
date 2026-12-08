@@ -59,8 +59,11 @@ public sealed class MsRdpClientHost : AxHost
         advanced.EnableAutoReconnect = true;
         advanced.ContainerHandledFullScreen = 0;   // the control handles full screen itself
 
-        // The PSM reads the target from the alternate shell.
-        rdp.SecuredSettings3.StartProgram = settings.StartProgram;
+        // The PSM reads the target from the alternate shell; a direct session has none.
+        if (!string.IsNullOrEmpty(settings.StartProgram))
+        {
+            rdp.SecuredSettings3.StartProgram = settings.StartProgram;
+        }
 
         rdp.Connect();
     }

@@ -20,7 +20,7 @@ public sealed class DataFile
     public const int MaxHistory = 50;
 
     /// <summary>Records a connection that starts now and returns its line, to close it later.</summary>
-    public HistoryItem AddHistory(ConnectionEntry entry, string account, DateTimeOffset started)
+    public HistoryItem AddHistory(SessionEntry entry, string account, DateTimeOffset started)
     {
         var item = new HistoryItem { EntryId = entry.Id, Name = entry.Name, Account = account, Started = started };
         History.Insert(0, item);

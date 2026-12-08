@@ -17,21 +17,24 @@ public sealed class DialogService : IDialogService
 
     private Window Owner => _owner.OwnedWindows.OfType<Window>().LastOrDefault(w => w.IsActive) ?? _owner;
 
-    public FolderEntry? EditFolder(FolderEntry folder, Workspace workspace) =>
-        new FolderDialog(folder, workspace) { Owner = Owner }.ShowDialog() == true ? folder : null;
+    public FolderEntry? EditFolder(FolderEntry folder, Workspace workspace, PersonalCredentials personal, IKeePassAccess keePass) =>
+        new FolderDialog(folder, workspace, personal, keePass) { Owner = Owner }.ShowDialog() == true ? folder : null;
+
+    public RdpEntry? EditRdp(RdpEntry entry, Workspace workspace, PersonalCredentials personal, IKeePassAccess keePass) =>
+        new RdpDialog(new RdpEditViewModel(entry, workspace, personal, keePass)) { Owner = Owner }.ShowDialog() == true ? entry : null;
+
+    public NewEntryChoice? ChooseNewEntry(Workspace workspace, IReadOnlyList<string> recentTypes)
+    {
+        var chooser = new NewEntryDialog(workspace, recentTypes, () => ManageTemplates(workspace, ownerOverride: null)) { Owner = Owner };
+        return chooser.ShowDialog() == true ? chooser.Choice : null;
+    }
 
     public ConnectionEntry? EditConnection(ConnectionEntry entry, Workspace workspace, string? templateName = null) =>
         new ConnectionDialog(new ConnectionEditViewModel(entry, workspace, templateName)) { Owner = Owner }.ShowDialog() == true ? entry : null;
 
-    public ConnectionEntry? CreateConnection(Workspace workspace, Guid? folderId)
+    public ConnectionEntry? CreateConnection(Workspace workspace, Guid? folderId, EntryTemplate? template)
     {
-        var chooser = new NewEntryDialog(workspace, () => ManageTemplates(workspace, ownerOverride: null)) { Owner = Owner };
-        if (chooser.ShowDialog() != true)
-        {
-            return null;
-        }
-
-        if (chooser.SelectedTemplate is not { } template)
+        if (template is null)
         {
             return EditConnection(new ConnectionEntry { ParentId = folderId }, workspace);
         }

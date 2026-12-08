@@ -180,6 +180,22 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE8D7;" Margin="0,0,10,0" />
+                        <TextBlock Text="{l:T Cred_Title}" />
+                    </StackPanel>
+                </TabItem.Header>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,4" Text="{l:T Cred_Title}" />
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12" Text="{l:T Cred_FolderHint}" />
+                        <local:CredentialsEditor x:Name="CredentialsPanel" />
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource Glyph}" Text="&#xE7F4;" Margin="0,0,10,0" />
                         <TextBlock Text="{l:T Parametres_Rdp_Par_Defaut}" />
                     </StackPanel>

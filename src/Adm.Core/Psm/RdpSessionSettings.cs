@@ -14,7 +14,7 @@ public sealed record RdpSessionSettings
 
     public required string Password { get; init; }
 
-    /// <summary>Alternate shell sent to the PSM (<c>psm /u … /a … /c …</c>).</summary>
+    /// <summary>Alternate shell sent to the PSM (<c>psm /u … /a … /c …</c>); empty for a direct RDP session.</summary>
     public required string StartProgram { get; init; }
 
     public RdpOptions Options { get; init; } = new();
@@ -41,6 +41,17 @@ public sealed record RdpSessionSettings
             Options = connection.Options.Clone(),
         };
     }
+
+    /// <summary>Direct RDP to the server (no CyberArk): port 3389, no alternate shell.</summary>
+    public static RdpSessionSettings ForDirect(ResolvedRdp connection, string userName, string password) => new()
+    {
+        Server = connection.Host,
+        Port = RdpEntry.Port,
+        UserName = userName,
+        Password = password,
+        StartProgram = string.Empty,
+        Options = connection.Options.Clone(),
+    };
 
     public override string ToString() => $"RdpSessionSettings {{ Server = {Server}:{Port}, UserName = {UserName}, StartProgram = {StartProgram} }}";
 }

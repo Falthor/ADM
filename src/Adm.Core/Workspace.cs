@@ -77,7 +77,7 @@ public sealed partial class Workspace
         return (new RdpOptions(), null);
     }
 
-    public RdpOptions EffectiveOptions(ConnectionEntry entry) => entry.Options ?? InheritedOptions(entry.ParentId).Options;
+    public RdpOptions EffectiveOptions(SessionEntry entry) => entry.Options ?? InheritedOptions(entry.ParentId).Options;
 
     /// <summary>The user's variables (Paramètres &gt; Variables) sorted by name, then the built-in $USER$.</summary>
     public IReadOnlyList<VariableValue> Variables =>
@@ -236,6 +236,83 @@ public sealed partial class Workspace
         return new ResolvedConnection(entry, platform, account, address, EffectiveOptions(entry).Clone(), problems);
     }
 
+    /// <summary>Credentials an RDP entry uses, and the folder they come from when inherited.</summary>
+    public (CredentialSettings? Credentials, FolderEntry? From) EffectiveCredentials(RdpEntry entry) =>
+        entry.Credentials.Mode == CredentialMode.Inherited ? InheritedCredentials(entry.ParentId) : (entry.Credentials, null);
+
+    /// <summary>Closest folder (from <paramref name="parentId"/> up) that sets credentials other than "inherited".</summary>
+    public (CredentialSettings? Credentials, FolderEntry? From) InheritedCredentials(Guid? parentId)
+    {
+        foreach (var folder in Ancestors(parentId))
+        {
+            if (folder.Credentials is { Mode: not CredentialMode.Inherited } credentials)
+            {
+                return (credentials, folder);
+            }
+        }
+
+        return (null, null);
+    }
+
+    /// <summary>Everything needed to open a direct RDP entry, or the reason it cannot open.</summary>
+    public ResolvedRdp Resolve(RdpEntry entry)
+    {
+        var problems = new List<string>();
+        var host = Expand(entry.Host, entry.ParentId, out var missingHost);
+        var (credentials, from) = EffectiveCredentials(entry);
+        var userName = string.Empty;
+        IReadOnlyList<string> missingUser = Array.Empty<string>();
+        if (credentials is null)
+        {
+            problems.Add(Loc.T("Problem_NoInheritedCredentials"));
+        }
+        else
+        {
+            switch (credentials.Mode)
+            {
+                case CredentialMode.LoginPassword:
+                    userName = Expand(credentials.UserName, entry.ParentId, out missingUser);
+                    if (string.IsNullOrWhiteSpace(userName))
+                    {
+                        problems.Add(Loc.T("Problem_EmptyLogin"));
+                    }
+
+                    break;
+                case CredentialMode.KeePass when credentials.KeePassEntry is null:
+                    problems.Add(Loc.T("Problem_NoKeePassEntry"));
+                    break;
+            }
+        }
+
+        foreach (var name in missingHost.Concat(missingUser).Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            problems.Add(IsBuiltInName(name) ? Loc.F("Problem_EmptyBuiltIn", name) : Loc.F("Problem_UnknownVariable", name));
+        }
+
+        if (string.IsNullOrWhiteSpace(host))
+        {
+            problems.Add(Loc.T("Problem_EmptyHost"));
+        }
+
+        return new ResolvedRdp(entry, host, credentials, from, userName, EffectiveOptions(entry).Clone(), problems);
+    }
+
+    /// <summary>Address shown for any session entry (target FQDN or RDP host), after variables.</summary>
+    public string AddressOf(SessionEntry entry) => entry switch
+    {
+        ConnectionEntry c => Resolve(c).TargetAddress,
+        RdpEntry r => Expand(r.Host, r.ParentId, out _),
+        _ => string.Empty,
+    };
+
+    /// <summary>Problems that prevent opening the entry; empty when it can open.</summary>
+    public IReadOnlyList<string> ProblemsOf(SessionEntry entry) => entry switch
+    {
+        ConnectionEntry c => Resolve(c).Problems,
+        RdpEntry r => Resolve(r).Problems,
+        _ => Array.Empty<string>(),
+    };
+
     /// <summary>True when <paramref name="folderId"/> is <paramref name="entry"/> itself or below it (moving there would loop).</summary>
     public bool IsSelfOrDescendant(Guid folderId, Entry entry) =>
         folderId == entry.Id || Ancestors(folderId).Any(f => f.Id == entry.Id);
@@ -282,6 +359,19 @@ public sealed record ResolvedConnection(
     Platform? Platform,
     string Account,
     string TargetAddress,
+    RdpOptions Options,
+    IReadOnlyList<string> Problems)
+{
+    public bool IsValid => Problems.Count == 0;
+}
+
+/// <summary>A direct RDP entry ready to open (the password is read when connecting).</summary>
+public sealed record ResolvedRdp(
+    RdpEntry Entry,
+    string Host,
+    CredentialSettings? Credentials,
+    FolderEntry? CredentialsFrom,
+    string UserName,
     RdpOptions Options,
     IReadOnlyList<string> Problems)
 {

@@ -48,6 +48,10 @@ public sealed class FolderEntry : Entry
 
     private List<CustomField> _customFields = Enumerable.Range(0, CustomFieldCount).Select(_ => new CustomField()).ToList();
 
+    /// <summary>Credentials given to the RDP entries below set to "Hérité"; null = take the parent's.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CredentialSettings? Credentials { get; set; }
+
     /// <summary>
     /// Folder variables from earlier test builds. Moved to <see cref="DataFile.Variables"/>
     /// when the file is loaded, never written back.

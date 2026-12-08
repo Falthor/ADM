@@ -38,6 +38,12 @@ public partial class SettingsDialog : Window
         EntriesPathBox.Text = string.IsNullOrWhiteSpace(settings.EntriesPath) ? AppPaths.DefaultEntriesFile : settings.EntriesPath;
         ConfigPathText.Text = Loc.F("Settings_ItConfigPath", AppPaths.ItConfigFile);
 
+        PersonalUserBox.Text = settings.PersonalCredentials.UserName;
+        var personalPassword = Secrets.Unprotect(settings.PersonalCredentials.ProtectedPassword);
+        _personalPasswordUnreadable = personalPassword is null;
+        PersonalPasswordBox.Password = personalPassword ?? string.Empty;
+        PersonalUnreadableText.Visibility = _personalPasswordUnreadable ? Visibility.Visible : Visibility.Collapsed;
+
         PlatformList.ItemsSource = workspace.Platforms
             .Select(p => new PlatformRow(p, settings.PlatformCredentials.GetValueOrDefault(p.Id)))
             .ToList();
@@ -67,6 +73,7 @@ public partial class SettingsDialog : Window
     }
 
     private readonly List<ShortcutRow> _shortcuts;
+    private readonly bool _personalPasswordUnreadable;
 
     private void OnEditShortcut(object sender, RoutedEventArgs e)
     {
@@ -246,6 +253,15 @@ public partial class SettingsDialog : Window
         _settings.Language = (LanguageBox.SelectedItem as LanguageChoice)?.Code ?? Loc.Automatic;
         _settings.KeePassPath = KeePassPathBox.Text.Trim();
         _settings.KeePassExePath = KeePassExeBox.Text.Trim();
+        var personalPassword = PersonalPasswordBox.Password;
+        _settings.PersonalCredentials = new PersonalCredentials
+        {
+            UserName = PersonalUserBox.Text.Trim(),
+            // An unreadable password left empty is kept as is (it may be readable from the user's usual profile).
+            ProtectedPassword = _personalPasswordUnreadable && personalPassword.Length == 0
+                ? _settings.PersonalCredentials.ProtectedPassword
+                : Secrets.Protect(personalPassword),
+        };
         // The default location is stored as empty, so it follows the user's AppData.
         var entriesPath = EntriesPathBox.Text.Trim();
         _settings.EntriesPath = string.Equals(entriesPath, AppPaths.DefaultEntriesFile, StringComparison.OrdinalIgnoreCase) ? string.Empty : entriesPath;

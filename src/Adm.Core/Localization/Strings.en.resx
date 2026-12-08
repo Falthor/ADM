@@ -320,4 +320,166 @@
   <data name="Theme_System" xml:space="preserve"><value>Windows</value></data>
   <data name="Theme_Title" xml:space="preserve"><value>Theme</value></data>
   <data name="Top_Subtitle" xml:space="preserve"><value>CyberArk PSM connections</value></data>
+  <data name="Card_Connection" xml:space="preserve">
+    <value>Connection</value>
+  </data>
+  <data name="Cred_DpapiHint" xml:space="preserve">
+    <value>The password is encrypted with your Windows account (DPAPI): only you can read it.</value>
+  </data>
+  <data name="Cred_FolderHint" xml:space="preserve">
+    <value>Entries of this folder set to "Inherited" use these credentials (or those of the closest parent folder).</value>
+  </data>
+  <data name="Cred_FolderNoneAbove" xml:space="preserve">
+    <value>No parent folder defines credentials.</value>
+  </data>
+  <data name="Cred_FromParent" xml:space="preserve">
+    <value>From parent folder</value>
+  </data>
+  <data name="Cred_Inherited" xml:space="preserve">
+    <value>Inherited</value>
+  </data>
+  <data name="Cred_InheritedFrom" xml:space="preserve">
+    <value>Inherited from "{0}": {1}</value>
+  </data>
+  <data name="Cred_KeePass" xml:space="preserve">
+    <value>KeePass entry</value>
+  </data>
+  <data name="Cred_KeePassLinked" xml:space="preserve">
+    <value>Linked entry: {0}</value>
+  </data>
+  <data name="Cred_KeePassNone" xml:space="preserve">
+    <value>No KeePass entry linked.</value>
+  </data>
+  <data name="Cred_Login" xml:space="preserve">
+    <value>Login</value>
+  </data>
+  <data name="Cred_LoginPassword" xml:space="preserve">
+    <value>Login / password</value>
+  </data>
+  <data name="Cred_NoneInherited" xml:space="preserve">
+    <value>No parent folder defines credentials: set them on a folder or choose another mode.</value>
+  </data>
+  <data name="Cred_Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Cred_PasswordUnreadable" xml:space="preserve">
+    <value>Password unreadable with this Windows profile: type it again.</value>
+  </data>
+  <data name="Cred_Personal" xml:space="preserve">
+    <value>My credentials</value>
+  </data>
+  <data name="Cred_PersonalIs" xml:space="preserve">
+    <value>Your personal credentials: {0}</value>
+  </data>
+  <data name="Cred_PersonalNotSet" xml:space="preserve">
+    <value>Your personal credentials are not set (Settings &gt; My credentials).</value>
+  </data>
+  <data name="Cred_Show" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="Cred_Title" xml:space="preserve">
+    <value>Credentials</value>
+  </data>
+  <data name="EntryType_EmergencySub" xml:space="preserve">
+    <value>coming soon</value>
+  </data>
+  <data name="EntryType_FolderDesc" xml:space="preserve">
+    <value>{0} folder: variables $CUSTOM_FIELDn$ and ${1}_NAME$.</value>
+  </data>
+  <data name="EntryType_Psm" xml:space="preserve">
+    <value>CyberArk PSM</value>
+  </data>
+  <data name="EntryType_PsmDesc" xml:space="preserve">
+    <value>RDP or SSH connection through CyberArk PSM, with a support account.</value>
+  </data>
+  <data name="EntryType_PsmSub" xml:space="preserve">
+    <value>through CyberArk</value>
+  </data>
+  <data name="EntryType_Rdp" xml:space="preserve">
+    <value>Classic RDP</value>
+  </data>
+  <data name="EntryType_RdpDesc" xml:space="preserve">
+    <value>Direct RDP connection to the server (port 3389), with login and password, inherited, personal or from KeePass.</value>
+  </data>
+  <data name="EntryType_RdpShort" xml:space="preserve">
+    <value>RDP</value>
+  </data>
+  <data name="EntryType_RdpSub" xml:space="preserve">
+    <value>direct</value>
+  </data>
+  <data name="Main_PasswordUnreadable" xml:space="preserve">
+    <value>The password of "{0}" cannot be decrypted with this Windows profile. Type it again in the entry.</value>
+  </data>
+  <data name="NewEntry_All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="NewEntry_Hint" xml:space="preserve">
+    <value>Choose an entry type or a template.</value>
+  </data>
+  <data name="NewEntry_Recent" xml:space="preserve">
+    <value>Recent</value>
+  </data>
+  <data name="NewEntry_SearchResults" xml:space="preserve">
+    <value>Results</value>
+  </data>
+  <data name="NewEntry_SearchType" xml:space="preserve">
+    <value>Search a type…</value>
+  </data>
+  <data name="NewEntry_Session" xml:space="preserve">
+    <value>Session</value>
+  </data>
+  <data name="NewEntry_Types" xml:space="preserve">
+    <value>Entry types</value>
+  </data>
+  <data name="Password_Show" xml:space="preserve">
+    <value>Show / hide password</value>
+  </data>
+  <data name="Personal_Hint" xml:space="preserve">
+    <value>Used by RDP entries set to "My credentials". Yours only, never shared.</value>
+  </data>
+  <data name="Problem_EmptyHost" xml:space="preserve">
+    <value>Empty host.</value>
+  </data>
+  <data name="Problem_EmptyLogin" xml:space="preserve">
+    <value>Empty login.</value>
+  </data>
+  <data name="Problem_NoInheritedCredentials" xml:space="preserve">
+    <value>No inherited credentials: no parent folder defines any.</value>
+  </data>
+  <data name="Problem_NoKeePassEntry" xml:space="preserve">
+    <value>No KeePass entry linked.</value>
+  </data>
+  <data name="Rdp_DirectChip" xml:space="preserve">
+    <value>Direct · 3389</value>
+  </data>
+  <data name="Rdp_EditTitle" xml:space="preserve">
+    <value>Edit "{0}"</value>
+  </data>
+  <data name="Rdp_Host" xml:space="preserve">
+    <value>Host (name or IP)</value>
+  </data>
+  <data name="Rdp_NewTitle" xml:space="preserve">
+    <value>New RDP entry</value>
+  </data>
+  <data name="Rdp_PreviewMissing" xml:space="preserve">
+    <value>Variables without value: {0}</value>
+  </data>
+  <data name="Session_CredEntry" xml:space="preserve">
+    <value>Entry credentials</value>
+  </data>
+  <data name="Session_CredFolder" xml:space="preserve">
+    <value>Inherited from "{0}"</value>
+  </data>
+  <data name="Session_StepCredentials" xml:space="preserve">
+    <value>Credentials</value>
+  </data>
+  <data name="Session_StepServer" xml:space="preserve">
+    <value>Connecting to server</value>
+  </data>
+  <data name="Session_StepWindows" xml:space="preserve">
+    <value>Windows sign-in</value>
+  </data>
+  <data name="Tree_RdpTip" xml:space="preserve">
+    <value>Direct RDP to {0}:{1}</value>
+  </data>
 </root>

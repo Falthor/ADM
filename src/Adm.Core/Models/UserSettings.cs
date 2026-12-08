@@ -20,6 +20,12 @@ public sealed class UserSettings
     /// <summary>Accent color chosen in Settings &gt; Appearance ("#0F6CBD"); empty = default blue.</summary>
     public string AccentColor { get; set; } = string.Empty;
 
+    /// <summary>Login used by RDP entries set to "Mes identifiants".</summary>
+    public PersonalCredentials PersonalCredentials { get; set; } = new();
+
+    /// <summary>Entry types last created, newest first ("rdp", "psm", "folder:Domain"), for "Récents".</summary>
+    public List<string> RecentEntryTypes { get; set; } = new();
+
     /// <summary>The user's own shortcuts: action name → gesture ("Ctrl+N"; empty = disabled). Missing = default.</summary>
     public Dictionary<string, string> Shortcuts
     {
@@ -45,6 +51,8 @@ public sealed class UserSettings
         EntriesPath = EntriesPath,
         Language = Language,
         Theme = Theme,
+        PersonalCredentials = PersonalCredentials.Clone(),
+        RecentEntryTypes = new List<string>(RecentEntryTypes),
         AccentColor = AccentColor,
         Shortcuts = new Dictionary<string, string>(Shortcuts, StringComparer.OrdinalIgnoreCase),
         PlatformCredentials = new Dictionary<string, KeePassEntryRef>(PlatformCredentials, StringComparer.OrdinalIgnoreCase),

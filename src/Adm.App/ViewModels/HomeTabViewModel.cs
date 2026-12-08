@@ -101,7 +101,7 @@ public sealed class HomeTabViewModel : TabViewModel
 
     public void Refresh(Workspace workspace, UserSettings settings, IEnumerable<SessionTabViewModel> sessions)
     {
-        var connections = workspace.Data.Entries.OfType<ConnectionEntry>().ToList();
+        var connections = workspace.Data.Entries.OfType<SessionEntry>().ToList();
         var open = sessions.ToList();
         Favorites = connections.Where(c => c.IsFavorite)
             .OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase)
@@ -117,13 +117,13 @@ public sealed class HomeTabViewModel : TabViewModel
             .ToList();
 
         var incomplete = connections
-            .Select(c => (Entry: c, Resolved: workspace.Resolve(c)))
-            .Where(x => !x.Resolved.IsValid)
+            .Select(c => (Entry: c, Problems: workspace.ProblemsOf(c)))
+            .Where(x => x.Problems.Count > 0)
             .OrderBy(x => x.Entry.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
         FirstIncomplete = incomplete.Count == 0 ? null : EntryRow.From(workspace, incomplete[0].Entry);
         IncompleteTitle = incomplete.Count == 1 ? Loc.T("Home_IncompleteOne") : Loc.F("Home_IncompleteMany", incomplete.Count);
-        IncompleteText = incomplete.Count == 0 ? string.Empty : $"{incomplete[0].Entry.Name} : {incomplete[0].Resolved.Problems[0]}";
+        IncompleteText = incomplete.Count == 0 ? string.Empty : $"{incomplete[0].Entry.Name} : {incomplete[0].Problems[0]}";
 
         Shortcuts = new[] { ShortcutAction.QuickConnect, ShortcutAction.NewEntry, ShortcutAction.QuickSearch, ShortcutAction.CloseTab }
             .Select(a => new ShortcutRow(Adm.Core.Models.Shortcuts.Label(a), Adm.Core.Models.Shortcuts.Effective(settings, a)))
@@ -143,31 +143,36 @@ public sealed class HomeTabViewModel : TabViewModel
 }
 
 /// <summary>A connection as shown on cards and in the Favorites and Recent lists.</summary>
-public sealed record EntryRow(ConnectionEntry Entry, string Name, string Address, string Path, string Platform, string Glyph, string GlyphColor, string StripeColor, bool IsValid)
+public sealed record EntryRow(SessionEntry Entry, string Name, string Address, string Path, string Platform, string Glyph, string GlyphColor, string StripeColor, bool IsValid)
 {
-    public static EntryRow From(Workspace workspace, ConnectionEntry entry)
+    public static EntryRow From(Workspace workspace, SessionEntry entry)
     {
-        var resolved = workspace.Resolve(entry);
-        var platform = resolved.Platform?.Name ?? workspace.EffectivePlatform(entry)?.Name ?? string.Empty;
+        var valid = workspace.ProblemsOf(entry).Count == 0;
+        var platform = entry switch
+        {
+            ConnectionEntry { Protocol: ConnectionProtocol.Ssh } c => $"{workspace.EffectivePlatform(c)?.Name} · {c.ConnectionComponent}",
+            ConnectionEntry c => workspace.EffectivePlatform(c)?.Name ?? string.Empty,
+            _ => Loc.T("EntryType_RdpShort"),
+        };
         return new EntryRow(
             entry,
             entry.Name,
-            resolved.TargetAddress,
+            workspace.AddressOf(entry),
             EntryVisuals.Path(workspace, entry.ParentId),
-            entry.Protocol == ConnectionProtocol.Ssh ? $"{platform} · {entry.ConnectionComponent}" : platform,
+            platform,
             EntryVisuals.Glyph(entry),
-            EntryVisuals.ConnectionColor(entry, resolved.IsValid),
+            EntryVisuals.ConnectionColor(entry, valid),
             ThemeManager.Adapt(EntryVisuals.FolderColor(workspace, entry.ParentId)),
-            resolved.IsValid);
+            valid);
     }
 }
 
 /// <summary>One line of "last connections".</summary>
-public sealed record RecentRow(HistoryItem Item, ConnectionEntry? Entry, string Name, string Account, string When, string Duration, string Glyph, string GlyphColor)
+public sealed record RecentRow(HistoryItem Item, SessionEntry? Entry, string Name, string Account, string When, string Duration, string Glyph, string GlyphColor)
 {
     public static RecentRow From(Workspace workspace, HistoryItem item, bool isOpen)
     {
-        var entry = workspace.Find(item.EntryId) as ConnectionEntry;
+        var entry = workspace.Find(item.EntryId) as SessionEntry;
         var duration = isOpen ? Loc.T("Home_InProgress") : item.Duration is { } d ? Format(d) : string.Empty;
         return new RecentRow(
             item,

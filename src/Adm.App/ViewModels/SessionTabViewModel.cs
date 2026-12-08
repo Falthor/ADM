@@ -24,17 +24,15 @@ public sealed class SessionTabViewModel : TabViewModel
     private RdpSessionSettings? _settings;
     private string _error = string.Empty;
 
-    public SessionTabViewModel(ResolvedConnection connection, string path, string? stripeColor)
+    private SessionTabViewModel(SessionEntry entry, string details, string path, string? stripeColor, SessionStep credentials, SessionStep server, SessionStep open)
     {
-        Connection = connection;
+        Entry = entry;
+        Details = details;
         Path = path;
         _stripe = stripeColor;
-        var platform = connection.Platform;
-        KeePassStep = new SessionStep(Loc.T("Session_StepKeePass"), platform?.Name ?? string.Empty);
-        PsmStep = new SessionStep(Loc.T("Session_StepPsm"), platform is null ? string.Empty : $"{platform.PsmHost}:{platform.RdpPort}");
-        OpenStep = new SessionStep(
-            Loc.T("Session_StepOpen"),
-            PsmCommandBuilder.BuildStartProgram(connection.Account, connection.TargetAddress, connection.Entry.ConnectionComponent));
+        KeePassStep = credentials;
+        PsmStep = server;
+        OpenStep = open;
         Steps = new ObservableCollection<SessionStep> { KeePassStep, PsmStep, OpenStep };
         KeePassStep.State = StepState.Active;
 
@@ -42,6 +40,33 @@ public sealed class SessionTabViewModel : TabViewModel
         FullScreenCommand = new RelayCommand(_ => FullScreenRequested?.Invoke(this, EventArgs.Empty), _ => State == SessionState.Connected);
         DisconnectCommand = new RelayCommand(_ => RequestClose());
     }
+
+    /// <summary>CyberArk PSM session: KeePass, then the PSM, then the session on the target.</summary>
+    public static SessionTabViewModel ForPsm(ResolvedConnection connection, string path, string? stripeColor)
+    {
+        var platform = connection.Platform;
+        return new SessionTabViewModel(
+            connection.Entry,
+            $"{connection.Account} @ {connection.TargetAddress} · {platform?.Name} · {connection.Entry.ConnectionComponent}",
+            path,
+            stripeColor,
+            new SessionStep(Loc.T("Session_StepKeePass"), platform?.Name ?? string.Empty),
+            new SessionStep(Loc.T("Session_StepPsm"), platform is null ? string.Empty : $"{platform.PsmHost}:{platform.RdpPort}"),
+            new SessionStep(
+                Loc.T("Session_StepOpen"),
+                PsmCommandBuilder.BuildStartProgram(connection.Account, connection.TargetAddress, connection.Entry.ConnectionComponent)));
+    }
+
+    /// <summary>Direct RDP session: credentials, then the server, then the Windows session.</summary>
+    public static SessionTabViewModel ForRdp(ResolvedRdp connection, string userName, string credentialsSource, string path, string? stripeColor) =>
+        new(
+            connection.Entry,
+            $"{userName} @ {connection.Host}:{RdpEntry.Port} · {Loc.T("EntryType_Rdp")}",
+            path,
+            stripeColor,
+            new SessionStep(Loc.T("Session_StepCredentials"), credentialsSource),
+            new SessionStep(Loc.T("Session_StepServer"), $"{connection.Host}:{RdpEntry.Port}"),
+            new SessionStep(Loc.T("Session_StepWindows"), userName));
 
     private readonly string? _stripe;
 
@@ -55,7 +80,7 @@ public sealed class SessionTabViewModel : TabViewModel
     /// <summary>Raised when <see cref="Settings"/> is set: the view starts the RDP client.</summary>
     public event EventHandler? StartRequested;
 
-    public ResolvedConnection Connection { get; }
+    public SessionEntry Entry { get; }
 
     /// <summary>Folders of the entry, "Production › Windows".</summary>
     public string Path { get; }
@@ -65,11 +90,11 @@ public sealed class SessionTabViewModel : TabViewModel
 
     public RdpSessionSettings? Settings => _settings;
 
-    public override string Title => Connection.Entry.Name;
+    public override string Title => Entry.Name;
 
-    public override string Glyph => IconGlyphs.Glyph(EntryIcons.Effective(Connection.Entry));
+    public override string Glyph => IconGlyphs.Glyph(EntryIcons.Effective(Entry));
 
-    public override string GlyphColor => ThemeManager.Adapt(Connection.Entry.Protocol == ConnectionProtocol.Ssh ? "#107C10" : null);
+    public override string GlyphColor => EntryVisuals.ConnectionColor(Entry, true);
 
     public override string? StripeColor => _stripe is null ? null : ThemeManager.Adapt(_stripe);
 
@@ -80,12 +105,10 @@ public sealed class SessionTabViewModel : TabViewModel
         _ => "#F7A600",
     };
 
-    public override string ToolTip =>
-        $"{Connection.Account} @ {Connection.TargetAddress} via {Connection.Platform?.Name} ({Connection.Entry.ConnectionComponent})";
+    public override string ToolTip => Details;
 
     /// <summary>"account @ fqdn · platform · component", for the session bar.</summary>
-    public string Details =>
-        $"{Connection.Account} @ {Connection.TargetAddress} · {Connection.Platform?.Name} · {Connection.Entry.ConnectionComponent}";
+    public string Details { get; }
 
     public string ConnectingTitle => Loc.F("Session_ConnectingTo", Title);
 
@@ -147,10 +170,10 @@ public sealed class SessionTabViewModel : TabViewModel
     };
 
     /// <summary>Credentials read: the session can start.</summary>
-    public void Start(RdpSessionSettings settings, string keePassDetail)
+    public void Start(RdpSessionSettings settings, string credentialsDetail)
     {
         _settings = settings;
-        KeePassStep.Detail = keePassDetail;
+        KeePassStep.Detail = credentialsDetail;
         KeePassStep.State = StepState.Done;
         OnConnecting();
         StartRequested?.Invoke(this, EventArgs.Empty);

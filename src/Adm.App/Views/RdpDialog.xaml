@@ -1,0 +1,119 @@
+<Window x:Class="Adm.App.Views.RdpDialog"
+        Style="{StaticResource AdmWindow}"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:Adm.App.Infrastructure"
+        xmlns:local="clr-namespace:Adm.App.Views"
+        Title="{l:T EntryType_Rdp}" Width="920" Height="760" MinHeight="540"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}" Margin="0,12,0,0">
+            <DockPanel>
+                <Button Content="{l:T Toutes_Les_Variables}" Click="OnShowVariables" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="OK" IsDefault="True" Click="OnOk" Style="{StaticResource PrimaryButton}" />
+                    <Button Content="{l:T Annuler}" IsCancel="True" Style="{StaticResource DialogButton}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,18,22,14">
+            <Border Width="46" Height="46" CornerRadius="10" Background="{DynamicResource InfoCardBg}" Margin="0,0,14,0">
+                <TextBlock Style="{StaticResource Glyph}" FontSize="26" HorizontalAlignment="Center" Foreground="{DynamicResource AccentText}"
+                           Text="{Binding SelectedItem.Glyph, ElementName=IconBox}" />
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource PageTitle}" Text="{Binding Name}" />
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <Border Style="{StaticResource Chip}" Background="{DynamicResource InfoCardBg}">
+                        <TextBlock Text="{l:T EntryType_Rdp}" />
+                    </Border>
+                    <Border Style="{StaticResource Chip}">
+                        <TextBlock Text="{Binding FolderPath}" />
+                    </Border>
+                    <Border Style="{StaticResource Chip}">
+                        <TextBlock Text="{l:T Rdp_DirectChip}" />
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+
+        <TabControl Style="{StaticResource SideTabs}">
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE946;" Margin="0,0,10,0" />
+                        <TextBlock Text="{l:T General}" />
+                    </StackPanel>
+                </TabItem.Header>
+                <StackPanel>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,12" Text="{l:T Card_Connection}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="14" />
+                                    <ColumnDefinition Width="1.4*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Nom}" />
+                                    <TextBox x:Name="NameBox" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Rdp_Host}" />
+                                    <TextBox Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource MonoFont}" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Style="{StaticResource Hint}" Text="{Binding Preview}" FontFamily="{StaticResource MonoFont}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="14" />
+                                    <ColumnDefinition Width="200" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Dossier}" />
+                                    <ComboBox ItemsSource="{Binding Folders}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedFolder}" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Icone}" />
+                                    <ComboBox x:Name="IconBox" ItemsSource="{Binding Icons}" ItemTemplate="{StaticResource IconChoiceTemplate}"
+                                              SelectedValuePath="Key" SelectedValue="{Binding Icon}" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,10" Text="{l:T Cred_Title}" />
+                            <local:CredentialsEditor DataContext="{Binding Credentials}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE7F4;" Margin="0,0,10,0" />
+                        <TextBlock Text="{l:T Parametres_Rdp}" />
+                    </StackPanel>
+                </TabItem.Header>
+                <Border Style="{StaticResource Card}">
+                    <local:RdpOptionsPanel DataContext="{Binding RdpSettings}" />
+                </Border>
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE8A5;" Margin="0,0,10,0" />
+                        <TextBlock Text="{l:T Description}" />
+                    </StackPanel>
+                </TabItem.Header>
+                <Border Style="{StaticResource Card}">
+                    <TextBox Text="{Binding Description}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MinHeight="300" Margin="0" />
+                </Border>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

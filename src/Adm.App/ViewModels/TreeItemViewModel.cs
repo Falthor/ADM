@@ -51,7 +51,7 @@ public sealed class TreeItemViewModel : ObservableObject
 
     public bool HasProblem { get; private init; }
 
-    public bool IsFavorite => Entry is ConnectionEntry { IsFavorite: true };
+    public bool IsFavorite => Entry is SessionEntry { IsFavorite: true };
 
     public string ToolTip { get; }
 
@@ -119,6 +119,23 @@ public sealed class TreeItemViewModel : ObservableObject
                 result.Add(new TreeItemViewModel(connection, depth, EntryVisuals.ConnectionColor(connection, resolved.IsValid), tip)
                 {
                     Suffix = EntryVisuals.Domain(resolved.TargetAddress),
+                    HasProblem = !resolved.IsValid,
+                });
+            }
+            else if (entry is RdpEntry rdp)
+            {
+                var resolved = workspace.Resolve(rdp);
+                if (filter.Length > 0 && !Matches(rdp.Name, filter) && !Matches(resolved.Host, filter) && !Matches(resolved.UserName, filter))
+                {
+                    continue;
+                }
+
+                var tip = resolved.IsValid
+                    ? Loc.F("Tree_RdpTip", resolved.Host, RdpEntry.Port)
+                    : string.Join(Environment.NewLine, resolved.Problems);
+                result.Add(new TreeItemViewModel(rdp, depth, EntryVisuals.ConnectionColor(rdp, resolved.IsValid), tip)
+                {
+                    Suffix = EntryVisuals.Domain(resolved.Host),
                     HasProblem = !resolved.IsValid,
                 });
             }
