@@ -15,11 +15,21 @@
     <Description>Gives ADM the PSM entry the user chose, without exposing the master password.</Description>
     <Version>0.1.0</Version>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <KeePassExe Condition="'$(KeePassExe)' == ''">$(MSBuildThisFileDirectory)..\..\lib\KeePass\KeePass.exe</KeePassExe>
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Compile-time reference only: the plugin runs inside the user's own KeePass. -->
-    <PackageReference Include="KeePass" Version="2.50.0.21065" ExcludeAssets="runtime" PrivateAssets="all" />
+    <!--
+      Compile against the OFFICIAL KeePass.exe (strong-named), never the NuGet "KeePass" package:
+      that one is unsigned, so the official KeePass refuses to load the plugin
+      ("Could not load file or assembly 'KeePass, ... PublicKeyToken=null'").
+      Built against 2.50, it also loads in later official versions (same signing key).
+      CI downloads it into lib/KeePass; set KeePassExe to use another copy.
+    -->
+    <Reference Include="KeePass">
+      <HintPath>$(KeePassExe)</HintPath>
+      <Private>false</Private>
+    </Reference>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <Reference Include="System.Core" />
     <Reference Include="System.Windows.Forms" />

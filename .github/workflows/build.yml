@@ -17,6 +17,17 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
+      # The plugin must reference the official, strong-named KeePass.exe (see AdmKeePassBridge.csproj).
+      - name: Get official KeePass 2.50 (compile reference for the plugin)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force lib/KeePass | Out-Null
+          curl.exe -sSL -o kp.zip "https://sourceforge.net/projects/keepass/files/KeePass%202.x/2.50/KeePass-2.50.zip/download"
+          Expand-Archive kp.zip -DestinationPath kp -Force
+          $hash = (Get-FileHash kp/KeePass.exe -Algorithm SHA256).Hash
+          if ($hash -ne "1692D1BC1D95C27BE004FCE4A13E946CD7B2C3769948A971ED0E662A27B97997") { throw "Unexpected KeePass.exe hash $hash" }
+          Copy-Item kp/KeePass.exe lib/KeePass/
+
       - name: Build
         run: dotnet build ADM.sln -c Debug
 
