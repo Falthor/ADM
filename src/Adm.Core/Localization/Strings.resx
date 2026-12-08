@@ -239,4 +239,28 @@
   <data name="Langue_Interface" xml:space="preserve"><value>Langue de l'interface</value></data>
   <data name="Langue_Redemarrage" xml:space="preserve"><value>Le changement de langue s'applique au prochain démarrage d'ADM.</value></data>
   <data name="Main_FileLabel" xml:space="preserve"><value>Fichier : {0}</value></data>
+  <data name="Raccourcis" xml:space="preserve"><value>Raccourcis</value></data>
+  <data name="Raccourcis_Action" xml:space="preserve"><value>Action</value></data>
+  <data name="Raccourcis_Aucun" xml:space="preserve"><value>(aucun)</value></data>
+  <data name="Raccourcis_Conflit" xml:space="preserve"><value>Le raccourci {0} est utilisé par plusieurs actions : {1}.</value></data>
+  <data name="Raccourcis_Desactiver" xml:space="preserve"><value>Désactiver</value></data>
+  <data name="Raccourcis_Hint" xml:space="preserve"><value>Double-clic ou « Modifier » pour choisir une autre combinaison. Tes raccourcis sont enregistrés dans tes paramètres personnels. Quand le clavier est dans une session RDP, les touches vont au serveur distant.</value></data>
+  <data name="Raccourcis_Touches" xml:space="preserve"><value>Raccourci</value></data>
+  <data name="Raccourcis_ToutReinitialiser" xml:space="preserve"><value>Tout réinitialiser</value></data>
+  <data name="ShortcutDialog_Empty" xml:space="preserve"><value>Aucune combinaison saisie.</value></data>
+  <data name="ShortcutDialog_Invalid" xml:space="preserve"><value>Ajoute Ctrl ou Alt : seules les touches F1 à F12, Entrée, Suppr, Inser et Échap s'utilisent seules ou avec Maj.</value></data>
+  <data name="ShortcutDialog_Prompt" xml:space="preserve"><value>Appuie sur la combinaison de touches pour « {0} ».</value></data>
+  <data name="ShortcutDialog_Title" xml:space="preserve"><value>Nouveau raccourci</value></data>
+  <data name="Shortcut_CloseTab" xml:space="preserve"><value>Fermer l'onglet</value></data>
+  <data name="Shortcut_Connect" xml:space="preserve"><value>Ouvrir la session</value></data>
+  <data name="Shortcut_Delete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Shortcut_Duplicate" xml:space="preserve"><value>Dupliquer</value></data>
+  <data name="Shortcut_Edit" xml:space="preserve"><value>Modifier l'entrée ou le dossier</value></data>
+  <data name="Shortcut_NewEntry" xml:space="preserve"><value>Nouvelle entrée</value></data>
+  <data name="Shortcut_NewFolder" xml:space="preserve"><value>Nouveau dossier</value></data>
+  <data name="Shortcut_NextTab" xml:space="preserve"><value>Onglet suivant</value></data>
+  <data name="Shortcut_PreviousTab" xml:space="preserve"><value>Onglet précédent</value></data>
+  <data name="Shortcut_QuickSearch" xml:space="preserve"><value>Rechercher une entrée</value></data>
+  <data name="Shortcut_Settings" xml:space="preserve"><value>Paramètres</value></data>
+  <data name="Shortcut_Templates" xml:space="preserve"><value>Gérer les modèles</value></data>
 </root>

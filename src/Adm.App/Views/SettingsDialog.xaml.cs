@@ -47,10 +47,50 @@ public partial class SettingsDialog : Window
 
         LanguageBox.ItemsSource = LanguageChoices;
         LanguageBox.SelectedItem = LanguageChoices.FirstOrDefault(c => c.Code == settings.Language) ?? LanguageChoices[0];
+        _shortcuts = Enum.GetValues<ShortcutAction>().Select(a => new ShortcutRow(a, Shortcuts.Effective(settings, a))).ToList();
+        ShortcutsGrid.ItemsSource = _shortcuts;
         MenuList.SelectedIndex = 0;
     }
 
-    /// <summary>Opens a page: "General", "KeePass", "Psm", "Variables" or "Storage".</summary>
+    private readonly List<ShortcutRow> _shortcuts;
+
+    private void OnEditShortcut(object sender, RoutedEventArgs e)
+    {
+        if (ShortcutsGrid.SelectedItem is ShortcutRow row)
+        {
+            var dialog = new ShortcutDialog(row.Label, row.Gesture) { Owner = this };
+            if (dialog.ShowDialog() == true)
+            {
+                row.Gesture = Shortcuts.Normalize(dialog.Gesture);
+            }
+        }
+    }
+
+    private void OnDisableShortcut(object sender, RoutedEventArgs e)
+    {
+        if (ShortcutsGrid.SelectedItem is ShortcutRow row)
+        {
+            row.Gesture = string.Empty;
+        }
+    }
+
+    private void OnDefaultShortcut(object sender, RoutedEventArgs e)
+    {
+        if (ShortcutsGrid.SelectedItem is ShortcutRow row)
+        {
+            row.Gesture = Shortcuts.Defaults[row.Action];
+        }
+    }
+
+    private void OnResetAllShortcuts(object sender, RoutedEventArgs e)
+    {
+        foreach (var row in _shortcuts)
+        {
+            row.Gesture = Shortcuts.Defaults[row.Action];
+        }
+    }
+
+    /// <summary>Opens a page: "General", "KeePass", "Psm", "Variables", "Shortcuts" or "Storage".</summary>
     public void ShowPage(string name)
     {
         foreach (var item in MenuList.Items.OfType<ListBoxItem>())
@@ -190,6 +230,21 @@ public partial class SettingsDialog : Window
 
     private void OnOk(object sender, RoutedEventArgs e)
     {
+        var conflicts = Shortcuts.Conflicts(_shortcuts.ToDictionary(r => r.Action, r => r.Gesture));
+        if (conflicts.Count > 0)
+        {
+            var (gesture, actions) = conflicts[0];
+            ShowPage("Shortcuts");
+            MessageBox.Show(this, Loc.F("Raccourcis_Conflit", gesture, string.Join(", ", actions.Select(Shortcuts.Label))),
+                "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        foreach (var row in _shortcuts)
+        {
+            Shortcuts.Set(_settings, row.Action, row.Gesture);
+        }
+
         _variablesResult.Clear();
         _variablesResult.AddRange(_variables);
         ApplyFields();
@@ -206,6 +261,36 @@ public partial class SettingsDialog : Window
         }
 
         DialogResult = true;
+    }
+
+    private sealed class ShortcutRow : INotifyPropertyChanged
+    {
+        private string _gesture;
+
+        public ShortcutRow(ShortcutAction action, string gesture)
+        {
+            Action = action;
+            _gesture = gesture;
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        public ShortcutAction Action { get; }
+
+        public string Label => Shortcuts.Label(Action);
+
+        public string Gesture
+        {
+            get => _gesture;
+            set
+            {
+                _gesture = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Gesture)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Display)));
+            }
+        }
+
+        public string Display => _gesture.Length == 0 ? Loc.T("Raccourcis_Aucun") : _gesture;
     }
 
     private sealed class PlatformRow : INotifyPropertyChanged

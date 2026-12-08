@@ -43,12 +43,55 @@ public sealed class MainViewModel : ObservableObject
         SettingsCommand = new RelayCommand(_ => EditSettings());
         EmergencyCommand = new RelayCommand(_ => { }, _ => false);
         CloseTabCommand = new RelayCommand(p => CloseTab(p as SessionTabViewModel));
+        CloseCurrentTabCommand = new RelayCommand(_ => CloseTab(SelectedTab), _ => SelectedTab is not null);
+        NextTabCommand = new RelayCommand(_ => MoveTab(1), _ => Tabs.Count > 1);
+        PreviousTabCommand = new RelayCommand(_ => MoveTab(-1), _ => Tabs.Count > 1);
 
         RebuildTree();
         if (_workspace.Platforms.Count == 0)
         {
             Status = Loc.F("Main_NoPlatform", AppPaths.ItConfigFile);
         }
+    }
+
+    /// <summary>Raised when the user's shortcuts may have changed (after the settings dialog).</summary>
+    public event EventHandler? ShortcutsChanged;
+
+    /// <summary>The current user settings (read-only use).</summary>
+    public UserSettings Settings => _settings;
+
+    public RelayCommand CloseCurrentTabCommand { get; }
+
+    public RelayCommand NextTabCommand { get; }
+
+    public RelayCommand PreviousTabCommand { get; }
+
+    /// <summary>Command run by a shortcut; null for actions the window handles itself.</summary>
+    public RelayCommand? CommandFor(ShortcutAction action) => action switch
+    {
+        ShortcutAction.Connect => ConnectCommand,
+        ShortcutAction.NewEntry => NewConnectionCommand,
+        ShortcutAction.NewFolder => NewFolderCommand,
+        ShortcutAction.Edit => EditCommand,
+        ShortcutAction.Duplicate => DuplicateCommand,
+        ShortcutAction.Delete => DeleteCommand,
+        ShortcutAction.Templates => TemplatesCommand,
+        ShortcutAction.Settings => SettingsCommand,
+        ShortcutAction.CloseTab => CloseCurrentTabCommand,
+        ShortcutAction.NextTab => NextTabCommand,
+        ShortcutAction.PreviousTab => PreviousTabCommand,
+        _ => null,
+    };
+
+    private void MoveTab(int step)
+    {
+        if (Tabs.Count == 0)
+        {
+            return;
+        }
+
+        var index = SelectedTab is null ? 0 : Tabs.IndexOf(SelectedTab);
+        SelectedTab = Tabs[(index + step + Tabs.Count) % Tabs.Count];
     }
 
     public ObservableCollection<TreeItemViewModel> Tree { get; } = new();
@@ -371,6 +414,8 @@ public sealed class MainViewModel : ObservableObject
             OnPropertyChanged(nameof(EntriesPathLabel));
             RebuildTree();
         }
+
+        ShortcutsChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void Upsert(Entry entry)

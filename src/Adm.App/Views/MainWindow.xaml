@@ -6,14 +6,6 @@
         xmlns:rdp="clr-namespace:Adm.App.Rdp"
         Title="{l:T Adm_Connexions_Cyberark_Psm}" Height="800" Width="1360"
         WindowStartupLocation="CenterScreen" Background="#F3F3F3">
-    <Window.InputBindings>
-        <KeyBinding Key="Enter" Command="{Binding ConnectCommand}" />
-        <KeyBinding Key="F2" Command="{Binding EditCommand}" />
-        <KeyBinding Key="Delete" Command="{Binding DeleteCommand}" />
-        <KeyBinding Key="N" Modifiers="Control" Command="{Binding NewConnectionCommand}" />
-        <KeyBinding Key="D" Modifiers="Control" Command="{Binding DuplicateCommand}" />
-    </Window.InputBindings>
-
     <DockPanel>
         <!-- Ruban -->
         <Border DockPanel.Dock="Top" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="8,6">
@@ -54,7 +46,7 @@
             <DockPanel Grid.Column="0" Background="White">
                 <StackPanel DockPanel.Dock="Top" Margin="10,10,10,4">
                     <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Rechercher}" />
-                    <TextBox Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" ToolTip="{l:T Nom_Fqdn_Compte}" />
+                    <TextBox x:Name="FilterBox" Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" ToolTip="{l:T Nom_Fqdn_Compte}" />
                 </StackPanel>
                 <TreeView x:Name="EntriesTree" ItemsSource="{Binding Tree}" BorderThickness="0" Padding="4,0"
                           SelectedItemChanged="OnTreeSelectionChanged" MouseDoubleClick="OnTreeDoubleClick">

@@ -14,6 +14,15 @@ public sealed class UserSettings
     /// <summary>Interface language: "fr", "en", or empty = automatic (IT default, else Windows).</summary>
     public string Language { get; set; } = string.Empty;
 
+    /// <summary>The user's own shortcuts: action name → gesture ("Ctrl+N"; empty = disabled). Missing = default.</summary>
+    public Dictionary<string, string> Shortcuts
+    {
+        get => _shortcuts;
+        set => _shortcuts = new Dictionary<string, string>(value ?? new(), StringComparer.OrdinalIgnoreCase);
+    }
+
+    private Dictionary<string, string> _shortcuts = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>KeePass entry holding the PSM login, per platform id.</summary>
     public Dictionary<string, KeePassEntryRef> PlatformCredentials
     {
@@ -29,6 +38,7 @@ public sealed class UserSettings
         KeePassExePath = KeePassExePath,
         EntriesPath = EntriesPath,
         Language = Language,
+        Shortcuts = new Dictionary<string, string>(Shortcuts, StringComparer.OrdinalIgnoreCase),
         PlatformCredentials = new Dictionary<string, KeePassEntryRef>(PlatformCredentials, StringComparer.OrdinalIgnoreCase),
     };
 }

@@ -1,0 +1,105 @@
+using Adm.Core.Localization;
+
+namespace Adm.Core.Models;
+
+/// <summary>Actions that can have a keyboard shortcut.</summary>
+public enum ShortcutAction
+{
+    Connect,
+    QuickSearch,
+    NewEntry,
+    NewFolder,
+    Edit,
+    Duplicate,
+    Delete,
+    Templates,
+    Settings,
+    CloseTab,
+    NextTab,
+    PreviousTab,
+}
+
+/// <summary>
+/// Default shortcuts and the user's own (saved per user in the settings). Gestures are
+/// strings such as "Ctrl+Shift+N", "F2" or "Delete"; an empty string disables the action.
+/// </summary>
+public static class Shortcuts
+{
+    public static IReadOnlyDictionary<ShortcutAction, string> Defaults { get; } = new Dictionary<ShortcutAction, string>
+    {
+        [ShortcutAction.Connect] = "Enter",
+        [ShortcutAction.QuickSearch] = "Ctrl+F",
+        [ShortcutAction.NewEntry] = "Ctrl+N",
+        [ShortcutAction.NewFolder] = "Ctrl+Shift+N",
+        [ShortcutAction.Edit] = "F2",
+        [ShortcutAction.Duplicate] = "Ctrl+D",
+        [ShortcutAction.Delete] = "Delete",
+        [ShortcutAction.Templates] = "Ctrl+T",
+        [ShortcutAction.Settings] = "Ctrl+Alt+S",
+        [ShortcutAction.CloseTab] = "Ctrl+W",
+        [ShortcutAction.NextTab] = "Ctrl+Tab",
+        [ShortcutAction.PreviousTab] = "Ctrl+Shift+Tab",
+    };
+
+    /// <summary>Label shown in Settings > Shortcuts.</summary>
+    public static string Label(ShortcutAction action) => Loc.T(action switch
+    {
+        ShortcutAction.Connect => "Shortcut_Connect",
+        ShortcutAction.QuickSearch => "Shortcut_QuickSearch",
+        ShortcutAction.NewEntry => "Shortcut_NewEntry",
+        ShortcutAction.NewFolder => "Shortcut_NewFolder",
+        ShortcutAction.Edit => "Shortcut_Edit",
+        ShortcutAction.Duplicate => "Shortcut_Duplicate",
+        ShortcutAction.Delete => "Shortcut_Delete",
+        ShortcutAction.Templates => "Shortcut_Templates",
+        ShortcutAction.Settings => "Shortcut_Settings",
+        ShortcutAction.CloseTab => "Shortcut_CloseTab",
+        ShortcutAction.NextTab => "Shortcut_NextTab",
+        _ => "Shortcut_PreviousTab",
+    });
+
+    /// <summary>The user's gesture for <paramref name="action"/>, else the default.</summary>
+    public static string Effective(UserSettings settings, ShortcutAction action) =>
+        settings.Shortcuts.TryGetValue(action.ToString(), out var gesture) ? gesture : Defaults[action];
+
+    /// <summary>Stores <paramref name="gesture"/>; a gesture equal to the default is not stored, so later default changes apply.</summary>
+    public static void Set(UserSettings settings, ShortcutAction action, string gesture)
+    {
+        gesture = Normalize(gesture);
+        if (string.Equals(gesture, Defaults[action], StringComparison.OrdinalIgnoreCase))
+        {
+            settings.Shortcuts.Remove(action.ToString());
+        }
+        else
+        {
+            settings.Shortcuts[action.ToString()] = gesture;
+        }
+    }
+
+    /// <summary>Gestures used by more than one action, with those actions.</summary>
+    public static IReadOnlyList<(string Gesture, IReadOnlyList<ShortcutAction> Actions)> Conflicts(IReadOnlyDictionary<ShortcutAction, string> gestures) =>
+        gestures
+            .Where(g => g.Value.Length > 0)
+            .GroupBy(g => Normalize(g.Value), StringComparer.OrdinalIgnoreCase)
+            .Where(g => g.Count() > 1)
+            .Select(g => (g.Key, (IReadOnlyList<ShortcutAction>)g.Select(x => x.Key).OrderBy(a => a).ToList()))
+            .ToList();
+
+    /// <summary>Canonical form: modifiers in the order Ctrl, Alt, Shift, Win, then the key.</summary>
+    public static string Normalize(string gesture)
+    {
+        var parts = (gesture ?? string.Empty).Split('+', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (parts.Length == 0)
+        {
+            return string.Empty;
+        }
+
+        var order = new[] { "Ctrl", "Alt", "Shift", "Win" };
+        var modifiers = parts[..^1]
+            .Select(p => p.Equals("Control", StringComparison.OrdinalIgnoreCase) ? "Ctrl" : p.Equals("Windows", StringComparison.OrdinalIgnoreCase) ? "Win" : p)
+            .Select(p => order.FirstOrDefault(o => o.Equals(p, StringComparison.OrdinalIgnoreCase)) ?? p)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(p => Array.IndexOf(order, p) is var i && i < 0 ? 99 : i);
+        return string.Join("+", modifiers.Append(parts[^1]));
+    }
+}

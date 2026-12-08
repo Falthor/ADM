@@ -239,4 +239,28 @@
   <data name="Langue_Interface" xml:space="preserve"><value>Interface language</value></data>
   <data name="Langue_Redemarrage" xml:space="preserve"><value>The language change applies the next time ADM starts.</value></data>
   <data name="Main_FileLabel" xml:space="preserve"><value>File: {0}</value></data>
+  <data name="Raccourcis" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="Raccourcis_Action" xml:space="preserve"><value>Action</value></data>
+  <data name="Raccourcis_Aucun" xml:space="preserve"><value>(none)</value></data>
+  <data name="Raccourcis_Conflit" xml:space="preserve"><value>The shortcut {0} is used by several actions: {1}.</value></data>
+  <data name="Raccourcis_Desactiver" xml:space="preserve"><value>Disable</value></data>
+  <data name="Raccourcis_Hint" xml:space="preserve"><value>Double-click or "Edit" to choose another combination. Your shortcuts are saved in your personal settings. While the keyboard is inside an RDP session, keys go to the remote server.</value></data>
+  <data name="Raccourcis_Touches" xml:space="preserve"><value>Shortcut</value></data>
+  <data name="Raccourcis_ToutReinitialiser" xml:space="preserve"><value>Reset all</value></data>
+  <data name="ShortcutDialog_Empty" xml:space="preserve"><value>No combination pressed.</value></data>
+  <data name="ShortcutDialog_Invalid" xml:space="preserve"><value>Add Ctrl or Alt: only F1 to F12, Enter, Delete, Insert and Escape can be used alone or with Shift.</value></data>
+  <data name="ShortcutDialog_Prompt" xml:space="preserve"><value>Press the key combination for "{0}".</value></data>
+  <data name="ShortcutDialog_Title" xml:space="preserve"><value>New shortcut</value></data>
+  <data name="Shortcut_CloseTab" xml:space="preserve"><value>Close the tab</value></data>
+  <data name="Shortcut_Connect" xml:space="preserve"><value>Open the session</value></data>
+  <data name="Shortcut_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Shortcut_Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Shortcut_Edit" xml:space="preserve"><value>Edit the entry or folder</value></data>
+  <data name="Shortcut_NewEntry" xml:space="preserve"><value>New entry</value></data>
+  <data name="Shortcut_NewFolder" xml:space="preserve"><value>New folder</value></data>
+  <data name="Shortcut_NextTab" xml:space="preserve"><value>Next tab</value></data>
+  <data name="Shortcut_PreviousTab" xml:space="preserve"><value>Previous tab</value></data>
+  <data name="Shortcut_QuickSearch" xml:space="preserve"><value>Search entries</value></data>
+  <data name="Shortcut_Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Shortcut_Templates" xml:space="preserve"><value>Manage templates</value></data>
 </root>

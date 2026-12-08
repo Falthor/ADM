@@ -2,7 +2,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using Adm.App.Infrastructure;
 using Adm.App.ViewModels;
+using Adm.Core.Models;
 
 namespace Adm.App.Views;
 
@@ -11,7 +13,32 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        DataContext = new MainViewModel(new DialogService(this));
+        var viewModel = new MainViewModel(new DialogService(this));
+        DataContext = viewModel;
+        viewModel.ShortcutsChanged += (_, _) => ApplyShortcuts();
+        ApplyShortcuts();
+    }
+
+    /// <summary>Rebuilds the window's key bindings from the user's shortcuts.</summary>
+    private void ApplyShortcuts()
+    {
+        InputBindings.Clear();
+        var focusSearch = new RelayCommand(_ =>
+        {
+            FilterBox.Focus();
+            FilterBox.SelectAll();
+        });
+        foreach (var action in Enum.GetValues<ShortcutAction>())
+        {
+            ICommand? command = action == ShortcutAction.QuickSearch ? focusSearch : ViewModel.CommandFor(action);
+            if (command is null || !KeyGestures.TryParse(Shortcuts.Effective(ViewModel.Settings, action), out var key, out var modifiers))
+            {
+                continue;
+            }
+
+            // Properties rather than a KeyGesture: KeyGesture refuses keys without modifier such as Enter.
+            InputBindings.Add(new KeyBinding { Command = command, Key = key, Modifiers = modifiers });
+        }
     }
 
     private MainViewModel ViewModel => (MainViewModel)DataContext;
