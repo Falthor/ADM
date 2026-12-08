@@ -20,6 +20,9 @@ public sealed class RdpSessionView : Grid
     private readonly WindowsFormsHost _formsHost = new() { Visibility = Visibility.Hidden };
     private readonly DispatcherTimer _resizeTimer = new() { Interval = TimeSpan.FromMilliseconds(600) };
     private readonly DispatcherTimer _revealTimer = new() { Interval = RevealDelay };
+
+    /// <summary>Second fit after the logon: the display channel of the server can be ready only a little later.</summary>
+    private readonly DispatcherTimer _lateResizeTimer = new() { Interval = TimeSpan.FromSeconds(2.5) };
     private MsRdpClientHost? _rdp;
     private SessionTabViewModel? _session;
     private bool _started;
@@ -34,10 +37,12 @@ public sealed class RdpSessionView : Grid
         _resizeTimer.Tick += (_, _) =>
         {
             _resizeTimer.Stop();
-            if (_session?.Settings?.Options.AutoResize == true && _session.ShowSession)
-            {
-                _rdp?.UpdateRemoteSize(_rdp.ClientSize.Width, _rdp.ClientSize.Height);
-            }
+            FitToTab();
+        };
+        _lateResizeTimer.Tick += (_, _) =>
+        {
+            _lateResizeTimer.Stop();
+            FitToTab();
         };
         _revealTimer.Tick += (_, _) =>
         {
@@ -45,6 +50,8 @@ public sealed class RdpSessionView : Grid
             if (_session?.State == SessionState.OpeningSession)
             {
                 _session.OnSessionOpen();
+                _resizeTimer.Start();
+                _lateResizeTimer.Start();
             }
         };
     }
@@ -96,6 +103,12 @@ public sealed class RdpSessionView : Grid
         {
             _revealTimer.Stop();
             session.OnSessionOpen();
+            // The size given at connect time may not be the final size of the tab: fit once the
+            // session is open, then again a little later (the server accepts it only then).
+            _resizeTimer.Stop();
+            _resizeTimer.Start();
+            _lateResizeTimer.Stop();
+            _lateResizeTimer.Start();
             if (settings.Options.StartFullScreen)
             {
                 _rdp?.EnterFullScreen();
@@ -129,6 +142,15 @@ public sealed class RdpSessionView : Grid
         }
     }
 
+    /// <summary>Gives the remote desktop the size of the tab (option "Ajuster à la fenêtre", on by default).</summary>
+    private void FitToTab()
+    {
+        if (_session?.Settings?.Options.AutoResize == true && _session.ShowSession && _rdp is not null)
+        {
+            _rdp.UpdateRemoteSize(_rdp.ClientSize.Width, _rdp.ClientSize.Height);
+        }
+    }
+
     private void OnDisconnected(object? sender, RdpDisconnectedEventArgs e)
     {
         if (_session is null)
@@ -156,6 +178,7 @@ public sealed class RdpSessionView : Grid
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         _revealTimer.Stop();
+        _lateResizeTimer.Stop();
         DisposeClient();
     }
 
