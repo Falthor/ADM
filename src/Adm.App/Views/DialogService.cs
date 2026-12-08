@@ -53,8 +53,16 @@ public sealed class DialogService : IDialogService
     private bool ManageTemplates(Workspace workspace, Window? ownerOverride) =>
         new TemplatesDialog(workspace) { Owner = ownerOverride ?? Owner }.ShowDialog() == true;
 
-    public UserSettings? EditSettings(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<UserSettings, Task<BridgeEntry?>> pickKeePassEntry) =>
-        new SettingsDialog(settings, variables, workspace, pickKeePassEntry) { Owner = Owner }.ShowDialog() == true ? settings : null;
+    public UserSettings? EditSettings(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<UserSettings, Task<BridgeEntry?>> pickKeePassEntry, string? page = null)
+    {
+        var dialog = new SettingsDialog(settings, variables, workspace, pickKeePassEntry) { Owner = Owner };
+        if (page is not null)
+        {
+            dialog.ShowPage(page);
+        }
+
+        return dialog.ShowDialog() == true ? settings : null;
+    }
 
     public string? AskText(string title, string label, string initial)
     {

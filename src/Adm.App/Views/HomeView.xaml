@@ -107,10 +107,15 @@
                         <ItemsControl ItemsSource="{Binding Platforms}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <DockPanel Margin="0,5">
-                                        <TextBlock DockPanel.Dock="Right" Text="{Binding State}" Foreground="{Binding StateColor}" />
-                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                    </DockPanel>
+                                    <!-- Click: Settings > Connexion PSM, to choose the KeePass entry of the platform. -->
+                                    <Button Style="{StaticResource PlatformRowButton}" ToolTip="{l:T Home_PlatformTip}"
+                                            Command="{Binding DataContext.Main.SettingsCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="Psm">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding State}" Foreground="{Binding StateColor}" />
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                    </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

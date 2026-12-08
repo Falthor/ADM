@@ -41,7 +41,7 @@ public sealed partial class MainViewModel : ObservableObject
         DeleteCommand = new RelayCommand(_ => Delete(), _ => SelectedEntry is not null);
         SaveAsTemplateCommand = new RelayCommand(_ => SaveAsTemplate(), _ => SelectedEntry is ConnectionEntry);
         TemplatesCommand = new RelayCommand(_ => ManageTemplates());
-        SettingsCommand = new RelayCommand(_ => EditSettings());
+        SettingsCommand = new RelayCommand(p => EditSettings(p as string));
         EmergencyCommand = new RelayCommand(_ => { }, _ => false);
         CloseTabCommand = new RelayCommand(p => CloseTab(p as TabViewModel));
         ConnectEntryCommand = new RelayCommand(async p => await ConnectEntryAsync(p), _ => !IsBusy);
@@ -905,10 +905,11 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    private void EditSettings()
+    /// <summary>Opens the settings, on <paramref name="page"/> when given (see SettingsDialog.ShowPage).</summary>
+    private void EditSettings(string? page = null)
     {
         var variables = _workspace.Data.Variables.Select(v => v.Clone()).ToList();
-        var edited = _dialogs.EditSettings(_settings.Clone(), variables, _workspace, PickKeePassEntryAsync);
+        var edited = _dialogs.EditSettings(_settings.Clone(), variables, _workspace, PickKeePassEntryAsync, page);
         if (edited is null)
         {
             return;

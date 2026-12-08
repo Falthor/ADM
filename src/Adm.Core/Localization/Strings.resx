@@ -662,4 +662,7 @@
   <data name="Shortcut_CopyPassword" xml:space="preserve">
     <value>Copier le mot de passe (RDP)</value>
   </data>
+  <data name="Home_PlatformTip" xml:space="preserve">
+    <value>Ouvrir Paramètres &gt; Connexion PSM</value>
+  </data>
 </root>
