@@ -384,6 +384,23 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Right-click on a tab: Reconnect, Disconnect, Full screen, Show in tree, Close (like RDM).</summary>
+    /// <summary>Rail "Récents": same menu as the history of the home page.</summary>
+    private void OnRecentPaneRightClick(object sender, MouseButtonEventArgs e)
+    {
+        var d = e.OriginalSource as DependencyObject;
+        while (d is not null && d is not ListBoxItem)
+        {
+            d = VisualTreeHelper.GetParent(d);
+        }
+
+        if (d is ListBoxItem { DataContext: RecentRow row } item)
+        {
+            item.IsSelected = true;
+            HistoryMenu.Build(ViewModel, row, item).IsOpen = true;
+            e.Handled = true;
+        }
+    }
+
     private void OnTabRightClick(object sender, MouseButtonEventArgs e)
     {
         var d = e.OriginalSource as DependencyObject;
@@ -418,14 +435,22 @@ public partial class MainWindow : Window
         }
 
         var menu = new ContextMenu { PlacementTarget = item };
-        if (tab is SessionTabViewModel session)
+        if (tab is SessionTabViewModel { IsUndocked: true } detached)
+        {
+            // Tab whose session is in its own window: show it or dock it back.
+            menu.Items.Add(Item(Loc.T("Session_ShowWindow"), "\uE8A7", detached.ShowWindowCommand, bold: true));
+            menu.Items.Add(Item(Loc.T("Menu_Dock"), "\uE8A0", vm.UndockTabCommand));
+            menu.Items.Add(new Separator());
+            menu.Items.Add(Item(Loc.T("Menu_Reconnect"), "\uE72C", vm.ReconnectCommand, gestures["Reconnect"]));
+            menu.Items.Add(Item(Loc.T("Menu_Disconnect"), "\uE7E8", vm.DisconnectCommand));
+            menu.Items.Add(new Separator());
+        }
+        else if (tab is SessionTabViewModel)
         {
             menu.Items.Add(Item(Loc.T("Menu_Reconnect"), "\uE72C", vm.ReconnectCommand, gestures["Reconnect"], bold: true));
             menu.Items.Add(Item(Loc.T("Menu_Disconnect"), "\uE7E8", vm.DisconnectCommand));
             menu.Items.Add(new Separator());
-            menu.Items.Add(session.IsUndocked
-                ? Item(Loc.T("Menu_Dock"), "\uE8A0", vm.UndockTabCommand)
-                : Item(Loc.T("Menu_Undock"), "\uE8A7", vm.UndockTabCommand));
+            menu.Items.Add(Item(Loc.T("Menu_Undock"), "\uE8A7", vm.UndockTabCommand));
             menu.Items.Add(Item(Loc.T("Session_FullScreen"), "\uE740", vm.FullScreenTabCommand));
             menu.Items.Add(new Separator());
             menu.Items.Add(Item(Loc.T("Menu_ShowInTree"), "\uE8B7", vm.ShowInTreeCommand));
@@ -434,7 +459,12 @@ public partial class MainWindow : Window
 
         menu.Items.Add(Item(Loc.T("Menu_CloseTab"), "\uE711", vm.CloseTabCommand, gestures["CloseTab"]));
         menu.Items.Add(Item(Loc.T("Menu_CloseOtherTabs"), "\uE711", vm.CloseOtherTabsCommand));
-        vm.SelectedTab = tab;
+        // A detached tab is not selected: that would bring its window over this menu.
+        if (tab is not SessionTabViewModel { IsUndocked: true })
+        {
+            vm.SelectedTab = tab;
+        }
+
         menu.IsOpen = true;
         e.Handled = true;
     }

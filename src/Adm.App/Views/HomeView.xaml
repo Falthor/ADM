@@ -28,7 +28,11 @@
                 <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,18" />
 
                 <!-- Favorites -->
-                <TextBlock Text="{l:T Rail_Favorites}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                    <TextBlock Text="{l:T Rail_Favorites}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock Text="{l:T Home_FavoritesHint}" Style="{StaticResource Hint}" Margin="10,0,0,0" VerticalAlignment="Center"
+                               Visibility="{Binding HasFavorites, Converter={StaticResource Visible}}" />
+                </StackPanel>
                 <TextBlock Text="{l:T Favorites_Empty}" Style="{StaticResource Hint}" Margin="0,0,0,18"
                            Visibility="{Binding HasFavorites, Converter={StaticResource Visible}, ConverterParameter=Invert}" />
                 <ItemsControl ItemsSource="{Binding Favorites}" Margin="0,0,0,18" Visibility="{Binding HasFavorites, Converter={StaticResource Visible}}">
@@ -41,6 +45,8 @@
                         <DataTemplate DataType="{x:Type vm:EntryRow}">
                             <Button Margin="0,0,12,12" Padding="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
                                     Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" ToolTip="{Binding Address}"
+                                    AllowDrop="True" PreviewMouseLeftButtonDown="OnFavoriteDown" PreviewMouseMove="OnFavoriteMove"
+                                    DragOver="OnFavoriteDragOver" Drop="OnFavoriteDrop"
                                     Command="{Binding DataContext.Main.ConnectEntryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                     CommandParameter="{Binding}">
                                 <Grid>
@@ -64,7 +70,16 @@
                 </ItemsControl>
 
                 <!-- Last connections -->
-                <TextBlock Text="{l:T Home_Recent}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6" />
+                <DockPanel Margin="0,0,0,8">
+                    <Border DockPanel.Dock="Right" CornerRadius="7" Padding="2" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource InputBorder}" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource Segment}" GroupName="HomeRecentFilter" Content="{l:T History_Today}" IsChecked="{Binding FilterToday}" />
+                            <RadioButton Style="{StaticResource Segment}" GroupName="HomeRecentFilter" Content="{l:T History_Week}" IsChecked="{Binding FilterWeek}" />
+                            <RadioButton Style="{StaticResource Segment}" GroupName="HomeRecentFilter" Content="{l:T History_All}" IsChecked="{Binding FilterAll}" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="{l:T Home_Recent}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </DockPanel>
                 <TextBlock Text="{l:T Recent_Empty}" Style="{StaticResource Hint}" Margin="0,4,0,0"
                            Visibility="{Binding HasRecents, Converter={StaticResource Visible}, ConverterParameter=Invert}" />
                 <Border BorderBrush="{DynamicResource RowLine}" BorderThickness="1" CornerRadius="8" ClipToBounds="True"
@@ -72,8 +87,8 @@
                     <ItemsControl ItemsSource="{Binding Recents}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:RecentRow}">
-                                <Button Padding="12,0" Height="38" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource RowLine}" Background="Transparent"
-                                        HorizontalContentAlignment="Stretch" ToolTip="{l:T Ouvrir}"
+                                <Button x:Name="Row" Padding="12,0" Height="38" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource RowLine}" Background="Transparent"
+                                        HorizontalContentAlignment="Stretch" ToolTip="{l:T Ouvrir}" PreviewMouseRightButtonUp="OnRecentRightClick"
                                         Command="{Binding DataContext.Main.ConnectEntryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                         CommandParameter="{Binding}">
                                     <Grid>
@@ -85,12 +100,29 @@
                                             <ColumnDefinition Width="80" />
                                         </Grid.ColumnDefinitions>
                                         <c:TypeIcon Kind="{Binding Glyph}" Color="{Binding GlyphColor}" Size="17" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" Margin="10,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0" VerticalAlignment="Center">
+                                            <Ellipse Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center" Fill="{Binding ResultColor}" ToolTip="{Binding ResultTip}" />
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
                                         <TextBlock Grid.Column="2" Text="{Binding Account}" Style="{StaticResource Mono}" Foreground="{DynamicResource TextSoft}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                         <TextBlock Grid.Column="3" Text="{Binding When}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="10,0,0,0" />
-                                        <TextBlock Grid.Column="4" Text="{Binding Duration}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" TextAlignment="Right" />
+                                        <TextBlock x:Name="DurationText" Grid.Column="4" Text="{Binding Duration}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" TextAlignment="Right" />
+                                        <!-- Hover: one-click reconnect (the whole line connects) -->
+                                        <Border x:Name="ReconnectPill" Grid.Column="3" Grid.ColumnSpan="2" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                CornerRadius="5" Padding="10,3" Background="{DynamicResource Accent}" Visibility="Collapsed">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Style="{StaticResource Glyph}" Text="&#xE768;" FontSize="11" Foreground="{DynamicResource AccentFg}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="{l:T Session_Reconnect}" FontWeight="SemiBold" Foreground="{DynamicResource AccentFg}" />
+                                            </StackPanel>
+                                        </Border>
                                     </Grid>
                                 </Button>
+                                <DataTemplate.Triggers>
+                                    <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="ReconnectPill" Property="Visibility" Value="Visible" />
+                                        <Setter TargetName="DurationText" Property="Visibility" Value="Hidden" />
+                                    </Trigger>
+                                </DataTemplate.Triggers>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>

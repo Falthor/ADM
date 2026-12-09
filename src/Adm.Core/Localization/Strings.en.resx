@@ -870,7 +870,7 @@ The login typed in Manual will be removed.</value></data>
   <data name="Modifier_Link" xml:space="preserve"><value>Edit…</value></data>
   <data name="Type" xml:space="preserve"><value>Type</value></data>
   <data name="Menu_Undock" xml:space="preserve"><value>Undock</value></data>
-  <data name="Menu_Dock" xml:space="preserve"><value>Dock back to tab</value></data>
+  <data name="Menu_Dock" xml:space="preserve"><value>Dock back</value></data>
   <data name="Session_Undocked" xml:space="preserve"><value>This session is open in its own window.</value></data>
   <data name="Session_ShowWindow" xml:space="preserve"><value>Show window</value></data>
   <data name="Import_NoServer" xml:space="preserve"><value>No PSM server given</value></data>
@@ -1021,4 +1021,17 @@ Folders are deleted with everything in them.</value></data>
   <data name="Window_Close" xml:space="preserve"><value>Close</value></data>
   <data name="Search_Connect" xml:space="preserve"><value>Connect</value></data>
   <data name="Search_ShowInTree" xml:space="preserve"><value>Show in tree</value></data>
+  <data name="Tab_Window" xml:space="preserve"><value>(window)</value></data>
+  <data name="Home_FavoritesHint" xml:space="preserve"><value>click = connect, drag to reorder</value></data>
+  <data name="History_Today" xml:space="preserve"><value>Today</value></data>
+  <data name="History_Week" xml:space="preserve"><value>7 days</value></data>
+  <data name="History_All" xml:space="preserve"><value>All</value></data>
+  <data name="History_Ok" xml:space="preserve"><value>Session ended normally</value></data>
+  <data name="History_Failed" xml:space="preserve"><value>Failed: password refused or server unreachable</value></data>
+  <data name="History_Open" xml:space="preserve"><value>Session open</value></data>
+  <data name="History_Favorite" xml:space="preserve"><value>Add to favorites</value></data>
+  <data name="History_Unfavorite" xml:space="preserve"><value>Remove from favorites</value></data>
+  <data name="History_Remove" xml:space="preserve"><value>Remove from history</value></data>
+  <data name="History_Clear" xml:space="preserve"><value>Clear history</value></data>
+  <data name="History_ClearConfirm" xml:space="preserve"><value>Clear the whole connection history? Open sessions are kept.</value></data>
 </root>

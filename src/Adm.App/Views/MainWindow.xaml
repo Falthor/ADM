@@ -165,7 +165,10 @@
                 <c:TypeIcon DockPanel.Dock="Left" Margin="0,0,10,0" Kind="{Binding Glyph}" Color="{Binding GlyphColor}" Size="17" VerticalAlignment="Center" />
                 <TextBlock DockPanel.Dock="Right" Text="{Binding When}" FontSize="11" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="8,0,0,0" />
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="7" Height="7" Margin="0,0,6,0" VerticalAlignment="Center" Fill="{Binding ResultColor}" ToolTip="{Binding ResultTip}" />
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
                     <TextBlock Text="{Binding Account}" Style="{StaticResource Mono}" FontSize="11" Foreground="{DynamicResource TextMuted}" />
                 </StackPanel>
             </DockPanel>
@@ -182,8 +185,12 @@
                             <Border x:Name="Bd" Height="36" Padding="12,0,6,0" CornerRadius="8,8,0,0" BorderThickness="1,1,1,0"
                                     Background="Transparent" BorderBrush="Transparent">
                                 <StackPanel Orientation="Horizontal">
-                                    <c:TypeIcon Margin="0,0,7,0" Kind="{Binding Glyph}" Color="{Binding GlyphColor}" Size="16" VerticalAlignment="Center" />
+                                    <c:TypeIcon x:Name="TabIcon" Margin="0,0,7,0" Kind="{Binding Glyph}" Color="{Binding GlyphColor}" Size="16" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="WindowGlyph" Style="{StaticResource Glyph}" Text="&#xE8A7;" FontSize="13" Margin="0,0,7,0" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextMuted}" Visibility="Collapsed" />
                                     <TextBlock x:Name="Title" Text="{Binding Title}" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="WindowLabel" Text="{l:T Tab_Window}" FontSize="11" FontStyle="Italic" Margin="6,0,0,0" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextMuted}" Visibility="Collapsed" />
                                     <Ellipse Width="8" Height="8" Margin="7,0,0,0" VerticalAlignment="Center"
                                              Fill="{Binding StatusColor, TargetNullValue=Transparent}" />
                                     <Button Style="{StaticResource SubtleButton}" Content="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10"
@@ -195,6 +202,9 @@
                             </Border>
                             <Border Height="3" VerticalAlignment="Top" Margin="10,0" CornerRadius="0,0,3,3"
                                     Background="{Binding StripeColor, TargetNullValue=Transparent}" />
+                            <!-- Detached tab: dashed outline, the session is in its own window -->
+                            <Rectangle x:Name="WindowDash" Margin="0,0,0,1" RadiusX="8" RadiusY="8" StrokeDashArray="3 2" StrokeThickness="1"
+                                       Stroke="{DynamicResource TextFaint}" Visibility="Collapsed" IsHitTestVisible="False" />
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -206,6 +216,14 @@
                                 <Setter TargetName="Title" Property="FontWeight" Value="SemiBold" />
                                 <Setter Property="Foreground" Value="{DynamicResource Text}" />
                             </Trigger>
+                            <DataTrigger Binding="{Binding (vm:SessionTabViewModel.IsUndocked), FallbackValue=False}" Value="True">
+                                <Setter TargetName="TabIcon" Property="Visibility" Value="Collapsed" />
+                                <Setter TargetName="WindowGlyph" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="WindowLabel" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="WindowDash" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Title" Property="FontStyle" Value="Italic" />
+                                <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource TextMuted}" />
+                            </DataTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -630,7 +648,8 @@
                                        Visibility="{Binding Home.HasFavorites, Converter={StaticResource Visible}, ConverterParameter=Invert}" x:Name="FavoritesEmpty" />
                         </Grid>
                         <ListBox x:Name="RecentPane" ItemsSource="{Binding RecentRows}" ItemTemplate="{StaticResource RecentRowTemplate}" BorderThickness="0" Padding="6,0"
-                                 Visibility="Collapsed" MouseDoubleClick="OnRowDoubleClick" KeyDown="OnRowKeyDown" />
+                                 Visibility="Collapsed" MouseDoubleClick="OnRowDoubleClick" KeyDown="OnRowKeyDown"
+                                 PreviewMouseRightButtonUp="OnRecentPaneRightClick" />
                     </Grid>
                 </DockPanel>
             </Border>

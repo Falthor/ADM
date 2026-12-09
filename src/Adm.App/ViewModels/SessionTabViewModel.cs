@@ -37,8 +37,9 @@ public sealed class SessionTabViewModel : TabViewModel
         KeePassStep.State = StepState.Active;
 
         ReconnectCommand = new RelayCommand(_ => Reconnect(), _ => CanReconnect);
-        FullScreenCommand = new RelayCommand(_ => FullScreenRequested?.Invoke(this, EventArgs.Empty), _ => State == SessionState.Connected);
+        FullScreenCommand = new RelayCommand(_ => FullScreenRequested?.Invoke(this, EventArgs.Empty), _ => IsUndocked || State == SessionState.Connected);
         DisconnectCommand = new RelayCommand(_ => RequestClose());
+        ShowWindowCommand = new RelayCommand(_ => ShowWindowRequested?.Invoke(this, EventArgs.Empty), _ => IsUndocked);
         UndockCommand = new RelayCommand(_ => (IsUndocked ? DockRequested : UndockRequested)?.Invoke(this, EventArgs.Empty), _ => State == SessionState.Connected);
     }
 
@@ -138,6 +139,11 @@ public sealed class SessionTabViewModel : TabViewModel
     }
 
     public RelayCommand UndockCommand { get; }
+
+    /// <summary>Brings the window of a detached tab to the front.</summary>
+    public event EventHandler? ShowWindowRequested;
+
+    public RelayCommand ShowWindowCommand { get; }
 
     /// <summary>The server refused the login or password (wrong, expired, unknown user).</summary>
     public event EventHandler? CredentialsRejected;
@@ -273,6 +279,10 @@ public sealed class SessionTabViewModel : TabViewModel
         PsmStep.State = StepState.Done;
         OpenStep.State = StepState.Done;
         State = SessionState.Connected;
+        if (History is { } history)
+        {
+            history.Failed = false;
+        }
     }
 
     public void OnFailed(string message)
@@ -284,6 +294,10 @@ public sealed class SessionTabViewModel : TabViewModel
 
         Error = message;
         State = SessionState.Failed;
+        if (History is { } history)
+        {
+            history.Failed = true;
+        }
     }
 
     /// <summary>

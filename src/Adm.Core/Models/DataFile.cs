@@ -22,6 +22,44 @@ public sealed class DataFile
     /// <summary>The history for display: only the most recent connection of each entry, newest first.</summary>
     public IEnumerable<HistoryItem> LatestHistory() => History.DistinctBy(h => h.EntryId);
 
+    /// <summary>History lines started since <paramref name="since"/> (all when null), latest per entry.</summary>
+    public IEnumerable<HistoryItem> LatestHistory(DateTimeOffset? since) =>
+        LatestHistory().Where(h => since is null || h.Started >= since);
+
+    /// <summary>Removes every line of an entry ("Retirer de l'historique").</summary>
+    public int RemoveHistory(Guid entryId) => History.RemoveAll(h => h.EntryId == entryId);
+
+    /// <summary>
+    /// Favorites in their display order: the ones placed by drag and drop first, then folders,
+    /// then by name.
+    /// </summary>
+    public IReadOnlyList<Entry> OrderedFavorites() =>
+        Entries.Where(e => e.IsFavorite)
+            .OrderBy(e => e.FavoriteOrder ?? int.MaxValue)
+            .ThenBy(e => e is FolderEntry ? 0 : 1)
+            .ThenBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+    /// <summary>Puts favorite <paramref name="moved"/> at the place of <paramref name="target"/> and numbers them all again.</summary>
+    public void MoveFavorite(Guid moved, Guid target)
+    {
+        var list = OrderedFavorites().ToList();
+        var from = list.FindIndex(e => e.Id == moved);
+        var to = list.FindIndex(e => e.Id == target);
+        if (from < 0 || to < 0 || from == to)
+        {
+            return;
+        }
+
+        var item = list[from];
+        list.RemoveAt(from);
+        list.Insert(to, item);
+        for (var i = 0; i < list.Count; i++)
+        {
+            list[i].FavoriteOrder = i;
+        }
+    }
+
     /// <summary>Records a connection that starts now and returns its line, to close it later.</summary>
     public HistoryItem AddHistory(SessionEntry entry, string account, DateTimeOffset started)
     {

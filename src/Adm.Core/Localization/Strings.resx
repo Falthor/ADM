@@ -870,7 +870,7 @@ Le login saisi en Manual sera supprimé.</value></data>
   <data name="Modifier_Link" xml:space="preserve"><value>Modifier…</value></data>
   <data name="Type" xml:space="preserve"><value>Type</value></data>
   <data name="Menu_Undock" xml:space="preserve"><value>Détacher</value></data>
-  <data name="Menu_Dock" xml:space="preserve"><value>Rattacher à l'onglet</value></data>
+  <data name="Menu_Dock" xml:space="preserve"><value>Rattacher</value></data>
   <data name="Session_Undocked" xml:space="preserve"><value>Cette session est ouverte dans sa propre fenêtre.</value></data>
   <data name="Session_ShowWindow" xml:space="preserve"><value>Afficher la fenêtre</value></data>
   <data name="Import_NoServer" xml:space="preserve"><value>Sans serveur PSM indiqué</value></data>
@@ -1021,4 +1021,17 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="Window_Close" xml:space="preserve"><value>Fermer</value></data>
   <data name="Search_Connect" xml:space="preserve"><value>Connecter</value></data>
   <data name="Search_ShowInTree" xml:space="preserve"><value>Afficher dans l'arborescence</value></data>
+  <data name="Tab_Window" xml:space="preserve"><value>(fenêtre)</value></data>
+  <data name="Home_FavoritesHint" xml:space="preserve"><value>clic = connecter, glisser pour réordonner</value></data>
+  <data name="History_Today" xml:space="preserve"><value>Aujourd'hui</value></data>
+  <data name="History_Week" xml:space="preserve"><value>7 jours</value></data>
+  <data name="History_All" xml:space="preserve"><value>Tout</value></data>
+  <data name="History_Ok" xml:space="preserve"><value>Session terminée normalement</value></data>
+  <data name="History_Failed" xml:space="preserve"><value>Échec : mot de passe refusé ou serveur injoignable</value></data>
+  <data name="History_Open" xml:space="preserve"><value>Session ouverte</value></data>
+  <data name="History_Favorite" xml:space="preserve"><value>Ajouter aux favoris</value></data>
+  <data name="History_Unfavorite" xml:space="preserve"><value>Retirer des favoris</value></data>
+  <data name="History_Remove" xml:space="preserve"><value>Retirer de l'historique</value></data>
+  <data name="History_Clear" xml:space="preserve"><value>Vider l'historique</value></data>
+  <data name="History_ClearConfirm" xml:space="preserve"><value>Vider tout l'historique des connexions ? Les sessions ouvertes restent.</value></data>
 </root>

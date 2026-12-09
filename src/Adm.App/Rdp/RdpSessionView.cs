@@ -27,8 +27,8 @@ public sealed class RdpSessionView : Grid
     private SessionTabViewModel? _session;
     private bool _started;
 
-    /// <summary>Window of a detached session ("Détacher"); null while the session is in its tab.</summary>
-    private System.Windows.Forms.Form? _undockForm;
+    /// <summary>Window of a detached tab ("Détacher"); null while the session is in its tab.</summary>
+    private Views.SessionWindow? _undockWindow;
 
     /// <summary>Shown in the tab while the session is in its own window.</summary>
     private readonly Border _undockedCard = new() { Visibility = Visibility.Collapsed };
@@ -78,11 +78,18 @@ public sealed class RdpSessionView : Grid
         session.FullScreenRequested += (_, _) => _rdp?.EnterFullScreen();
         session.UndockRequested += (_, _) => Undock();
         session.DockRequested += (_, _) => Dock(fromWindow: false);
+        session.ShowWindowRequested += (_, _) => ShowWindow();
         session.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(SessionTabViewModel.ShowSession))
             {
                 UpdateHostVisibility();
+            }
+            else if (e.PropertyName == nameof(SessionTabViewModel.IsSelected) && session.IsSelected && _undockWindow is not null
+                && System.Windows.Input.Mouse.RightButton != System.Windows.Input.MouseButtonState.Pressed)
+            {
+                // Click on the tab of a detached session: bring its window to the front.
+                Dispatcher.BeginInvoke(ShowWindow, DispatcherPriority.Input);
             }
         };
 
@@ -228,7 +235,7 @@ public sealed class RdpSessionView : Grid
     }
 
     private void UpdateHostVisibility() =>
-        _formsHost.Visibility = _session?.ShowSession == true && _undockForm is null ? Visibility.Visible : Visibility.Hidden;
+        _formsHost.Visibility = _session?.ShowSession == true && _undockWindow is null ? Visibility.Visible : Visibility.Hidden;
 
     private void BuildUndockedCard()
     {
@@ -239,7 +246,7 @@ public sealed class RdpSessionView : Grid
         dock.Click += (_, _) => Dock(fromWindow: false);
         var show = new Button { Content = Loc.T("Session_ShowWindow") };
         show.SetResourceReference(StyleProperty, "DialogButton");
-        show.Click += (_, _) => _undockForm?.Activate();
+        show.Click += (_, _) => ShowWindow();
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
         buttons.Children.Add(dock);
         buttons.Children.Add(show);
@@ -250,74 +257,96 @@ public sealed class RdpSessionView : Grid
     }
 
     /// <summary>
-    /// Moves the RDP control (not a new connection) into its own window. Closing that window
-    /// puts the session back into its tab; closing the tab closes the window.
+    /// Moves the whole tab (ADM bar, session bar and RDP control, not a new connection) into its
+    /// own window. "Rattacher" or closing that window puts it back; closing the tab closes it.
     /// </summary>
     private void Undock()
     {
-        if (_rdp is null || _undockForm is not null || _session is null)
+        if (_rdp is null || _undockWindow is not null || _session is null)
         {
             return;
         }
 
         var rdp = _rdp;
-        var size = rdp.ClientSize;
-        var screen = rdp.PointToScreen(System.Drawing.Point.Empty);
+        var source = PresentationSource.FromVisual(this);
+        var scale = source?.CompositionTarget?.TransformFromDevice ?? System.Windows.Media.Matrix.Identity;
+        var topLeft = scale.Transform(PointToScreen(new Point(0, 0)));
         _formsHost.Child = null;
-        var form = new System.Windows.Forms.Form
+        var window = new Views.SessionWindow(_session, rdp)
         {
-            Text = $"{_session.Title} — ADM",
-            StartPosition = System.Windows.Forms.FormStartPosition.Manual,
-            Location = new System.Drawing.Point(screen.X + 40, screen.Y + 40),
-            ClientSize = size,
-            ShowInTaskbar = true,
+            Left = topLeft.X + 40,
+            Top = topLeft.Y,
+            Width = Math.Max(640, ActualWidth) + Views.SessionWindow.Chrome.Width,
+            Height = Math.Max(420, ActualHeight) + Views.SessionWindow.Chrome.Height,
         };
-        if (Environment.ProcessPath is { } exe && System.Drawing.Icon.ExtractAssociatedIcon(exe) is { } icon)
+        window.DockClicked += (_, _) => Dock(fromWindow: false);
+        window.SizeChanged += (_, _) =>
         {
-            form.Icon = icon;
-        }
-
-        form.Controls.Add(rdp);
-        form.ResizeEnd += (_, _) => { _resizeTimer.Stop(); _resizeTimer.Start(); };
-        form.SizeChanged += (_, _) =>
-        {
-            if (form.WindowState != System.Windows.Forms.FormWindowState.Minimized)
+            if (window.WindowState != WindowState.Minimized)
             {
                 _resizeTimer.Stop();
                 _resizeTimer.Start();
             }
         };
-        form.FormClosing += (_, _) => Dock(fromWindow: true);
-        _undockForm = form;
+        window.Closing += (_, _) => Dock(fromWindow: true);
+        if (Window.GetWindow(this) is { } main)
+        {
+            // ADM closes: the detached window goes with it.
+            EventHandler onMainClosed = (_, _) => window.Close();
+            main.Closed += onMainClosed;
+            window.Closed += (_, _) => main.Closed -= onMainClosed;
+        }
+
+        _undockWindow = window;
         _session.IsUndocked = true;
         _undockedCard.Visibility = Visibility.Visible;
         UpdateHostVisibility();
-        form.Show();
+        window.Show();
     }
 
-    /// <summary>Puts a detached session back into its tab (also when its window is closed).</summary>
-    private void Dock(bool fromWindow)
+    /// <summary>Brings the window of a detached tab to the front (click on its tab, "Afficher la fenêtre").</summary>
+    private void ShowWindow()
     {
-        if (_undockForm is not { } form)
+        if (_undockWindow is not { } window)
         {
             return;
         }
 
-        _undockForm = null;
+        if (window.WindowState == WindowState.Minimized)
+        {
+            window.WindowState = WindowState.Normal;
+        }
+
+        window.Activate();
+    }
+
+    /// <summary>Puts a detached tab back into the main window (also when its window is closed).</summary>
+    private void Dock(bool fromWindow)
+    {
+        if (_undockWindow is not { } window)
+        {
+            return;
+        }
+
+        _undockWindow = null;
+        window.ReleaseControl();
         if (_rdp is not null)
         {
-            form.Controls.Remove(_rdp);
             _formsHost.Child = _rdp;
         }
 
         if (!fromWindow)
         {
-            form.Close();
+            window.Close();
         }
 
         if (_session is not null)
         {
             _session.IsUndocked = false;
+            if (Window.GetWindow(this)?.DataContext is MainViewModel main)
+            {
+                main.SelectedTab = _session;
+            }
         }
 
         _undockedCard.Visibility = Visibility.Collapsed;
@@ -333,11 +362,11 @@ public sealed class RdpSessionView : Grid
             return;
         }
 
-        if (_undockForm is { } form)
+        if (_undockWindow is { } window)
         {
-            _undockForm = null;
-            form.Controls.Remove(_rdp);
-            form.Dispose();
+            _undockWindow = null;
+            window.ReleaseControl();
+            window.Close();
             _undockedCard.Visibility = Visibility.Collapsed;
             if (_session is not null)
             {

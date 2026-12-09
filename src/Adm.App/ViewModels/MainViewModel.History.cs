@@ -1,0 +1,53 @@
+using Adm.Core.Localization;
+
+namespace Adm.App.ViewModels;
+
+/// <summary>History ("Dernières connexions", rail "Récents") and favorites of the home page.</summary>
+public sealed partial class MainViewModel
+{
+    /// <summary>Home page filter changed.</summary>
+    public void RefreshHomePage() => RefreshHome();
+
+    /// <summary>"Retirer de l'historique": every line of this entry.</summary>
+    public void RemoveFromHistory(RecentRow row)
+    {
+        if (_workspace.Data.RemoveHistory(row.Item.EntryId) > 0)
+        {
+            SaveQuietly();
+            RefreshHome();
+        }
+    }
+
+    /// <summary>"Vider l'historique", after confirmation. Lines of open sessions are kept.</summary>
+    public void ClearHistory()
+    {
+        if (_workspace.Data.History.Count == 0 || !_dialogs.Confirm(Loc.T("History_ClearConfirm")))
+        {
+            return;
+        }
+
+        var open = Tabs.OfType<SessionTabViewModel>().Select(s => s.History).Where(h => h is not null).ToHashSet();
+        _workspace.Data.History.RemoveAll(h => !open.Contains(h));
+        SaveQuietly();
+        RefreshHome();
+    }
+
+    /// <summary>"Ajouter aux favoris" / "Retirer des favoris" from a history line.</summary>
+    public void ToggleFavorite(Guid entryId)
+    {
+        if (_workspace.Find(entryId) is { } entry)
+        {
+            entry.IsFavorite = !entry.IsFavorite;
+            SaveAndRefresh(SelectedItem?.Entry.Id);
+        }
+    }
+
+    public bool IsFavorite(Guid entryId) => _workspace.Find(entryId)?.IsFavorite == true;
+
+    /// <summary>Favorite card dropped on another one: takes its place.</summary>
+    public void MoveFavorite(Guid moved, Guid target)
+    {
+        _workspace.Data.MoveFavorite(moved, target);
+        SaveAndRefresh(SelectedItem?.Entry.Id);
+    }
+}
