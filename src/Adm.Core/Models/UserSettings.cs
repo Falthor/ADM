@@ -172,6 +172,9 @@ public static class Themes
     public const string Dark = "dark";
     public const string Light = "light";
 
+    /// <summary>Dark navy blue (a dark theme: light text).</summary>
+    public const string Blue = "blue";
+
     /// <summary>Follows the Windows "app mode" (light or dark).</summary>
     public const string System = "system";
 }

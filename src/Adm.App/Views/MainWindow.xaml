@@ -14,6 +14,9 @@
 
         <!-- Rail on the far left (Connexions, Favoris, Récents, Emergency, Paramètres) -->
         <Style x:Key="RailButton" TargetType="RadioButton">
+            <Setter Property="ToolTip" Value="{Binding Content, RelativeSource={RelativeSource Self}}" />
+            <Setter Property="ToolTipService.Placement" Value="Right" />
+            <Setter Property="ToolTipService.InitialShowDelay" Value="250" />
             <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Cursor" Value="Hand" />
@@ -24,10 +27,9 @@
                         <Grid>
                             <Border x:Name="Bar" Width="3" Height="16" HorizontalAlignment="Left" Margin="-8,0,0,0" CornerRadius="2"
                                     Background="{DynamicResource Accent}" Visibility="Hidden" />
-                            <Border x:Name="Bd" CornerRadius="6" Padding="0,7" Background="Transparent">
+                            <Border x:Name="Bd" CornerRadius="6" Padding="0,10" Background="Transparent">
                                 <StackPanel>
                                     <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="18" HorizontalAlignment="Center" Text="{TemplateBinding Tag}" />
-                                    <TextBlock FontSize="10" HorizontalAlignment="Center" Margin="0,3,0,0" Text="{TemplateBinding Content}" />
                                 </StackPanel>
                             </Border>
                         </Grid>
@@ -49,16 +51,18 @@
             </Setter>
         </Style>
         <Style x:Key="RailAction" TargetType="Button">
+            <Setter Property="ToolTip" Value="{Binding Content, RelativeSource={RelativeSource Self}}" />
+            <Setter Property="ToolTipService.Placement" Value="Right" />
+            <Setter Property="ToolTipService.InitialShowDelay" Value="250" />
             <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="6" Padding="0,7" Background="Transparent">
+                        <Border x:Name="Bd" CornerRadius="6" Padding="0,10" Background="Transparent">
                             <StackPanel>
                                 <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="18" HorizontalAlignment="Center" Text="{TemplateBinding Tag}" />
-                                <TextBlock FontSize="10" HorizontalAlignment="Center" Margin="0,3,0,0" Text="{TemplateBinding Content}" />
                             </StackPanel>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -473,7 +477,7 @@
 
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="68" />
+                <ColumnDefinition Width="56" />
                 <ColumnDefinition Width="310" MinWidth="230" />
                 <ColumnDefinition Width="8" />
                 <ColumnDefinition Width="*" />
@@ -493,7 +497,7 @@
                     <RadioButton x:Name="RailRecent" Style="{StaticResource RailButton}" Tag="&#xE81C;" Content="{l:T Rail_Recent}" GroupName="Rail"
                                  Command="{Binding ShowPaneCommand}" CommandParameter="Recent" />
                     <Button Style="{StaticResource RailAction}" Tag="&#xE7BA;" Content="{l:T Emergency}" Command="{Binding EmergencyCommand}"
-                            ToolTip="{l:T Emergency_RailTip}" Margin="0,0,0,4" />
+                            Margin="0,0,0,4" />
                 </StackPanel>
             </DockPanel>
 

@@ -1034,4 +1034,5 @@ Folders are deleted with everything in them.</value></data>
   <data name="History_Remove" xml:space="preserve"><value>Remove from history</value></data>
   <data name="History_Clear" xml:space="preserve"><value>Clear history</value></data>
   <data name="History_ClearConfirm" xml:space="preserve"><value>Clear the whole connection history? Open sessions are kept.</value></data>
+  <data name="Theme_Blue" xml:space="preserve"><value>Blue</value></data>
 </root>

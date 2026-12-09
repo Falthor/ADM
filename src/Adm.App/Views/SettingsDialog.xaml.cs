@@ -129,6 +129,7 @@ public partial class SettingsDialog : Window
         {
             (Themes.Light, "Theme_Light", ThemeManager.Brush("#F3F3F3")),
             (Themes.Dark, "Theme_Dark", ThemeManager.Brush("#202020")),
+            (Themes.Blue, "Theme_Blue", ThemeManager.Brush("#16233A")),
             (Themes.System, "Theme_System", new LinearGradientBrush(new GradientStopCollection
             {
                 new(ThemeManager.Color("#F3F3F3"), 0), new(ThemeManager.Color("#F3F3F3"), 0.5),

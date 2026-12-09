@@ -1034,4 +1034,5 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="History_Remove" xml:space="preserve"><value>Retirer de l'historique</value></data>
   <data name="History_Clear" xml:space="preserve"><value>Vider l'historique</value></data>
   <data name="History_ClearConfirm" xml:space="preserve"><value>Vider tout l'historique des connexions ? Les sessions ouvertes restent.</value></data>
+  <data name="Theme_Blue" xml:space="preserve"><value>Bleu</value></data>
 </root>
