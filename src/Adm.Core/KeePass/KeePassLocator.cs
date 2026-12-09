@@ -68,6 +68,13 @@ public static class KeePassLocator
 
     private static IEnumerable<string> Candidates(string? legacyPath)
     {
+        // First the KeePass that opens a .kdbx on double-click, then the one already running:
+        // ADM must use the same KeePass as the user, even if another copy is installed.
+        foreach (var path in Safe(FromKdbxAssociation).Concat(Safe(FromRunningProcess)))
+        {
+            yield return path;
+        }
+
         foreach (var root in new[]
                  {
                      Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
@@ -92,8 +99,8 @@ public static class KeePassLocator
             yield return path;
         }
 
-        // Portable copy, other folder or Citrix: KeePass already open, .kdbx association, shortcuts, ADM's folder.
-        foreach (var path in Safe(FromRunningProcess).Concat(Safe(FromKdbxAssociation)).Concat(Safe(FromShortcuts)).Concat(Safe(FromAdmFolder)))
+        // Portable copy, other folder or Citrix: shortcuts, ADM's folder.
+        foreach (var path in Safe(FromShortcuts).Concat(Safe(FromAdmFolder)))
         {
             yield return path;
         }
