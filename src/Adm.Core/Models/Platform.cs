@@ -45,6 +45,12 @@ public sealed class ItConfig
     /// </summary>
     public string EmergencySamlStartUrl { get; set; } = string.Empty;
 
+    /// <summary>
+    /// False (default): ADM lets the PVWA web sign-in finish and uses its session. True: ADM
+    /// catches the SAMLResponse and calls /API/auth/SAML/Logon (needs the PVWA to accept it).
+    /// </summary>
+    public bool EmergencySamlApiLogon { get; set; }
+
     /// <summary>PVWA of the emergency connection, or empty when IT did not give any.</summary>
     public string ResolveEmergencyPvwaUrl() =>
         !string.IsNullOrWhiteSpace(EmergencyPvwaUrl)

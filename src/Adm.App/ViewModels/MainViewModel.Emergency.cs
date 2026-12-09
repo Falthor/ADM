@@ -69,13 +69,13 @@ public sealed partial class MainViewModel
             return Task.FromResult<PvwaSession?>(null);
         }
 
-        var token = _dialogs.SignInPvwa(url, _workspace.ItConfig.EmergencySamlStartUrl);
-        if (token is null)
+        var signIn = _dialogs.SignInPvwa(url, _workspace.ItConfig.EmergencySamlStartUrl, _workspace.ItConfig.EmergencySamlApiLogon);
+        if (signIn is null)
         {
             return Task.FromResult<PvwaSession?>(null);
         }
 
-        _pvwa = new PvwaSession(new PvwaClient(url, token), Environment.UserName);
+        _pvwa = new PvwaSession(new PvwaClient(url, signIn.Token, cookies: signIn.Cookies), Environment.UserName);
         RefreshEmergencyTabs();
         return Task.FromResult<PvwaSession?>(_pvwa);
     }

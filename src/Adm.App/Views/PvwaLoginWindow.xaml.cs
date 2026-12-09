@@ -22,15 +22,22 @@ public partial class PvwaLoginWindow : Window
 {
     private readonly string _base;
     private readonly string _startUrl;
+    private readonly bool _samlApiLogon;
     private readonly string _pvwaHost;
     private CoreWebView2Environment? _environment;
     private bool _captured;
     private bool _leftPvwa;
 
     /// <param name="startUrl">IdP-initiated sign-in page; empty = the PVWA SAML page.</param>
-    public PvwaLoginWindow(string pvwaUrl, string startUrl)
+    /// <param name="samlApiLogon">
+    /// True: catch the SAMLResponse and open an API session with it (/API/auth/SAML/Logon).
+    /// False (default): let the PVWA web sign-in finish, then take the session token the PVWA
+    /// web page sends with its own API calls (the PVWA refused the SAML answer to its own request).
+    /// </param>
+    public PvwaLoginWindow(string pvwaUrl, string startUrl, bool samlApiLogon)
     {
         InitializeComponent();
+        _samlApiLogon = samlApiLogon;
         _base = PvwaClient.Normalize(pvwaUrl);
         _startUrl = string.IsNullOrWhiteSpace(startUrl) ? PvwaClient.SamlStartUrl(_base) : startUrl.Trim();
         _pvwaHost = Uri.TryCreate(_base, UriKind.Absolute, out var uri) ? uri.Host : string.Empty;
@@ -41,6 +48,9 @@ public partial class PvwaLoginWindow : Window
 
     /// <summary>API session token once signed in; null when cancelled.</summary>
     public string? Token { get; private set; }
+
+    /// <summary>PVWA cookies of the built-in browser, sent with the API calls ("name=value; ...").</summary>
+    public string Cookies { get; private set; } = string.Empty;
 
     private async Task StartAsync()
     {
@@ -84,9 +94,19 @@ public partial class PvwaLoginWindow : Window
             core.Navigate(e.Uri);
         };
         core.WebMessageReceived += OnWebMessage;
-        core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.Document);
-        core.WebResourceRequested += OnWebResourceRequested;
-        await core.AddScriptToExecuteOnDocumentCreatedAsync(CaptureScript(_pvwaHost));
+        if (_samlApiLogon)
+        {
+            core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.Document);
+            core.WebResourceRequested += OnWebResourceRequested;
+            await core.AddScriptToExecuteOnDocumentCreatedAsync(CaptureScript(_pvwaHost));
+        }
+        else
+        {
+            core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.XmlHttpRequest);
+            core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.Fetch);
+            core.WebResourceRequested += OnWebApiRequest;
+        }
+
         Navigate();
     }
 
@@ -179,6 +199,42 @@ public partial class PvwaLoginWindow : Window
         _ = LogonAsync(saml);
     }
 
+    /// <summary>
+    /// Web sign-in: once the PVWA page is signed in, it calls its REST API with its session
+    /// token in the Authorization header. ADM takes that token (and the PVWA cookies) and closes.
+    /// </summary>
+    private void OnWebApiRequest(object? sender, CoreWebView2WebResourceRequestedEventArgs e)
+    {
+        if (_captured || !Uri.TryCreate(e.Request.Uri, UriKind.Absolute, out var uri)
+            || !string.Equals(uri.Host, _pvwaHost, StringComparison.OrdinalIgnoreCase)
+            || uri.AbsolutePath.IndexOf("/api/", StringComparison.OrdinalIgnoreCase) < 0
+            || !e.Request.Headers.Contains("Authorization"))
+        {
+            return;
+        }
+
+        var token = e.Request.Headers.GetHeader("Authorization")?.Trim() ?? string.Empty;
+        if (token.Length < 8 || token.Equals("null", StringComparison.OrdinalIgnoreCase) || token.Equals("undefined", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        _captured = true;
+        _ = FinishWebAsync(token);
+    }
+
+    private async Task FinishWebAsync(string token)
+    {
+        ShowStep(2);
+        Token = token;
+        Cookies = await PvwaCookiesAsync();
+        Browser.Visibility = Visibility.Collapsed;
+        BusyText.Text = Loc.T("Pvwa_SignedIn");
+        BusyPanel.Visibility = Visibility.Visible;
+        await Task.Delay(500);
+        DialogResult = true;
+    }
+
     private static string FormValue(string body, string name)
     {
         foreach (var pair in body.Split('&'))
@@ -207,7 +263,8 @@ public partial class PvwaLoginWindow : Window
         BusyPanel.Visibility = Visibility.Visible;
         try
         {
-            Token = await PvwaClient.LogonWithSamlAsync(_base, samlResponse, cookies: await PvwaCookiesAsync());
+            Cookies = await PvwaCookiesAsync();
+            Token = await PvwaClient.LogonWithSamlAsync(_base, samlResponse, cookies: Cookies);
             ShowStep(2);
             BusyText.Text = Loc.T("Pvwa_SignedIn");
             await Task.Delay(500);

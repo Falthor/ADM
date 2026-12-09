@@ -42,7 +42,7 @@ public interface IDialogService
 
     /// <summary>"Connexion au PVWA" (PingID then PVWA in the built-in browser): API token, null = Cancel.</summary>
     /// <param name="startUrl">IdP-initiated sign-in page from the IT config; empty = the PVWA SAML page.</param>
-    string? SignInPvwa(string pvwaUrl, string startUrl);
+    Adm.Core.Pvwa.PvwaSignIn? SignInPvwa(string pvwaUrl, string startUrl, bool samlApiLogon);
 
     /// <summary>Reason (INC number) before an emergency connection or password; null = Cancel.</summary>
     string? AskEmergencyReason(bool connect, string subtitle, string initial);

@@ -91,6 +91,15 @@ public class PvwaClientTests
     }
 
     [Fact]
+    public async Task Client_SendsTheBrowserCookies()
+    {
+        var handler = new FakeHandler((_, _) => Ok("{\"value\":[]}"));
+        using var client = new PvwaClient("https://pvwa.corp.local", "TOKEN", handler, cookies: "CA=1");
+        await client.SearchAccountsAsync("x");
+        Assert.Equal("CA=1", handler.Calls.Single().Request.Headers.GetValues("Cookie").Single());
+    }
+
+    [Fact]
     public void RdpText_AcceptsJsonStringAndBase64()
     {
         var json = System.Text.Json.JsonSerializer.Serialize(Rdp);

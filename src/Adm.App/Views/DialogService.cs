@@ -67,10 +67,10 @@ public sealed class DialogService : IDialogService
         return dialog.ShowDialog() == true ? settings : null;
     }
 
-    public string? SignInPvwa(string pvwaUrl, string startUrl)
+    public Adm.Core.Pvwa.PvwaSignIn? SignInPvwa(string pvwaUrl, string startUrl, bool samlApiLogon)
     {
-        var window = new PvwaLoginWindow(pvwaUrl, startUrl) { Owner = Owner };
-        return window.ShowDialog() == true ? window.Token : null;
+        var window = new PvwaLoginWindow(pvwaUrl, startUrl, samlApiLogon) { Owner = Owner };
+        return window.ShowDialog() == true && window.Token is { } token ? new Adm.Core.Pvwa.PvwaSignIn(token, window.Cookies) : null;
     }
 
     public string? AskEmergencyReason(bool connect, string subtitle, string initial)

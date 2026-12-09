@@ -8,6 +8,9 @@ using Adm.Core.Psm;
 namespace Adm.Core.Pvwa;
 
 /// <summary>A privileged account found in the PVWA (emergency accounts).</summary>
+/// <summary>Result of the PVWA sign-in: session token and the PVWA cookies of the browser.</summary>
+public sealed record PvwaSignIn(string Token, string Cookies);
+
 public sealed record PvwaAccount(string Id, string UserName, string Address, string PlatformId, string SafeName, string Name);
 
 /// <summary>Error of the PVWA REST API, with the message to show.</summary>
@@ -34,11 +37,17 @@ public sealed class PvwaClient : IDisposable
     private readonly HttpClient _http;
     private readonly string _base;
 
-    public PvwaClient(string baseUrl, string token, HttpMessageHandler? handler = null)
+    /// <param name="cookies">PVWA cookies of the browser session the token comes from ("name=value; ..."), or null.</param>
+    public PvwaClient(string baseUrl, string token, HttpMessageHandler? handler = null, string? cookies = null)
     {
         _base = Normalize(baseUrl);
         Token = token;
-        _http = handler is null ? new HttpClient() : new HttpClient(handler, disposeHandler: false);
+        _http = handler is null ? new HttpClient(new HttpClientHandler { UseCookies = false }) : new HttpClient(handler, disposeHandler: false);
+        if (!string.IsNullOrWhiteSpace(cookies))
+        {
+            _http.DefaultRequestHeaders.TryAddWithoutValidation("Cookie", cookies);
+        }
+
         _http.Timeout = TimeSpan.FromSeconds(60);
         _http.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", token);
         _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
