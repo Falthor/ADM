@@ -70,7 +70,7 @@ public sealed class DialogService : IDialogService
     public Adm.Core.Pvwa.PvwaSignIn? SignInPvwa(string pvwaUrl, string startUrl, bool samlApiLogon)
     {
         var window = new PvwaLoginWindow(pvwaUrl, startUrl, samlApiLogon) { Owner = Owner };
-        return window.ShowDialog() == true && window.Token is { } token ? new Adm.Core.Pvwa.PvwaSignIn(token, window.Cookies) : null;
+        return window.ShowDialog() == true && window.Token is { } token ? new Adm.Core.Pvwa.PvwaSignIn(token, window.Cookies, window.Headers) : null;
     }
 
     public string? AskEmergencyReason(bool connect, string subtitle, string initial)

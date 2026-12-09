@@ -75,7 +75,7 @@ public sealed partial class MainViewModel
             return Task.FromResult<PvwaSession?>(null);
         }
 
-        _pvwa = new PvwaSession(new PvwaClient(url, signIn.Token, cookies: signIn.Cookies), Environment.UserName);
+        _pvwa = new PvwaSession(new PvwaClient(url, signIn.Token, cookies: signIn.Cookies, headers: signIn.Headers), Environment.UserName);
         RefreshEmergencyTabs();
         return Task.FromResult<PvwaSession?>(_pvwa);
     }

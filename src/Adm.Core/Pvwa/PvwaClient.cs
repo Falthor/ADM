@@ -9,7 +9,7 @@ namespace Adm.Core.Pvwa;
 
 /// <summary>A privileged account found in the PVWA (emergency accounts).</summary>
 /// <summary>Result of the PVWA sign-in: session token and the PVWA cookies of the browser.</summary>
-public sealed record PvwaSignIn(string Token, string Cookies);
+public sealed record PvwaSignIn(string Token, string Cookies, IReadOnlyDictionary<string, string> Headers);
 
 public sealed record PvwaAccount(string Id, string UserName, string Address, string PlatformId, string SafeName, string Name);
 
@@ -38,7 +38,8 @@ public sealed class PvwaClient : IDisposable
     private readonly string _base;
 
     /// <param name="cookies">PVWA cookies of the browser session the token comes from ("name=value; ..."), or null.</param>
-    public PvwaClient(string baseUrl, string token, HttpMessageHandler? handler = null, string? cookies = null)
+    /// <param name="headers">Other headers of the web session (X-...), sent with every call.</param>
+    public PvwaClient(string baseUrl, string token, HttpMessageHandler? handler = null, string? cookies = null, IReadOnlyDictionary<string, string>? headers = null)
     {
         _base = Normalize(baseUrl);
         Token = token;
@@ -49,7 +50,16 @@ public sealed class PvwaClient : IDisposable
         }
 
         _http.Timeout = TimeSpan.FromSeconds(60);
-        _http.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", token);
+        if (token.Length > 0)
+        {
+            _http.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", token);
+        }
+
+        foreach (var header in headers ?? new Dictionary<string, string>())
+        {
+            _http.DefaultRequestHeaders.TryAddWithoutValidation(header.Key, header.Value);
+        }
+
         _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
     }
 
@@ -97,6 +107,13 @@ public sealed class PvwaClient : IDisposable
         }
 
         return token;
+    }
+
+    /// <summary>True when the session works: the accounts list answers.</summary>
+    public async Task<bool> IsSignedInAsync(CancellationToken cancel = default)
+    {
+        using var response = await _http.GetAsync($"{_base}/API/Accounts?limit=1", cancel).ConfigureAwait(false);
+        return response.IsSuccessStatusCode;
     }
 
     /// <summary>Accounts whose name, user or address match (server name or FQDN).</summary>

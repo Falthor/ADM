@@ -52,6 +52,9 @@ public partial class PvwaLoginWindow : Window
     /// <summary>PVWA cookies of the built-in browser, sent with the API calls ("name=value; ...").</summary>
     public string Cookies { get; private set; } = string.Empty;
 
+    /// <summary>Other headers the PVWA web page sends with its API calls (X-...), replayed by ADM.</summary>
+    public IReadOnlyDictionary<string, string> Headers { get; private set; } = new Dictionary<string, string>();
+
     private async Task StartAsync()
     {
         try
@@ -102,9 +105,7 @@ public partial class PvwaLoginWindow : Window
         }
         else
         {
-            core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.XmlHttpRequest);
-            core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.Fetch);
-            core.WebResourceRequested += OnWebApiRequest;
+            core.WebResourceResponseReceived += OnWebApiResponse;
         }
 
         Navigate();
@@ -200,39 +201,75 @@ public partial class PvwaLoginWindow : Window
     }
 
     /// <summary>
-    /// Web sign-in: once the PVWA page is signed in, it calls its REST API with its session
-    /// token in the Authorization header. ADM takes that token (and the PVWA cookies) and closes.
+    /// Web sign-in: once the PVWA page is signed in, it calls its own REST API. ADM looks at
+    /// those calls that succeed, takes what they carry (session token in Authorization or
+    /// X-... headers, PVWA cookies), checks that the same session works from ADM, then closes.
     /// </summary>
-    private void OnWebApiRequest(object? sender, CoreWebView2WebResourceRequestedEventArgs e)
+    private void OnWebApiResponse(object? sender, CoreWebView2WebResourceResponseReceivedEventArgs e)
     {
-        if (_captured || !Uri.TryCreate(e.Request.Uri, UriKind.Absolute, out var uri)
+        if (_captured || _checking || e.Response.StatusCode != 200
+            || !Uri.TryCreate(e.Request.Uri, UriKind.Absolute, out var uri)
             || !string.Equals(uri.Host, _pvwaHost, StringComparison.OrdinalIgnoreCase)
-            || uri.AbsolutePath.IndexOf("/api/", StringComparison.OrdinalIgnoreCase) < 0
-            || !e.Request.Headers.Contains("Authorization"))
+            || uri.AbsolutePath.IndexOf("/api/", StringComparison.OrdinalIgnoreCase) < 0)
         {
             return;
         }
 
-        var token = e.Request.Headers.GetHeader("Authorization")?.Trim() ?? string.Empty;
-        if (token.Length < 8 || token.Equals("null", StringComparison.OrdinalIgnoreCase) || token.Equals("undefined", StringComparison.OrdinalIgnoreCase))
+        var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var header in e.Request.Headers)
         {
-            return;
+            var name = header.Key;
+            var value = header.Value?.Trim() ?? string.Empty;
+            if (value.Length == 0 || value.Equals("null", StringComparison.OrdinalIgnoreCase) || value.Equals("undefined", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (name.Equals("Authorization", StringComparison.OrdinalIgnoreCase)
+                || (name.StartsWith("X-", StringComparison.OrdinalIgnoreCase) && !name.Equals("X-Requested-With", StringComparison.OrdinalIgnoreCase)))
+            {
+                headers[name] = value;
+            }
         }
 
-        _captured = true;
-        _ = FinishWebAsync(token);
+        _ = TryWebSessionAsync(headers);
     }
 
-    private async Task FinishWebAsync(string token)
+    private bool _checking;
+
+    /// <summary>Checks the web session from ADM (accounts list); keeps waiting when it is not signed in yet.</summary>
+    private async Task TryWebSessionAsync(Dictionary<string, string> headers)
     {
-        ShowStep(2);
-        Token = token;
-        Cookies = await PvwaCookiesAsync();
-        Browser.Visibility = Visibility.Collapsed;
-        BusyText.Text = Loc.T("Pvwa_SignedIn");
-        BusyPanel.Visibility = Visibility.Visible;
-        await Task.Delay(500);
-        DialogResult = true;
+        _checking = true;
+        try
+        {
+            var cookies = await PvwaCookiesAsync();
+            headers.Remove("Authorization", out var token);
+            using var client = new PvwaClient(_base, token ?? string.Empty, cookies: cookies, headers: headers);
+            if (!await client.IsSignedInAsync())
+            {
+                return;
+            }
+
+            _captured = true;
+            Token = token ?? string.Empty;
+            Cookies = cookies;
+            Headers = headers;
+            ShowStep(2);
+            Browser.Visibility = Visibility.Collapsed;
+            BusyText.Text = Loc.T("Pvwa_SignedIn");
+            BusyPanel.Visibility = Visibility.Visible;
+            await Task.Delay(500);
+            DialogResult = true;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or PvwaException)
+        {
+            // Not usable yet: wait for the next call of the page.
+        }
+        finally
+        {
+            _checking = false;
+        }
     }
 
     private static string FormValue(string body, string name)

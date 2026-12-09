@@ -94,9 +94,13 @@ public class PvwaClientTests
     public async Task Client_SendsTheBrowserCookies()
     {
         var handler = new FakeHandler((_, _) => Ok("{\"value\":[]}"));
-        using var client = new PvwaClient("https://pvwa.corp.local", "TOKEN", handler, cookies: "CA=1");
+        using var client = new PvwaClient("https://pvwa.corp.local", "", handler, cookies: "CA=1", headers: new Dictionary<string, string> { ["X-CA-Token"] = "abc" });
+        Assert.True(await client.IsSignedInAsync());
         await client.SearchAccountsAsync("x");
-        Assert.Equal("CA=1", handler.Calls.Single().Request.Headers.GetValues("Cookie").Single());
+        var request = handler.Calls.Last().Request;
+        Assert.Equal("CA=1", request.Headers.GetValues("Cookie").Single());
+        Assert.Equal("abc", request.Headers.GetValues("X-CA-Token").Single());
+        Assert.False(request.Headers.Contains("Authorization"));
     }
 
     [Fact]
