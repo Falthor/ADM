@@ -86,10 +86,171 @@ public static class KeePassLocator
             yield return path;
         }
 
+        // Portable copy, other folder or Citrix: KeePass already open, .kdbx association, shortcuts, ADM's folder.
+        foreach (var path in Safe(FromRunningProcess).Concat(Safe(FromKdbxAssociation)).Concat(Safe(FromShortcuts)).Concat(Safe(FromAdmFolder)))
+        {
+            yield return path;
+        }
+
         if (!string.IsNullOrWhiteSpace(legacyPath))
         {
             yield return legacyPath;
         }
+    }
+
+    private const string ExeName = "KeePass.exe";
+
+    /// <summary>A search that fails (access denied, COM missing...) only skips its own candidates.</summary>
+    private static IEnumerable<string> Safe(Func<IEnumerable<string>> search)
+    {
+        List<string> found;
+        try
+        {
+            found = search().ToList();
+        }
+        catch (Exception)
+        {
+            found = new List<string>();
+        }
+
+        return found.Where(p => string.Equals(Path.GetFileName(p), ExeName, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>KeePass already running in this session: its own path, wherever it was copied.</summary>
+    private static IEnumerable<string> FromRunningProcess()
+    {
+        foreach (var process in Process.GetProcessesByName("KeePass"))
+        {
+            string? path = null;
+            try
+            {
+                path = process.MainModule?.FileName;
+            }
+            catch (Exception)
+            {
+                // Other user's process or no access.
+            }
+            finally
+            {
+                process.Dispose();
+            }
+
+            if (path is not null)
+            {
+                yield return path;
+            }
+        }
+    }
+
+    /// <summary>The program that opens .kdbx files on double-click (user choice, then classes).</summary>
+    private static IEnumerable<string> FromKdbxAssociation()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            yield break;
+        }
+
+        var progIds = new List<string>();
+        using (var choice = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.kdbx\UserChoice"))
+        {
+            if (choice?.GetValue("ProgId") is string id)
+            {
+                progIds.Add(id);
+            }
+        }
+
+        using (var ext = Registry.ClassesRoot.OpenSubKey(".kdbx"))
+        {
+            if (ext?.GetValue(null) is string id)
+            {
+                progIds.Add(id);
+            }
+        }
+
+        progIds.Add("kdbxfile");
+        foreach (var id in progIds.Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            using var command = Registry.ClassesRoot.OpenSubKey($@"{id}\shell\open\command");
+            if (command?.GetValue(null) is string line && ExeOf(line) is { } exe)
+            {
+                yield return exe;
+            }
+        }
+    }
+
+    /// <summary>First program path of a command line: "C:\x\KeePass.exe" "%1" or C:\x\KeePass.exe %1.</summary>
+    public static string? ExeOf(string commandLine)
+    {
+        var line = Environment.ExpandEnvironmentVariables(commandLine.Trim());
+        if (line.StartsWith('"'))
+        {
+            var end = line.IndexOf('"', 1);
+            return end > 1 ? line[1..end] : null;
+        }
+
+        var exe = line.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
+        return exe > 0 ? line[..(exe + 4)] : null;
+    }
+
+    /// <summary>KeePass shortcuts of the Start menu and the desktop (user and all users).</summary>
+    private static IEnumerable<string> FromShortcuts()
+    {
+        if (!OperatingSystem.IsWindows() || Type.GetTypeFromProgID("WScript.Shell") is not { } shellType)
+        {
+            yield break;
+        }
+
+        var folders = new[]
+        {
+            Environment.GetFolderPath(Environment.SpecialFolder.StartMenu),
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu),
+            Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory),
+        };
+        var links = new List<string>();
+        foreach (var folder in folders.Where(f => f.Length > 0 && Directory.Exists(f)))
+        {
+            try
+            {
+                links.AddRange(Directory.EnumerateFiles(folder, "*KeePass*.lnk", SearchOption.AllDirectories));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Next folder.
+            }
+        }
+
+        if (links.Count == 0)
+        {
+            yield break;
+        }
+
+        dynamic shell = Activator.CreateInstance(shellType)!;
+        foreach (var link in links)
+        {
+            string? target = null;
+            try
+            {
+                target = (string)shell.CreateShortcut(link).TargetPath;
+            }
+            catch (Exception)
+            {
+                // Broken shortcut.
+            }
+
+            if (!string.IsNullOrEmpty(target))
+            {
+                yield return target;
+            }
+        }
+    }
+
+    /// <summary>KeePass copied next to ADM (same folder or below, 3 levels).</summary>
+    private static IEnumerable<string> FromAdmFolder()
+    {
+        var root = AppContext.BaseDirectory;
+        var options = new EnumerationOptions { RecurseSubdirectories = true, MaxRecursionDepth = 3, IgnoreInaccessible = true, MatchCasing = MatchCasing.CaseInsensitive };
+        return Directory.Exists(root) ? Directory.EnumerateFiles(root, ExeName, options) : Enumerable.Empty<string>();
     }
 
     private static IEnumerable<string> FromRegistry()

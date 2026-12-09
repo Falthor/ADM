@@ -375,3 +375,13 @@ public class HistoryTests
         Assert.Equal(3, data.History.Count);
     }
 }
+
+public class KeePassCommandLineTests
+{
+    [Theory]
+    [InlineData("\"C:\\Tools\\KeePass\\KeePass.exe\" \"%1\"", "C:\\Tools\\KeePass\\KeePass.exe")]
+    [InlineData("C:\\Portable\\KeePass.exe %1", "C:\\Portable\\KeePass.exe")]
+    [InlineData("nothing", null)]
+    public void ExeOf_ReadsTheProgramOfACommandLine(string line, string? expected) =>
+        Assert.Equal(expected, Adm.Core.KeePass.KeePassLocator.ExeOf(line));
+}
