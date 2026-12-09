@@ -1016,4 +1016,7 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="Connection_PvwaRemembered" xml:space="preserve"><value>Compte PVWA retenu : {0}</value></data>
   <data name="Connection_PvwaChange" xml:space="preserve"><value>Changer…</value></data>
   <data name="Connection_PvwaChangeTip" xml:space="preserve"><value>Oublie ce compte : la prochaine connexion le cherche à nouveau (liste s'il y en a plusieurs).</value></data>
+  <data name="Window_Minimize" xml:space="preserve"><value>Réduire</value></data>
+  <data name="Window_Maximize" xml:space="preserve"><value>Agrandir</value></data>
+  <data name="Window_Close" xml:space="preserve"><value>Fermer</value></data>
 </root>

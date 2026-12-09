@@ -21,6 +21,25 @@
     </Style>
 
     <!--
+        Main window: no Windows caption either. The ADM top bar (logo, quick connect, KeePass state)
+        is the caption (drag, double-click, snap), with minimize / maximize / close at its right.
+        Controls of the bar set WindowChrome.IsHitTestVisibleInChrome to stay clickable.
+    -->
+    <Style x:Key="AdmMainWindow" TargetType="Window" BasedOn="{StaticResource AdmWindow}">
+        <Setter Property="WindowChrome.WindowChrome">
+            <Setter.Value>
+                <WindowChrome CaptionHeight="48" ResizeBorderThickness="5" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False" />
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <!-- A maximized window without caption overflows the screen by its resize border. -->
+            <Trigger Property="WindowState" Value="Maximized">
+                <Setter Property="BorderThickness" Value="7" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--
         Dialogs: no Windows caption. ADM's own bar on top shows l:WindowBar.Header (icon, name,
         star, location) or the window title, then maximize and close. Drag = move (WindowBar).
     -->

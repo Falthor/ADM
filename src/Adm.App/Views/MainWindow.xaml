@@ -1,5 +1,5 @@
 <Window x:Class="Adm.App.Views.MainWindow"
-        Style="{StaticResource AdmWindow}"
+        Style="{StaticResource AdmMainWindow}"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="clr-namespace:Adm.App.Controls"
@@ -374,12 +374,19 @@
 
     <DockPanel>
         <!-- Top bar: logo, quick connect, KeePass state, user -->
-        <Grid DockPanel.Dock="Top" Height="48" Margin="14,0">
+        <Grid DockPanel.Dock="Top" Height="48" Margin="14,0,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" MinWidth="200" />
                 <ColumnDefinition Width="560" />
                 <ColumnDefinition Width="*" MinWidth="200" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
+            <!-- Window buttons (the Windows caption is replaced by this bar) -->
+            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,0,0,0" WindowChrome.IsHitTestVisibleInChrome="True">
+                <Button Style="{StaticResource CaptionButton}" Tag="AdmMinimize" Content="&#xE921;" ToolTip="{l:T Window_Minimize}" />
+                <Button Style="{StaticResource CaptionButton}" Tag="AdmMaximize" Content="&#xE922;" ToolTip="{l:T Window_Maximize}" />
+                <Button Style="{StaticResource CaptionButton}" Tag="AdmClose" Content="&#xE8BB;" ToolTip="{l:T Window_Close}" />
+            </StackPanel>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{Binding EntriesPathLabel}">
                 <Border Width="26" Height="26" CornerRadius="7" Background="{DynamicResource LogoBg}" Margin="0,0,10,0">
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE7F4;" FontSize="14" Foreground="{DynamicResource LogoFg}" HorizontalAlignment="Center" />
@@ -388,7 +395,7 @@
                 <TextBlock Text="{l:T Top_Subtitle}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
             </StackPanel>
 
-            <Grid Grid.Column="1">
+            <Grid Grid.Column="1" WindowChrome.IsHitTestVisibleInChrome="True">
                 <Border x:Name="QuickBorder" Height="32" CornerRadius="6" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource InputBorder}" BorderThickness="1" Padding="12,0">
                     <DockPanel>
                         <TextBlock DockPanel.Dock="Left" Style="{StaticResource Glyph}" Text="&#xE721;" FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,0,8,0" />
@@ -417,7 +424,7 @@
                 </Popup>
             </Grid>
 
-            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
                 <TextBlock Text="{Binding Status}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="0,0,14,0"
                            TextTrimming="CharacterEllipsis" MaxWidth="320" ToolTip="{Binding Status}" />
                 <!-- PSM passwords typed by hand and kept until ADM closes: click to forget them. -->

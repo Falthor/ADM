@@ -66,6 +66,10 @@ public static class WindowBar
                 window.Close();
                 e.Handled = true;
                 break;
+            case "AdmMinimize":
+                window.WindowState = WindowState.Minimized;
+                e.Handled = true;
+                break;
             case "AdmMaximize":
                 ToggleMaximize(window);
                 e.Handled = true;

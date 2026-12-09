@@ -1016,4 +1016,7 @@ Folders are deleted with everything in them.</value></data>
   <data name="Connection_PvwaRemembered" xml:space="preserve"><value>Remembered PVWA account: {0}</value></data>
   <data name="Connection_PvwaChange" xml:space="preserve"><value>Change…</value></data>
   <data name="Connection_PvwaChangeTip" xml:space="preserve"><value>Forgets this account: the next connection searches again (list if there are several).</value></data>
+  <data name="Window_Minimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="Window_Maximize" xml:space="preserve"><value>Maximize</value></data>
+  <data name="Window_Close" xml:space="preserve"><value>Close</value></data>
 </root>
