@@ -23,7 +23,7 @@ public partial class MainWindow : Window
         Closed += (_, _) =>
         {
             viewModel.ForgetPsmPasswords();
-            viewModel.EndPvwa();
+            App.PendingLogoff = viewModel.EndPvwa();
         };
         viewModel.PropertyChanged += (_, e) =>
         {

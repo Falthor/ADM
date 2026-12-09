@@ -138,14 +138,17 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>Called when the main window closes: ends the PVWA session (best effort).</summary>
-    public void EndPvwa()
+    /// <summary>Signs out of the PVWA (ADM closes). Runs off the UI thread so ADM can wait for it briefly while exiting.</summary>
+    public Task EndPvwa()
     {
+        var logoff = Task.CompletedTask;
         if (_pvwa is { } session)
         {
-            _ = session.Client.LogoffAsync();
+            logoff = Task.Run(() => session.Client.LogoffAsync());
         }
 
         _pvwa = null;
+        return logoff;
     }
 
     private void RefreshEmergencyTabs()

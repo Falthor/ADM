@@ -19,10 +19,35 @@ public partial class App : Application
             WriteCrashLog(args.Exception);
             args.SetObserved();
         };
+        // Closing the main window ends ADM, whatever other window is still open (detached
+        // session, PVWA sign-in...).
+        ShutdownMode = ShutdownMode.OnMainWindowClose;
         ApplyLanguage();
         ApplyTheme();
         WindowBar.Register();
         base.OnStartup(e);
+    }
+
+    /// <summary>PVWA sign-out started when the main window closed; ADM waits for it a few seconds at most.</summary>
+    internal static Task? PendingLogoff { get; set; }
+
+    /// <summary>
+    /// Ends the process for good: no ADM.exe may stay behind (an RDP control, a WebView2 or a
+    /// pending task must not keep it alive without any window).
+    /// </summary>
+    protected override void OnExit(ExitEventArgs e)
+    {
+        try
+        {
+            PendingLogoff?.Wait(TimeSpan.FromSeconds(3));
+        }
+        catch (Exception)
+        {
+            // Sign-out failed: the PVWA session expires by itself.
+        }
+
+        base.OnExit(e);
+        Environment.Exit(e.ApplicationExitCode);
     }
 
     /// <summary>Loads the user's theme (dark by default) before the first window is created.</summary>
@@ -96,5 +121,12 @@ public partial class App : Application
         WriteCrashLog(e.Exception);
         TopWindow.Show(e.Exception.Message, Loc.T("App_ErrorTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;
+
+        // Error while the main window was opening: nothing can be shown, so ADM closes instead
+        // of staying in the background without any window.
+        if (Current?.MainWindow is not { IsLoaded: true, IsVisible: true })
+        {
+            Current?.Shutdown(1);
+        }
     }
 }
