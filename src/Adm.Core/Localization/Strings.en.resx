@@ -1019,4 +1019,6 @@ Folders are deleted with everything in them.</value></data>
   <data name="Window_Minimize" xml:space="preserve"><value>Minimize</value></data>
   <data name="Window_Maximize" xml:space="preserve"><value>Maximize</value></data>
   <data name="Window_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Search_Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="Search_ShowInTree" xml:space="preserve"><value>Show in tree</value></data>
 </root>

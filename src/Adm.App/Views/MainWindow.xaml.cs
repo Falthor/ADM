@@ -122,7 +122,18 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>Click on a result: the entry is selected and shown in the tree (the list stays open).</summary>
     private void OnQuickListClick(object sender, MouseButtonEventArgs e)
+    {
+        if ((e.OriginalSource as FrameworkElement)?.DataContext is EntryRow row)
+        {
+            ViewModel.QuickSelected = row;
+            ViewModel.RevealEntry(row.Entry.Id);
+        }
+    }
+
+    /// <summary>Double-click on a result: connects (Enter does the same).</summary>
+    private void OnQuickListDoubleClick(object sender, MouseButtonEventArgs e)
     {
         if ((e.OriginalSource as FrameworkElement)?.DataContext is EntryRow row)
         {
@@ -132,8 +143,67 @@ public partial class MainWindow : Window
             {
                 ViewModel.QuickConnectCommand.Execute(null);
             }
+
+            e.Handled = true;
         }
     }
+
+    /// <summary>Right-click on a result: Connecter, Afficher dans l'arborescence, Modifier.</summary>
+    private void OnQuickListRightClick(object sender, MouseButtonEventArgs e)
+    {
+        if ((e.OriginalSource as FrameworkElement)?.DataContext is not EntryRow row)
+        {
+            return;
+        }
+
+        ViewModel.QuickSelected = row;
+        var menu = new ContextMenu { PlacementTarget = QuickList, Placement = PlacementMode.MousePoint };
+        if (row.Entry is SessionEntry)
+        {
+            menu.Items.Add(new MenuItem
+            {
+                Header = Loc.T("Search_Connect"),
+                FontWeight = FontWeights.SemiBold,
+                Icon = MenuGlyph("\uE768"),
+                InputGestureText = "Enter",
+                Command = new RelayCommand(_ =>
+                {
+                    QuickPopup.IsOpen = false;
+                    ViewModel.ConnectEntryCommand.Execute(row);
+                }),
+            });
+        }
+
+        menu.Items.Add(new MenuItem
+        {
+            Header = Loc.T("Search_ShowInTree"),
+            Icon = MenuGlyph("\uE8A7"),
+            Command = new RelayCommand(_ =>
+            {
+                QuickPopup.IsOpen = false;
+                ViewModel.RevealEntry(row.Entry.Id);
+                EntriesTree.Focus();
+            }),
+        });
+        menu.Items.Add(new MenuItem
+        {
+            Header = Loc.T("Menu_EditEntry"),
+            Icon = MenuGlyph("\uE70F"),
+            Command = new RelayCommand(_ =>
+            {
+                QuickPopup.IsOpen = false;
+                ViewModel.EditEntryCommand.Execute(row);
+            }),
+        });
+
+        // The results list is a popup that closes when it loses the mouse: keep it while the menu is open.
+        QuickPopup.StaysOpen = true;
+        menu.Closed += (_, _) => QuickPopup.StaysOpen = false;
+        menu.IsOpen = true;
+        e.Handled = true;
+    }
+
+    private static TextBlock MenuGlyph(string glyph) => new() { Text = glyph };
 
     /// <summary>Favorites and Recent lists: double-click or Enter connects.</summary>
     private void OnRowDoubleClick(object sender, MouseButtonEventArgs e)

@@ -1019,4 +1019,6 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="Window_Minimize" xml:space="preserve"><value>Réduire</value></data>
   <data name="Window_Maximize" xml:space="preserve"><value>Agrandir</value></data>
   <data name="Window_Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Search_Connect" xml:space="preserve"><value>Connecter</value></data>
+  <data name="Search_ShowInTree" xml:space="preserve"><value>Afficher dans l'arborescence</value></data>
 </root>

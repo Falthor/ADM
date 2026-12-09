@@ -416,7 +416,8 @@
                     <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="4" Margin="0,4,0,0">
                         <StackPanel>
                             <ListBox x:Name="QuickList" ItemsSource="{Binding QuickMatches}" SelectedItem="{Binding QuickSelected}" BorderThickness="0"
-                                     ItemTemplate="{StaticResource EntryRowTemplate}" Focusable="False" PreviewMouseLeftButtonUp="OnQuickListClick" />
+                                     ItemTemplate="{StaticResource EntryRowTemplate}" Focusable="False" PreviewMouseLeftButtonUp="OnQuickListClick"
+                                     MouseDoubleClick="OnQuickListDoubleClick" PreviewMouseRightButtonUp="OnQuickListRightClick" />
                             <TextBlock Text="{l:T QuickConnect_NoMatch}" Foreground="{DynamicResource TextMuted}" Margin="10,8"
                                        Visibility="{Binding QuickNoMatch, Converter={StaticResource Visible}}" />
                         </StackPanel>
