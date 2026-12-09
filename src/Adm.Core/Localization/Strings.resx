@@ -980,4 +980,7 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="Folder_PlatformNoneInherit" xml:space="preserve"><value>Aucune : hériter de {0} ({1})</value></data>
   <data name="Folder_PlatformNone" xml:space="preserve"><value>Aucune</value></data>
   <data name="Entry_TypeDirect" xml:space="preserve"><value>RDP classique · Direct</value></data>
+  <data name="Gateway_Opening" xml:space="preserve"><value>Ouverture de la session HTML5 du PVWA…</value></data>
+  <data name="Gateway_Failed" xml:space="preserve"><value>La session HTML5 n'a pas pu s'ouvrir ({0}).</value></data>
+  <data name="Gateway_Close" xml:space="preserve"><value>Fermer</value></data>
 </root>

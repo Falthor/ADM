@@ -980,4 +980,7 @@ Folders are deleted with everything in them.</value></data>
   <data name="Folder_PlatformNoneInherit" xml:space="preserve"><value>None: inherit from {0} ({1})</value></data>
   <data name="Folder_PlatformNone" xml:space="preserve"><value>None</value></data>
   <data name="Entry_TypeDirect" xml:space="preserve"><value>Classic RDP · Direct</value></data>
+  <data name="Gateway_Opening" xml:space="preserve"><value>Opening the PVWA HTML5 session…</value></data>
+  <data name="Gateway_Failed" xml:space="preserve"><value>The HTML5 session could not open ({0}).</value></data>
+  <data name="Gateway_Close" xml:space="preserve"><value>Close</value></data>
 </root>

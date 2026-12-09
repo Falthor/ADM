@@ -78,7 +78,7 @@ public class PvwaClientTests
     {
         var handler = new FakeHandler((_, _) => Ok(Rdp));
         using var client = new PvwaClient("https://pvwa.corp.local", "TOKEN", handler);
-        var settings = await client.PsmConnectAsync("12_3", "INC0012345", "PSM-RDP");
+        var settings = (await client.PsmConnectAsync("12_3", "INC0012345", "PSM-RDP")).Rdp!;
         Assert.Equal("psm.corp.local", settings.Server);
         Assert.Equal(3390, settings.Port);
         Assert.Equal("jdoe", settings.UserName);
@@ -118,7 +118,7 @@ public class PvwaClientTests
         var bytes = new byte[] { 0xFF, 0xFE }.Concat(Encoding.Unicode.GetBytes(Rdp)).ToArray();
         var handler = new FakeHandler((_, _) => new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) });
         using var client = new PvwaClient("https://pvwa.corp.local", "TOKEN", handler);
-        var settings = await client.PsmConnectAsync("1", "INC", "PSM-RDP");
+        var settings = (await client.PsmConnectAsync("1", "INC", "PSM-RDP")).Rdp!;
         Assert.Equal("psm.corp.local", settings.Server);
         Assert.Equal("application/octet-stream", handler.Calls.Single().Request.Headers.Accept.Single().MediaType);
     }
@@ -131,13 +131,31 @@ public class PvwaClientTests
     }
 
     [Fact]
-    public async Task PsmConnect_GatewayAnswer_SaysWhatCameBack()
+    public async Task PsmConnect_GatewayAnswer_IsReturned()
     {
-        var handler = new FakeHandler((_, _) => Ok("{\"PSMGWRequest\":\"abc\",\"PSMGWURL\":\"https://gw\"}"));
+        var handler = new FakeHandler((_, _) => Ok("{\"PSMGWRequest\":\"abc\",\"PSMGWURL\":\"https://gw.corp.local/guac/\"}"));
+        using var client = new PvwaClient("https://pvwa.corp.local", "TOKEN", handler);
+        var result = await client.PsmConnectAsync("1", "INC", "PSM-RDP");
+        Assert.Null(result.Rdp);
+        Assert.Equal("https://gw.corp.local/guac/", result.Gateway!.Url);
+        Assert.Equal("abc", result.Gateway.Request);
+    }
+
+    [Fact]
+    public async Task PsmConnect_OtherJson_SaysWhatCameBack()
+    {
+        var handler = new FakeHandler((_, _) => Ok("{\"Other\":1,\"Secret\":\"abc\"}"));
         using var client = new PvwaClient("https://pvwa.corp.local", "TOKEN", handler);
         var error = await Assert.ThrowsAsync<PvwaException>(() => client.PsmConnectAsync("1", "INC", "PSM-RDP"));
-        Assert.Contains("PSMGWRequest", error.Message);
+        Assert.Contains("Secret", error.Message);
         Assert.DoesNotContain("abc", error.Message);
+    }
+
+    [Fact]
+    public void Gateway_NeedsHttpsUrl()
+    {
+        Assert.Null(PvwaClient.GatewayOf("{\"PSMGWRequest\":\"abc\",\"PSMGWURL\":\"http://gw\"}"));
+        Assert.Null(PvwaClient.GatewayOf("full address:s:x"));
     }
 
     [Fact]

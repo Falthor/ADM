@@ -14,6 +14,16 @@ public sealed record PvwaSignIn(string Token, string Cookies, IReadOnlyDictionar
 public sealed record PvwaAccount(string Id, string UserName, string Address, string PlatformId, string SafeName, string Name);
 
 /// <summary>Emergency accounts of a computer, and the emergency safes the user can see.</summary>
+/// <summary>
+/// HTML5 gateway answer of PSMConnect (PSMGWURL + PSMGWRequest): when the PVWA is set to open PSM
+/// sessions in the browser, it gives this instead of an RDP file. The session is opened by posting
+/// the request (form field PSMGWRequest) to the gateway URL, as the PVWA web page does.
+/// </summary>
+public sealed record PsmGateway(string Url, string Request);
+
+/// <summary>Result of PSMConnect: an RDP file (Rdp) or an HTML5 gateway session (Gateway).</summary>
+public sealed record PsmConnection(RdpSessionSettings? Rdp, PsmGateway? Gateway);
+
 public sealed record EmergencySearch(IReadOnlyList<PvwaAccount> Accounts, IReadOnlyList<string> Safes);
 
 /// <summary>Error of the PVWA REST API, with the message to show.</summary>
@@ -243,11 +253,10 @@ public sealed class PvwaClient : IDisposable
     }
 
     /// <summary>
-    /// Asks the PSM connection of an account; the PVWA answers with an RDP file, turned into session
-    /// settings. Accept must be application/octet-stream: with another Accept the PVWA may answer
-    /// with a PSM gateway (HTML5) request instead of the RDP file.
+    /// Asks the PSM connection of an account. Accept application/octet-stream asks an RDP file; a PVWA
+    /// set to HTML5 only still answers with a gateway request (PSMGWURL + PSMGWRequest), returned as is.
     /// </summary>
-    public async Task<RdpSessionSettings> PsmConnectAsync(string accountId, string reason, string component, CancellationToken cancel = default)
+    public async Task<PsmConnection> PsmConnectAsync(string accountId, string reason, string component, CancellationToken cancel = default)
     {
         var payload = JsonSerializer.Serialize(new Dictionary<string, string> { ["reason"] = reason, ["ConnectionComponent"] = component });
         using var request = new HttpRequestMessage(HttpMethod.Post, $"{_base}/API/Accounts/{Uri.EscapeDataString(accountId)}/PSMConnect")
@@ -260,14 +269,60 @@ public sealed class PvwaClient : IDisposable
         var bytes = await response.Content.ReadAsByteArrayAsync(cancel).ConfigureAwait(false);
         var body = DecodeText(bytes);
         Check(response, body);
+        if (GatewayOf(body) is { } gateway)
+        {
+            return new PsmConnection(null, gateway);
+        }
+
         try
         {
-            return ParseRdpFile(RdpTextOf(body));
+            return new PsmConnection(ParseRdpFile(RdpTextOf(body)), null);
         }
         catch (PvwaException)
         {
             // Say what came back (type and JSON property names only, never values).
             throw new PvwaException(Loc.F("Pvwa_NotRdpDetail", response.Content.Headers.ContentType?.MediaType ?? "-", bytes.Length, JsonKeys(body)));
+        }
+    }
+
+    /// <summary>HTML5 gateway request of a PSMConnect answer, or null when it is not one.</summary>
+    public static PsmGateway? GatewayOf(string body)
+    {
+        var text = body.Trim();
+        if (!text.StartsWith('{'))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var json = JsonDocument.Parse(text);
+            string? url = null, request = null;
+            foreach (var property in json.RootElement.EnumerateObject())
+            {
+                if (property.Value.ValueKind != JsonValueKind.String)
+                {
+                    continue;
+                }
+
+                if (string.Equals(property.Name, "PSMGWURL", StringComparison.OrdinalIgnoreCase))
+                {
+                    url = property.Value.GetString();
+                }
+                else if (string.Equals(property.Name, "PSMGWRequest", StringComparison.OrdinalIgnoreCase))
+                {
+                    request = property.Value.GetString();
+                }
+            }
+
+            return url is { Length: > 0 } && request is { Length: > 0 }
+                && Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps
+                ? new PsmGateway(url, request)
+                : null;
+        }
+        catch (JsonException)
+        {
+            return null;
         }
     }
 

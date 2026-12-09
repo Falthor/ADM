@@ -254,10 +254,16 @@ public sealed class EmergencyTabViewModel : TabViewModel
         ResultText = Loc.F("Emergency_Connecting", row.UserName, row.Address);
         try
         {
-            var settings = await _main.CallPvwaAsync(c => c.PsmConnectAsync(row.Account.Id, reason, ConnectionComponents.Rdp));
-            if (settings is not null)
+            var connection = await _main.CallPvwaAsync(c => c.PsmConnectAsync(row.Account.Id, reason, ConnectionComponents.Rdp));
+            if (connection?.Rdp is { } settings)
             {
                 _main.OpenEmergencySession(row.Account, settings);
+                ResultText = string.Empty;
+            }
+            else if (connection?.Gateway is { } gateway)
+            {
+                // PVWA set to HTML5 only: the session opens in a built-in browser tab.
+                _main.OpenGatewaySession(row.Account, gateway);
                 ResultText = string.Empty;
             }
         }

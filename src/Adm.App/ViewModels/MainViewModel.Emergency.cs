@@ -165,4 +165,14 @@ public sealed partial class MainViewModel
         tab.Start(settings, Loc.F("Emergency_StepDetail", account.SafeName));
         RefreshHome();
     }
+
+    /// <summary>Opens an HTML5 gateway session of the PVWA in an ADM tab (built-in browser, orange, no history).</summary>
+    internal void OpenGatewaySession(PvwaAccount account, PsmGateway gateway)
+    {
+        var tab = new GatewayTabViewModel(account, gateway, "#F0A35E");
+        tab.CloseRequested += (_, _) => CloseTab(tab);
+        Tabs.Add(tab);
+        SelectedTab = tab;
+        RefreshHome();
+    }
 }
