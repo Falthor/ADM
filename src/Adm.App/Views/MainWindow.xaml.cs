@@ -86,7 +86,33 @@ public partial class MainWindow : Window
     {
         var brushKey = QuickBox.IsKeyboardFocused ? AccentKey : InputBorderKey;
         QuickBorder.SetResourceReference(Border.BorderBrushProperty, brushKey);
+
+        // Focus going into the results (click, right-click) or to their menu: the list stays open.
+        if (!QuickBox.IsKeyboardFocused && QuickPopup.IsOpen
+            && (QuickPopup.StaysOpen || IsInQuickPopup(e.NewFocus as DependencyObject)))
+        {
+            return;
+        }
+
         QuickPopup.IsOpen = QuickBox.IsKeyboardFocused && QuickBox.Text.Trim().Length > 0;
+    }
+
+    private bool IsInQuickPopup(DependencyObject? element)
+    {
+        for (var d = element; d is not null; d = (d is Visual ? VisualTreeHelper.GetParent(d) : null) ?? LogicalTreeHelper.GetParent(d))
+        {
+            if (ReferenceEquals(d, QuickList) || ReferenceEquals(d, QuickPopup))
+            {
+                return true;
+            }
+
+            if (d is ContextMenu { PlacementTarget: { } target } && ReferenceEquals(target, QuickList))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Up/Down move in the results, Enter connects, Escape clears.</summary>
@@ -155,6 +181,8 @@ public partial class MainWindow : Window
         }
 
         ViewModel.QuickSelected = row;
+        // Set before the menu takes the focus, so the results list does not close.
+        QuickPopup.StaysOpen = true;
         var menu = new ContextMenu { PlacementTarget = QuickList, Placement = PlacementMode.MousePoint };
         if (row.Entry is SessionEntry)
         {
@@ -195,7 +223,6 @@ public partial class MainWindow : Window
         });
 
         // The results list is a popup that closes when it loses the mouse: keep it while the menu is open.
-        QuickPopup.StaysOpen = true;
         menu.Closed += (_, _) => QuickPopup.StaysOpen = false;
         menu.IsOpen = true;
         e.Handled = true;
