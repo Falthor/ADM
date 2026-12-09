@@ -141,6 +141,7 @@ public static class RdmFormat
             package.Items.Add(item);
         }
 
+        AddMissingServers(package);
         package.SortParentsFirst();
         return package;
     }
@@ -240,6 +241,38 @@ public static class RdmFormat
         }
 
         return builder.ToString();
+    }
+
+    /// <summary>Key of the PSM sessions that name no PSM server at all.</summary>
+    public const string NoServerKey = "(none)";
+
+    /// <summary>
+    /// A PSM session may point to a PSM server entry that is not in the file (folder exported alone),
+    /// or to none: it still gets a line in the preview, so the user picks the ADM platform.
+    /// </summary>
+    private static void AddMissingServers(ImportPackage package)
+    {
+        foreach (var item in package.Items.Where(i => i.Entry is ConnectionEntry))
+        {
+            if (string.IsNullOrWhiteSpace(item.PsmServerKey))
+            {
+                item.PsmServerKey = NoServerKey;
+            }
+
+            var key = item.PsmServerKey!;
+            if (package.PsmServers.Any(s => s.Key.Equals(key, StringComparison.OrdinalIgnoreCase)))
+            {
+                continue;
+            }
+
+            package.PsmServers.Add(new PsmServerRef
+            {
+                Key = key,
+                Name = key == NoServerKey
+                    ? Loc.T("Import_NoServer")
+                    : Loc.F("Import_MissingServer", key.Length > 8 ? key[..8] : key),
+            });
+        }
     }
 
     private static void AddDescription(XElement element, Entry entry)

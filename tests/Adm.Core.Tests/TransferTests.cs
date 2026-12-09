@@ -118,6 +118,28 @@ public class TransferTests
     }
 
     [Fact]
+    public void Rdm_ServerNotInTheFile_StillOffersAPlatformChoice()
+    {
+        var (workspace, _, _, _) = Sample.Build();
+        var withoutServer = System.Text.RegularExpressions.Regex.Replace(
+            RdmSample, @"<Connection>(?:(?!</Connection>).)*<ConnectionType>CyberArkJump</ConnectionType>(?:(?!</Connection>).)*</Connection>", string.Empty,
+            System.Text.RegularExpressions.RegexOptions.Singleline);
+        Assert.DoesNotContain("CyberArkJump<", withoutServer);
+        var package = RdmFormat.Read(withoutServer, "dossier.rdm");
+
+        var server = Assert.Single(package.PsmServers);
+        Assert.Equal("880fed40-e46e-44f1-adae-18162a711274", server.Key);
+        Assert.Contains("880fed40", server.Name);
+        Assert.Equal(string.Empty, server.Host);
+
+        var mqs2 = package.Items.Single(i => i.Entry.Name == "MQS2").Entry.Id;
+        var options = new ImportOptions();
+        Assert.Equal(ImportState.UnknownPlatform, ImportPlanner.Preview(workspace.Data, package, options, workspace.Platforms)[mqs2]);
+        options.ServerPlatforms[server.Key] = "psm-paris";
+        Assert.Equal(ImportState.New, ImportPlanner.Preview(workspace.Data, package, options, workspace.Platforms)[mqs2]);
+    }
+
+    [Fact]
     public void Import_MergesFolders_AndHandlesDuplicates()
     {
         var (workspace, production, windows, server) = Sample.Build();

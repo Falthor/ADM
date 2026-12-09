@@ -873,4 +873,6 @@ The login typed in Manual will be removed.</value></data>
   <data name="Menu_Dock" xml:space="preserve"><value>Dock back to tab</value></data>
   <data name="Session_Undocked" xml:space="preserve"><value>This session is open in its own window.</value></data>
   <data name="Session_ShowWindow" xml:space="preserve"><value>Show window</value></data>
+  <data name="Import_NoServer" xml:space="preserve"><value>No PSM server given</value></data>
+  <data name="Import_MissingServer" xml:space="preserve"><value>PSM server not in the file ({0})</value></data>
 </root>

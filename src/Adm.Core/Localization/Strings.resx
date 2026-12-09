@@ -873,4 +873,6 @@ Le login saisi en Manual sera supprimé.</value></data>
   <data name="Menu_Dock" xml:space="preserve"><value>Rattacher à l'onglet</value></data>
   <data name="Session_Undocked" xml:space="preserve"><value>Cette session est ouverte dans sa propre fenêtre.</value></data>
   <data name="Session_ShowWindow" xml:space="preserve"><value>Afficher la fenêtre</value></data>
+  <data name="Import_NoServer" xml:space="preserve"><value>Sans serveur PSM indiqué</value></data>
+  <data name="Import_MissingServer" xml:space="preserve"><value>Serveur PSM absent du fichier ({0})</value></data>
 </root>
