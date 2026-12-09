@@ -139,7 +139,11 @@ public sealed class PvwaClient : IDisposable
         return list;
     }
 
-    /// <summary>Asks the PSM connection of an account; the PVWA answers with an RDP file, turned into session settings.</summary>
+    /// <summary>
+    /// Asks the PSM connection of an account; the PVWA answers with an RDP file, turned into session
+    /// settings. Accept must be application/octet-stream: with another Accept the PVWA may answer
+    /// with a PSM gateway (HTML5) request instead of the RDP file.
+    /// </summary>
     public async Task<RdpSessionSettings> PsmConnectAsync(string accountId, string reason, string component, CancellationToken cancel = default)
     {
         var payload = JsonSerializer.Serialize(new Dictionary<string, string> { ["reason"] = reason, ["ConnectionComponent"] = component });
@@ -148,11 +152,56 @@ public sealed class PvwaClient : IDisposable
             Content = new StringContent(payload, Encoding.UTF8, "application/json"),
         };
         request.Headers.Accept.Clear();
-        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("*/*"));
+        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/octet-stream"));
         using var response = await _http.SendAsync(request, cancel).ConfigureAwait(false);
-        var body = await response.Content.ReadAsStringAsync(cancel).ConfigureAwait(false);
+        var bytes = await response.Content.ReadAsByteArrayAsync(cancel).ConfigureAwait(false);
+        var body = DecodeText(bytes);
         Check(response, body);
-        return ParseRdpFile(RdpTextOf(body));
+        try
+        {
+            return ParseRdpFile(RdpTextOf(body));
+        }
+        catch (PvwaException)
+        {
+            // Say what came back (type and JSON property names only, never values).
+            throw new PvwaException(Loc.F("Pvwa_NotRdpDetail", response.Content.Headers.ContentType?.MediaType ?? "-", bytes.Length, JsonKeys(body)));
+        }
+    }
+
+    /// <summary>Text of an RDP file: UTF-16 (mstsc's usual encoding, with or without BOM) or UTF-8.</summary>
+    public static string DecodeText(byte[] bytes)
+    {
+        if (bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE)
+        {
+            return Encoding.Unicode.GetString(bytes, 2, bytes.Length - 2);
+        }
+
+        if (bytes.Length >= 2 && bytes[0] == 0xFE && bytes[1] == 0xFF)
+        {
+            return Encoding.BigEndianUnicode.GetString(bytes, 2, bytes.Length - 2);
+        }
+
+        if (bytes.Length >= 4 && bytes[1] == 0 && bytes[3] == 0)
+        {
+            return Encoding.Unicode.GetString(bytes);
+        }
+
+        return Encoding.UTF8.GetString(bytes).TrimStart('\uFEFF');
+    }
+
+    private static string JsonKeys(string body)
+    {
+        try
+        {
+            using var json = JsonDocument.Parse(body);
+            return json.RootElement.ValueKind == JsonValueKind.Object
+                ? string.Join(", ", json.RootElement.EnumerateObject().Select(p => p.Name))
+                : json.RootElement.ValueKind.ToString();
+        }
+        catch (JsonException)
+        {
+            return "-";
+        }
     }
 
     /// <summary>Password of the account (shown to the user, never stored).</summary>
@@ -193,12 +242,16 @@ public sealed class PvwaClient : IDisposable
         {
             text = JsonString(text);
         }
+        else if (text.StartsWith('{'))
+        {
+            text = RdpInJson(text);
+        }
 
         if (!text.Contains(":s:", StringComparison.OrdinalIgnoreCase) && !text.Contains(":i:", StringComparison.OrdinalIgnoreCase))
         {
             try
             {
-                text = Encoding.UTF8.GetString(Convert.FromBase64String(text));
+                text = DecodeText(Convert.FromBase64String(text));
             }
             catch (FormatException)
             {
@@ -207,6 +260,46 @@ public sealed class PvwaClient : IDisposable
         }
 
         return text.TrimStart('﻿');
+    }
+
+    /// <summary>Some versions wrap the file in JSON ({"Data": "...", "Mime": ...}): take the string that holds it.</summary>
+    private static string RdpInJson(string text)
+    {
+        try
+        {
+            using var json = JsonDocument.Parse(text);
+            foreach (var property in json.RootElement.EnumerateObject())
+            {
+                if (property.Value.ValueKind != JsonValueKind.String || property.Value.GetString() is not { Length: > 0 } value)
+                {
+                    continue;
+                }
+
+                if (value.Contains("full address", StringComparison.OrdinalIgnoreCase))
+                {
+                    return value;
+                }
+
+                try
+                {
+                    var decoded = DecodeText(Convert.FromBase64String(value));
+                    if (decoded.Contains("full address", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return decoded;
+                    }
+                }
+                catch (FormatException)
+                {
+                    // Not base64.
+                }
+            }
+        }
+        catch (JsonException)
+        {
+            // Not JSON after all.
+        }
+
+        throw new PvwaException(Loc.T("Pvwa_NotRdp"));
     }
 
     /// <summary>Reads "key:type:value" lines of an RDP file into the settings of the embedded client.</summary>

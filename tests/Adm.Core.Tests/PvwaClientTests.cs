@@ -113,6 +113,34 @@ public class PvwaClientTests
     }
 
     [Fact]
+    public async Task PsmConnect_AsksAnRdpFile_AndReadsUtf16()
+    {
+        var bytes = new byte[] { 0xFF, 0xFE }.Concat(Encoding.Unicode.GetBytes(Rdp)).ToArray();
+        var handler = new FakeHandler((_, _) => new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) });
+        using var client = new PvwaClient("https://pvwa.corp.local", "TOKEN", handler);
+        var settings = await client.PsmConnectAsync("1", "INC", "PSM-RDP");
+        Assert.Equal("psm.corp.local", settings.Server);
+        Assert.Equal("application/octet-stream", handler.Calls.Single().Request.Headers.Accept.Single().MediaType);
+    }
+
+    [Fact]
+    public void RdpText_InJsonWrapper()
+    {
+        var wrapped = "{\"Mime\":\"application/x-rdp\",\"Data\":\"" + Convert.ToBase64String(Encoding.UTF8.GetBytes(Rdp)) + "\"}";
+        Assert.Equal(Rdp, PvwaClient.RdpTextOf(wrapped));
+    }
+
+    [Fact]
+    public async Task PsmConnect_GatewayAnswer_SaysWhatCameBack()
+    {
+        var handler = new FakeHandler((_, _) => Ok("{\"PSMGWRequest\":\"abc\",\"PSMGWURL\":\"https://gw\"}"));
+        using var client = new PvwaClient("https://pvwa.corp.local", "TOKEN", handler);
+        var error = await Assert.ThrowsAsync<PvwaException>(() => client.PsmConnectAsync("1", "INC", "PSM-RDP"));
+        Assert.Contains("PSMGWRequest", error.Message);
+        Assert.DoesNotContain("abc", error.Message);
+    }
+
+    [Fact]
     public void ParseRdp_PortInAddress()
     {
         var settings = PvwaClient.ParseRdpFile("full address:s:psm.corp.local:3391\nusername:s:x");

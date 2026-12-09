@@ -930,4 +930,5 @@ The login typed in Manual will be removed.</value></data>
   <data name="Pvwa_StepPvwa" xml:space="preserve"><value>PVWA</value></data>
   <data name="Pvwa_Unreachable" xml:space="preserve"><value>PVWA unreachable: {0}</value></data>
   <data name="Pvwa_NotDetected" xml:space="preserve"><value>ADM does not detect the PVWA session. API calls seen: {0} (statuses {1}). Headers: {2}. Check from ADM: {3}.</value></data>
+  <data name="Pvwa_NotRdpDetail" xml:space="preserve"><value>The PVWA did not return an RDP file for this connection (type {0}, {1} bytes, content: {2}).</value></data>
 </root>
