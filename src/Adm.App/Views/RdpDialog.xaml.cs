@@ -13,6 +13,7 @@ public partial class RdpDialog : Window
     public RdpDialog(RdpEditViewModel editor)
     {
         InitializeComponent();
+        WindowBar.UseAsHeader(this, TitleHeader);
         _editor = editor;
         DataContext = editor;
         Title = string.IsNullOrEmpty(editor.Name) ? Loc.T("Rdp_NewTitle") : Loc.F("Rdp_EditTitle", editor.Name);

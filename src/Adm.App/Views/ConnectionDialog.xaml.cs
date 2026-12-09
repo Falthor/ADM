@@ -12,6 +12,7 @@ public partial class ConnectionDialog : Window
     public ConnectionDialog(ConnectionEditViewModel editor)
     {
         InitializeComponent();
+        WindowBar.UseAsHeader(this, TitleHeader);
         _editor = editor;
         DataContext = editor;
         Title = string.IsNullOrEmpty(editor.Name) ? Loc.T("Connection_NewTitle") : Loc.F("Connection_EditTitle", editor.Name);

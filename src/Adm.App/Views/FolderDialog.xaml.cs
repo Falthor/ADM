@@ -21,6 +21,7 @@ public partial class FolderDialog : Window
     public FolderDialog(FolderEntry folder, Workspace workspace, PersonalCredentials personal, IKeePassAccess keePass)
     {
         InitializeComponent();
+        WindowBar.UseAsHeader(this, TitleHeader);
         _folder = folder;
         _workspace = workspace;
         _rdpOptions = folder.DefaultRdpOptions;

@@ -8,23 +8,22 @@
         Title="{l:T Connexion_Psm}" Width="900" Height="620" MinHeight="500"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
     <!-- Title bar: icon (click = color), name, star, then location • type. -->
-    <l:WindowBar.Header>
-        <DockPanel Margin="14,8,8,8">
-            <c:IconColorButton Kind="{Binding IconKind}" SelectedColor="{Binding IconColor}" Margin="0,0,12,0" VerticalAlignment="Center" />
-            <StackPanel VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <ToggleButton Style="{StaticResource StarToggle}" IsChecked="{Binding IsFavorite}" Margin="8,0,0,0" VerticalAlignment="Center" />
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" Margin="0,1,0,0">
-                    <TextBlock Text="{Binding FolderPath}" FontSize="12" Foreground="{DynamicResource AccentText}" TextTrimming="CharacterEllipsis" MaxWidth="420" />
-                    <TextBlock Text=" • " FontSize="12" Foreground="{DynamicResource TextMuted}" />
-                    <TextBlock FontSize="12" Foreground="{DynamicResource TextMuted}"><Run Text="{l:T EntryType_Psm}" /><Run Text=" · " /><Run Text="{Binding ConnectionComponent, Mode=OneWay}" /></TextBlock>
-                </StackPanel>
-            </StackPanel>
-        </DockPanel>
-    </l:WindowBar.Header>
     <DockPanel>
+        <!-- Moved into the ADM title bar by WindowBar.UseAsHeader. -->
+            <DockPanel x:Name="TitleHeader" DockPanel.Dock="Top" Margin="14,8,8,8">
+                <c:IconColorButton Kind="{Binding IconKind}" SelectedColor="{Binding IconColor}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                <StackPanel VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <ToggleButton Style="{StaticResource StarToggle}" IsChecked="{Binding IsFavorite}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,1,0,0">
+                        <TextBlock Text="{Binding FolderPath}" FontSize="12" Foreground="{DynamicResource AccentText}" TextTrimming="CharacterEllipsis" MaxWidth="420" />
+                        <TextBlock Text=" • " FontSize="12" Foreground="{DynamicResource TextMuted}" />
+                        <TextBlock FontSize="12" Foreground="{DynamicResource TextMuted}"><Run Text="{l:T EntryType_Psm}" /><Run Text=" · " /><Run Text="{Binding ConnectionComponent, Mode=OneWay}" /></TextBlock>
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
         <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}" Margin="0,12,0,0">
             <DockPanel>
                 <Button Content="{l:T Toutes_Les_Variables}" Click="OnShowVariables" />

@@ -21,6 +21,20 @@ public static class WindowBar
 
     public static void SetHeader(DependencyObject element, object? value) => element.SetValue(HeaderProperty, value);
 
+    /// <summary>
+    /// Moves an element written in the window's content (so its names and bindings work) into
+    /// the title bar.
+    /// </summary>
+    public static void UseAsHeader(Window window, FrameworkElement header)
+    {
+        if (header.Parent is Panel panel)
+        {
+            panel.Children.Remove(header);
+        }
+
+        SetHeader(window, header);
+    }
+
     /// <summary>Name of the bar element in the AdmDialog template; its buttons carry these tags.</summary>
     public const string BarName = "AdmTitleBar";
 
