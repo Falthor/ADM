@@ -34,9 +34,8 @@ public partial class FolderDialog : Window
         _types = FolderTypeChoice.All.Select(c => new TypeRow(c.Type, c.Label)).ToList();
         TypeBox.ItemsSource = _types;
         TypeBox.SelectedItem = _types.First(c => c.Type == folder.FolderType);
-        var parents = ChoiceLists.Folders(workspace, exclude: folder);
-        ParentBox.ItemsSource = parents;
-        ParentBox.SelectedItem = parents.FirstOrDefault(c => c.Id == folder.ParentId) ?? parents[0];
+        HeaderPath.Text = folder.ParentId is { } parentId ? workspace.FolderPath(parentId).Replace("\\", " › ", StringComparison.Ordinal) : Loc.T("Common_Root");
+        FavoriteToggle.IsChecked = folder.IsFavorite;
         ColorBox.Kind = EntryIcons.Kind(folder.FolderType);
         ColorBox.SelectedColor = folder.Color;
         UpdateHeaderIcon();
@@ -131,25 +130,15 @@ public partial class FolderDialog : Window
 
     private readonly CredentialsViewModel _credentials;
 
-    private Guid? SelectedParentId => (ParentBox?.SelectedItem as FolderChoice)?.Id;
+    /// <summary>The folder's parent: it is changed by drag and drop or "Déplacer…", not here.</summary>
+    private Guid? SelectedParentId => _folder.ParentId;
 
-    /// <summary>Platform list; its first item shows what the parent folders give ("Hérité de …").</summary>
+    /// <summary>Platform list; its first item removes the folder's own platform ("Aucune : hériter de …").</summary>
     private void FillPlatforms(string? selectedId)
     {
-        var platforms = ChoiceLists.ForConnection(_workspace, SelectedParentId);
+        var platforms = ChoiceLists.ForFolder(_workspace, SelectedParentId);
         PlatformBox.ItemsSource = platforms;
         PlatformBox.SelectedItem = platforms.FirstOrDefault(c => c.Id == selectedId) ?? platforms[0];
-    }
-
-    private void OnParentChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (PlatformBox?.ItemsSource is not null)
-        {
-            FillPlatforms((PlatformBox.SelectedItem as PlatformChoice)?.Id);
-        }
-
-        _rdp?.Refresh();
-        _credentials?.RefreshInherited();
     }
 
     private readonly List<TypeRow> _types;
@@ -219,7 +208,7 @@ public partial class FolderDialog : Window
         _folder.Name = name;
         _folder.FolderType = SelectedType;
         _folder.Icon = null;
-        _folder.ParentId = (ParentBox.SelectedItem as FolderChoice)?.Id;
+        _folder.IsFavorite = FavoriteToggle.IsChecked == true;
         _folder.Color = ColorBox.SelectedColor ?? string.Empty;
         _folder.PlatformId = (PlatformBox.SelectedItem as PlatformChoice)?.Id;
         _folder.CustomFields = _fields.Select(f => new CustomField { Title = f.Title.Trim(), Value = f.Value }).ToList();

@@ -72,6 +72,13 @@ public sealed class ConnectionEditViewModel : ObservableObject
         set { Entry.Name = value; OnPropertyChanged(); }
     }
 
+    /// <summary>Star of the title bar: the entry is in the favorites.</summary>
+    public bool IsFavorite
+    {
+        get => Entry.IsFavorite;
+        set { Entry.IsFavorite = value; OnPropertyChanged(); }
+    }
+
     /// <summary>Icon color; "" = default color of the type.</summary>
     public string IconColor
     {
@@ -115,6 +122,9 @@ public sealed class ConnectionEditViewModel : ObservableObject
 
     public bool IsPlatformInherited => Entry.PlatformId is null;
 
+    /// <summary>Location shown in the title bar ("Développement › corp.intraxa").</summary>
+    public string FolderPath => Entry.ParentId is null ? Loc.T("Common_Root") : Workspace.FolderPath(Entry.ParentId).Replace("\\", " › ", StringComparison.Ordinal);
+
     /// <summary>Combo binding: choices with a null id (root, inherit) cannot be matched by SelectedValue.</summary>
     public FolderChoice? SelectedFolder
     {
@@ -125,6 +135,7 @@ public sealed class ConnectionEditViewModel : ObservableObject
             {
                 FolderId = value.Id;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(FolderPath));
             }
         }
     }

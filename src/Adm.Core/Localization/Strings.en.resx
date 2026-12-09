@@ -977,4 +977,7 @@ The folders take their contents ({1} item(s)) into "{2}".</value></data>
   <data name="Main_DeleteMany" xml:space="preserve"><value>Delete the {0} selected items?
 Folders are deleted with everything in them.</value></data>
   <data name="Clipboard_EntriesCopied" xml:space="preserve"><value>{0} items copied: Ctrl+V to paste them.</value></data>
+  <data name="Folder_PlatformNoneInherit" xml:space="preserve"><value>None: inherit from {0} ({1})</value></data>
+  <data name="Folder_PlatformNone" xml:space="preserve"><value>None</value></data>
+  <data name="Entry_TypeDirect" xml:space="preserve"><value>Classic RDP · Direct</value></data>
 </root>

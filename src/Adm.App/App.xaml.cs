@@ -15,6 +15,7 @@ public partial class App : Application
         DispatcherUnhandledException += OnUnhandledException;
         ApplyLanguage();
         ApplyTheme();
+        WindowBar.Register();
         base.OnStartup(e);
     }
 

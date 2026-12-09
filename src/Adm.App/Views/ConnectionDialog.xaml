@@ -1,5 +1,5 @@
 <Window x:Class="Adm.App.Views.ConnectionDialog"
-        Style="{StaticResource AdmWindow}"
+        Style="{StaticResource AdmDialog}"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:Adm.App.Infrastructure"
@@ -7,6 +7,23 @@
         xmlns:c="clr-namespace:Adm.App.Controls"
         Title="{l:T Connexion_Psm}" Width="900" Height="620" MinHeight="500"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <!-- Title bar: icon (click = color), name, star, then location • type. -->
+    <l:WindowBar.Header>
+        <DockPanel Margin="14,8,8,8">
+            <c:IconColorButton Kind="{Binding IconKind}" SelectedColor="{Binding IconColor}" Margin="0,0,12,0" VerticalAlignment="Center" />
+            <StackPanel VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <ToggleButton Style="{StaticResource StarToggle}" IsChecked="{Binding IsFavorite}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,1,0,0">
+                    <TextBlock Text="{Binding FolderPath}" FontSize="12" Foreground="{DynamicResource AccentText}" TextTrimming="CharacterEllipsis" MaxWidth="420" />
+                    <TextBlock Text=" • " FontSize="12" Foreground="{DynamicResource TextMuted}" />
+                    <TextBlock FontSize="12" Foreground="{DynamicResource TextMuted}"><Run Text="{l:T EntryType_Psm}" /><Run Text=" · " /><Run Text="{Binding ConnectionComponent, Mode=OneWay}" /></TextBlock>
+                </StackPanel>
+            </StackPanel>
+        </DockPanel>
+    </l:WindowBar.Header>
     <DockPanel>
         <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}" Margin="0,12,0,0">
             <DockPanel>
@@ -18,23 +35,7 @@
             </DockPanel>
         </Border>
 
-        <!-- Header on one line: icon (click = color), name, chips, folder -->
-        <Border DockPanel.Dock="Top" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource CardBorder}" Padding="22,10" Margin="0,0,0,8">
-            <DockPanel>
-                <c:IconColorButton Kind="{Binding IconKind}" SelectedColor="{Binding IconColor}" Margin="0,0,10,0" />
-                <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedFolder.Label}" Foreground="{DynamicResource TextMuted}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="260" />
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
-                    <Border Style="{StaticResource Chip}" Background="{DynamicResource SelectedBg}" VerticalAlignment="Center">
-                        <TextBlock Text="{l:T EntryType_Psm}" />
-                    </Border>
-                    <Border Style="{StaticResource Chip}" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding ConnectionComponent}" />
-                    </Border>
-                </StackPanel>
-            </DockPanel>
-        </Border>
-        <TabControl x:Name="Tabs" Style="{StaticResource SideTabs}">
+        <TabControl x:Name="Tabs" Style="{StaticResource SideTabs}" Margin="0,8,0,0">
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">

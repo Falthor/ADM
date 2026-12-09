@@ -54,6 +54,18 @@ public static class ChoiceLists
         return (options, from is null ? Loc.T("Rdp_SourceDefaults") : Loc.F("Rdp_SourceFolder", from.Name));
     }
 
+    /// <summary>Platforms for a folder: the first choice removes the folder's own platform ("Aucune : hériter de …").</summary>
+    public static List<PlatformChoice> ForFolder(Workspace workspace, Guid? parentId)
+    {
+        var (platform, from) = workspace.InheritedPlatform(parentId);
+        var none = platform is not null && from is not null
+            ? Loc.F("Folder_PlatformNoneInherit", from.Name, platform.Name)
+            : Loc.T("Folder_PlatformNone");
+        return new[] { new PlatformChoice(null, none) }
+            .Concat(workspace.Platforms.Select(p => new PlatformChoice(p.Id, p.Name)))
+            .ToList();
+    }
+
     public static List<PlatformChoice> ForTemplate(Workspace workspace) =>
         new[] { new PlatformChoice(null, Loc.T("Platform_InheritFolder")) }
             .Concat(workspace.Platforms.Select(p => new PlatformChoice(p.Id, p.Name)))

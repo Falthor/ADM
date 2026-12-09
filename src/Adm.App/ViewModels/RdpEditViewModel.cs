@@ -33,6 +33,13 @@ public sealed class RdpEditViewModel : ObservableObject
         set { Entry.Name = value; OnPropertyChanged(); }
     }
 
+    /// <summary>Star of the title bar: the entry is in the favorites.</summary>
+    public bool IsFavorite
+    {
+        get => Entry.IsFavorite;
+        set { Entry.IsFavorite = value; OnPropertyChanged(); }
+    }
+
     public string Host
     {
         get => Entry.Host;
