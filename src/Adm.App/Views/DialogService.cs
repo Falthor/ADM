@@ -75,6 +75,12 @@ public sealed class DialogService : IDialogService
         return window.ShowDialog() == true && window.Token is { } token ? new Adm.Core.Pvwa.PvwaSignIn(token, window.Cookies, window.Headers) : null;
     }
 
+    public (Adm.Core.Pvwa.PvwaSupportAccount Account, bool Remember)? PickPvwaAccount(string entryName, string info, string search, IReadOnlyList<Adm.Core.Pvwa.PvwaSupportAccount> accounts)
+    {
+        var dialog = new PvwaAccountDialog(entryName, info, search, accounts, remember: true) { Owner = Owner };
+        return dialog.ShowDialog() == true && dialog.Selected is { } picked ? (picked, dialog.Remember) : null;
+    }
+
     public string? AskEmergencyReason(bool connect, string subtitle, string initial)
     {
         var dialog = new EmergencyReasonDialog(

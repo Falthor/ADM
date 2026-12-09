@@ -16,14 +16,18 @@ public sealed class PvwaSession : IDisposable
     /// <summary>Default idle timeout of a PVWA session; only used for the "expire dans" hint.</summary>
     public static readonly TimeSpan IdleTimeout = TimeSpan.FromMinutes(20);
 
-    public PvwaSession(PvwaClient client, string userName)
+    public PvwaSession(PvwaClient client, string userName, string baseUrl = "")
     {
+        BaseUrl = PvwaClient.Normalize(baseUrl.Length > 0 ? baseUrl : "https://-");
         Client = client;
         UserName = userName;
         Touch();
     }
 
     public PvwaClient Client { get; }
+
+    /// <summary>PVWA this session belongs to ("https://pvwa/PasswordVault").</summary>
+    public string BaseUrl { get; }
 
     public string UserName { get; }
 

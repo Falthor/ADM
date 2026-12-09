@@ -443,6 +443,7 @@ public partial class SettingsDialog : Window
         public string State => _mode switch
         {
             PsmLoginMode.Manual => "Manual",
+            PsmLoginMode.Pvwa => "Pvwa",
             PsmLoginMode.KeePassList => "List",
             PsmLoginMode.KeePass when _entry is not null => "Linked",
             _ => "ToConfigure",
@@ -457,7 +458,7 @@ public partial class SettingsDialog : Window
         {
             "Linked" => Loc.T("Psm_Linked"),
             "List" => Loc.T("Psm_ListEachTime"),
-            "Manual" => Loc.T("PsmM_Ready"),
+            "Manual" or "Pvwa" => Loc.T("PsmM_Ready"),
             _ => Loc.T("Psm_ToConfigure"),
         };
 
@@ -468,6 +469,7 @@ public partial class SettingsDialog : Window
             "Linked" => _entry!.Path.Replace("\\", " › ", StringComparison.Ordinal),
             "List" => Loc.T("PsmM_ListDetail"),
             "Manual" => Loc.F("PsmM_ManualDetail", _manualLogin),
+            "Pvwa" => Loc.T("PsmM_PvwaDetail"),
             _ => Loc.T("PsmM_NoneDetail"),
         };
 

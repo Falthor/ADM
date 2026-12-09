@@ -32,6 +32,17 @@ public sealed partial class MainViewModel : ObservableObject
         _settings = _settingsStore.Load();
         _entryStore = CreateEntryStore(_settings);
         _workspace = LoadWorkspace();
+        if (_settings.ApplyDefaultMethods(_workspace.ItConfig.Platforms))
+        {
+            try
+            {
+                _settingsStore.Save(_settings);
+            }
+            catch (IOException)
+            {
+                // Applied again at the next start.
+            }
+        }
 
         ConnectCommand = new RelayCommand(async _ => await ConnectSelectionAsync(), _ => CanConnectSelection());
         NewConnectionCommand = new RelayCommand(_ => NewConnection());
@@ -953,6 +964,12 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         var platform = resolved.Platform!;
+        if (_settings.LoginModeOf(platform.Id) == PsmLoginMode.Pvwa)
+        {
+            await ConnectPvwaAsync(entry, resolved, platform);
+            return;
+        }
+
         if (_settings.LoginModeOf(platform.Id) == PsmLoginMode.Manual)
         {
             ConnectPsmManual(entry, resolved, platform, _settings.PlatformManualLogins[platform.Id]);

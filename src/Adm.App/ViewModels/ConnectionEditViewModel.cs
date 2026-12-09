@@ -167,6 +167,22 @@ public sealed class ConnectionEditViewModel : ObservableObject
 
     public RdpSettingsViewModel RdpSettings { get; }
 
+    /// <summary>"PVWA (SSO)": support account remembered at a previous connection.</summary>
+    public bool HasRememberedPvwa => !string.IsNullOrEmpty(Entry.PvwaAccountId);
+
+    public string RememberedPvwaText => Loc.F("Connection_PvwaRemembered", Entry.PvwaAccountLabel ?? string.Empty);
+
+    /// <summary>"Changer…": forgets the account, the next connection searches again (list if several).</summary>
+    public RelayCommand ForgetPvwaCommand => _forgetPvwa ??= new RelayCommand(_ =>
+    {
+        Entry.PvwaAccountId = null;
+        Entry.PvwaAccountLabel = null;
+        Entry.PvwaAccountKey = null;
+        OnPropertyChanged(nameof(HasRememberedPvwa));
+    });
+
+    private RelayCommand? _forgetPvwa;
+
     public string Description
     {
         get => Entry.Description;

@@ -21,8 +21,22 @@ public sealed class Platform
 
     public int RdpPort { get; set; } = 3389;
 
-    /// <summary>Web portal (PVWA) URL, used for emergency accounts.</summary>
+    /// <summary>Web portal (PVWA) URL, used for emergency accounts and the "PVWA (SSO)" method.</summary>
     public string PvwaUrl { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Method used when the user has not chosen one: "pvwa" = "PVWA (SSO)" (ready without any
+    /// setting). Empty: the user chooses.
+    /// </summary>
+    public string DefaultMethod { get; set; } = string.Empty;
+
+    /// <summary>"PVWA (SSO)": only safes whose name contains one of these parts (";" list); empty = all.</summary>
+    public string AccountSafeFilter { get; set; } = string.Empty;
+
+    public bool DefaultsToPvwa => string.Equals(DefaultMethod?.Trim(), "pvwa", StringComparison.OrdinalIgnoreCase);
+
+    public IReadOnlyList<string> AccountSafeFilters() =>
+        (AccountSafeFilter ?? string.Empty).Split(new[] { ';', ',' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 }
 
 /// <summary>Content of the IT configuration file deployed with the application.</summary>

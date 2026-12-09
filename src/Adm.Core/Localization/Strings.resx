@@ -983,4 +983,37 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="Gateway_Opening" xml:space="preserve"><value>Ouverture de la session HTML5 du PVWA…</value></data>
   <data name="Gateway_Failed" xml:space="preserve"><value>La session HTML5 n'a pas pu s'ouvrir ({0}).</value></data>
   <data name="Gateway_Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="PsmM_PvwaText" xml:space="preserve"><value>Connexion SSO au PVWA, puis compte de support du coffre. Aucun mot de passe.</value></data>
+  <data name="PsmM_PvwaNoUrl" xml:space="preserve"><value>Pas d'URL PVWA pour cette plateforme dans la configuration</value></data>
+  <data name="PsmM_PvwaNoStep2" xml:space="preserve"><value>PVWA (SSO) n'a pas d'étape 2 : tout est automatique.</value></data>
+  <data name="PsmM_PvwaNoSettings" xml:space="preserve"><value>Pas de réglages pour PVWA</value></data>
+  <data name="PsmM_PvwaDetail" xml:space="preserve"><value>Automatique : compte + machine · retenu par entrée</value></data>
+  <data name="Home_PlatformPvwa" xml:space="preserve"><value>PVWA (SSO)</value></data>
+  <data name="PvwaAcc_Title" xml:space="preserve"><value>Choisir le compte de support</value></data>
+  <data name="PvwaAcc_Connect" xml:space="preserve"><value>Connecter</value></data>
+  <data name="PvwaAcc_ColAccount" xml:space="preserve"><value>COMPTE</value></data>
+  <data name="PvwaAcc_ColDomain" xml:space="preserve"><value>DOMAINE (ADRESSE)</value></data>
+  <data name="PvwaAcc_ColLockedBy" xml:space="preserve"><value>VERROUILLÉ PAR (IDENTIFIANT)</value></data>
+  <data name="PvwaAcc_Remember" xml:space="preserve"><value>Retenir ce compte pour {0}</value></data>
+  <data name="PvwaAcc_FilterAll" xml:space="preserve"><value>Tous</value></data>
+  <data name="PvwaAcc_FilterFree" xml:space="preserve"><value>Libres seulement</value></data>
+  <data name="PvwaAcc_Count" xml:space="preserve"><value>{0} comptes</value></data>
+  <data name="PvwaAcc_CountFree" xml:space="preserve"><value>{0} comptes · {1} libres</value></data>
+  <data name="PvwaAcc_Since" xml:space="preserve"><value>depuis {0}</value></data>
+  <data name="PvwaAcc_Free" xml:space="preserve"><value>Libre</value></data>
+  <data name="PvwaAcc_LockedByMe" xml:space="preserve"><value>{0} (toi)</value></data>
+  <data name="PvwaAcc_InfoMany" xml:space="preserve"><value>« {0} » sur {1} : {2} comptes dans {3}.</value></data>
+  <data name="PvwaAcc_InfoManyLocked" xml:space="preserve"><value>« {0} » sur {1} : {2} comptes dans {3}, {4} verrouillés.</value></data>
+  <data name="PvwaAcc_InfoNoDomain" xml:space="preserve"><value>Domaine introuvable pour « {0} » (nom court, dossier sans domaine) : {1} comptes « {2} ».</value></data>
+  <data name="PvwaAcc_NoneTitle" xml:space="preserve"><value>Aucun compte {0} dans {1}</value></data>
+  <data name="PvwaAcc_NoneText" xml:space="preserve"><value>Le PVWA ne te donne accès à aucun compte de ce nom pour ce domaine. Vérifie le champ « Compte de support » de l'entrée, ou cherche dans tous les domaines.</value></data>
+  <data name="PvwaAcc_SearchAll" xml:space="preserve"><value>Chercher partout</value></data>
+  <data name="PvwaAcc_NoneAnywhere" xml:space="preserve"><value>Aucun compte « {0} » n'est accessible dans le PVWA.</value></data>
+  <data name="Pvwa_Searching" xml:space="preserve"><value>Recherche du compte {0} dans le PVWA…</value></data>
+  <data name="Session_StepPvwaAccount" xml:space="preserve"><value>Compte PVWA</value></data>
+  <data name="Session_ViaPvwa" xml:space="preserve"><value>via PVWA</value></data>
+  <data name="Session_TicketNotRenewed" xml:space="preserve"><value>Le PVWA n'a pas donné de nouvelle connexion.</value></data>
+  <data name="Connection_PvwaRemembered" xml:space="preserve"><value>Compte PVWA retenu : {0}</value></data>
+  <data name="Connection_PvwaChange" xml:space="preserve"><value>Changer…</value></data>
+  <data name="Connection_PvwaChangeTip" xml:space="preserve"><value>Oublie ce compte : la prochaine connexion le cherche à nouveau (liste s'il y en a plusieurs).</value></data>
 </root>

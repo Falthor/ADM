@@ -16,6 +16,9 @@ public enum PsmMethod
     KeePass,
     Keeper,
     Manual,
+
+    /// <summary>"PVWA (SSO)": no PSM login, the PVWA opens the session with a support account of the vault. No step 2.</summary>
+    Pvwa,
 }
 
 /// <summary>
@@ -29,6 +32,7 @@ public partial class PsmMethodDialog : Window
     private const double TileHeight = 188;
 
     private readonly string _platformName;
+    private readonly string _pvwaUrl;
     private readonly PsmMethod? _current;
     private readonly bool _currentHasConfiguration;
     private readonly string _keePassExePath;
@@ -44,6 +48,7 @@ public partial class PsmMethodDialog : Window
     {
         InitializeComponent();
         _platformName = platform.Name;
+        _pvwaUrl = platform.PvwaUrl.Trim();
         Title = Loc.T("PsmM_Title");
         PlatformText.Text = platform.PsmHost.Length > 0 ? $"{platform.Name} · {platform.PsmHost}" : platform.Name;
         _current = MethodOf(mode);
@@ -70,6 +75,7 @@ public partial class PsmMethodDialog : Window
     public PsmLoginMode Mode => _selected switch
     {
         PsmMethod.Manual => PsmLoginMode.Manual,
+        PsmMethod.Pvwa => PsmLoginMode.Pvwa,
         PsmMethod.KeePass when ListRadio.IsChecked == true => PsmLoginMode.KeePassList,
         PsmMethod.KeePass when _entry is not null => PsmLoginMode.KeePass,
         _ => PsmLoginMode.None,
@@ -83,6 +89,7 @@ public partial class PsmMethodDialog : Window
     {
         PsmLoginMode.KeePass or PsmLoginMode.KeePassList => PsmMethod.KeePass,
         PsmLoginMode.Manual => PsmMethod.Manual,
+        PsmLoginMode.Pvwa => PsmMethod.Pvwa,
         _ => null,
     };
 
@@ -91,6 +98,7 @@ public partial class PsmMethodDialog : Window
     {
         PsmMethod.KeePass => "KeePass",
         PsmMethod.Keeper => "Keeper",
+        PsmMethod.Pvwa => "PVWA (SSO)",
         _ => Loc.T("PsmM_Manual"),
     };
 
@@ -98,7 +106,8 @@ public partial class PsmMethodDialog : Window
     public static string GlyphOf(PsmMethod method) => method switch
     {
         PsmMethod.KeePass => "",
-        PsmMethod.Keeper => "",
+        PsmMethod.Pvwa => "",
+        PsmMethod.Keeper => "\uE72E",
         _ => "",
     };
 
@@ -112,6 +121,9 @@ public partial class PsmMethodDialog : Window
             PsmMethod.Keeper => ThemeManager.IsDark
                 ? (Frozen("#F2C94C"), Frozen("#3D3522"))
                 : (Frozen("#A07800"), Frozen("#FBF0C8")),
+            PsmMethod.Pvwa => ThemeManager.IsDark
+                ? (Frozen("#C69CFF"), Frozen("#352A45"))
+                : (Frozen("#7A3EC8"), Frozen("#EFE4FB")),
             _ => (Res("AccentText"), Res("ManualPillBg")),
         };
     }
@@ -139,6 +151,15 @@ public partial class PsmMethodDialog : Window
             keePass is null ? Loc.T("PsmM_Rescan") : null);
         AddTile(PsmMethod.Keeper, Loc.T("PsmM_KeeperText"), Loc.T("PsmM_KeeperSoon"), "TextMuted", false, null);
         AddTile(PsmMethod.Manual, Loc.T("PsmM_ManualText"), Loc.T("PsmM_ManualState"), "TextMuted", true, null);
+        if (Uri.TryCreate(_pvwaUrl, UriKind.Absolute, out var pvwa))
+        {
+            AddTile(PsmMethod.Pvwa, Loc.T("PsmM_PvwaText"), pvwa.Host, "Success", true, null);
+        }
+        else
+        {
+            AddTile(PsmMethod.Pvwa, Loc.T("PsmM_PvwaText"), Loc.T("PsmM_PvwaNoUrl"), "TextMuted", false, null);
+        }
+
         TilesPanel.Children.Add(new Border
         {
             Width = TileWidth,
@@ -311,6 +332,18 @@ public partial class PsmMethodDialog : Window
         }
 
         NextButton.IsEnabled = _selected is not null && _tiles.ContainsKey(_selected.Value);
+        if (!_onSettings)
+        {
+            // PVWA (SSO) has no step 2: saved from the tiles.
+            var direct = _selected == PsmMethod.Pvwa;
+            NextButton.Visibility = direct ? Visibility.Collapsed : Visibility.Visible;
+            NextButton.IsDefault = !direct;
+            SaveButton.Visibility = direct ? Visibility.Visible : Visibility.Collapsed;
+            SaveButton.IsDefault = direct;
+            SaveButton.IsEnabled = direct;
+            FooterHint.Text = direct ? Loc.T("PsmM_PvwaNoStep2") : Loc.T("PsmM_DoubleClickHint");
+            ShowSteps();
+        }
     }
 
     /// <summary>Filled center of a checked radio circle.</summary>
@@ -342,7 +375,8 @@ public partial class PsmMethodDialog : Window
     private void ShowSteps()
     {
         StepsPanel.Children.Clear();
-        var second = _onSettings && _selected is { } m ? Loc.F("PsmM_StepSettingsOf", NameOf(m)) : Loc.T("PsmM_StepSettings");
+        var second = _onSettings && _selected is { } m ? Loc.F("PsmM_StepSettingsOf", NameOf(m))
+            : _selected == PsmMethod.Pvwa ? Loc.T("PsmM_PvwaNoSettings") : Loc.T("PsmM_StepSettings");
         var names = new[] { Loc.T("PsmM_StepMethod"), second };
         for (var i = 0; i < names.Length; i++)
         {
@@ -390,15 +424,25 @@ public partial class PsmMethodDialog : Window
             return;
         }
 
-        if (_current is { } old && old != method && _currentHasConfiguration
-            && TopWindow.Show(Loc.F("PsmM_SwitchConfirm", NameOf(old), NameOf(method), _platformName), "ADM",
-                MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+        if (!ConfirmSwitch(method))
         {
+            return;
+        }
+
+        if (method == PsmMethod.Pvwa)
+        {
+            DialogResult = true;
             return;
         }
 
         ShowPage(settings: true);
     }
+
+    /// <summary>Asks before replacing a configured method (its settings are removed on save).</summary>
+    private bool ConfirmSwitch(PsmMethod method) =>
+        _current is not { } old || old == method || !_currentHasConfiguration
+        || TopWindow.Show(Loc.F("PsmM_SwitchConfirm", NameOf(old), NameOf(method), _platformName), "ADM",
+            MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK;
 
     private void OnBack(object sender, RoutedEventArgs e) => ShowPage(settings: false);
 
@@ -492,6 +536,12 @@ public partial class PsmMethodDialog : Window
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
+        if (!_onSettings)
+        {
+            OnNext(sender, e);
+            return;
+        }
+
         if (SaveButton.IsEnabled)
         {
             DialogResult = true;

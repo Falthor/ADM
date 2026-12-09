@@ -59,12 +59,19 @@ public sealed class UserSettings
     /// <summary>Platforms set to KeePass "Toujours demander avec la liste": the KeePass list opens at each connection.</summary>
     public List<string> PlatformKeePassPrompt { get; set; } = new();
 
+    /// <summary>Platforms set to "PVWA (SSO)": SSO on the PVWA, support account found in the vault, no PSM login.</summary>
+    public List<string> PlatformPvwa { get; set; } = new();
+
+    /// <summary>Platforms whose method the user chose, so the IT default ("defaultMethod") no longer applies.</summary>
+    public List<string> PlatformMethodChosen { get; set; } = new();
+
     public bool PromptsKeePassList(string platformId) =>
         PlatformKeePassPrompt.Contains(platformId, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>How the PSM login of <paramref name="platformId"/> is obtained.</summary>
     public PsmLoginMode LoginModeOf(string platformId) =>
-        PlatformManualLogins.ContainsKey(platformId) ? PsmLoginMode.Manual
+        PlatformPvwa.Contains(platformId, StringComparer.OrdinalIgnoreCase) ? PsmLoginMode.Pvwa
+        : PlatformManualLogins.ContainsKey(platformId) ? PsmLoginMode.Manual
         : PromptsKeePassList(platformId) ? PsmLoginMode.KeePassList
         : PlatformCredentials.ContainsKey(platformId) ? PsmLoginMode.KeePass
         : PsmLoginMode.None;
@@ -75,8 +82,17 @@ public sealed class UserSettings
         PlatformCredentials.Remove(platformId);
         PlatformManualLogins.Remove(platformId);
         PlatformKeePassPrompt.RemoveAll(id => string.Equals(id, platformId, StringComparison.OrdinalIgnoreCase));
+        PlatformPvwa.RemoveAll(id => string.Equals(id, platformId, StringComparison.OrdinalIgnoreCase));
+        if (!PlatformMethodChosen.Contains(platformId, StringComparer.OrdinalIgnoreCase))
+        {
+            PlatformMethodChosen.Add(platformId);
+        }
+
         switch (mode)
         {
+            case PsmLoginMode.Pvwa:
+                PlatformPvwa.Add(platformId);
+                break;
             case PsmLoginMode.KeePass when entry is not null:
                 PlatformCredentials[platformId] = entry;
                 break;
@@ -103,7 +119,29 @@ public sealed class UserSettings
         PlatformCredentials = new Dictionary<string, KeePassEntryRef>(PlatformCredentials, StringComparer.OrdinalIgnoreCase),
         PlatformManualLogins = new Dictionary<string, string>(PlatformManualLogins, StringComparer.OrdinalIgnoreCase),
         PlatformKeePassPrompt = new List<string>(PlatformKeePassPrompt),
+        PlatformPvwa = new List<string>(PlatformPvwa),
+        PlatformMethodChosen = new List<string>(PlatformMethodChosen),
     };
+
+    /// <summary>
+    /// IT default method of the platforms the user never configured ("defaultMethod": "pvwa").
+    /// True when something changed (to save).
+    /// </summary>
+    public bool ApplyDefaultMethods(IEnumerable<Platform> platforms)
+    {
+        var changed = false;
+        foreach (var platform in platforms)
+        {
+            if (platform.DefaultsToPvwa && LoginModeOf(platform.Id) == PsmLoginMode.None
+                && !PlatformMethodChosen.Contains(platform.Id, StringComparer.OrdinalIgnoreCase))
+            {
+                PlatformPvwa.Add(platform.Id);
+                changed = true;
+            }
+        }
+
+        return changed;
+    }
 }
 
 /// <summary>Where the PSM login of a platform comes from.</summary>
@@ -120,6 +158,9 @@ public enum PsmLoginMode
 
     /// <summary>Login saved, password typed at connection time and never saved.</summary>
     Manual,
+
+    /// <summary>"PVWA (SSO)": no PSM login; SSO on the PVWA and support account from the vault (PSMConnect).</summary>
+    Pvwa,
 }
 
 /// <summary>A KeePass entry picked in KeePass: its UUID, and its path for display.</summary>

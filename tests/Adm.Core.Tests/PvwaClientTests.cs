@@ -152,6 +152,33 @@ public class PvwaClientTests
     }
 
     [Fact]
+    public async Task PsmConnect_SendsTheRemoteMachine_AndNoEmptyReason()
+    {
+        var handler = new FakeHandler((_, _) => Ok(Rdp));
+        using var client = new PvwaClient("https://pvwa.corp.local", "TOKEN", handler);
+        await client.PsmConnectAsync("7_1", string.Empty, "PSM-RDP", remoteMachine: "srv01.dom3.corp");
+        var body = handler.Calls.Single().Body;
+        Assert.Contains("\"PSMRemoteMachine\":{\"value\":\"srv01.dom3.corp\"}", body);
+        Assert.DoesNotContain("reason", body);
+    }
+
+    [Fact]
+    public async Task SupportAccounts_StartWithTheName_InTheDomain()
+    {
+        const string list = "{\"value\":["
+            + "{\"id\":\"1\",\"userName\":\"ZZAGOP001\",\"address\":\"dom3.corp\",\"safeName\":\"S\"},"
+            + "{\"id\":\"2\",\"userName\":\"ZZAGOP002\",\"address\":\"dom4.corp\",\"safeName\":\"S\"},"
+            + "{\"id\":\"3\",\"userName\":\"XZZAGOP003\",\"address\":\"dom3.corp\",\"safeName\":\"S\"},"
+            + "{\"id\":\"4\",\"userName\":\"zzagop004\",\"address\":\"DOM3\",\"safeName\":\"S\",\"LockedBy\":\"jdupont\"}]}";
+        var handler = new FakeHandler((request, _) => request.RequestUri!.AbsolutePath.Contains("ExtendedAccounts") ? new HttpResponseMessage(HttpStatusCode.NotFound) : Ok(list));
+        using var client = new PvwaClient("https://pvwa.corp.local", "TOKEN", handler);
+        var found = await client.SearchSupportAccountsAsync("zzagop0", "dom3.corp", Array.Empty<string>());
+        Assert.Equal(new[] { "1", "4" }, found.Select(f => f.Account.Id));
+        Assert.Equal("jdupont", found[1].Lock.LockedBy);
+        Assert.False(found[0].Lock.Known);
+    }
+
+    [Fact]
     public void Gateway_NeedsHttpsUrl()
     {
         Assert.Null(PvwaClient.GatewayOf("{\"PSMGWRequest\":\"abc\",\"PSMGWURL\":\"http://gw\"}"));

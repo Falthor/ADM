@@ -7,6 +7,9 @@
         xmlns:c="clr-namespace:Adm.App.Controls"
         Title="{l:T Connexion_Psm}" Width="900" Height="620" MinHeight="500"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Window.Resources>
+        <l:VisibleWhen x:Key="Visible" />
+    </Window.Resources>
     <!-- Title bar: icon (click = color), name, star, then location • type. -->
     <DockPanel>
         <!-- Moved into the ADM title bar by WindowBar.UseAsHeader. -->
@@ -106,6 +109,15 @@
                     <c:FormRow Label="{l:T Serveur_Fqdn}" Hint="{Binding AddressHint}">
                         <TextBox Text="{Binding TargetAddress, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource MonoFont}" />
                     </c:FormRow>
+                    <Border CornerRadius="6" Padding="10,6" Margin="0,2,0,6" Background="{DynamicResource SelectedBg}"
+                            Visibility="{Binding HasRememberedPvwa, Converter={StaticResource Visible}}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="{l:T Connection_PvwaChange}" Command="{Binding ForgetPvwaCommand}" Style="{StaticResource LinkButton}"
+                                    ToolTip="{l:T Connection_PvwaChangeTip}" VerticalAlignment="Center" />
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xEA18;" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource AccentText}" />
+                            <TextBlock Text="{Binding RememberedPvwaText}" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
 
                     <c:FormSection Title="{l:T Connection_CommandTitle}" />
                     <Border CornerRadius="5" BorderThickness="1" BorderBrush="{DynamicResource CardBorder}" Background="{DynamicResource InfoCardBg}" Padding="10,6">

@@ -983,4 +983,37 @@ Folders are deleted with everything in them.</value></data>
   <data name="Gateway_Opening" xml:space="preserve"><value>Opening the PVWA HTML5 session…</value></data>
   <data name="Gateway_Failed" xml:space="preserve"><value>The HTML5 session could not open ({0}).</value></data>
   <data name="Gateway_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="PsmM_PvwaText" xml:space="preserve"><value>SSO sign-in to the PVWA, then a support account of the vault. No password.</value></data>
+  <data name="PsmM_PvwaNoUrl" xml:space="preserve"><value>No PVWA URL for this platform in the configuration</value></data>
+  <data name="PsmM_PvwaNoStep2" xml:space="preserve"><value>PVWA (SSO) has no step 2: everything is automatic.</value></data>
+  <data name="PsmM_PvwaNoSettings" xml:space="preserve"><value>No settings for PVWA</value></data>
+  <data name="PsmM_PvwaDetail" xml:space="preserve"><value>Automatic: account + machine · remembered per entry</value></data>
+  <data name="Home_PlatformPvwa" xml:space="preserve"><value>PVWA (SSO)</value></data>
+  <data name="PvwaAcc_Title" xml:space="preserve"><value>Choose the support account</value></data>
+  <data name="PvwaAcc_Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="PvwaAcc_ColAccount" xml:space="preserve"><value>ACCOUNT</value></data>
+  <data name="PvwaAcc_ColDomain" xml:space="preserve"><value>DOMAIN (ADDRESS)</value></data>
+  <data name="PvwaAcc_ColLockedBy" xml:space="preserve"><value>LOCKED BY (ID)</value></data>
+  <data name="PvwaAcc_Remember" xml:space="preserve"><value>Remember this account for {0}</value></data>
+  <data name="PvwaAcc_FilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="PvwaAcc_FilterFree" xml:space="preserve"><value>Free only</value></data>
+  <data name="PvwaAcc_Count" xml:space="preserve"><value>{0} accounts</value></data>
+  <data name="PvwaAcc_CountFree" xml:space="preserve"><value>{0} accounts · {1} free</value></data>
+  <data name="PvwaAcc_Since" xml:space="preserve"><value>since {0}</value></data>
+  <data name="PvwaAcc_Free" xml:space="preserve"><value>Free</value></data>
+  <data name="PvwaAcc_LockedByMe" xml:space="preserve"><value>{0} (you)</value></data>
+  <data name="PvwaAcc_InfoMany" xml:space="preserve"><value>"{0}" on {1}: {2} accounts in {3}.</value></data>
+  <data name="PvwaAcc_InfoManyLocked" xml:space="preserve"><value>"{0}" on {1}: {2} accounts in {3}, {4} locked.</value></data>
+  <data name="PvwaAcc_InfoNoDomain" xml:space="preserve"><value>No domain found for "{0}" (short name, folder without domain): {1} "{2}" accounts.</value></data>
+  <data name="PvwaAcc_NoneTitle" xml:space="preserve"><value>No {0} account in {1}</value></data>
+  <data name="PvwaAcc_NoneText" xml:space="preserve"><value>The PVWA gives you no account of this name for this domain. Check the "Support account" field of the entry, or search all domains.</value></data>
+  <data name="PvwaAcc_SearchAll" xml:space="preserve"><value>Search everywhere</value></data>
+  <data name="PvwaAcc_NoneAnywhere" xml:space="preserve"><value>No "{0}" account is available in the PVWA.</value></data>
+  <data name="Pvwa_Searching" xml:space="preserve"><value>Looking for account {0} in the PVWA…</value></data>
+  <data name="Session_StepPvwaAccount" xml:space="preserve"><value>PVWA account</value></data>
+  <data name="Session_ViaPvwa" xml:space="preserve"><value>via PVWA</value></data>
+  <data name="Session_TicketNotRenewed" xml:space="preserve"><value>The PVWA gave no new connection.</value></data>
+  <data name="Connection_PvwaRemembered" xml:space="preserve"><value>Remembered PVWA account: {0}</value></data>
+  <data name="Connection_PvwaChange" xml:space="preserve"><value>Change…</value></data>
+  <data name="Connection_PvwaChangeTip" xml:space="preserve"><value>Forgets this account: the next connection searches again (list if there are several).</value></data>
 </root>

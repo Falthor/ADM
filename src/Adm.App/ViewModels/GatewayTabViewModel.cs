@@ -16,13 +16,16 @@ public sealed class GatewayTabViewModel : TabViewModel
     private readonly string _stripe;
     private string _status;
     private bool _isError;
+    private readonly string? _details;
 
-    public GatewayTabViewModel(PvwaAccount account, PsmGateway gateway, string stripeColor)
+    public GatewayTabViewModel(PvwaAccount account, PsmGateway gateway, string stripeColor, ConnectionEntry? entry = null, string? details = null)
     {
+        IsEmergency = entry is null;
+        _details = details;
         Account = account;
         Gateway = gateway;
         _stripe = stripeColor;
-        _entry = new ConnectionEntry
+        _entry = entry ?? new ConnectionEntry
         {
             Name = account.Address.Length > 0 ? $"{account.UserName} @ {account.Address}" : account.UserName,
             Account = account.UserName,
@@ -54,15 +57,18 @@ public sealed class GatewayTabViewModel : TabViewModel
 
     public override string Title => _entry.Name;
 
-    public override string Glyph => EntryIcons.Emergency;
+    /// <summary>Emergency account (orange badge) or a "PVWA (SSO)" entry.</summary>
+    public bool IsEmergency { get; }
+
+    public override string Glyph => IsEmergency ? EntryIcons.Emergency : EntryVisuals.Glyph(_entry);
 
     public override string GlyphColor => EntryVisuals.ConnectionColor(_entry, true);
 
-    public override string? StripeColor => ThemeManager.Adapt(_stripe);
+    public override string? StripeColor => _stripe.Length == 0 ? null : ThemeManager.Adapt(_stripe);
 
     public override string ToolTip => Details;
 
-    public string Details => $"{Account.UserName} @ {Account.Address} · {Loc.T("Emergency")} · HTML5";
+    public string Details => _details ?? $"{Account.UserName} @ {Account.Address} · {Loc.T("Emergency")} · HTML5";
 
     /// <summary>Line under the bar while the gateway page loads, or the error.</summary>
     public string Status

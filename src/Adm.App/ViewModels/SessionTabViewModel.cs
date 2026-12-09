@@ -59,6 +59,20 @@ public sealed class SessionTabViewModel : TabViewModel
                 PsmCommandBuilder.BuildStartProgram(connection.Account, connection.TargetAddress, connection.Entry.ConnectionComponent)));
     }
 
+    /// <summary>
+    /// "PVWA (SSO)" session: the support account found in the vault, then the PSM given by the PVWA,
+    /// then the target machine (sent to the PVWA as PSMRemoteMachine).
+    /// </summary>
+    public static SessionTabViewModel ForPvwa(ResolvedConnection connection, string accountLabel, string path, string? stripeColor) =>
+        new(
+            connection.Entry,
+            $"{accountLabel} · {connection.TargetAddress} · {Loc.T("Session_ViaPvwa")} · {connection.Entry.ConnectionComponent}",
+            path,
+            stripeColor,
+            new SessionStep(Loc.T("Session_StepPvwaAccount"), connection.Platform?.Name ?? string.Empty),
+            new SessionStep(Loc.T("Session_StepPsm"), string.Empty),
+            new SessionStep(Loc.T("Session_StepOpen"), connection.TargetAddress));
+
     /// <summary>Direct RDP session: credentials, then the server, then the Windows session.</summary>
     public static SessionTabViewModel ForRdp(ResolvedRdp connection, string userName, string credentialsSource, string path, string? stripeColor) =>
         new(
@@ -278,6 +292,12 @@ public sealed class SessionTabViewModel : TabViewModel
     /// </summary>
     public Func<(RdpSessionSettings Settings, string Detail)?>? AskNewCredentials { get; set; }
 
+    /// <summary>
+    /// Sessions whose PSM ticket works once (PVWA (SSO)): Reconnect asks a new one first. Null when
+    /// the PVWA gave none (cancelled sign-in, error shown in the tab).
+    /// </summary>
+    public Func<Task<(RdpSessionSettings Settings, string Detail)?>>? RenewTicket { get; set; }
+
     private bool _credentialsRejected;
 
     public void OnCredentialsRejected()
@@ -296,6 +316,12 @@ public sealed class SessionTabViewModel : TabViewModel
 
         _reconnecting = true;
         OnPropertyChanged(nameof(ConnectingTitle));
+        if (RenewTicket is not null)
+        {
+            _ = ReconnectWithNewTicketAsync();
+            return;
+        }
+
         if (_credentialsRejected && AskNewCredentials is not null)
         {
             if (AskNewCredentials() is not { } fresh)
@@ -309,6 +335,19 @@ public sealed class SessionTabViewModel : TabViewModel
         }
 
         ReconnectRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private async Task ReconnectWithNewTicketAsync()
+    {
+        OnConnecting();
+        if (await RenewTicket!() is { } fresh)
+        {
+            Start(fresh.Settings, fresh.Detail);
+        }
+        else if (State != SessionState.Failed)
+        {
+            OnFailed(Loc.T("Session_TicketNotRenewed"));
+        }
     }
 
     public void RequestClose() => CloseRequested?.Invoke(this, EventArgs.Empty);

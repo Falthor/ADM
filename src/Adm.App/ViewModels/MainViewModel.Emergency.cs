@@ -54,15 +54,17 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>Signs in (PingID then PVWA, in the built-in browser) when there is no session yet.</summary>
-    internal Task<PvwaSession?> EnsurePvwaAsync()
+    /// <param name="pvwaUrl">PVWA to use (a "PVWA (SSO)" platform); null = the emergency PVWA.</param>
+    internal Task<PvwaSession?> EnsurePvwaAsync(string? pvwaUrl = null)
     {
-        if (_pvwa is { Remaining.TotalSeconds: > 0 })
+        var url = string.IsNullOrWhiteSpace(pvwaUrl) ? _workspace.ItConfig.ResolveEmergencyPvwaUrl() : pvwaUrl.Trim();
+        if (_pvwa is { Remaining.TotalSeconds: > 0 } current
+            && (url.Length == 0 || string.Equals(current.BaseUrl, PvwaClient.Normalize(url), StringComparison.OrdinalIgnoreCase)))
         {
             return Task.FromResult<PvwaSession?>(_pvwa);
         }
 
         ForgetPvwa();
-        var url = _workspace.ItConfig.ResolveEmergencyPvwaUrl();
         if (url.Length == 0)
         {
             _dialogs.ShowError(Loc.F("Pvwa_NoUrl", AppPaths.ItConfigFile));
@@ -75,7 +77,7 @@ public sealed partial class MainViewModel
             return Task.FromResult<PvwaSession?>(null);
         }
 
-        _pvwa = new PvwaSession(new PvwaClient(url, signIn.Token, cookies: signIn.Cookies, headers: signIn.Headers), Environment.UserName);
+        _pvwa = new PvwaSession(new PvwaClient(url, signIn.Token, cookies: signIn.Cookies, headers: signIn.Headers), Environment.UserName, url);
         RefreshEmergencyTabs();
         return Task.FromResult<PvwaSession?>(_pvwa);
     }
@@ -84,12 +86,12 @@ public sealed partial class MainViewModel
     /// Runs a PVWA call, signing in first if needed. A session refused by the PVWA (expired)
     /// asks to sign in again once, then retries. Null when the user cancelled the sign-in.
     /// </summary>
-    internal async Task<T?> CallPvwaAsync<T>(Func<PvwaClient, Task<T>> call)
+    internal async Task<T?> CallPvwaAsync<T>(Func<PvwaClient, Task<T>> call, string? pvwaUrl = null)
         where T : class
     {
         for (var attempt = 0; ; attempt++)
         {
-            if (await EnsurePvwaAsync() is not { } session)
+            if (await EnsurePvwaAsync(pvwaUrl) is not { } session)
             {
                 return null;
             }

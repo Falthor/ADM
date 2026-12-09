@@ -141,6 +141,7 @@ public sealed class HomeTabViewModel : TabViewModel
             PsmLoginMode.KeePass => Loc.T("Home_PlatformLinked"),
             PsmLoginMode.KeePassList => Loc.T("Home_PlatformList"),
             PsmLoginMode.Manual => Loc.T("Home_PlatformManual"),
+            PsmLoginMode.Pvwa => Loc.T("Home_PlatformPvwa"),
             _ => Loc.T("Home_PlatformToConfigure"),
         };
 
@@ -148,6 +149,7 @@ public sealed class HomeTabViewModel : TabViewModel
         {
             PsmLoginMode.KeePass or PsmLoginMode.KeePassList => ThemeManager.IsDark ? "#6CCB5F" : "#107C10",
             PsmLoginMode.Manual => ThemeManager.IsDark ? "#60CDFF" : "#0F6CBD",
+            PsmLoginMode.Pvwa => ThemeManager.IsDark ? "#C69CFF" : "#7A3EC8",
             _ => ThemeManager.IsDark ? "#FCB34B" : "#B4530A",
         };
     }
