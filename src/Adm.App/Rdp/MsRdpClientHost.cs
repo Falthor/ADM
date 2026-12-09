@@ -136,8 +136,14 @@ public sealed class MsRdpClientHost : AxHost
     {
         try
         {
+            if (GetOcx() is not { } ocx)
+            {
+                // ActiveX not created (yet): no events to listen to.
+                return;
+            }
+
             _sink = new RdpEventSink(this);
-            _events = new ConnectionPointCookie(GetOcx(), _sink, typeof(IMsTscAxEvents));
+            _events = new ConnectionPointCookie(ocx, _sink, typeof(IMsTscAxEvents));
         }
         catch (Exception)
         {
