@@ -238,7 +238,13 @@ public partial class PvwaLoginWindow : Window
                 continue;
             }
 
+            // Session of the web page: token headers (Authorization, X-CA66666...), its cookies,
+            // and what the PVWA may compare them with (Origin, Referer, User-Agent).
             if (name.Equals("Authorization", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("Cookie", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("Origin", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("Referer", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("User-Agent", StringComparison.OrdinalIgnoreCase)
                 || (name.StartsWith("X-", StringComparison.OrdinalIgnoreCase) && !name.Equals("X-Requested-With", StringComparison.OrdinalIgnoreCase)))
             {
                 headers[name] = value;
@@ -287,11 +293,16 @@ public partial class PvwaLoginWindow : Window
         _checking = true;
         try
         {
-            var cookies = await PvwaCookiesAsync();
+            // The Cookie header the page really sent; else the browser's PVWA cookies.
+            if (!headers.Remove("Cookie", out var cookies) || cookies.Length == 0)
+            {
+                cookies = await PvwaCookiesAsync();
+            }
+
             headers.Remove("Authorization", out var token);
             using var client = new PvwaClient(_base, token ?? string.Empty, cookies: cookies, headers: headers);
             var status = await client.CheckSessionAsync();
-            _lastCheck = $"{status} ({string.Join(", ", headers.Keys.Prepend(token is null ? "-" : "Authorization"))})";
+            _lastCheck = $"{status} ({string.Join(", ", headers.Keys.Prepend(token is null ? "-" : "Authorization"))}, cookies {cookies.Split(';', StringSplitOptions.RemoveEmptyEntries).Length})";
             if (status is < 200 or >= 300)
             {
                 return;
@@ -368,7 +379,8 @@ public partial class PvwaLoginWindow : Window
             return string.Empty;
         }
 
-        var cookies = await core.CookieManager.GetCookiesAsync(_base);
+        // With the trailing slash: cookies set for the path "/PasswordVault/" do not match "/PasswordVault".
+        var cookies = await core.CookieManager.GetCookiesAsync(_base + "/API/");
         return string.Join("; ", cookies.Select(c => $"{c.Name}={c.Value}"));
     }
 
