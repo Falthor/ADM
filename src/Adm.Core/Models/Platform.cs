@@ -51,6 +51,17 @@ public sealed class ItConfig
     /// </summary>
     public bool EmergencySamlApiLogon { get; set; }
 
+    /// <summary>
+    /// End of the names of the emergency safes (several separated by ";"). The emergency search
+    /// looks only in those safes, for the computer typed. Default "WIN_SRVADM_EMG".
+    /// </summary>
+    public string EmergencySafeSuffix { get; set; } = "WIN_SRVADM_EMG";
+
+    public IReadOnlyList<string> EmergencySafeSuffixes() =>
+        (EmergencySafeSuffix ?? string.Empty).Split(new[] { ';', ',' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) is { Length: > 0 } list
+            ? list
+            : new[] { "WIN_SRVADM_EMG" };
+
     /// <summary>PVWA of the emergency connection, or empty when IT did not give any.</summary>
     public string ResolveEmergencyPvwaUrl() =>
         !string.IsNullOrWhiteSpace(EmergencyPvwaUrl)

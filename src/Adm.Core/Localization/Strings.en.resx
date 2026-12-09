@@ -893,7 +893,7 @@ The login typed in Manual will be removed.</value></data>
   <data name="Emergency_CopiedClears" xml:space="preserve"><value>Copied. The clipboard will be cleared in {0} s.</value></data>
   <data name="Emergency_CopiedCleared" xml:space="preserve"><value>Clipboard cleared.</value></data>
   <data name="Emergency_Expires" xml:space="preserve"><value>· expires in {0} min</value></data>
-  <data name="Emergency_NoResult" xml:space="preserve"><value>No account found for "{0}".</value></data>
+  <data name="Emergency_NoResult" xml:space="preserve"><value>No emergency account for the computer "{0}".</value></data>
   <data name="Emergency_OneResult" xml:space="preserve"><value>1 account found. Both actions first ask for a reason (INC number), sent to the PVWA.</value></data>
   <data name="Emergency_Results" xml:space="preserve"><value>{0} accounts found. Both actions first ask for a reason (INC number), sent to the PVWA.</value></data>
   <data name="Emergency_PasswordHint" xml:space="preserve"><value>Never saved to disk. Closing the window clears it from memory; it closes by itself after 2 minutes.</value></data>
@@ -902,9 +902,9 @@ The login typed in Manual will be removed.</value></data>
   <data name="Emergency_ReasonLabel" xml:space="preserve"><value>Reason (INC number)</value></data>
   <data name="Emergency_ReasonSent" xml:space="preserve"><value>Reason sent: {0}</value></data>
   <data name="Emergency_Search" xml:space="preserve"><value>Search</value></data>
-  <data name="Emergency_SearchHint" xml:space="preserve"><value>Server name or FQDN.</value></data>
-  <data name="Emergency_SearchHintFrom" xml:space="preserve"><value>Server name or FQDN. Filled in from the entry {0}.</value></data>
-  <data name="Emergency_Searching" xml:space="preserve"><value>Searching the PVWA…</value></data>
+  <data name="Emergency_SearchHint" xml:space="preserve"><value>Computer name or FQDN.</value></data>
+  <data name="Emergency_SearchHintFrom" xml:space="preserve"><value>Computer name or FQDN. Filled in from the entry {0}.</value></data>
+  <data name="Emergency_Searching" xml:space="preserve"><value>Searching the emergency safes…</value></data>
   <data name="Emergency_SignIn" xml:space="preserve"><value>Sign in</value></data>
   <data name="Emergency_SignOut" xml:space="preserve"><value>Sign out</value></data>
   <data name="Emergency_SignedIn" xml:space="preserve"><value>PVWA: signed in ({0})</value></data>
@@ -931,4 +931,5 @@ The login typed in Manual will be removed.</value></data>
   <data name="Pvwa_Unreachable" xml:space="preserve"><value>PVWA unreachable: {0}</value></data>
   <data name="Pvwa_NotDetected" xml:space="preserve"><value>ADM does not detect the PVWA session. API calls seen: {0} (statuses {1}). Headers: {2}. Check from ADM: {3}.</value></data>
   <data name="Pvwa_NotRdpDetail" xml:space="preserve"><value>The PVWA did not return an RDP file for this connection (type {0}, {1} bytes, content: {2}).</value></data>
+  <data name="Emergency_NoSafe" xml:space="preserve"><value>No emergency safe ({0}) is available to your PVWA account: emergency search is for the teams that have access to it.</value></data>
 </root>

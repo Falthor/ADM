@@ -13,6 +13,9 @@ public sealed record PvwaSignIn(string Token, string Cookies, IReadOnlyDictionar
 
 public sealed record PvwaAccount(string Id, string UserName, string Address, string PlatformId, string SafeName, string Name);
 
+/// <summary>Emergency accounts of a computer, and the emergency safes the user can see.</summary>
+public sealed record EmergencySearch(IReadOnlyList<PvwaAccount> Accounts, IReadOnlyList<string> Safes);
+
 /// <summary>Error of the PVWA REST API, with the message to show.</summary>
 public sealed class PvwaException : Exception
 {
@@ -119,16 +122,21 @@ public sealed class PvwaClient : IDisposable
         return (int)response.StatusCode;
     }
 
-    /// <summary>Accounts whose name, user or address match (server name or FQDN).</summary>
-    public async Task<IReadOnlyList<PvwaAccount>> SearchAccountsAsync(string search, CancellationToken cancel = default)
+    /// <summary>Accounts whose name, user or address match, optionally in one safe only.</summary>
+    public async Task<IReadOnlyList<PvwaAccount>> SearchAccountsAsync(string search, string? safeName = null, CancellationToken cancel = default)
     {
         var url = $"{_base}/API/Accounts?limit=100&search={Uri.EscapeDataString(search.Trim())}";
+        if (!string.IsNullOrEmpty(safeName))
+        {
+            url += "&filter=" + Uri.EscapeDataString($"safeName eq {safeName}");
+        }
+
         using var response = await _http.GetAsync(url, cancel).ConfigureAwait(false);
         var body = await response.Content.ReadAsStringAsync(cancel).ConfigureAwait(false);
         Check(response, body);
         using var json = JsonDocument.Parse(body);
         var list = new List<PvwaAccount>();
-        if (json.RootElement.TryGetProperty("value", out var value) && value.ValueKind == JsonValueKind.Array)
+        if (Array(json.RootElement, "value") is { } value)
         {
             foreach (var a in value.EnumerateArray())
             {
@@ -137,6 +145,101 @@ public sealed class PvwaClient : IDisposable
         }
 
         return list;
+    }
+
+    /// <summary>Names of the safes the user can see whose name contains <paramref name="search"/> (all pages).</summary>
+    public async Task<IReadOnlyList<string>> ListSafesAsync(string search, CancellationToken cancel = default)
+    {
+        const int Page = 100;
+        var names = new List<string>();
+        for (var offset = 0; offset < 10_000; offset += Page)
+        {
+            var url = $"{_base}/API/Safes?limit={Page}&offset={offset}&search={Uri.EscapeDataString(search)}";
+            using var response = await _http.GetAsync(url, cancel).ConfigureAwait(false);
+            var body = await response.Content.ReadAsStringAsync(cancel).ConfigureAwait(false);
+            Check(response, body);
+            using var json = JsonDocument.Parse(body);
+            var items = Array(json.RootElement, "value") ?? Array(json.RootElement, "Safes");
+            if (items is not { } array)
+            {
+                break;
+            }
+
+            var count = 0;
+            foreach (var safe in array.EnumerateArray())
+            {
+                count++;
+                if (Str(safe, "safeName") is { Length: > 0 } name)
+                {
+                    names.Add(name);
+                }
+            }
+
+            if (count < Page)
+            {
+                break;
+            }
+        }
+
+        return names;
+    }
+
+    /// <summary>
+    /// Emergency search: only the safes whose name ends with one of <paramref name="safeSuffixes"/>
+    /// (e.g. "..._WIN_SRVADM_EMG"), and only the accounts of the computer typed (address equal to the
+    /// short name or the FQDN). Support accounts in other safes never show.
+    /// </summary>
+    public async Task<EmergencySearch> SearchEmergencyAsync(string computer, IReadOnlyList<string> safeSuffixes, CancellationToken cancel = default)
+    {
+        var safes = new List<string>();
+        foreach (var suffix in safeSuffixes)
+        {
+            foreach (var safe in await ListSafesAsync(suffix, cancel).ConfigureAwait(false))
+            {
+                if (safe.EndsWith(suffix, StringComparison.OrdinalIgnoreCase) && !safes.Contains(safe, StringComparer.OrdinalIgnoreCase))
+                {
+                    safes.Add(safe);
+                }
+            }
+        }
+
+        var accounts = new List<PvwaAccount>();
+        foreach (var safe in safes)
+        {
+            foreach (var account in await SearchAccountsAsync(computer, safe, cancel).ConfigureAwait(false))
+            {
+                // The PVWA filter is applied again here: a PVWA that ignores it must not show other safes.
+                if (string.Equals(account.SafeName, safe, StringComparison.OrdinalIgnoreCase)
+                    && IsSameComputer(account.Address, computer)
+                    && !accounts.Any(a => a.Id == account.Id))
+                {
+                    accounts.Add(account);
+                }
+            }
+        }
+
+        return new EmergencySearch(accounts, safes);
+    }
+
+    /// <summary>"srv01" matches "srv01" and "srv01.corp.local"; "srv01.corp.local" matches both too.</summary>
+    public static bool IsSameComputer(string address, string typed)
+    {
+        static string Short(string name) => name.Split('.')[0];
+        var a = address.Trim();
+        var t = typed.Trim();
+        if (a.Length == 0 || t.Length == 0)
+        {
+            return false;
+        }
+
+        if (string.Equals(a, t, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        // One of the two is a short name: compare the short names.
+        return (!a.Contains('.') || !t.Contains('.')) && string.Equals(Short(a), Short(t), StringComparison.OrdinalIgnoreCase)
+            && !System.Net.IPAddress.TryParse(a, out _) && !System.Net.IPAddress.TryParse(t, out _);
     }
 
     /// <summary>
@@ -387,6 +490,24 @@ public sealed class PvwaClient : IDisposable
         {
             return text.Trim('"');
         }
+    }
+
+    private static JsonElement? Array(JsonElement element, string name)
+    {
+        if (element.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        foreach (var property in element.EnumerateObject())
+        {
+            if (string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase) && property.Value.ValueKind == JsonValueKind.Array)
+            {
+                return property.Value;
+            }
+        }
+
+        return null;
     }
 
     private static string Str(JsonElement element, string name)

@@ -893,7 +893,7 @@ Le login saisi en Manual sera supprimé.</value></data>
   <data name="Emergency_CopiedClears" xml:space="preserve"><value>Copié. Le presse-papiers sera vidé dans {0} s.</value></data>
   <data name="Emergency_CopiedCleared" xml:space="preserve"><value>Presse-papiers vidé.</value></data>
   <data name="Emergency_Expires" xml:space="preserve"><value>· expire dans {0} min</value></data>
-  <data name="Emergency_NoResult" xml:space="preserve"><value>Aucun compte trouvé pour « {0} ».</value></data>
+  <data name="Emergency_NoResult" xml:space="preserve"><value>Aucun compte emergency pour l'ordinateur « {0} ».</value></data>
   <data name="Emergency_OneResult" xml:space="preserve"><value>1 compte trouvé. Les deux actions demandent d'abord une raison (numéro d'INC), envoyée au PVWA.</value></data>
   <data name="Emergency_Results" xml:space="preserve"><value>{0} comptes trouvés. Les deux actions demandent d'abord une raison (numéro d'INC), envoyée au PVWA.</value></data>
   <data name="Emergency_PasswordHint" xml:space="preserve"><value>Jamais enregistré sur le disque. Fermer la fenêtre l'efface de la mémoire ; elle se ferme seule après 2 minutes.</value></data>
@@ -902,9 +902,9 @@ Le login saisi en Manual sera supprimé.</value></data>
   <data name="Emergency_ReasonLabel" xml:space="preserve"><value>Raison (numéro d'INC)</value></data>
   <data name="Emergency_ReasonSent" xml:space="preserve"><value>Raison envoyée : {0}</value></data>
   <data name="Emergency_Search" xml:space="preserve"><value>Rechercher</value></data>
-  <data name="Emergency_SearchHint" xml:space="preserve"><value>Nom ou FQDN du serveur.</value></data>
-  <data name="Emergency_SearchHintFrom" xml:space="preserve"><value>Nom ou FQDN du serveur. Pré-rempli depuis l'entrée {0}.</value></data>
-  <data name="Emergency_Searching" xml:space="preserve"><value>Recherche dans le PVWA…</value></data>
+  <data name="Emergency_SearchHint" xml:space="preserve"><value>Nom ou FQDN de l'ordinateur.</value></data>
+  <data name="Emergency_SearchHintFrom" xml:space="preserve"><value>Nom ou FQDN de l'ordinateur. Pré-rempli depuis l'entrée {0}.</value></data>
+  <data name="Emergency_Searching" xml:space="preserve"><value>Recherche dans les coffres emergency…</value></data>
   <data name="Emergency_SignIn" xml:space="preserve"><value>Se connecter</value></data>
   <data name="Emergency_SignOut" xml:space="preserve"><value>Se déconnecter</value></data>
   <data name="Emergency_SignedIn" xml:space="preserve"><value>PVWA : connecté ({0})</value></data>
@@ -931,4 +931,5 @@ Le login saisi en Manual sera supprimé.</value></data>
   <data name="Pvwa_Unreachable" xml:space="preserve"><value>PVWA injoignable : {0}</value></data>
   <data name="Pvwa_NotDetected" xml:space="preserve"><value>ADM ne détecte pas la session du PVWA. Appels API vus : {0} (statuts {1}). En-têtes : {2}. Test depuis ADM : {3}.</value></data>
   <data name="Pvwa_NotRdpDetail" xml:space="preserve"><value>Le PVWA n'a pas renvoyé de fichier RDP pour cette connexion (type {0}, {1} octets, contenu : {2}).</value></data>
+  <data name="Emergency_NoSafe" xml:space="preserve"><value>Aucun coffre emergency ({0}) n'est accessible avec ton compte PVWA : la recherche emergency est réservée aux équipes qui y ont accès.</value></data>
 </root>

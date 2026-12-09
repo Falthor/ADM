@@ -199,25 +199,35 @@ public sealed class EmergencyTabViewModel : TabViewModel
         ResultText = Loc.T("Emergency_Searching");
         try
         {
-            var accounts = await _main.CallPvwaAsync(c => c.SearchAccountsAsync(text));
-            if (accounts is null)
+            var suffixes = _main.CurrentWorkspace.ItConfig.EmergencySafeSuffixes();
+            var found = await _main.CallPvwaAsync(c => c.SearchEmergencyAsync(text, suffixes));
+            if (found is null)
             {
                 ResultText = string.Empty;
                 return;
             }
 
             Results.Clear();
-            foreach (var account in accounts)
+            foreach (var account in found.Accounts)
             {
                 Results.Add(new EmergencyRow(account));
             }
 
-            ResultText = accounts.Count switch
+            var suffixText = string.Join(", ", suffixes.Select(x => "…" + x));
+            if (found.Safes.Count == 0)
             {
-                0 => Loc.F("Emergency_NoResult", text),
-                1 => Loc.T("Emergency_OneResult"),
-                _ => Loc.F("Emergency_Results", accounts.Count),
-            };
+                IsError = true;
+                ResultText = Loc.F("Emergency_NoSafe", suffixText);
+            }
+            else
+            {
+                ResultText = found.Accounts.Count switch
+                {
+                    0 => Loc.F("Emergency_NoResult", text),
+                    1 => Loc.T("Emergency_OneResult"),
+                    _ => Loc.F("Emergency_Results", found.Accounts.Count),
+                };
+            }
         }
         catch (PvwaException ex)
         {

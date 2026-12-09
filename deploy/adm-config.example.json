@@ -1,6 +1,7 @@
 {
   "emergencyPvwaUrl": "https://pvwa.example.local/PasswordVault",
   "emergencySamlStartUrl": "",
+  "emergencySafeSuffix": "WIN_SRVADM_EMG",
   "platforms": [
     {
       "id": "psm-paris",

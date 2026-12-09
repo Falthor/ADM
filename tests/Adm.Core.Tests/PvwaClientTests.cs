@@ -177,6 +177,58 @@ public class PvwaClientTests
         Assert.Contains("403", error.Message);
     }
 
+    [Theory]
+    [InlineData("frclw01a008013.ppprivmgmt.intraxa", "frclw01a008013", true)]
+    [InlineData("frclw01a008013.ppprivmgmt.intraxa", "FRCLW01A008013.ppprivmgmt.intraxa", true)]
+    [InlineData("frclw01a008013", "frclw01a008013.ppprivmgmt.intraxa", true)]
+    [InlineData("frclw01a008013.ppprivmgmt.intraxa", "frclw01a00801", false)]
+    [InlineData("frclw01a008013.a.intraxa", "frclw01a008013.b.intraxa", false)]
+    [InlineData("frclw01a008013.ppprivmgmt.intraxa", "localadm", false)]
+    public void SameComputer(string address, string typed, bool expected) => Assert.Equal(expected, PvwaClient.IsSameComputer(address, typed));
+
+    [Fact]
+    public async Task EmergencySearch_OnlyEmergencySafes_OnlyTheComputer()
+    {
+        var handler = new FakeHandler((request, _) =>
+        {
+            var url = Uri.UnescapeDataString(request.RequestUri!.ToString());
+            if (url.Contains("/API/Safes"))
+            {
+                return Ok("""{"value":[{"safeName":"ZZ_AGO_D_WIN_SRVADM_EMG"},{"safeName":"WIN_SRVADM_EMG_OLD"}],"count":2}""");
+            }
+
+            Assert.Contains("filter=safeName eq ZZ_AGO_D_WIN_SRVADM_EMG", url);
+            return Ok("""
+                {"value":[
+                  {"id":"1","userName":"localadm","address":"srv01.corp.intraxa","platformId":"P","safeName":"ZZ_AGO_D_WIN_SRVADM_EMG"},
+                  {"id":"2","userName":"localadm","address":"srv011.corp.intraxa","platformId":"P","safeName":"ZZ_AGO_D_WIN_SRVADM_EMG"},
+                  {"id":"3","userName":"sup_x","address":"srv01.corp.intraxa","platformId":"P","safeName":"SUPPORT"}]}
+                """);
+        });
+        using var client = new PvwaClient("https://pvwa", "T", handler);
+        var result = await client.SearchEmergencyAsync("srv01", new[] { "WIN_SRVADM_EMG" });
+        Assert.Equal(new[] { "ZZ_AGO_D_WIN_SRVADM_EMG" }, result.Safes);
+        Assert.Equal("1", Assert.Single(result.Accounts).Id);
+    }
+
+    [Fact]
+    public async Task EmergencySearch_NoSafe_SearchesNothing()
+    {
+        var handler = new FakeHandler((_, _) => Ok("""{"value":[],"count":0}"""));
+        using var client = new PvwaClient("https://pvwa", "T", handler);
+        var result = await client.SearchEmergencyAsync("srv01", new[] { "WIN_SRVADM_EMG" });
+        Assert.Empty(result.Safes);
+        Assert.Empty(result.Accounts);
+        Assert.Single(handler.Calls);
+    }
+
+    [Fact]
+    public void SafeSuffixes_DefaultAndList()
+    {
+        Assert.Equal(new[] { "WIN_SRVADM_EMG" }, new ItConfig().EmergencySafeSuffixes());
+        Assert.Equal(new[] { "A_EMG", "B_EMG" }, new ItConfig { EmergencySafeSuffix = "A_EMG; B_EMG" }.EmergencySafeSuffixes());
+    }
+
     [Fact]
     public void EmergencyUrl_FallsBackToFirstPlatform()
     {
