@@ -207,7 +207,7 @@
                                 <Setter TargetName="Title" Property="FontWeight" Value="SemiBold" />
                                 <Setter Property="Foreground" Value="{DynamicResource Text}" />
                             </Trigger>
-                            <DataTrigger Binding="{Binding (vm:SessionTabViewModel.IsUndocked), FallbackValue=False}" Value="True">
+                            <DataTrigger Binding="{Binding IsUndocked, FallbackValue=False}" Value="True">
                                 <Setter TargetName="TabIcon" Property="Visibility" Value="Collapsed" />
                                 <Setter TargetName="WindowGlyph" Property="Visibility" Value="Visible" />
                                 <Setter TargetName="WindowLabel" Property="Visibility" Value="Visible" />
