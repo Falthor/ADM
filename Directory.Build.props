@@ -1,0 +1,10 @@
+<Project>
+  <!--
+    .NET version of ADM (not of the KeePass plugin, which stays net48 for KeePass 2).
+    .NET 10 LTS, supported until November 2028 (.NET 8 ended on 2026-11-10).
+    Override with -p:AdmNet=net8.0 only to build where the .NET 10 SDK is missing.
+  -->
+  <PropertyGroup>
+    <AdmNet Condition="'$(AdmNet)' == ''">net10.0</AdmNet>
+  </PropertyGroup>
+</Project>

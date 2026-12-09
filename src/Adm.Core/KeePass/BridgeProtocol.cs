@@ -1,4 +1,4 @@
-// Shared between ADM (.NET 8) and the KeePass plugin (.NET Framework 4.8):
+// Shared between ADM (.NET 10) and the KeePass plugin (.NET Framework 4.8):
 // keep this file free of newer APIs.
 using System;
 using System.Collections.Generic;

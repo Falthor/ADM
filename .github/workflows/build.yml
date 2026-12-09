@@ -15,7 +15,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: 10.0.x
 
       # The plugin must reference the official, strong-named KeePass.exe (see AdmKeePassBridge.csproj).
       - name: Get official KeePass 2.50 (compile reference for the plugin)

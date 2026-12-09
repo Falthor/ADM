@@ -3,7 +3,7 @@
   <PropertyGroup>
     <SatelliteResourceLanguages>fr;en</SatelliteResourceLanguages>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>$(AdmNet)-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
