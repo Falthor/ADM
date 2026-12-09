@@ -45,6 +45,15 @@ public class PvwaClientTests
         Assert.Equal("https://pvwa.corp.local/PasswordVault/API/auth/SAML/Logon", call.Request.RequestUri!.ToString());
         Assert.Contains("SAMLResponse=PHNhbWw%2B", call.Body);
         Assert.Contains("apiUse=true", call.Body);
+        Assert.False(call.Request.Headers.Contains("Cookie"));
+    }
+
+    [Fact]
+    public async Task SamlLogon_SendsThePvwaCookiesOfTheBrowser()
+    {
+        var handler = new FakeHandler((_, _) => Ok("\"T\""));
+        await PvwaClient.LogonWithSamlAsync("https://pvwa.corp.local", "X", handler, cookies: "ASP.NET_SessionId=abc; CA11111=def");
+        Assert.Equal("ASP.NET_SessionId=abc; CA11111=def", handler.Calls.Single().Request.Headers.GetValues("Cookie").Single());
     }
 
     [Fact]

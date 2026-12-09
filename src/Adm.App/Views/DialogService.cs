@@ -67,9 +67,9 @@ public sealed class DialogService : IDialogService
         return dialog.ShowDialog() == true ? settings : null;
     }
 
-    public string? SignInPvwa(string pvwaUrl)
+    public string? SignInPvwa(string pvwaUrl, string startUrl)
     {
-        var window = new PvwaLoginWindow(pvwaUrl) { Owner = Owner };
+        var window = new PvwaLoginWindow(pvwaUrl, startUrl) { Owner = Owner };
         return window.ShowDialog() == true ? window.Token : null;
     }
 

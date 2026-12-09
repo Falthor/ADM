@@ -69,7 +69,7 @@ public sealed partial class MainViewModel
             return Task.FromResult<PvwaSession?>(null);
         }
 
-        var token = _dialogs.SignInPvwa(url);
+        var token = _dialogs.SignInPvwa(url, _workspace.ItConfig.EmergencySamlStartUrl);
         if (token is null)
         {
             return Task.FromResult<PvwaSession?>(null);

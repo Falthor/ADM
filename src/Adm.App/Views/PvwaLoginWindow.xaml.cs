@@ -21,15 +21,18 @@ namespace Adm.App.Views;
 public partial class PvwaLoginWindow : Window
 {
     private readonly string _base;
+    private readonly string _startUrl;
     private readonly string _pvwaHost;
     private CoreWebView2Environment? _environment;
     private bool _captured;
     private bool _leftPvwa;
 
-    public PvwaLoginWindow(string pvwaUrl)
+    /// <param name="startUrl">IdP-initiated sign-in page; empty = the PVWA SAML page.</param>
+    public PvwaLoginWindow(string pvwaUrl, string startUrl)
     {
         InitializeComponent();
         _base = PvwaClient.Normalize(pvwaUrl);
+        _startUrl = string.IsNullOrWhiteSpace(startUrl) ? PvwaClient.SamlStartUrl(_base) : startUrl.Trim();
         _pvwaHost = Uri.TryCreate(_base, UriKind.Absolute, out var uri) ? uri.Host : string.Empty;
         ShowStep(0);
         Loaded += async (_, _) => await StartAsync();
@@ -96,7 +99,7 @@ public partial class PvwaLoginWindow : Window
         _captured = false;
         _leftPvwa = false;
         ShowStep(0);
-        Browser.CoreWebView2?.Navigate(PvwaClient.SamlStartUrl(_base));
+        Browser.CoreWebView2?.Navigate(_startUrl);
     }
 
     private void OnRetry(object sender, RoutedEventArgs e) => Navigate();
@@ -204,7 +207,7 @@ public partial class PvwaLoginWindow : Window
         BusyPanel.Visibility = Visibility.Visible;
         try
         {
-            Token = await PvwaClient.LogonWithSamlAsync(_base, samlResponse);
+            Token = await PvwaClient.LogonWithSamlAsync(_base, samlResponse, cookies: await PvwaCookiesAsync());
             ShowStep(2);
             BusyText.Text = Loc.T("Pvwa_SignedIn");
             await Task.Delay(500);
@@ -215,6 +218,18 @@ public partial class PvwaLoginWindow : Window
             BusyPanel.Visibility = Visibility.Collapsed;
             ShowError(ex.Message, retry: true);
         }
+    }
+
+    /// <summary>Cookies of the PVWA site in the built-in browser (its session that sent the SAML request).</summary>
+    private async Task<string> PvwaCookiesAsync()
+    {
+        if (Browser.CoreWebView2 is not { } core)
+        {
+            return string.Empty;
+        }
+
+        var cookies = await core.CookieManager.GetCookiesAsync(_base);
+        return string.Join("; ", cookies.Select(c => $"{c.Name}={c.Value}"));
     }
 
     private void OnNavigating(string url)

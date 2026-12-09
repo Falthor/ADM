@@ -41,7 +41,8 @@ public interface IDialogService
     KeePassEntryRef? PickKeePassEntry(KeePassTree tree, string forName, string kdbxPath, Func<Task<KeePassTree?>> reload, string? selectedUuid);
 
     /// <summary>"Connexion au PVWA" (PingID then PVWA in the built-in browser): API token, null = Cancel.</summary>
-    string? SignInPvwa(string pvwaUrl);
+    /// <param name="startUrl">IdP-initiated sign-in page from the IT config; empty = the PVWA SAML page.</param>
+    string? SignInPvwa(string pvwaUrl, string startUrl);
 
     /// <summary>Reason (INC number) before an emergency connection or password; null = Cancel.</summary>
     string? AskEmergencyReason(bool connect, string subtitle, string initial);

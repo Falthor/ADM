@@ -39,6 +39,12 @@ public sealed class ItConfig
     /// </summary>
     public string EmergencyPvwaUrl { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Optional page that starts the sign-in at the identity provider (IdP-initiated, e.g.
+    /// "https://idp/idp/startSSO.ping?PartnerSpId=..."). Empty: start from the PVWA SAML page.
+    /// </summary>
+    public string EmergencySamlStartUrl { get; set; } = string.Empty;
+
     /// <summary>PVWA of the emergency connection, or empty when IT did not give any.</summary>
     public string ResolveEmergencyPvwaUrl() =>
         !string.IsNullOrWhiteSpace(EmergencyPvwaUrl)

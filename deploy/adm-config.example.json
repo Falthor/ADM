@@ -1,5 +1,6 @@
 {
   "emergencyPvwaUrl": "https://pvwa.example.local/PasswordVault",
+  "emergencySamlStartUrl": "",
   "platforms": [
     {
       "id": "psm-paris",

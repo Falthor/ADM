@@ -58,16 +58,27 @@ public sealed class PvwaClient : IDisposable
     public static string SamlStartUrl(string baseUrl) => Normalize(baseUrl) + "/v10/logon/saml";
 
     /// <summary>Exchanges the SAMLResponse posted by the identity provider for an API session token.</summary>
-    public static async Task<string> LogonWithSamlAsync(string baseUrl, string samlResponse, HttpMessageHandler? handler = null, CancellationToken cancel = default)
+    /// <param name="cookies">
+    /// Cookies of the PVWA from the browser that started the sign-in ("name=value; ..."). A SAML
+    /// answer to a request started by the PVWA (SP-initiated) refers to that request: the PVWA
+    /// checks it against its own session cookies, and refuses it ("Authentication failure") without them.
+    /// </param>
+    public static async Task<string> LogonWithSamlAsync(string baseUrl, string samlResponse, HttpMessageHandler? handler = null, CancellationToken cancel = default, string? cookies = null)
     {
-        using var http = handler is null ? new HttpClient() : new HttpClient(handler, disposeHandler: false);
+        using var http = handler is null ? new HttpClient(new HttpClientHandler { UseCookies = false }) : new HttpClient(handler, disposeHandler: false);
         var form = new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["concurrentSession"] = "true",
             ["apiUse"] = "true",
             ["SAMLResponse"] = samlResponse,
         });
-        using var response = await http.PostAsync(Normalize(baseUrl) + "/API/auth/SAML/Logon", form, cancel).ConfigureAwait(false);
+        using var request = new HttpRequestMessage(HttpMethod.Post, Normalize(baseUrl) + "/API/auth/SAML/Logon") { Content = form };
+        if (!string.IsNullOrWhiteSpace(cookies))
+        {
+            request.Headers.TryAddWithoutValidation("Cookie", cookies);
+        }
+
+        using var response = await http.SendAsync(request, cancel).ConfigureAwait(false);
         var body = await response.Content.ReadAsStringAsync(cancel).ConfigureAwait(false);
         Check(response, body);
         var token = JsonString(body).Trim();
