@@ -81,6 +81,12 @@ public static class KeePassLocator
             }
         }
 
+        // Other folder names chosen at install time, such as "C:\Program Files (x86)\KeePass2x".
+        foreach (var path in Safe(FromKeePassNamedFolders))
+        {
+            yield return path;
+        }
+
         foreach (var path in FromRegistry())
         {
             yield return path;
@@ -114,6 +120,28 @@ public static class KeePassLocator
         }
 
         return found.Where(p => string.Equals(Path.GetFileName(p), ExeName, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Any folder whose name contains "KeePass" in the program folders (and one level below it).</summary>
+    private static IEnumerable<string> FromKeePassNamedFolders()
+    {
+        var roots = new[]
+        {
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs"),
+        };
+        var options = new EnumerationOptions { RecurseSubdirectories = true, MaxRecursionDepth = 1, IgnoreInaccessible = true, MatchCasing = MatchCasing.CaseInsensitive };
+        foreach (var root in roots.Where(r => r.Length > 0 && Directory.Exists(r)).Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            foreach (var folder in Directory.EnumerateDirectories(root, "*KeePass*", new EnumerationOptions { IgnoreInaccessible = true, MatchCasing = MatchCasing.CaseInsensitive }))
+            {
+                foreach (var exe in Directory.EnumerateFiles(folder, ExeName, options))
+                {
+                    yield return exe;
+                }
+            }
+        }
     }
 
     /// <summary>KeePass already running in this session: its own path, wherever it was copied.</summary>
