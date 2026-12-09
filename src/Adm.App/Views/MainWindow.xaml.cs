@@ -20,7 +20,11 @@ public partial class MainWindow : Window
         var viewModel = new MainViewModel(new DialogService(this));
         DataContext = viewModel;
         viewModel.ShortcutsChanged += (_, _) => ApplyShortcuts();
-        Closed += (_, _) => viewModel.ForgetPsmPasswords();
+        Closed += (_, _) =>
+        {
+            viewModel.ForgetPsmPasswords();
+            viewModel.EndPvwa();
+        };
         viewModel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(MainViewModel.Pane))

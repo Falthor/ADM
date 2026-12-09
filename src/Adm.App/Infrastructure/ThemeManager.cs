@@ -73,6 +73,11 @@ public static class ThemeManager
         ["DangerPillBg"] = ("#F9D6D9", "#4A3436"),
         ["ManualBandBg"] = ("#EEF5FC", "#263038"),
         ["ManualPillBg"] = ("#D6E8F8", "#2C4250"),
+        // Emergency (PVWA) accounts: orange, like the Emergency entry type.
+        ["EmergencyFg"] = ("#CA5010", "#F0A35E"),
+        ["EmergencyBg"] = ("#FBE9DD", "#3A2A1C"),
+        ["EmergencyOn"] = ("#FFFFFF", "#141414"),
+        ["EmergencyHover"] = ("#B04408", "#F5B57B"),
         ["KbdBorder"] = ("#D1D1D1", "#4A4A4A"),
         ["AvatarBg"] = ("#C7E0F4", "#0C3B5E"),
         ["AvatarFg"] = ("#0C3B5E", "#C7E0F4"),

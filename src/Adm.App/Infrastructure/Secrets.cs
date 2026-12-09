@@ -57,6 +57,12 @@ public static class SecretClipboard
 
     private static DispatcherTimer? _timer;
 
+    /// <summary>Raised after a secret was copied (windows show when the clipboard will be cleared).</summary>
+    public static event EventHandler? Copied;
+
+    /// <summary>When the last copied secret will be cleared.</summary>
+    public static DateTime ClearsAt { get; private set; }
+
     public static void Copy(string secret)
     {
         try
@@ -86,5 +92,7 @@ public static class SecretClipboard
             }
         };
         _timer.Start();
+        ClearsAt = DateTime.Now + Lifetime;
+        Copied?.Invoke(null, EventArgs.Empty);
     }
 }

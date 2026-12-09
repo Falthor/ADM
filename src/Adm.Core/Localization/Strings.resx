@@ -875,4 +875,58 @@ Le login saisi en Manual sera supprimé.</value></data>
   <data name="Session_ShowWindow" xml:space="preserve"><value>Afficher la fenêtre</value></data>
   <data name="Import_NoServer" xml:space="preserve"><value>Sans serveur PSM indiqué</value></data>
   <data name="Import_MissingServer" xml:space="preserve"><value>Serveur PSM absent du fichier ({0})</value></data>
+  <data name="Pvwa_NoToken" xml:space="preserve"><value>Le PVWA n'a pas renvoyé de session.</value></data>
+  <data name="Pvwa_NotRdp" xml:space="preserve"><value>Le PVWA n'a pas renvoyé de fichier RDP pour cette connexion.</value></data>
+  <data name="Pvwa_SessionExpired" xml:space="preserve"><value>La session PVWA a expiré : reconnecte-toi.</value></data>
+  <data name="Pvwa_Error" xml:space="preserve"><value>Erreur du PVWA ({0}) : {1}</value></data>
+  <data name="Emergency_Account" xml:space="preserve"><value>Compte</value></data>
+  <data name="Emergency_Address" xml:space="preserve"><value>Adresse</value></data>
+  <data name="Emergency_Platform" xml:space="preserve"><value>Plateforme</value></data>
+  <data name="Emergency_Safe" xml:space="preserve"><value>Coffre</value></data>
+  <data name="Emergency_Connect" xml:space="preserve"><value>Connecter</value></data>
+  <data name="Emergency_ShowPassword" xml:space="preserve"><value>Voir le mot de passe</value></data>
+  <data name="Emergency_ConnectTitle" xml:space="preserve"><value>Connexion emergency</value></data>
+  <data name="Emergency_PasswordTitle" xml:space="preserve"><value>Mot de passe emergency</value></data>
+  <data name="Emergency_ConnectSub" xml:space="preserve"><value>{0} sur {1} · {2}</value></data>
+  <data name="Emergency_PasswordSub" xml:space="preserve"><value>{0} sur {1} · afficher le mot de passe</value></data>
+  <data name="Emergency_Connecting" xml:space="preserve"><value>Ouverture de la session PSM de {0} sur {1}…</value></data>
+  <data name="Emergency_CopiedClears" xml:space="preserve"><value>Copié. Le presse-papiers sera vidé dans {0} s.</value></data>
+  <data name="Emergency_CopiedCleared" xml:space="preserve"><value>Presse-papiers vidé.</value></data>
+  <data name="Emergency_Expires" xml:space="preserve"><value>· expire dans {0} min</value></data>
+  <data name="Emergency_NoResult" xml:space="preserve"><value>Aucun compte trouvé pour « {0} ».</value></data>
+  <data name="Emergency_OneResult" xml:space="preserve"><value>1 compte trouvé. Les deux actions demandent d'abord une raison (numéro d'INC), envoyée au PVWA.</value></data>
+  <data name="Emergency_Results" xml:space="preserve"><value>{0} comptes trouvés. Les deux actions demandent d'abord une raison (numéro d'INC), envoyée au PVWA.</value></data>
+  <data name="Emergency_PasswordHint" xml:space="preserve"><value>Jamais enregistré sur le disque. Fermer la fenêtre l'efface de la mémoire ; elle se ferme seule après 2 minutes.</value></data>
+  <data name="Emergency_RailTip" xml:space="preserve"><value>Comptes de secours du PVWA (Ctrl+Maj+E sur une entrée)</value></data>
+  <data name="Emergency_ReasonHint" xml:space="preserve"><value>Texte libre, obligatoire. Envoyé au PVWA avec la demande : il apparaît dans l'audit CyberArk.</value></data>
+  <data name="Emergency_ReasonLabel" xml:space="preserve"><value>Raison (numéro d'INC)</value></data>
+  <data name="Emergency_ReasonSent" xml:space="preserve"><value>Raison envoyée : {0}</value></data>
+  <data name="Emergency_Search" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="Emergency_SearchHint" xml:space="preserve"><value>Nom ou FQDN du serveur.</value></data>
+  <data name="Emergency_SearchHintFrom" xml:space="preserve"><value>Nom ou FQDN du serveur. Pré-rempli depuis l'entrée {0}.</value></data>
+  <data name="Emergency_Searching" xml:space="preserve"><value>Recherche dans le PVWA…</value></data>
+  <data name="Emergency_SignIn" xml:space="preserve"><value>Se connecter</value></data>
+  <data name="Emergency_SignOut" xml:space="preserve"><value>Se déconnecter</value></data>
+  <data name="Emergency_SignedIn" xml:space="preserve"><value>PVWA : connecté ({0})</value></data>
+  <data name="Emergency_SignedOut" xml:space="preserve"><value>PVWA : non connecté</value></data>
+  <data name="Emergency_StepDetail" xml:space="preserve"><value>Accordé par le PVWA ({0})</value></data>
+  <data name="Emergency_Subtitle" xml:space="preserve"><value>Comptes de secours du PVWA : connexion PSM ou mot de passe, avec une raison</value></data>
+  <data name="Menu_Emergency" xml:space="preserve"><value>Connexion emergency…</value></data>
+  <data name="Shortcut_Emergency" xml:space="preserve"><value>Connexion emergency sur l'entrée</value></data>
+  <data name="Session_StepPvwa" xml:space="preserve"><value>Autorisation PVWA</value></data>
+  <data name="Pvwa_BrowserError" xml:space="preserve"><value>Le navigateur intégré ne démarre pas : {0}</value></data>
+  <data name="Pvwa_HintIdp" xml:space="preserve"><value>page de ton fournisseur 2FA</value></data>
+  <data name="Pvwa_HintPvwa" xml:space="preserve"><value>PVWA</value></data>
+  <data name="Pvwa_LoginFooter" xml:space="preserve"><value>La page est celle de PingID puis du PVWA : ADM ne voit jamais ton mot de passe.</value></data>
+  <data name="Pvwa_LoginTitle" xml:space="preserve"><value>Connexion au PVWA</value></data>
+  <data name="Pvwa_NoUrl" xml:space="preserve"><value>Adresse du PVWA non configurée : ajoute "emergencyPvwaUrl" dans {0}.</value></data>
+  <data name="Pvwa_NoWebView2" xml:space="preserve"><value>Le runtime Microsoft Edge WebView2 n'est pas installé sur ce poste : il est nécessaire pour la connexion PingID. Demande à l'équipe IT de l'installer.</value></data>
+  <data name="Pvwa_OpeningSession" xml:space="preserve"><value>Ouverture de la session PVWA…</value></data>
+  <data name="Pvwa_PageError" xml:space="preserve"><value>La page ne se charge pas ({0}). Vérifie l'adresse du PVWA dans la configuration.</value></data>
+  <data name="Pvwa_Retry" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="Pvwa_SignedIn" xml:space="preserve"><value>Connecté</value></data>
+  <data name="Pvwa_StepDone" xml:space="preserve"><value>Connecté</value></data>
+  <data name="Pvwa_StepIdp" xml:space="preserve"><value>PingID</value></data>
+  <data name="Pvwa_StepPvwa" xml:space="preserve"><value>PVWA</value></data>
+  <data name="Pvwa_Unreachable" xml:space="preserve"><value>PVWA injoignable : {0}</value></data>
 </root>

@@ -42,7 +42,8 @@ public sealed partial class MainViewModel : ObservableObject
         SaveAsTemplateCommand = new RelayCommand(_ => SaveAsTemplate(), _ => SelectedEntry is ConnectionEntry);
         TemplatesCommand = new RelayCommand(_ => ManageTemplates());
         SettingsCommand = new RelayCommand(p => EditSettings(p as string));
-        EmergencyCommand = new RelayCommand(_ => { }, _ => false);
+        EmergencyCommand = new RelayCommand(_ => OpenEmergency());
+        EmergencyEntryCommand = new RelayCommand(_ => OpenEmergencyForSelection(), _ => SelectedEntry is SessionEntry);
         CloseTabCommand = new RelayCommand(p => CloseTab(p as TabViewModel));
         ConnectEntryCommand = new RelayCommand(async p => await ConnectEntryAsync(p), _ => !IsBusy);
         EditEntryCommand = new RelayCommand(p => EditEntry(p));
@@ -502,6 +503,7 @@ public sealed partial class MainViewModel : ObservableObject
         ShortcutAction.NextTab => NextTabCommand,
         ShortcutAction.PreviousTab => PreviousTabCommand,
         ShortcutAction.Reconnect => ReconnectCommand,
+        ShortcutAction.EmergencyConnect => EmergencyEntryCommand,
         _ => null,
     };
 
@@ -586,8 +588,11 @@ public sealed partial class MainViewModel : ObservableObject
 
     public RelayCommand SettingsCommand { get; }
 
-    /// <summary>Emergency accounts through the PVWA API: next step, disabled for now.</summary>
+    /// <summary>Rail "Emergency": emergency accounts through the PVWA API.</summary>
     public RelayCommand EmergencyCommand { get; }
+
+    /// <summary>Right-click "Connexion emergency…" (Ctrl+Shift+E): searched with the entry's address.</summary>
+    public RelayCommand EmergencyEntryCommand { get; }
 
     public RelayCommand CloseTabCommand { get; }
 
@@ -1140,6 +1145,7 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
 
+        (tab as EmergencyTabViewModel)?.StopClock();
         if (tab is SessionTabViewModel { History: { Ended: null } history })
         {
             history.Ended = DateTimeOffset.Now;

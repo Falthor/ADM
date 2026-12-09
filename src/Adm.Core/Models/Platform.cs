@@ -32,4 +32,16 @@ public sealed class ItConfig
 
     /// <summary>Default interface language for users who keep "automatic": "fr" or "en"; empty = Windows language.</summary>
     public string DefaultLanguage { get; set; } = string.Empty;
+
+    /// <summary>
+    /// PVWA used for emergency accounts ("https://pvwa/PasswordVault"). Empty: the first platform
+    /// that has a PVWA URL.
+    /// </summary>
+    public string EmergencyPvwaUrl { get; set; } = string.Empty;
+
+    /// <summary>PVWA of the emergency connection, or empty when IT did not give any.</summary>
+    public string ResolveEmergencyPvwaUrl() =>
+        !string.IsNullOrWhiteSpace(EmergencyPvwaUrl)
+            ? EmergencyPvwaUrl.Trim()
+            : Platforms.Select(p => p.PvwaUrl).FirstOrDefault(u => !string.IsNullOrWhiteSpace(u))?.Trim() ?? string.Empty;
 }

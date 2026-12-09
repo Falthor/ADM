@@ -275,6 +275,10 @@
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <c:TypeIcon Margin="0,0,8,0" Kind="{Binding Glyph}" Color="{Binding GlyphColor}" Size="17" VerticalAlignment="Center" />
                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <Border Background="{DynamicResource EmergencyBg}" CornerRadius="9" Padding="8,1" Margin="0,0,8,0" VerticalAlignment="Center"
+                                    Visibility="{Binding IsEmergency, Converter={StaticResource Visible}}">
+                                <TextBlock Text="{l:T Emergency}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource EmergencyFg}" />
+                            </Border>
                             <TextBlock Text="{Binding Details}" Style="{StaticResource Mono}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"
                                        TextTrimming="CharacterEllipsis" />
                         </StackPanel>
@@ -319,6 +323,10 @@
 
         <DataTemplate DataType="{x:Type vm:ExportTabViewModel}">
             <v:ExportView />
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:EmergencyTabViewModel}">
+            <v:EmergencyView />
         </DataTemplate>
     </Window.Resources>
 
@@ -417,7 +425,7 @@
                     <RadioButton x:Name="RailRecent" Style="{StaticResource RailButton}" Tag="&#xE81C;" Content="{l:T Rail_Recent}" GroupName="Rail"
                                  Command="{Binding ShowPaneCommand}" CommandParameter="Recent" />
                     <Button Style="{StaticResource RailAction}" Tag="&#xE7BA;" Content="{l:T Emergency}" Command="{Binding EmergencyCommand}"
-                            ToolTipService.ShowOnDisabled="True" ToolTip="{l:T Compte_Local_Emergency_Via_Cyberark_Prochaine}" Margin="0,0,0,4" />
+                            ToolTip="{l:T Emergency_RailTip}" Margin="0,0,0,4" />
                 </StackPanel>
             </DockPanel>
 
@@ -475,6 +483,7 @@
                                     <MenuItem Header="{l:T Menu_Reconnect}" Command="{Binding ReconnectCommand}" CommandParameter="tree" InputGestureText="{Binding Gestures[Reconnect]}" Visibility="{Binding IsSelectedSessionOpen, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE72C;" /></MenuItem.Icon></MenuItem>
                                     <MenuItem Header="{l:T Menu_Disconnect}" Command="{Binding DisconnectCommand}" CommandParameter="tree" Visibility="{Binding IsSelectedSessionOpen, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE7E8;" /></MenuItem.Icon></MenuItem>
                                     <MenuItem Header="{l:T Menu_Connect}" Command="{Binding ConnectCommand}" InputGestureText="{Binding Gestures[Connect]}" Visibility="{Binding ShowConnectItem, Converter={StaticResource Visible}}" FontWeight="SemiBold"><MenuItem.Icon><TextBlock Text="&#xE768;" /></MenuItem.Icon></MenuItem>
+                                    <MenuItem Header="{l:T Menu_Emergency}" Command="{Binding EmergencyEntryCommand}" InputGestureText="{Binding Gestures[EmergencyConnect]}" Visibility="{Binding IsSessionSelected, Converter={StaticResource Visible}}" Foreground="{DynamicResource EmergencyFg}"><MenuItem.Icon><TextBlock Text="&#xE7BA;" Foreground="{DynamicResource EmergencyFg}" /></MenuItem.Icon></MenuItem>
                                     <Separator Visibility="{Binding IsSessionSelected, Converter={StaticResource Visible}}" />
                                     <MenuItem Header="{l:T Menu_ShowPassword}" Command="{Binding ShowPasswordCommand}" Visibility="{Binding IsSessionSelected, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE7B3;" /></MenuItem.Icon></MenuItem>
                                     <MenuItem Header="{l:T Menu_CopyCredentials}" Command="{Binding CopyCredentialsCommand}" Visibility="{Binding IsSessionSelected, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE8C8;" /></MenuItem.Icon></MenuItem>

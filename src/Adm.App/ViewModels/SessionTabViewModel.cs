@@ -72,6 +72,35 @@ public sealed class SessionTabViewModel : TabViewModel
 
     private readonly string? _stripe;
 
+    /// <summary>Emergency session (PVWA): orange icon, no reconnect (the PSM ticket works once).</summary>
+    public bool IsEmergency { get; private init; }
+
+    /// <summary>
+    /// Emergency account opened through the PVWA (PSMConnect): the PVWA already checked the
+    /// user, so the first step is done; the entry is not saved and has no history line.
+    /// </summary>
+    public static SessionTabViewModel ForEmergency(Adm.Core.Pvwa.PvwaAccount account, string stripeColor)
+    {
+        var entry = new ConnectionEntry
+        {
+            Name = account.Address.Length > 0 ? $"{account.UserName} @ {account.Address}" : account.UserName,
+            Account = account.UserName,
+            TargetAddress = account.Address,
+            IconColor = EntryIcons.DefaultColor(EntryIcons.Emergency),
+        };
+        return new SessionTabViewModel(
+            entry,
+            $"{account.UserName} @ {account.Address} · {Loc.T("Emergency")} · {ConnectionComponents.Rdp}",
+            Loc.T("Emergency"),
+            stripeColor,
+            new SessionStep(Loc.T("Session_StepPvwa"), account.SafeName),
+            new SessionStep(Loc.T("Session_StepPsm"), string.Empty),
+            new SessionStep(Loc.T("Session_StepOpen"), $"{account.UserName} @ {account.Address}"))
+        {
+            IsEmergency = true,
+        };
+    }
+
     /// <summary>Asked by the view: the user closed the session from the remote side, or clicked Disconnect.</summary>
     public event EventHandler? CloseRequested;
 
@@ -114,7 +143,7 @@ public sealed class SessionTabViewModel : TabViewModel
 
     public override string Title => Entry.Name;
 
-    public override string Glyph => EntryVisuals.Glyph(Entry);
+    public override string Glyph => IsEmergency ? EntryIcons.Emergency : EntryVisuals.Glyph(Entry);
 
     public override string GlyphColor => EntryVisuals.ConnectionColor(Entry, true);
 
@@ -176,7 +205,7 @@ public sealed class SessionTabViewModel : TabViewModel
     public bool IsFailed => State == SessionState.Failed;
 
     /// <summary>Reconnect closes the session and opens it again in the same tab: once it is open, or after a failure.</summary>
-    public bool CanReconnect => _settings is not null && State is SessionState.Failed or SessionState.Connected;
+    public bool CanReconnect => !IsEmergency && _settings is not null && State is SessionState.Failed or SessionState.Connected;
 
     public string Error
     {

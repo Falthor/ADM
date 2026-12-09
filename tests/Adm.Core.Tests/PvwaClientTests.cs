@@ -1,0 +1,138 @@
+using System.Net;
+using System.Text;
+using Adm.Core.Models;
+using Adm.Core.Pvwa;
+
+namespace Adm.Core.Tests;
+
+public class PvwaClientTests
+{
+    private sealed class FakeHandler : HttpMessageHandler
+    {
+        private readonly Func<HttpRequestMessage, string, HttpResponseMessage> _answer;
+
+        public FakeHandler(Func<HttpRequestMessage, string, HttpResponseMessage> answer) => _answer = answer;
+
+        public List<(HttpRequestMessage Request, string Body)> Calls { get; } = new();
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var body = request.Content is null ? string.Empty : await request.Content.ReadAsStringAsync(cancellationToken);
+            Calls.Add((request, body));
+            return _answer(request, body);
+        }
+    }
+
+    private static HttpResponseMessage Ok(string body) => new(HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8) };
+
+    [Theory]
+    [InlineData("https://pvwa.corp.local", "https://pvwa.corp.local/PasswordVault")]
+    [InlineData("https://pvwa.corp.local/PasswordVault/", "https://pvwa.corp.local/PasswordVault")]
+    [InlineData("https://pvwa.corp.local/PasswordVault/v10/logon/saml", "https://pvwa.corp.local/PasswordVault")]
+    public void Normalize_KeepsTheVaultRoot(string input, string expected)
+    {
+        Assert.Equal(expected, PvwaClient.Normalize(input));
+        Assert.Equal(expected + "/v10/logon/saml", PvwaClient.SamlStartUrl(input));
+    }
+
+    [Fact]
+    public async Task SamlLogon_PostsTheResponseAndReturnsTheToken()
+    {
+        var handler = new FakeHandler((_, _) => Ok("\"TOKEN123\""));
+        var token = await PvwaClient.LogonWithSamlAsync("https://pvwa.corp.local", "PHNhbWw+", handler);
+        Assert.Equal("TOKEN123", token);
+        var call = Assert.Single(handler.Calls);
+        Assert.Equal("https://pvwa.corp.local/PasswordVault/API/auth/SAML/Logon", call.Request.RequestUri!.ToString());
+        Assert.Contains("SAMLResponse=PHNhbWw%2B", call.Body);
+        Assert.Contains("apiUse=true", call.Body);
+    }
+
+    [Fact]
+    public async Task Search_ReadsAccountsAndSendsTheToken()
+    {
+        var handler = new FakeHandler((_, _) => Ok("""
+            {"value":[{"id":"12_3","name":"Op-srv01","address":"srv01.corp.local","userName":"Administrator","platformId":"WinServerLocal","safeName":"EMERGENCY"}],"count":1}
+            """));
+        using var client = new PvwaClient("https://pvwa.corp.local/PasswordVault", "TOKEN", handler);
+        var accounts = await client.SearchAccountsAsync(" srv01.corp.local ");
+        var account = Assert.Single(accounts);
+        Assert.Equal(new PvwaAccount("12_3", "Administrator", "srv01.corp.local", "WinServerLocal", "EMERGENCY", "Op-srv01"), account);
+        var call = Assert.Single(handler.Calls);
+        Assert.Equal("TOKEN", call.Request.Headers.GetValues("Authorization").Single());
+        Assert.EndsWith("/API/Accounts?limit=100&search=srv01.corp.local", call.Request.RequestUri!.ToString());
+    }
+
+    private const string Rdp = "full address:s:psm.corp.local\r\nusername:s:jdoe\r\nalternate shell:s:psm /u Administrator /a srv01 /c PSM-RDP /t ABC\r\nserver port:i:3390\r\n";
+
+    [Fact]
+    public async Task PsmConnect_SendsReasonAndComponent_AndReadsTheRdpFile()
+    {
+        var handler = new FakeHandler((_, _) => Ok(Rdp));
+        using var client = new PvwaClient("https://pvwa.corp.local", "TOKEN", handler);
+        var settings = await client.PsmConnectAsync("12_3", "INC0012345", "PSM-RDP");
+        Assert.Equal("psm.corp.local", settings.Server);
+        Assert.Equal(3390, settings.Port);
+        Assert.Equal("jdoe", settings.UserName);
+        Assert.Equal("psm /u Administrator /a srv01 /c PSM-RDP /t ABC", settings.StartProgram);
+        Assert.False(settings.UseNla);
+        var call = Assert.Single(handler.Calls);
+        Assert.EndsWith("/API/Accounts/12_3/PSMConnect", call.Request.RequestUri!.ToString());
+        Assert.Contains("\"reason\":\"INC0012345\"", call.Body);
+        Assert.Contains("\"ConnectionComponent\":\"PSM-RDP\"", call.Body);
+    }
+
+    [Fact]
+    public void RdpText_AcceptsJsonStringAndBase64()
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(Rdp);
+        Assert.Equal(Rdp, PvwaClient.RdpTextOf(json));
+        Assert.Equal(Rdp, PvwaClient.RdpTextOf(Convert.ToBase64String(Encoding.UTF8.GetBytes(Rdp))));
+        Assert.Throws<PvwaException>(() => PvwaClient.RdpTextOf("<html>not rdp</html>"));
+    }
+
+    [Fact]
+    public void ParseRdp_PortInAddress()
+    {
+        var settings = PvwaClient.ParseRdpFile("full address:s:psm.corp.local:3391\nusername:s:x");
+        Assert.Equal("psm.corp.local", settings.Server);
+        Assert.Equal(3391, settings.Port);
+    }
+
+    [Fact]
+    public async Task Retrieve_ReturnsThePassword()
+    {
+        var handler = new FakeHandler((_, _) => Ok("\"S3cr\\\"et\""));
+        using var client = new PvwaClient("https://pvwa.corp.local", "TOKEN", handler);
+        Assert.Equal("S3cr\"et", await client.RetrievePasswordAsync("12_3", "INC1"));
+        Assert.Contains("\"ActionType\":\"show\"", handler.Calls.Single().Body);
+    }
+
+    [Fact]
+    public async Task Unauthorized_IsReportedAsExpiredSession()
+    {
+        var handler = new FakeHandler((_, _) => new HttpResponseMessage(HttpStatusCode.Unauthorized) { Content = new StringContent("{\"ErrorCode\":\"PASWS013E\",\"ErrorMessage\":\"Session expired\"}") });
+        using var client = new PvwaClient("https://pvwa.corp.local", "TOKEN", handler);
+        var error = await Assert.ThrowsAsync<PvwaException>(() => client.SearchAccountsAsync("srv01"));
+        Assert.True(error.IsUnauthorized);
+    }
+
+    [Fact]
+    public async Task OtherErrors_ShowTheServerMessage()
+    {
+        var handler = new FakeHandler((_, _) => new HttpResponseMessage(HttpStatusCode.Forbidden) { Content = new StringContent("{\"ErrorCode\":\"ITATS\",\"ErrorMessage\":\"No permission\"}") });
+        using var client = new PvwaClient("https://pvwa.corp.local", "TOKEN", handler);
+        var error = await Assert.ThrowsAsync<PvwaException>(() => client.RetrievePasswordAsync("1", "r"));
+        Assert.False(error.IsUnauthorized);
+        Assert.Contains("No permission", error.Message);
+        Assert.Contains("403", error.Message);
+    }
+
+    [Fact]
+    public void EmergencyUrl_FallsBackToFirstPlatform()
+    {
+        var config = new ItConfig { Platforms = { new Platform { Id = "a" }, new Platform { Id = "b", PvwaUrl = "https://b/PasswordVault" } } };
+        Assert.Equal("https://b/PasswordVault", config.ResolveEmergencyPvwaUrl());
+        config.EmergencyPvwaUrl = " https://e/PasswordVault ";
+        Assert.Equal("https://e/PasswordVault", config.ResolveEmergencyPvwaUrl());
+    }
+}

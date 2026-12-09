@@ -1,0 +1,271 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using Adm.Core.Localization;
+using Adm.Core.Psm;
+
+namespace Adm.Core.Pvwa;
+
+/// <summary>A privileged account found in the PVWA (emergency accounts).</summary>
+public sealed record PvwaAccount(string Id, string UserName, string Address, string PlatformId, string SafeName, string Name);
+
+/// <summary>Error of the PVWA REST API, with the message to show.</summary>
+public sealed class PvwaException : Exception
+{
+    public PvwaException(string message, HttpStatusCode? status = null)
+        : base(message)
+    {
+        Status = status;
+    }
+
+    public HttpStatusCode? Status { get; }
+
+    /// <summary>The session token expired or was refused: log in again.</summary>
+    public bool IsUnauthorized => Status == HttpStatusCode.Unauthorized;
+}
+
+/// <summary>
+/// PVWA REST API (on-premises 12.x to 14.x, same paths on Privilege Cloud's PVWA): SAML logon,
+/// account search, PSM connection and password retrieval. The token stays in memory only.
+/// </summary>
+public sealed class PvwaClient : IDisposable
+{
+    private readonly HttpClient _http;
+    private readonly string _base;
+
+    public PvwaClient(string baseUrl, string token, HttpMessageHandler? handler = null)
+    {
+        _base = Normalize(baseUrl);
+        Token = token;
+        _http = handler is null ? new HttpClient() : new HttpClient(handler, disposeHandler: false);
+        _http.Timeout = TimeSpan.FromSeconds(60);
+        _http.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", token);
+        _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+    }
+
+    public string Token { get; }
+
+    /// <summary>"https://pvwa/PasswordVault" whatever the user typed (trailing slash, /v10/logon...).</summary>
+    public static string Normalize(string baseUrl)
+    {
+        var url = baseUrl.Trim().TrimEnd('/');
+        var vault = url.IndexOf("/PasswordVault", StringComparison.OrdinalIgnoreCase);
+        return vault >= 0 ? url[..(vault + "/PasswordVault".Length)] : url + "/PasswordVault";
+    }
+
+    /// <summary>Page that starts the SAML logon in a browser (redirects to the identity provider, PingID here).</summary>
+    public static string SamlStartUrl(string baseUrl) => Normalize(baseUrl) + "/v10/logon/saml";
+
+    /// <summary>Exchanges the SAMLResponse posted by the identity provider for an API session token.</summary>
+    public static async Task<string> LogonWithSamlAsync(string baseUrl, string samlResponse, HttpMessageHandler? handler = null, CancellationToken cancel = default)
+    {
+        using var http = handler is null ? new HttpClient() : new HttpClient(handler, disposeHandler: false);
+        var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["concurrentSession"] = "true",
+            ["apiUse"] = "true",
+            ["SAMLResponse"] = samlResponse,
+        });
+        using var response = await http.PostAsync(Normalize(baseUrl) + "/API/auth/SAML/Logon", form, cancel).ConfigureAwait(false);
+        var body = await response.Content.ReadAsStringAsync(cancel).ConfigureAwait(false);
+        Check(response, body);
+        var token = JsonString(body).Trim();
+        if (token.Length == 0)
+        {
+            throw new PvwaException(Loc.T("Pvwa_NoToken"));
+        }
+
+        return token;
+    }
+
+    /// <summary>Accounts whose name, user or address match (server name or FQDN).</summary>
+    public async Task<IReadOnlyList<PvwaAccount>> SearchAccountsAsync(string search, CancellationToken cancel = default)
+    {
+        var url = $"{_base}/API/Accounts?limit=100&search={Uri.EscapeDataString(search.Trim())}";
+        using var response = await _http.GetAsync(url, cancel).ConfigureAwait(false);
+        var body = await response.Content.ReadAsStringAsync(cancel).ConfigureAwait(false);
+        Check(response, body);
+        using var json = JsonDocument.Parse(body);
+        var list = new List<PvwaAccount>();
+        if (json.RootElement.TryGetProperty("value", out var value) && value.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var a in value.EnumerateArray())
+            {
+                list.Add(new PvwaAccount(Str(a, "id"), Str(a, "userName"), Str(a, "address"), Str(a, "platformId"), Str(a, "safeName"), Str(a, "name")));
+            }
+        }
+
+        return list;
+    }
+
+    /// <summary>Asks the PSM connection of an account; the PVWA answers with an RDP file, turned into session settings.</summary>
+    public async Task<RdpSessionSettings> PsmConnectAsync(string accountId, string reason, string component, CancellationToken cancel = default)
+    {
+        var payload = JsonSerializer.Serialize(new Dictionary<string, string> { ["reason"] = reason, ["ConnectionComponent"] = component });
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"{_base}/API/Accounts/{Uri.EscapeDataString(accountId)}/PSMConnect")
+        {
+            Content = new StringContent(payload, Encoding.UTF8, "application/json"),
+        };
+        request.Headers.Accept.Clear();
+        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("*/*"));
+        using var response = await _http.SendAsync(request, cancel).ConfigureAwait(false);
+        var body = await response.Content.ReadAsStringAsync(cancel).ConfigureAwait(false);
+        Check(response, body);
+        return ParseRdpFile(RdpTextOf(body));
+    }
+
+    /// <summary>Password of the account (shown to the user, never stored).</summary>
+    public async Task<string> RetrievePasswordAsync(string accountId, string reason, CancellationToken cancel = default)
+    {
+        var payload = JsonSerializer.Serialize(new Dictionary<string, string> { ["reason"] = reason, ["ActionType"] = "show" });
+        using var response = await _http.PostAsync(
+            $"{_base}/API/Accounts/{Uri.EscapeDataString(accountId)}/Password/Retrieve",
+            new StringContent(payload, Encoding.UTF8, "application/json"),
+            cancel).ConfigureAwait(false);
+        var body = await response.Content.ReadAsStringAsync(cancel).ConfigureAwait(false);
+        Check(response, body);
+        return JsonString(body);
+    }
+
+    /// <summary>Ends the PVWA session (best effort).</summary>
+    public async Task LogoffAsync()
+    {
+        try
+        {
+            using var response = await _http.PostAsync($"{_base}/API/Auth/Logoff", new StringContent(string.Empty)).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            // Already expired or unreachable: nothing to end.
+        }
+    }
+
+    public void Dispose() => _http.Dispose();
+
+    /// <summary>
+    /// RDP file returned by PSMConnect: plain text, a JSON string, or base64 depending on the version.
+    /// </summary>
+    public static string RdpTextOf(string body)
+    {
+        var text = body.Trim();
+        if (text.StartsWith('"'))
+        {
+            text = JsonString(text);
+        }
+
+        if (!text.Contains(":s:", StringComparison.OrdinalIgnoreCase) && !text.Contains(":i:", StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                text = Encoding.UTF8.GetString(Convert.FromBase64String(text));
+            }
+            catch (FormatException)
+            {
+                throw new PvwaException(Loc.T("Pvwa_NotRdp"));
+            }
+        }
+
+        return text.TrimStart('﻿');
+    }
+
+    /// <summary>Reads "key:type:value" lines of an RDP file into the settings of the embedded client.</summary>
+    public static RdpSessionSettings ParseRdpFile(string rdp)
+    {
+        var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var raw in rdp.Split('\n'))
+        {
+            var line = raw.Trim('\r', ' ', '\0');
+            var first = line.IndexOf(':');
+            var second = first < 0 ? -1 : line.IndexOf(':', first + 1);
+            if (second > first + 1)
+            {
+                values[line[..first].Trim()] = line[(second + 1)..];
+            }
+        }
+
+        if (!values.TryGetValue("full address", out var address) || address.Length == 0)
+        {
+            throw new PvwaException(Loc.T("Pvwa_NotRdp"));
+        }
+
+        var port = 3389;
+        if (values.TryGetValue("server port", out var p) && int.TryParse(p, out var parsedPort))
+        {
+            port = parsedPort;
+        }
+
+        var host = address;
+        var colon = address.LastIndexOf(':');
+        if (colon > 0 && !address.EndsWith(']') && int.TryParse(address[(colon + 1)..], out var inline))
+        {
+            host = address[..colon];
+            port = inline;
+        }
+
+        return new RdpSessionSettings
+        {
+            Server = host,
+            Port = port,
+            UserName = values.GetValueOrDefault("username") ?? string.Empty,
+            Password = string.Empty,
+            StartProgram = values.GetValueOrDefault("alternate shell") ?? string.Empty,
+            UseNla = values.GetValueOrDefault("enablecredsspsupport") == "1",
+        };
+    }
+
+    private static void Check(HttpResponseMessage response, string body)
+    {
+        if (response.IsSuccessStatusCode)
+        {
+            return;
+        }
+
+        var message = body;
+        try
+        {
+            using var json = JsonDocument.Parse(body);
+            message = Str(json.RootElement, "ErrorMessage") is { Length: > 0 } m ? m : Str(json.RootElement, "Details") is { Length: > 0 } d ? d : body;
+        }
+        catch (JsonException)
+        {
+            // Not JSON: keep the text.
+        }
+
+        message = message.Length > 300 ? message[..300] : message;
+        throw response.StatusCode == HttpStatusCode.Unauthorized
+            ? new PvwaException(Loc.T("Pvwa_SessionExpired"), response.StatusCode)
+            : new PvwaException(Loc.F("Pvwa_Error", (int)response.StatusCode, message.Trim()), response.StatusCode);
+    }
+
+    private static string JsonString(string body)
+    {
+        var text = body.Trim();
+        if (!text.StartsWith('"'))
+        {
+            return text;
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<string>(text) ?? string.Empty;
+        }
+        catch (JsonException)
+        {
+            return text.Trim('"');
+        }
+    }
+
+    private static string Str(JsonElement element, string name)
+    {
+        foreach (var property in element.EnumerateObject())
+        {
+            if (property.NameEquals(name) || string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return property.Value.ValueKind == JsonValueKind.String ? property.Value.GetString() ?? string.Empty : property.Value.ToString();
+            }
+        }
+
+        return string.Empty;
+    }
+}

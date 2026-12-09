@@ -40,6 +40,15 @@ public interface IDialogService
     /// <summary>"Choisis l'entrée KeePass" (tree, search); null = Cancel.</summary>
     KeePassEntryRef? PickKeePassEntry(KeePassTree tree, string forName, string kdbxPath, Func<Task<KeePassTree?>> reload, string? selectedUuid);
 
+    /// <summary>"Connexion au PVWA" (PingID then PVWA in the built-in browser): API token, null = Cancel.</summary>
+    string? SignInPvwa(string pvwaUrl);
+
+    /// <summary>Reason (INC number) before an emergency connection or password; null = Cancel.</summary>
+    string? AskEmergencyReason(bool connect, string subtitle, string initial);
+
+    /// <summary>"Mot de passe emergency": shown, copied on demand, never saved.</summary>
+    void ShowEmergencyPassword(string userName, string address, string password, string reason);
+
     string? AskText(string title, string label, string initial);
 
     bool Confirm(string message);

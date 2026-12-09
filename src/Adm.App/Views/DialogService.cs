@@ -3,6 +3,7 @@ using Adm.App.Infrastructure;
 using Adm.App.ViewModels;
 using Adm.Core;
 using Adm.Core.KeePass;
+using Adm.Core.Localization;
 using Adm.Core.Models;
 
 namespace Adm.App.Views;
@@ -65,6 +66,27 @@ public sealed class DialogService : IDialogService
 
         return dialog.ShowDialog() == true ? settings : null;
     }
+
+    public string? SignInPvwa(string pvwaUrl)
+    {
+        var window = new PvwaLoginWindow(pvwaUrl) { Owner = Owner };
+        return window.ShowDialog() == true ? window.Token : null;
+    }
+
+    public string? AskEmergencyReason(bool connect, string subtitle, string initial)
+    {
+        var dialog = new EmergencyReasonDialog(
+            Loc.T(connect ? "Emergency_ConnectTitle" : "Emergency_PasswordTitle"),
+            subtitle,
+            Loc.T(connect ? "Emergency_Connect" : "Emergency_ShowPassword"),
+            connect ? "\uE768" : "\uE8D7",
+            initial)
+        { Owner = Owner };
+        return dialog.ShowDialog() == true ? dialog.Reason : null;
+    }
+
+    public void ShowEmergencyPassword(string userName, string address, string password, string reason) =>
+        new EmergencyPasswordDialog(userName, address, password, reason) { Owner = Owner }.ShowDialog();
 
     public string? AskText(string title, string label, string initial)
     {
