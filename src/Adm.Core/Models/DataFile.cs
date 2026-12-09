@@ -17,7 +17,7 @@ public sealed class DataFile
     /// <summary>Last connections, newest first (home page and "Recent").</summary>
     public List<HistoryItem> History { get; set; } = new();
 
-    public const int MaxHistory = 50;
+    public const int MaxHistory = 500;
 
     /// <summary>The history for display: only the most recent connection of each entry, newest first.</summary>
     public IEnumerable<HistoryItem> LatestHistory() => History.DistinctBy(h => h.EntryId);

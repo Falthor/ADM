@@ -1035,4 +1035,7 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="History_Clear" xml:space="preserve"><value>Vider l'historique</value></data>
   <data name="History_ClearConfirm" xml:space="preserve"><value>Vider tout l'historique des connexions ? Les sessions ouvertes restent.</value></data>
   <data name="Theme_Blue" xml:space="preserve"><value>Bleu</value></data>
+  <data name="History_Title" xml:space="preserve"><value>Historique</value></data>
+  <data name="History_Search" xml:space="preserve"><value>Rechercher un nom ou un compte</value></data>
+  <data name="History_Count" xml:space="preserve"><value>{0} connexion(s)</value></data>
 </root>

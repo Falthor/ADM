@@ -49,10 +49,8 @@ public partial class MainWindow : Window
         var pane = ViewModel.Pane;
         EntriesTree.Visibility = pane == MainViewModel.PaneConnections ? Visibility.Visible : Visibility.Collapsed;
         FavoritesPane.Visibility = pane == MainViewModel.PaneFavorites ? Visibility.Visible : Visibility.Collapsed;
-        RecentPane.Visibility = pane == MainViewModel.PaneRecent ? Visibility.Visible : Visibility.Collapsed;
         RailConnections.IsChecked = pane == MainViewModel.PaneConnections;
         RailFavorites.IsChecked = pane == MainViewModel.PaneFavorites;
-        RailRecent.IsChecked = pane == MainViewModel.PaneRecent;
     }
 
     private void ShowKeePassState() =>
@@ -384,23 +382,6 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Right-click on a tab: Reconnect, Disconnect, Full screen, Show in tree, Close (like RDM).</summary>
-    /// <summary>Rail "Récents": same menu as the history of the home page.</summary>
-    private void OnRecentPaneRightClick(object sender, MouseButtonEventArgs e)
-    {
-        var d = e.OriginalSource as DependencyObject;
-        while (d is not null && d is not ListBoxItem)
-        {
-            d = VisualTreeHelper.GetParent(d);
-        }
-
-        if (d is ListBoxItem { DataContext: RecentRow row } item)
-        {
-            item.IsSelected = true;
-            HistoryMenu.Build(ViewModel, row, item).IsOpen = true;
-            e.Handled = true;
-        }
-    }
-
     private void OnTabRightClick(object sender, MouseButtonEventArgs e)
     {
         var d = e.OriginalSource as DependencyObject;

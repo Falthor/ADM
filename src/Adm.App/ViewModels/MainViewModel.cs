@@ -98,6 +98,7 @@ public sealed partial class MainViewModel : ObservableObject
         ShowInTreeCommand = new RelayCommand(p => { if (SessionFor(p) is { } t) { SelectInTree(t.Entry.Id); } }, p => SessionFor(p) is not null);
         CloseOtherTabsCommand = new RelayCommand(p => CloseOtherTabs(p as TabViewModel), p => p is TabViewModel && Tabs.Count > 1);
         ImportCommand = new RelayCommand(_ => OpenImport(null));
+        HistoryCommand = new RelayCommand(_ => OpenHistory());
         ExportCommand = new RelayCommand(_ => OpenExport(null));
         ImportHereCommand = new RelayCommand(_ => OpenImport(SelectedEntry as FolderEntry), _ => SelectedEntry is FolderEntry);
         ExportSelectedCommand = new RelayCommand(_ => OpenExport(SelectedEntry), _ => SelectedEntry is not null);
@@ -146,7 +147,6 @@ public sealed partial class MainViewModel : ObservableObject
     private IReadOnlyList<EntryRow> _quickMatches = Array.Empty<EntryRow>();
     private EntryRow? _quickSelected;
     private IReadOnlyList<EntryRow> _favorites = Array.Empty<EntryRow>();
-    private IReadOnlyList<RecentRow> _recents = Array.Empty<RecentRow>();
     private KeePassState _keePassState;
     private DateTime _keePassReadAt;
 
@@ -188,12 +188,6 @@ public sealed partial class MainViewModel : ObservableObject
     {
         get => _favorites;
         private set => Set(ref _favorites, value);
-    }
-
-    public IReadOnlyList<RecentRow> RecentRows
-    {
-        get => _recents;
-        private set => Set(ref _recents, value);
     }
 
     public string UserInitials => UserIdentity.Initials;
@@ -359,6 +353,9 @@ public sealed partial class MainViewModel : ObservableObject
 
     internal IDialogService Dialogs => _dialogs;
 
+    /// <summary>Rail "Historique": the History tab.</summary>
+    public RelayCommand HistoryCommand { get; }
+
     /// <summary>Rail "Importer" / "Exporter", and the folder or entry right-click items.</summary>
     public RelayCommand ImportCommand { get; }
 
@@ -459,8 +456,7 @@ public sealed partial class MainViewModel : ObservableObject
         var sessions = Tabs.OfType<SessionTabViewModel>().ToList();
         Home.Refresh(_workspace, _settings, sessions);
         FavoriteRows = Home.Favorites;
-        var open = sessions.Select(s => s.History).Where(h => h is not null).ToHashSet();
-        RecentRows = _workspace.Data.LatestHistory().Take(30).Select(h => RecentRow.From(_workspace, h, open.Contains(h))).ToList();
+        Tabs.OfType<HistoryTabViewModel>().FirstOrDefault()?.Refresh(_workspace, sessions);
     }
 
     /// <summary>History lines left open by a previous run that did not close normally.</summary>

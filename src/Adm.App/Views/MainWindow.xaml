@@ -164,19 +164,6 @@
                 <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </DockPanel>
         </DataTemplate>
-        <DataTemplate x:Key="RecentRowTemplate" DataType="{x:Type vm:RecentRow}">
-            <DockPanel Height="38" Margin="4,0">
-                <c:TypeIcon DockPanel.Dock="Left" Margin="0,0,10,0" Kind="{Binding Glyph}" Color="{Binding GlyphColor}" Size="17" VerticalAlignment="Center" />
-                <TextBlock DockPanel.Dock="Right" Text="{Binding When}" FontSize="11" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="8,0,0,0" />
-                <StackPanel VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal">
-                        <Ellipse Width="7" Height="7" Margin="0,0,6,0" VerticalAlignment="Center" Fill="{Binding ResultColor}" ToolTip="{Binding ResultTip}" />
-                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                    <TextBlock Text="{Binding Account}" Style="{StaticResource Mono}" FontSize="11" Foreground="{DynamicResource TextMuted}" />
-                </StackPanel>
-            </DockPanel>
-        </DataTemplate>
 
         <!-- Tab strip -->
         <Style x:Key="DocTab" TargetType="ListBoxItem">
@@ -350,6 +337,10 @@
             <v:ImportView />
         </DataTemplate>
 
+        <DataTemplate DataType="{x:Type vm:HistoryTabViewModel}">
+            <v:HistoryView />
+        </DataTemplate>
+
         <DataTemplate DataType="{x:Type vm:ExportTabViewModel}">
             <v:ExportView />
         </DataTemplate>
@@ -494,8 +485,7 @@
                                  Command="{Binding ShowPaneCommand}" CommandParameter="Connections" IsChecked="True" />
                     <RadioButton x:Name="RailFavorites" Style="{StaticResource RailButton}" Tag="&#xE734;" Content="{l:T Rail_Favorites}" GroupName="Rail"
                                  Command="{Binding ShowPaneCommand}" CommandParameter="Favorites" />
-                    <RadioButton x:Name="RailRecent" Style="{StaticResource RailButton}" Tag="&#xE81C;" Content="{l:T Rail_Recent}" GroupName="Rail"
-                                 Command="{Binding ShowPaneCommand}" CommandParameter="Recent" />
+                    <Button Style="{StaticResource RailAction}" Tag="&#xE81C;" Content="{l:T History_Title}" Command="{Binding HistoryCommand}" Margin="0,0,0,4" />
                     <Button Style="{StaticResource RailAction}" Tag="&#xE7BA;" Content="{l:T Emergency}" Command="{Binding EmergencyCommand}"
                             Margin="0,0,0,4" />
                 </StackPanel>
@@ -651,9 +641,6 @@
                             <TextBlock Text="{l:T Favorites_Empty}" Style="{StaticResource Hint}" Margin="16,8" TextAlignment="Center"
                                        Visibility="{Binding Home.HasFavorites, Converter={StaticResource Visible}, ConverterParameter=Invert}" x:Name="FavoritesEmpty" />
                         </Grid>
-                        <ListBox x:Name="RecentPane" ItemsSource="{Binding RecentRows}" ItemTemplate="{StaticResource RecentRowTemplate}" BorderThickness="0" Padding="6,0"
-                                 Visibility="Collapsed" MouseDoubleClick="OnRowDoubleClick" KeyDown="OnRowKeyDown"
-                                 PreviewMouseRightButtonUp="OnRecentPaneRightClick" />
                     </Grid>
                 </DockPanel>
             </Border>

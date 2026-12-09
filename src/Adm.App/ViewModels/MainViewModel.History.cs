@@ -5,8 +5,21 @@ namespace Adm.App.ViewModels;
 /// <summary>History ("Dernières connexions", rail "Récents") and favorites of the home page.</summary>
 public sealed partial class MainViewModel
 {
-    /// <summary>Home page filter changed.</summary>
+    /// <summary>Home page or History tab filter changed.</summary>
     public void RefreshHomePage() => RefreshHome();
+
+    /// <summary>Rail "Historique": opens the History tab (one only).</summary>
+    private void OpenHistory()
+    {
+        if (Tabs.OfType<HistoryTabViewModel>().FirstOrDefault() is not { } tab)
+        {
+            tab = new HistoryTabViewModel(this);
+            Tabs.Add(tab);
+        }
+
+        tab.Refresh(_workspace, Tabs.OfType<SessionTabViewModel>());
+        SelectedTab = tab;
+    }
 
     /// <summary>"Retirer de l'historique": every line of this entry.</summary>
     public void RemoveFromHistory(RecentRow row)
