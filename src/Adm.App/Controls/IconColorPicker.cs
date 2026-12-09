@@ -19,6 +19,12 @@ public sealed class IconColorPicker : ListBox
         nameof(SelectedColor), typeof(string), typeof(IconColorPicker),
         new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, (d, _) => ((IconColorPicker)d).SelectCurrent()));
 
+    public static readonly DependencyProperty CompactProperty = DependencyProperty.Register(
+        nameof(Compact), typeof(bool), typeof(IconColorPicker), new PropertyMetadata(false, (d, e) => ((IconColorPicker)d).ApplySize((bool)e.NewValue)));
+
+    public static readonly DependencyProperty PastilleSizeProperty = DependencyProperty.Register(
+        nameof(PastilleSize), typeof(double), typeof(IconColorPicker), new PropertyMetadata(24d));
+
     private bool _syncing;
 
     public IconColorPicker()
@@ -28,8 +34,9 @@ public sealed class IconColorPicker : ListBox
         SetResourceReference(ItemContainerStyleProperty, "ColorPastille");
         ItemsPanel = new ItemsPanelTemplate(new FrameworkElementFactory(typeof(WrapPanel)));
         var ellipse = new FrameworkElementFactory(typeof(Ellipse));
-        ellipse.SetValue(WidthProperty, 24d);
-        ellipse.SetValue(HeightProperty, 24d);
+        var size = new Binding(nameof(PastilleSize)) { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(IconColorPicker), 1) };
+        ellipse.SetBinding(WidthProperty, size);
+        ellipse.SetBinding(HeightProperty, size);
         ellipse.SetValue(Shape.StrokeProperty, new SolidColorBrush(System.Windows.Media.Color.FromArgb(0x60, 0x80, 0x80, 0x80)));
         ellipse.SetBinding(Shape.FillProperty, new Binding(nameof(ColorChoice.Fill)));
         ellipse.SetBinding(ToolTipProperty, new Binding(nameof(ColorChoice.Label)));
@@ -42,6 +49,26 @@ public sealed class IconColorPicker : ListBox
             }
         };
         Rebuild();
+    }
+
+    /// <summary>Small pastilles (18 px) for the one-line rows of the compact forms.</summary>
+    public bool Compact
+    {
+        get => (bool)GetValue(CompactProperty);
+        set => SetValue(CompactProperty, value);
+    }
+
+    public double PastilleSize
+    {
+        get => (double)GetValue(PastilleSizeProperty);
+        set => SetValue(PastilleSizeProperty, value);
+    }
+
+    private void ApplySize(bool compact)
+    {
+        PastilleSize = compact ? 18d : 24d;
+        var style = compact ? "ColorPastilleSmall" : "ColorPastille";
+        SetResourceReference(ItemContainerStyleProperty, style);
     }
 
     public string Kind

@@ -23,6 +23,14 @@ public sealed class ConnectionEditViewModel : ObservableObject
         Entry = entry;
         _workspace = workspace;
         TemplateName = templateName;
+        PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(Preview) or nameof(Name))
+            {
+                OnPropertyChanged(nameof(AccountHint));
+                OnPropertyChanged(nameof(AddressHint));
+            }
+        };
         AccountChoices = workspace.Variables
             .Where(v => v.Name != "USER")
             .Select(v => new AccountChoice(v.Token, v.Value))
@@ -152,6 +160,22 @@ public sealed class ConnectionEditViewModel : ObservableObject
     {
         get => Entry.Description;
         set => Entry.Description = value;
+    }
+
+    /// <summary>Resolved value shown on the right of the field ("→ adm-amaury"), when the text holds a variable.</summary>
+    public string AccountHint => HintOf(Entry.Account);
+
+    public string AddressHint => HintOf(Entry.TargetAddress);
+
+    private string HintOf(string? text)
+    {
+        if (string.IsNullOrEmpty(text) || !text.Contains('$'))
+        {
+            return string.Empty;
+        }
+
+        var value = _workspace.Expand(text, Entry.ParentId, out var missing, Entry.Name);
+        return missing.Count > 0 ? "→ ?" : $"→ {value}";
     }
 
     /// <summary>What will be sent, or why it cannot connect yet.</summary>

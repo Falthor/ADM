@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using Adm.App.Controls;
 using Adm.App.Infrastructure;
 using Adm.App.ViewModels;
 using Adm.Core;
@@ -39,6 +40,7 @@ public partial class FolderDialog : Window
         ColorBox.Kind = EntryIcons.Kind(folder.FolderType);
         ColorBox.SelectedColor = folder.Color;
         UpdateHeaderIcon();
+        HeaderInfo.Text = ContentInfo(workspace, folder.Id);
         var platforms = ChoiceLists.ForFolder(workspace);
         PlatformBox.ItemsSource = platforms;
         PlatformBox.SelectedItem = platforms.FirstOrDefault(c => c.Id == folder.PlatformId) ?? platforms[0];
@@ -47,7 +49,86 @@ public partial class FolderDialog : Window
         _credentials = new CredentialsViewModel(folder.Credentials, isFolder: true, () => _workspace.InheritedCredentials(SelectedParentId), personal, keePass);
         CredentialsPanel.DataContext = _credentials;
 
-        Loaded += (_, _) => NameBox.Focus();
+        Loaded += (_, _) =>
+        {
+            NameBox.Focus();
+            RefreshSummary();
+        };
+    }
+
+    /// <summary>"12 entrées · 3 sous-dossiers" in the header (nothing for a new folder).</summary>
+    private static string ContentInfo(Workspace workspace, Guid folderId)
+    {
+        if (workspace.Find(folderId) is null)
+        {
+            return string.Empty;
+        }
+
+        var all = workspace.Data.Entries;
+        var inside = new HashSet<Guid> { folderId };
+        bool added;
+        do
+        {
+            added = false;
+            foreach (var folder in all.OfType<FolderEntry>())
+            {
+                if (folder.ParentId is { } parent && inside.Contains(parent) && inside.Add(folder.Id))
+                {
+                    added = true;
+                }
+            }
+        }
+        while (added);
+
+        var sessions = all.Count(e => e is not FolderEntry && e.ParentId is { } p && inside.Contains(p));
+        return Loc.F("Folder_ContentInfo", sessions, inside.Count - 1);
+    }
+
+    private void OnTabChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ReferenceEquals(e.OriginalSource, Tabs) && Tabs.SelectedIndex == 0)
+        {
+            RefreshSummary();
+        }
+    }
+
+    /// <summary>One line per advanced page on the General page: what is set, without opening it.</summary>
+    private void RefreshSummary()
+    {
+        if (_fields is null || _credentials is null || SummaryFields is null)
+        {
+            return;
+        }
+
+        var filled = _fields.Where(f => !string.IsNullOrWhiteSpace(f.Value)).ToList();
+        SummaryFields.Text = filled.Count == 0
+            ? Loc.F("Folder_FieldsNone", _fields.Count)
+            : Loc.F("Folder_FieldsSummary", filled.Count, _fields.Count, string.Join(", ", filled.Take(2).Select(f => $"$CUSTOM_FIELD{f.Number}$ = {f.Value}")));
+        SummaryCredentials.Text = _credentials.Mode switch
+        {
+            CredentialMode.Inherited => Loc.T("Cred_FromParent"),
+            CredentialMode.LoginPassword => Loc.T("Cred_LoginPassword"),
+            CredentialMode.Personal => Loc.T("Cred_Personal"),
+            _ => Loc.T("Cred_KeePass"),
+        };
+        if (_rdpOptions is not { } rdp)
+        {
+            SummaryRdp.Text = _rdp.InheritLabel;
+        }
+        else
+        {
+            var on = new List<string>();
+            if (rdp.StartFullScreen) on.Add(Loc.T("Plein_Ecran_A_L_Ouverture"));
+            if (rdp.AutoResize) on.Add(Loc.T("Adapter_La_Resolution_A_La_Taille"));
+            if (rdp.RedirectClipboard) on.Add(Loc.T("Presse_Papiers"));
+            if (rdp.RedirectDrives) on.Add(Loc.T("Lecteurs_Locaux"));
+            if (rdp.RedirectPrinters) on.Add(Loc.T("Imprimantes"));
+            if (rdp.RedirectSmartCards) on.Add(Loc.T("Cartes_A_Puce"));
+            SummaryRdp.Text = on.Count == 0 ? Loc.T("Folder_RdpNothing") : string.Join(", ", on);
+        }
+
+        SummaryRdp.ToolTip = SummaryRdp.Text;
+        SummaryFields.ToolTip = SummaryFields.Text;
     }
 
     private readonly CredentialsViewModel _credentials;
@@ -84,18 +165,21 @@ public partial class FolderDialog : Window
 
     private void OnColorChanged(object sender, SelectionChangedEventArgs e) => UpdateHeaderIcon();
 
-    /// <summary>The header icon follows the folder type and the color as they change.</summary>
+    /// <summary>The "Folder" field and the header follow the folder type and the color as they change.</summary>
     private void UpdateHeaderIcon()
     {
-        if (HeaderIcon is null || ColorBox is null || _types is null)
+        if (FolderPickerIcon is null || ColorBox is null || _types is null)
         {
             return;
         }
 
         var kind = EntryIcons.Kind(SelectedType);
         var color = ColorBox.SelectedColor is { Length: > 0 } chosen ? chosen : EntryIcons.DefaultColor(kind);
-        HeaderIcon.Kind = kind;
-        HeaderIcon.Color = ThemeManager.Brush(ThemeManager.Adapt(color));
+        FolderPickerIcon.Kind = kind;
+        FolderPickerIcon.Color = ThemeManager.Brush(ThemeManager.Adapt(color));
+        var typeLabel = (TypeBox.SelectedItem as TypeRow)?.Label ?? string.Empty;
+        var colorLabel = (ColorBox.SelectedItem as IconColorPicker.ColorChoice)?.Label ?? string.Empty;
+        FolderPickerText.Text = colorLabel.Length == 0 ? typeLabel : $"{typeLabel} · {colorLabel}";
         // The type list shows each type's icon in the chosen color.
         foreach (var row in _types)
         {

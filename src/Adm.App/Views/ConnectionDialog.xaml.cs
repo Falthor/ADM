@@ -18,6 +18,9 @@ public partial class ConnectionDialog : Window
         Loaded += (_, _) => NameBox.Focus();
     }
 
+    /// <summary>"Modifier…" under the command: opens the RDP settings page (after the "Avancé" title).</summary>
+    private void OnEditRdp(object sender, RoutedEventArgs e) => Tabs.SelectedIndex = 2;
+
     private void OnShowVariables(object sender, RoutedEventArgs e) =>
         new VariablesBrowserDialog(_editor.Workspace, _editor.FolderId, withFolderContext: true) { Owner = this }.ShowDialog();
 

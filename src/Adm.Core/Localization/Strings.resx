@@ -851,4 +851,22 @@ Le login saisi en Manual sera supprimé.</value></data>
   <data name="Export_ZipTitle" xml:space="preserve"><value>Archive ZIP</value></data>
   <data name="Export_WriteError" xml:space="preserve"><value>Impossible d'écrire le fichier : {0}</value></data>
   <data name="Export_Done" xml:space="preserve"><value>{0} entrées exportées dans {1}</value></data>
+  <data name="Folder_Picker" xml:space="preserve"><value>Folder</value></data>
+  <data name="Folder_PlatformLabel" xml:space="preserve"><value>Plateforme CyberArk</value></data>
+  <data name="Folder_Optional" xml:space="preserve"><value>facultatif</value></data>
+  <data name="Folder_AdvancedSummary" xml:space="preserve"><value>Résumé de l'avancé</value></data>
+  <data name="Folder_RdpSummaryLabel" xml:space="preserve"><value>RDP par défaut</value></data>
+  <data name="Side_Advanced" xml:space="preserve"><value>AVANCÉ</value></data>
+  <data name="Folder_ContentInfo" xml:space="preserve"><value>{0} entrées · {1} sous-dossiers</value></data>
+  <data name="Folder_FieldsNone" xml:space="preserve"><value>Aucun rempli sur {0}</value></data>
+  <data name="Folder_FieldsSummary" xml:space="preserve"><value>{0} rempli(s) sur {1} ({2})</value></data>
+  <data name="Folder_RdpNothing" xml:space="preserve"><value>Tout désactivé</value></data>
+  <data name="Icon_ClickForColor" xml:space="preserve"><value>Cliquer pour changer la couleur</value></data>
+  <data name="Composant" xml:space="preserve"><value>Composant</value></data>
+  <data name="Compte_De_Support" xml:space="preserve"><value>Compte de support</value></data>
+  <data name="Serveur_Fqdn" xml:space="preserve"><value>Serveur (FQDN)</value></data>
+  <data name="Connection_CommandTitle" xml:space="preserve"><value>Commande envoyée au PSM</value></data>
+  <data name="Rdp_OwnSettings" xml:space="preserve"><value>Paramètres RDP propres à cette entrée.</value></data>
+  <data name="Modifier_Link" xml:space="preserve"><value>Modifier…</value></data>
+  <data name="Type" xml:space="preserve"><value>Type</value></data>
 </root>

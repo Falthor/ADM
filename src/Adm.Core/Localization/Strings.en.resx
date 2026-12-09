@@ -851,4 +851,22 @@ The login typed in Manual will be removed.</value></data>
   <data name="Export_ZipTitle" xml:space="preserve"><value>ZIP archive</value></data>
   <data name="Export_WriteError" xml:space="preserve"><value>Cannot write the file: {0}</value></data>
   <data name="Export_Done" xml:space="preserve"><value>{0} entries exported to {1}</value></data>
+  <data name="Folder_Picker" xml:space="preserve"><value>Folder</value></data>
+  <data name="Folder_PlatformLabel" xml:space="preserve"><value>CyberArk platform</value></data>
+  <data name="Folder_Optional" xml:space="preserve"><value>optional</value></data>
+  <data name="Folder_AdvancedSummary" xml:space="preserve"><value>Advanced summary</value></data>
+  <data name="Folder_RdpSummaryLabel" xml:space="preserve"><value>Default RDP</value></data>
+  <data name="Side_Advanced" xml:space="preserve"><value>ADVANCED</value></data>
+  <data name="Folder_ContentInfo" xml:space="preserve"><value>{0} entries · {1} subfolders</value></data>
+  <data name="Folder_FieldsNone" xml:space="preserve"><value>None filled out of {0}</value></data>
+  <data name="Folder_FieldsSummary" xml:space="preserve"><value>{0} filled out of {1} ({2})</value></data>
+  <data name="Folder_RdpNothing" xml:space="preserve"><value>Everything off</value></data>
+  <data name="Icon_ClickForColor" xml:space="preserve"><value>Click to change the color</value></data>
+  <data name="Composant" xml:space="preserve"><value>Component</value></data>
+  <data name="Compte_De_Support" xml:space="preserve"><value>Support account</value></data>
+  <data name="Serveur_Fqdn" xml:space="preserve"><value>Server (FQDN)</value></data>
+  <data name="Connection_CommandTitle" xml:space="preserve"><value>Command sent to the PSM</value></data>
+  <data name="Rdp_OwnSettings" xml:space="preserve"><value>RDP settings specific to this entry.</value></data>
+  <data name="Modifier_Link" xml:space="preserve"><value>Edit…</value></data>
+  <data name="Type" xml:space="preserve"><value>Type</value></data>
 </root>

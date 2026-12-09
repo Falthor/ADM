@@ -5,7 +5,7 @@
         xmlns:l="clr-namespace:Adm.App.Infrastructure"
         xmlns:local="clr-namespace:Adm.App.Views"
         xmlns:c="clr-namespace:Adm.App.Controls"
-        Title="{l:T Connexion_Psm}" Width="920" Height="740" MinHeight="540"
+        Title="{l:T Connexion_Psm}" Width="900" Height="620" MinHeight="500"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
     <DockPanel>
         <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}" Margin="0,12,0,0">
@@ -18,133 +18,118 @@
             </DockPanel>
         </Border>
 
-        <!-- Header: icon, name and chips, updated while typing -->
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,18,22,14">
-            <Border Width="46" Height="46" CornerRadius="10" Background="{DynamicResource SelectedBg}" Margin="0,0,14,0">
-                <c:TypeIcon Kind="{Binding IconKind}" Color="{Binding IconBrush}" Size="30" HorizontalAlignment="Center" VerticalAlignment="Center" />
-            </Border>
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Style="{StaticResource PageTitle}" Text="{Binding Name}" />
-                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                    <Border Style="{StaticResource Chip}" Background="{DynamicResource SelectedBg}">
+        <!-- Header on one line: icon (click = color), name, chips, folder -->
+        <Border DockPanel.Dock="Top" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource CardBorder}" Padding="22,10" Margin="0,0,0,8">
+            <DockPanel>
+                <c:IconColorButton Kind="{Binding IconKind}" SelectedColor="{Binding IconColor}" Margin="0,0,10,0" />
+                <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedFolder.Label}" Foreground="{DynamicResource TextMuted}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="260" />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <Border Style="{StaticResource Chip}" Background="{DynamicResource SelectedBg}" VerticalAlignment="Center">
+                        <TextBlock Text="{l:T EntryType_Psm}" />
+                    </Border>
+                    <Border Style="{StaticResource Chip}" VerticalAlignment="Center">
                         <TextBlock Text="{Binding ConnectionComponent}" />
                     </Border>
-                    <Border Style="{StaticResource Chip}">
-                        <TextBlock Text="{Binding SelectedFolder.Label}" />
-                    </Border>
-                    <Border Style="{StaticResource Chip}">
-                        <TextBlock Text="{Binding SelectedPlatform.Label}" />
-                    </Border>
                 </StackPanel>
-            </StackPanel>
-        </StackPanel>
-        <TabControl Style="{StaticResource SideTabs}">
+            </DockPanel>
+        </Border>
+        <TabControl x:Name="Tabs" Style="{StaticResource SideTabs}">
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE946;" Margin="0,0,10,0" />
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE713;" Margin="0,0,10,0" />
                         <TextBlock Text="{l:T General}" />
                     </StackPanel>
                 </TabItem.Header>
-                    <StackPanel>
-                        <Border Background="{DynamicResource InfoCardBg}" BorderBrush="{DynamicResource InfoCardBorder}" BorderThickness="1" CornerRadius="8"
-                                Padding="12,8" Margin="0,0,0,12">
-                            <Border.Style>
-                                <Style TargetType="Border">
-                                    <Setter Property="Visibility" Value="Collapsed" />
+                <StackPanel Margin="0,0,8,0">
+                    <Border Background="{DynamicResource InfoCardBg}" BorderBrush="{DynamicResource InfoCardBorder}" BorderThickness="1" CornerRadius="6"
+                            Padding="10,6" Margin="0,0,0,4">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasTemplate}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE8A5;" Margin="0,0,8,0" Foreground="{DynamicResource Muted}" />
+                            <TextBlock Text="{Binding TemplateBanner}" FontSize="12" />
+                        </StackPanel>
+                    </Border>
+
+                    <c:FormSection Title="{l:T Card_Identity}" Margin="0,0,0,6" />
+                    <c:FormRow Label="{l:T Nom}">
+                        <TextBox x:Name="NameBox" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                    </c:FormRow>
+                    <c:FormRow Label="{l:T Dossier}">
+                        <ComboBox ItemsSource="{Binding Folders}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedFolder}" />
+                    </c:FormRow>
+                    <c:FormRow Label="{l:T Couleur}">
+                        <c:IconColorPicker Compact="True" Kind="{Binding IconKind}" SelectedColor="{Binding IconColor}" />
+                    </c:FormRow>
+
+                    <c:FormSection Title="{l:T Card_Platform}" />
+                    <c:FormRow Label="{l:T Composant}">
+                        <ComboBox ItemsSource="{Binding Components}" SelectedItem="{Binding ConnectionComponent}" Width="170" HorizontalAlignment="Left" />
+                    </c:FormRow>
+                    <c:FormRow Label="{l:T Plateforme}">
+                        <ComboBox ItemsSource="{Binding PlatformChoices}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedPlatform}">
+                            <ComboBox.Style>
+                                <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding HasTemplate}" Value="True">
-                                            <Setter Property="Visibility" Value="Visible" />
+                                        <DataTrigger Binding="{Binding IsPlatformInherited}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+                                            <Setter Property="FontStyle" Value="Italic" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
-                            </Border.Style>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Style="{StaticResource Glyph}" Text="&#xE8A5;" Margin="0,0,8,0" Foreground="{DynamicResource Muted}" />
-                                <TextBlock Text="{Binding TemplateBanner}" FontSize="12" />
-                            </StackPanel>
-                        </Border>
-
-                        <Border Style="{StaticResource Card}">
-                        <StackPanel>
-                        <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,12" Text="{l:T Card_Identity}" />
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="0" />
-                                <ColumnDefinition Width="0" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Nom}" />
-                                <TextBox x:Name="NameBox" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
-                            </StackPanel>
-                        </Grid>
-                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Icon_Color}" Margin="0,8,0,6" />
-                        <c:IconColorPicker Kind="{Binding IconKind}" SelectedColor="{Binding IconColor}" />
-
-                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Dossier}" />
-                        <ComboBox ItemsSource="{Binding Folders}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedFolder}" Margin="0,2,0,0" />
-                        </StackPanel>
-                        </Border>
-
-                        <Border Style="{StaticResource Card}">
-                        <StackPanel>
-                        <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,12" Text="{l:T Card_Platform}" />
-
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="14" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Composant_De_Connexion}" />
-                                <ComboBox ItemsSource="{Binding Components}" SelectedItem="{Binding ConnectionComponent}" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Plateforme_Cyberark_Liste_It}" />
-                                <ComboBox ItemsSource="{Binding PlatformChoices}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedPlatform}">
-                                    <ComboBox.Style>
-                                        <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsPlatformInherited}" Value="True">
-                                                    <Setter Property="Foreground" Value="{DynamicResource Muted}" />
-                                                    <Setter Property="FontStyle" Value="Italic" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </ComboBox.Style>
-                                </ComboBox>
-                            </StackPanel>
-                        </Grid>
-
-                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Compte_De_Support_Cyberark}" />
-                        <ComboBox IsEditable="True" ItemsSource="{Binding AccountChoices}" TextSearch.TextPath="Token"
-                                  Text="{Binding Account, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas">
+                            </ComboBox.Style>
+                        </ComboBox>
+                    </c:FormRow>
+                    <c:FormRow Label="{l:T Compte_De_Support}" Hint="{Binding AccountHint}">
+                        <ComboBox IsEditable="True" ItemsSource="{Binding AccountChoices}" TextSearch.TextPath="Token" ToolTip="{l:T Choisis_Une_De_Tes_Variables_Parametres}"
+                                  Text="{Binding Account, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource MonoFont}">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{Binding Token}" FontFamily="Consolas" />
+                                        <TextBlock Text="{Binding Token}" FontFamily="{StaticResource MonoFont}" />
                                         <TextBlock Text="{Binding Value, StringFormat=→ {0}}" Margin="10,0,0,0" />
                                     </StackPanel>
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                        <TextBlock Style="{StaticResource Hint}" Text="{l:T Choisis_Une_De_Tes_Variables_Parametres}" TextWrapping="Wrap" />
+                    </c:FormRow>
+                    <c:FormRow Label="{l:T Serveur_Fqdn}" Hint="{Binding AddressHint}">
+                        <TextBox Text="{Binding TargetAddress, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource MonoFont}" />
+                    </c:FormRow>
 
-                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Fqdn_Du_Serveur_Cible}" />
-                        <TextBox Text="{Binding TargetAddress, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" Margin="0,2,0,0" />
-                        </StackPanel>
-                        </Border>
-
-                        <Border Style="{StaticResource Card}" Background="{DynamicResource InfoCardBg}" BorderBrush="{DynamicResource InfoCardBorder}">
-                            <StackPanel>
-                                <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8" Text="{l:T Apercu}" />
-                                <TextBlock Text="{Binding Preview}" Style="{StaticResource Mono}" TextWrapping="Wrap" />
-                            </StackPanel>
-                        </Border>
+                    <c:FormSection Title="{l:T Connection_CommandTitle}" />
+                    <Border CornerRadius="5" BorderThickness="1" BorderBrush="{DynamicResource CardBorder}" Background="{DynamicResource InfoCardBg}" Padding="10,6">
+                        <TextBlock Text="{Binding Preview}" Style="{StaticResource Mono}" TextWrapping="Wrap" />
+                    </Border>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <TextBlock FontSize="11" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="0,0,6,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="{l:T Rdp_OwnSettings}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding RdpSettings.Inherit}" Value="True">
+                                            <Setter Property="Text" Value="{Binding RdpSettings.InheritLabel}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <Button Style="{StaticResource LinkButton}" Content="{l:T Modifier_Link}" Click="OnEditRdp" FontSize="11" />
                     </StackPanel>
+                </StackPanel>
             </TabItem>
+
+            <TabItem Style="{StaticResource SideTabGroup}" Header="{l:T Side_Advanced}" />
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
@@ -159,7 +144,7 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE8A5;" Margin="0,0,10,0" />
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE700;" Margin="0,0,10,0" />
                         <TextBlock Text="{l:T Description}" />
                     </StackPanel>
                 </TabItem.Header>
