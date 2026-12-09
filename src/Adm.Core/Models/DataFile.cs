@@ -19,6 +19,9 @@ public sealed class DataFile
 
     public const int MaxHistory = 50;
 
+    /// <summary>The history for display: only the most recent connection of each entry, newest first.</summary>
+    public IEnumerable<HistoryItem> LatestHistory() => History.DistinctBy(h => h.EntryId);
+
     /// <summary>Records a connection that starts now and returns its line, to close it later.</summary>
     public HistoryItem AddHistory(SessionEntry entry, string account, DateTimeOffset started)
     {

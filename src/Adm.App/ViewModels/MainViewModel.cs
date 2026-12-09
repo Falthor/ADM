@@ -81,6 +81,7 @@ public sealed partial class MainViewModel : ObservableObject
         ReconnectCommand = new RelayCommand(p => SessionFor(p)?.Reconnect(), p => SessionFor(p)?.CanReconnect == true);
         DisconnectCommand = new RelayCommand(p => CloseTab(SessionFor(p)), p => SessionFor(p) is not null);
         GoToSessionCommand = new RelayCommand(p => SelectedTab = SessionFor(p), p => SessionFor(p) is not null);
+        UndockTabCommand = new RelayCommand(p => SessionFor(p)?.UndockCommand.Execute(null), p => SessionFor(p)?.UndockCommand.CanExecute(null) == true);
         FullScreenTabCommand = new RelayCommand(p => SessionFor(p)?.FullScreenCommand.Execute(null), p => SessionFor(p)?.FullScreenCommand.CanExecute(null) == true);
         ShowInTreeCommand = new RelayCommand(p => { if (SessionFor(p) is { } t) { SelectInTree(t.Entry.Id); } }, p => SessionFor(p) is not null);
         CloseOtherTabsCommand = new RelayCommand(p => CloseOtherTabs(p as TabViewModel), p => p is TabViewModel && Tabs.Count > 1);
@@ -443,7 +444,7 @@ public sealed partial class MainViewModel : ObservableObject
         Home.Refresh(_workspace, _settings, sessions);
         FavoriteRows = Home.Favorites;
         var open = sessions.Select(s => s.History).Where(h => h is not null).ToHashSet();
-        RecentRows = _workspace.Data.History.Take(30).Select(h => RecentRow.From(_workspace, h, open.Contains(h))).ToList();
+        RecentRows = _workspace.Data.LatestHistory().Take(30).Select(h => RecentRow.From(_workspace, h, open.Contains(h))).ToList();
     }
 
     /// <summary>History lines left open by a previous run that did not close normally.</summary>
@@ -508,6 +509,8 @@ public sealed partial class MainViewModel : ObservableObject
     public RelayCommand GoToSessionCommand { get; }
 
     public RelayCommand FullScreenTabCommand { get; }
+
+    public RelayCommand UndockTabCommand { get; }
 
     public RelayCommand ShowInTreeCommand { get; }
 

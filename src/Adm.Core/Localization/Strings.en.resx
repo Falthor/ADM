@@ -869,4 +869,8 @@ The login typed in Manual will be removed.</value></data>
   <data name="Rdp_OwnSettings" xml:space="preserve"><value>RDP settings specific to this entry.</value></data>
   <data name="Modifier_Link" xml:space="preserve"><value>Edit…</value></data>
   <data name="Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Menu_Undock" xml:space="preserve"><value>Undock</value></data>
+  <data name="Menu_Dock" xml:space="preserve"><value>Dock back to tab</value></data>
+  <data name="Session_Undocked" xml:space="preserve"><value>This session is open in its own window.</value></data>
+  <data name="Session_ShowWindow" xml:space="preserve"><value>Show window</value></data>
 </root>

@@ -39,6 +39,7 @@ public sealed class SessionTabViewModel : TabViewModel
         ReconnectCommand = new RelayCommand(_ => Reconnect(), _ => CanReconnect);
         FullScreenCommand = new RelayCommand(_ => FullScreenRequested?.Invoke(this, EventArgs.Empty), _ => State == SessionState.Connected);
         DisconnectCommand = new RelayCommand(_ => RequestClose());
+        UndockCommand = new RelayCommand(_ => (IsUndocked ? DockRequested : UndockRequested)?.Invoke(this, EventArgs.Empty), _ => State == SessionState.Connected);
     }
 
     /// <summary>CyberArk PSM session: KeePass, then the PSM, then the session on the target.</summary>
@@ -77,6 +78,23 @@ public sealed class SessionTabViewModel : TabViewModel
     public event EventHandler? ReconnectRequested;
 
     public event EventHandler? FullScreenRequested;
+
+    /// <summary>Moves the session to its own window (right-click on the tab, "Détacher").</summary>
+    public event EventHandler? UndockRequested;
+
+    /// <summary>Puts a detached session back into its tab.</summary>
+    public event EventHandler? DockRequested;
+
+    private bool _undocked;
+
+    /// <summary>Set by the session view while the session is in its own window.</summary>
+    public bool IsUndocked
+    {
+        get => _undocked;
+        set => Set(ref _undocked, value);
+    }
+
+    public RelayCommand UndockCommand { get; }
 
     /// <summary>The server refused the login or password (wrong, expired, unknown user).</summary>
     public event EventHandler? CredentialsRejected;

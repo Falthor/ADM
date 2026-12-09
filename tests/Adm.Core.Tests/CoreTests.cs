@@ -353,3 +353,25 @@ public class TemplateFileTests
         }
     }
 }
+
+public class HistoryTests
+{
+    [Fact]
+    public void LatestHistoryKeepsOnlyTheMostRecentConnectionOfEachEntry()
+    {
+        var data = new DataFile();
+        var a = new ConnectionEntry { Name = "SRV-A" };
+        var b = new ConnectionEntry { Name = "SRV-B" };
+        var start = DateTimeOffset.Now;
+        data.AddHistory(a, "x", start);
+        data.AddHistory(b, "x", start.AddMinutes(1));
+        var latestA = data.AddHistory(a, "x", start.AddMinutes(2));
+
+        var latest = data.LatestHistory().ToList();
+
+        Assert.Equal(2, latest.Count);
+        Assert.Same(latestA, latest[0]);
+        Assert.Equal(b.Id, latest[1].EntryId);
+        Assert.Equal(3, data.History.Count);
+    }
+}

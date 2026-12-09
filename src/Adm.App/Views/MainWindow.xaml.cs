@@ -336,10 +336,14 @@ public partial class MainWindow : Window
         }
 
         var menu = new ContextMenu { PlacementTarget = item };
-        if (tab is SessionTabViewModel)
+        if (tab is SessionTabViewModel session)
         {
             menu.Items.Add(Item(Loc.T("Menu_Reconnect"), "\uE72C", vm.ReconnectCommand, gestures["Reconnect"], bold: true));
             menu.Items.Add(Item(Loc.T("Menu_Disconnect"), "\uE7E8", vm.DisconnectCommand));
+            menu.Items.Add(new Separator());
+            menu.Items.Add(session.IsUndocked
+                ? Item(Loc.T("Menu_Dock"), "\uE8A0", vm.UndockTabCommand)
+                : Item(Loc.T("Menu_Undock"), "\uE8A7", vm.UndockTabCommand));
             menu.Items.Add(Item(Loc.T("Session_FullScreen"), "\uE740", vm.FullScreenTabCommand));
             menu.Items.Add(new Separator());
             menu.Items.Add(Item(Loc.T("Menu_ShowInTree"), "\uE8B7", vm.ShowInTreeCommand));

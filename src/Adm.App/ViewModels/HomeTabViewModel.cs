@@ -111,7 +111,7 @@ public sealed class HomeTabViewModel : TabViewModel
         Summary = Loc.F("Home_Summary", open.Count, Favorites.Count, connections.Count);
 
         var openHistory = open.Select(s => s.History).Where(h => h is not null).ToHashSet();
-        Recents = workspace.Data.History.Take(6).Select(h => RecentRow.From(workspace, h, openHistory.Contains(h))).ToList();
+        Recents = workspace.Data.LatestHistory().Take(6).Select(h => RecentRow.From(workspace, h, openHistory.Contains(h))).ToList();
 
         Platforms = workspace.Platforms
             .Select(p => new PlatformRow(p.Name, settings.LoginModeOf(p.Id)))

@@ -27,9 +27,17 @@ public sealed class RdpSessionView : Grid
     private SessionTabViewModel? _session;
     private bool _started;
 
+    /// <summary>Window of a detached session ("Détacher"); null while the session is in its tab.</summary>
+    private System.Windows.Forms.Form? _undockForm;
+
+    /// <summary>Shown in the tab while the session is in its own window.</summary>
+    private readonly Border _undockedCard = new() { Visibility = Visibility.Collapsed };
+
     public RdpSessionView()
     {
         Children.Add(_formsHost);
+        Children.Add(_undockedCard);
+        BuildUndockedCard();
 
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
@@ -68,11 +76,13 @@ public sealed class RdpSessionView : Grid
         session.ReconnectRequested += (_, _) => Start();
         session.StartRequested += (_, _) => Dispatcher.BeginInvoke(Start, DispatcherPriority.Loaded);
         session.FullScreenRequested += (_, _) => _rdp?.EnterFullScreen();
+        session.UndockRequested += (_, _) => Undock();
+        session.DockRequested += (_, _) => Dock(fromWindow: false);
         session.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(SessionTabViewModel.ShowSession))
             {
-                _formsHost.Visibility = session.ShowSession ? Visibility.Visible : Visibility.Hidden;
+                UpdateHostVisibility();
             }
         };
 
@@ -114,6 +124,14 @@ public sealed class RdpSessionView : Grid
                 _rdp?.EnterFullScreen();
             }
         };
+        _rdp.FullScreenChanged += (_, on) =>
+        {
+            // Full screen: the remote desktop takes the size of the monitor; back in the tab: the size of the tab.
+            _resizeTimer.Stop();
+            _resizeTimer.Start();
+            _lateResizeTimer.Stop();
+            _lateResizeTimer.Start();
+        };
         _rdp.Disconnected += OnDisconnected;
         _rdp.FatalError += (_, code) =>
         {
@@ -138,13 +156,22 @@ public sealed class RdpSessionView : Grid
         }
         finally
         {
-            _formsHost.Visibility = session.ShowSession ? Visibility.Visible : Visibility.Hidden;
+            UpdateHostVisibility();
         }
     }
 
-    /// <summary>Gives the remote desktop the size of the tab (option "Ajuster à la fenêtre", on by default).</summary>
+    /// <summary>
+    /// Gives the remote desktop the size of the tab (option "Ajuster à la fenêtre", on by default),
+    /// or of the monitor while the session is full screen.
+    /// </summary>
     private void FitToTab()
     {
+        if (_rdp is { IsFullScreen: true })
+        {
+            _rdp.FitToScreen();
+            return;
+        }
+
         if (_session?.Settings?.Options.AutoResize == true && _session.ShowSession && _rdp is not null)
         {
             _rdp.UpdateRemoteSize(_rdp.ClientSize.Width, _rdp.ClientSize.Height);
@@ -182,11 +209,122 @@ public sealed class RdpSessionView : Grid
         DisposeClient();
     }
 
+    private void UpdateHostVisibility() =>
+        _formsHost.Visibility = _session?.ShowSession == true && _undockForm is null ? Visibility.Visible : Visibility.Hidden;
+
+    private void BuildUndockedCard()
+    {
+        var text = new TextBlock { Text = Loc.T("Session_Undocked"), FontSize = 14, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 12) };
+        text.SetResourceReference(TextBlock.ForegroundProperty, "TextSoft");
+        var dock = new Button { Content = Loc.T("Menu_Dock"), Margin = new Thickness(0, 0, 8, 0) };
+        dock.SetResourceReference(StyleProperty, "PrimaryButton");
+        dock.Click += (_, _) => Dock(fromWindow: false);
+        var show = new Button { Content = Loc.T("Session_ShowWindow") };
+        show.SetResourceReference(StyleProperty, "DialogButton");
+        show.Click += (_, _) => _undockForm?.Activate();
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+        buttons.Children.Add(dock);
+        buttons.Children.Add(show);
+        var panel = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        panel.Children.Add(text);
+        panel.Children.Add(buttons);
+        _undockedCard.Child = panel;
+    }
+
+    /// <summary>
+    /// Moves the RDP control (not a new connection) into its own window. Closing that window
+    /// puts the session back into its tab; closing the tab closes the window.
+    /// </summary>
+    private void Undock()
+    {
+        if (_rdp is null || _undockForm is not null || _session is null)
+        {
+            return;
+        }
+
+        var rdp = _rdp;
+        var size = rdp.ClientSize;
+        var screen = rdp.PointToScreen(System.Drawing.Point.Empty);
+        _formsHost.Child = null;
+        var form = new System.Windows.Forms.Form
+        {
+            Text = $"{_session.Title} — ADM",
+            StartPosition = System.Windows.Forms.FormStartPosition.Manual,
+            Location = new System.Drawing.Point(screen.X + 40, screen.Y + 40),
+            ClientSize = size,
+            ShowInTaskbar = true,
+        };
+        if (Environment.ProcessPath is { } exe && System.Drawing.Icon.ExtractAssociatedIcon(exe) is { } icon)
+        {
+            form.Icon = icon;
+        }
+
+        form.Controls.Add(rdp);
+        form.ResizeEnd += (_, _) => { _resizeTimer.Stop(); _resizeTimer.Start(); };
+        form.SizeChanged += (_, _) =>
+        {
+            if (form.WindowState != System.Windows.Forms.FormWindowState.Minimized)
+            {
+                _resizeTimer.Stop();
+                _resizeTimer.Start();
+            }
+        };
+        form.FormClosing += (_, _) => Dock(fromWindow: true);
+        _undockForm = form;
+        _session.IsUndocked = true;
+        _undockedCard.Visibility = Visibility.Visible;
+        UpdateHostVisibility();
+        form.Show();
+    }
+
+    /// <summary>Puts a detached session back into its tab (also when its window is closed).</summary>
+    private void Dock(bool fromWindow)
+    {
+        if (_undockForm is not { } form)
+        {
+            return;
+        }
+
+        _undockForm = null;
+        if (_rdp is not null)
+        {
+            form.Controls.Remove(_rdp);
+            _formsHost.Child = _rdp;
+        }
+
+        if (!fromWindow)
+        {
+            form.Close();
+        }
+
+        if (_session is not null)
+        {
+            _session.IsUndocked = false;
+        }
+
+        _undockedCard.Visibility = Visibility.Collapsed;
+        UpdateHostVisibility();
+        _resizeTimer.Stop();
+        _resizeTimer.Start();
+    }
+
     private void DisposeClient()
     {
         if (_rdp is null)
         {
             return;
+        }
+
+        if (_undockForm is { } form)
+        {
+            _undockForm = null;
+            form.Controls.Remove(_rdp);
+            form.Dispose();
+            _undockedCard.Visibility = Visibility.Collapsed;
+            if (_session is not null)
+            {
+                _session.IsUndocked = false;
+            }
         }
 
         // Our own disconnect must not be taken for a logoff (which closes the tab).
