@@ -35,6 +35,7 @@ public sealed class DialogService : IDialogService
     public ConnectionEntry? EditConnection(ConnectionEntry entry, Workspace workspace, string? templateName = null) =>
         new ConnectionDialog(new ConnectionEditViewModel(entry, workspace, templateName)) { Owner = Owner }.ShowDialog() == true ? entry : null;
 
+    /// <summary>New PSM entry: always the full form, filled from the template when one was chosen.</summary>
     public ConnectionEntry? CreateConnection(Workspace workspace, Guid? folderId, EntryTemplate? template)
     {
         if (template is null)
@@ -42,13 +43,14 @@ public sealed class DialogService : IDialogService
             return EditConnection(new ConnectionEntry { ParentId = folderId }, workspace);
         }
 
-        var quick = new TemplateEntryDialog(template, workspace, folderId) { Owner = Owner };
-        if (quick.ShowDialog() != true || quick.Result is null)
+        var entry = template.CreateEntry(string.Empty, string.Empty, null, folderId);
+        // An address pattern such as "<serveur>.corp.intra" stays visible, so the user sees what to replace.
+        if (!string.IsNullOrWhiteSpace(template.AddressPattern) && template.AddressPattern != EntryTemplate.ServerPlaceholder)
         {
-            return null;
+            entry.TargetAddress = template.AddressPattern;
         }
 
-        return quick.OpenFullForm ? EditConnection(quick.Result, workspace, template.Name) : quick.Result;
+        return EditConnection(entry, workspace, template.Name);
     }
 
     public bool ManageTemplates(Workspace workspace) => ManageTemplates(workspace, ownerOverride: null);
@@ -94,9 +96,9 @@ public sealed class DialogService : IDialogService
         return dialog.ShowDialog() == true ? dialog.Value : null;
     }
 
-    public MoveTarget? ChooseFolder(Workspace workspace, Entry entry)
+    public MoveTarget? ChooseFolder(Workspace workspace, IReadOnlyList<Entry> entries)
     {
-        var dialog = new MoveDialog(workspace, entry) { Owner = Owner };
+        var dialog = new MoveDialog(workspace, entries) { Owner = Owner };
         return dialog.ShowDialog() == true ? new MoveTarget(dialog.FolderId) : null;
     }
 

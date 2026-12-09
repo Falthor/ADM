@@ -984,6 +984,7 @@
     <!-- "Folder" field: looks like a ComboBox, opens the types and the colors -->
     <Style x:Key="PickerToggle" TargetType="ToggleButton">
         <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="Height" Value="30" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="Template">

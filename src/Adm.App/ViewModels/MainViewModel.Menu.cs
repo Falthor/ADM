@@ -9,8 +9,6 @@ namespace Adm.App.ViewModels;
 /// <summary>Commands of the tree's right-click menu (like RDM): add, duplicate, rename, move, clipboard, credentials.</summary>
 public sealed partial class MainViewModel
 {
-    private Guid? _copiedId;
-
     private enum CredentialPart
     {
         Both,
@@ -65,6 +63,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(IsSelectedSessionOpen));
         OnPropertyChanged(nameof(ShowConnectItem));
         OnPropertyChanged(nameof(IsFolderSelected));
+        OnPropertyChanged(nameof(ConnectMenuLabel));
     }
 
     private void DuplicateFolder(FolderEntry folder)
@@ -100,68 +99,6 @@ public sealed partial class MainViewModel
         }
 
         SaveAndRefresh(edited.Id);
-    }
-
-    private void Rename()
-    {
-        if (SelectedEntry is not { } entry)
-        {
-            return;
-        }
-
-        var name = _dialogs.AskText(Loc.T("Rename_Title"), Loc.T("Nom"), entry.Name)?.Trim();
-        if (!string.IsNullOrEmpty(name) && name != entry.Name)
-        {
-            entry.Name = name;
-            SaveAndRefresh(entry.Id);
-        }
-    }
-
-    private void MoveEntry()
-    {
-        if (SelectedEntry is not { } entry || _dialogs.ChooseFolder(_workspace, entry) is not { } target)
-        {
-            return;
-        }
-
-        if (!_workspace.Move(entry, target.FolderId))
-        {
-            _dialogs.ShowError(Loc.T("Move_IntoItself"));
-            return;
-        }
-
-        if (target.FolderId is { } parent)
-        {
-            _expanded.Add(parent);
-        }
-
-        SaveAndRefresh(entry.Id);
-    }
-
-    private void CopyEntry()
-    {
-        if (SelectedEntry is { } entry)
-        {
-            _copiedId = entry.Id;
-            Status = Loc.F("Clipboard_EntryCopied", entry.Name);
-        }
-    }
-
-    private void PasteEntry()
-    {
-        if (_copiedId is not { } id || _workspace.Find(id) is not { } source)
-        {
-            return;
-        }
-
-        var parent = CurrentFolderId;
-        if (parent is { } p)
-        {
-            _expanded.Add(p);
-        }
-
-        var copy = _workspace.Paste(source, parent);
-        SaveAndRefresh(copy.Id);
     }
 
     private void CopyText(string? text)

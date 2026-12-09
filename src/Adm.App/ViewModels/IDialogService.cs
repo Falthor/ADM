@@ -17,7 +17,7 @@ public interface IDialogService
     NewEntryChoice? ChooseNewEntry(Workspace workspace, IReadOnlyList<string> recentTypes, string? category = null);
 
     /// <summary>"Déplacer…": destination folder of <paramref name="entry"/>; null = Cancel.</summary>
-    MoveTarget? ChooseFolder(Workspace workspace, Entry entry);
+    MoveTarget? ChooseFolder(Workspace workspace, IReadOnlyList<Entry> entries);
 
     /// <summary>Login and password of an RDP entry, password hidden until the eye is pressed.</summary>
     void ShowPassword(string entryName, string userName, string password);

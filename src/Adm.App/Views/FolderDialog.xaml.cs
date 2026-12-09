@@ -41,9 +41,7 @@ public partial class FolderDialog : Window
         ColorBox.SelectedColor = folder.Color;
         UpdateHeaderIcon();
         HeaderInfo.Text = ContentInfo(workspace, folder.Id);
-        var platforms = ChoiceLists.ForFolder(workspace);
-        PlatformBox.ItemsSource = platforms;
-        PlatformBox.SelectedItem = platforms.FirstOrDefault(c => c.Id == folder.PlatformId) ?? platforms[0];
+        FillPlatforms(folder.PlatformId);
         DescriptionBox.Text = folder.Description;
         RdpPanel.DataContext = _rdp;
         _credentials = new CredentialsViewModel(folder.Credentials, isFolder: true, () => _workspace.InheritedCredentials(SelectedParentId), personal, keePass);
@@ -135,8 +133,21 @@ public partial class FolderDialog : Window
 
     private Guid? SelectedParentId => (ParentBox?.SelectedItem as FolderChoice)?.Id;
 
+    /// <summary>Platform list; its first item shows what the parent folders give ("Hérité de …").</summary>
+    private void FillPlatforms(string? selectedId)
+    {
+        var platforms = ChoiceLists.ForConnection(_workspace, SelectedParentId);
+        PlatformBox.ItemsSource = platforms;
+        PlatformBox.SelectedItem = platforms.FirstOrDefault(c => c.Id == selectedId) ?? platforms[0];
+    }
+
     private void OnParentChanged(object sender, SelectionChangedEventArgs e)
     {
+        if (PlatformBox?.ItemsSource is not null)
+        {
+            FillPlatforms((PlatformBox.SelectedItem as PlatformChoice)?.Id);
+        }
+
         _rdp?.Refresh();
         _credentials?.RefreshInherited();
     }
@@ -178,8 +189,7 @@ public partial class FolderDialog : Window
         FolderPickerIcon.Kind = kind;
         FolderPickerIcon.Color = ThemeManager.Brush(ThemeManager.Adapt(color));
         var typeLabel = (TypeBox.SelectedItem as TypeRow)?.Label ?? string.Empty;
-        var colorLabel = (ColorBox.SelectedItem as IconColorPicker.ColorChoice)?.Label ?? string.Empty;
-        FolderPickerText.Text = colorLabel.Length == 0 ? typeLabel : $"{typeLabel} · {colorLabel}";
+        FolderPickerText.Text = typeLabel;
         // The type list shows each type's icon in the chosen color.
         foreach (var row in _types)
         {

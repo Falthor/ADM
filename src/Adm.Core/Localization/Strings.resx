@@ -964,4 +964,17 @@ La configuration {0} de {2} sera effacée à l'enregistrement. Les autres platef
   <data name="PsmM_ListDetail" xml:space="preserve"><value>Liste des entrées à chaque connexion</value></data>
   <data name="PsmM_ManualDetail" xml:space="preserve"><value>Login {0} · mot de passe demandé</value></data>
   <data name="PsmM_NoneDetail" xml:space="preserve"><value>Choisis une méthode avant la première connexion</value></data>
+  <data name="Msg_Yes" xml:space="preserve"><value>Oui</value></data>
+  <data name="Msg_No" xml:space="preserve"><value>Non</value></data>
+  <data name="Menu_ConnectAll" xml:space="preserve"><value>Se connecter aux {0} sessions</value></data>
+  <data name="Move_HeaderMany" xml:space="preserve"><value>Déplacer les {0} éléments sélectionnés vers :</value></data>
+  <data name="Move_ConfirmFolder" xml:space="preserve"><value>Déplacer le dossier « {0} » et son contenu ?
+{1} élément(s) iront avec lui dans « {2} ».</value></data>
+  <data name="Move_ConfirmMany" xml:space="preserve"><value>Déplacer les {0} éléments sélectionnés ?
+Les dossiers emportent leur contenu ({1} élément(s)) dans « {2} ».</value></data>
+  <data name="Move_Done" xml:space="preserve"><value>« {0} » déplacé dans « {1} ».</value></data>
+  <data name="Move_DoneMany" xml:space="preserve"><value>{0} éléments déplacés dans « {1} ».</value></data>
+  <data name="Main_DeleteMany" xml:space="preserve"><value>Supprimer les {0} éléments sélectionnés ?
+Les dossiers sont supprimés avec tout leur contenu.</value></data>
+  <data name="Clipboard_EntriesCopied" xml:space="preserve"><value>{0} éléments copiés : Ctrl+V pour les coller.</value></data>
 </root>

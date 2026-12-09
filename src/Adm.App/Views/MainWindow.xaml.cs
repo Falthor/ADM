@@ -247,6 +247,14 @@ public partial class MainWindow : Window
     /// </summary>
     private void OnTreeClick(object sender, MouseButtonEventArgs e)
     {
+        if (_resetOnUp && _pressed is { } pressed)
+        {
+            // Plain click on a row of a multiple selection, without dragging: this row only.
+            ViewModel.SelectOnly(pressed);
+        }
+
+        _pressed = null;
+        _resetOnUp = false;
         if (!ViewModel.IsFiltering)
         {
             return;
@@ -361,13 +369,308 @@ public partial class MainWindow : Window
         e.Handled = true;
     }
 
-    /// <summary>Right-click selects the item first, so the context menu acts on it.</summary>
+    /// <summary>
+    /// Right-click selects the row first, so the menu acts on it. Ctrl / Shift add rows to the
+    /// selection, and a row already in a multiple selection keeps the whole selection.
+    /// </summary>
     private void OnItemRightClick(object sender, MouseButtonEventArgs e)
     {
-        if (sender is TreeViewItem item && IsDirectHit(item, e))
+        if (sender is not TreeViewItem { DataContext: TreeItemViewModel row } item || !IsDirectHit(item, e))
+        {
+            return;
+        }
+
+        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))
+        {
+            ViewModel.SelectRangeTo(row);
+        }
+        else if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+        {
+            if (!ViewModel.IsInSelection(row) || !ViewModel.IsMultiSelection)
+            {
+                ViewModel.ToggleInSelection(row);
+            }
+        }
+        else if (!(ViewModel.IsMultiSelection && ViewModel.IsInSelection(row)))
         {
             item.IsSelected = true;
             item.Focus();
+        }
+    }
+
+    // ---- Multiple selection and drag and drop ----
+
+    private const string DragFormat = "ADM.Entries";
+    private Point _dragStart;
+    private TreeItemViewModel? _pressed;
+    private bool _resetOnUp;
+    private TreeItemViewModel? _dropTarget;
+    private DispatcherTimer? _expandTimer;
+
+    /// <summary>
+    /// Ctrl + click adds or removes a row, Shift + click selects a range. A plain click on a row
+    /// of a multiple selection keeps it until the button is released, so the group can be dragged.
+    /// </summary>
+    private void OnItemMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not TreeViewItem { DataContext: TreeItemViewModel row } item || !IsDirectHit(item, e) || row.IsRenaming || IsInToggle(e))
+        {
+            return;
+        }
+
+        _pressed = row;
+        _resetOnUp = false;
+        _dragStart = e.GetPosition(EntriesTree);
+        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+        {
+            ViewModel.ToggleInSelection(row);
+            _pressed = null;
+            e.Handled = true;
+        }
+        else if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))
+        {
+            ViewModel.SelectRangeTo(row);
+            _pressed = null;
+            e.Handled = true;
+        }
+        else if (ViewModel.IsMultiSelection && ViewModel.IsInSelection(row) && e.ClickCount == 1)
+        {
+            _resetOnUp = true;
+            e.Handled = true;
+        }
+    }
+
+    private static bool IsInToggle(MouseButtonEventArgs e)
+    {
+        for (var d = e.OriginalSource as DependencyObject; d is not null and not TreeViewItem; d = VisualTreeHelper.GetParent(d))
+        {
+            if (d is ToggleButton)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>The button moved far enough on a row: drag that row, or the whole selection when the row is in it.</summary>
+    private void OnTreeMouseMove(object sender, MouseEventArgs e)
+    {
+        if (_pressed is not { } pressed || e.LeftButton != MouseButtonState.Pressed)
+        {
+            return;
+        }
+
+        var position = e.GetPosition(EntriesTree);
+        if (Math.Abs(position.X - _dragStart.X) < SystemParameters.MinimumHorizontalDragDistance
+            && Math.Abs(position.Y - _dragStart.Y) < SystemParameters.MinimumVerticalDragDistance)
+        {
+            return;
+        }
+
+        var entries = ViewModel.IsInSelection(pressed) ? ViewModel.SelectedEntries : new[] { pressed.Entry };
+        _pressed = null;
+        _resetOnUp = false;
+        if (entries.Count == 0)
+        {
+            return;
+        }
+
+        var ids = entries.Select(x => x.Id).ToArray();
+        try
+        {
+            DragDrop.DoDragDrop(EntriesTree, new DataObject(DragFormat, ids), DragDropEffects.Move);
+        }
+        finally
+        {
+            SetDropTarget(null);
+        }
+    }
+
+    private void OnTreeDragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = DragDropEffects.None;
+        e.Handled = true;
+        if (e.Data.GetData(DragFormat) is not Guid[] ids)
+        {
+            SetDropTarget(null);
+            return;
+        }
+
+        var (folderId, highlight) = DropFolder(e.OriginalSource);
+        if (ViewModel.CanDrop(ViewModel.EntriesByIds(ids), folderId))
+        {
+            e.Effects = DragDropEffects.Move;
+            SetDropTarget(highlight);
+        }
+        else
+        {
+            SetDropTarget(null);
+        }
+
+        AutoScroll(e.GetPosition(EntriesTree));
+    }
+
+    private void OnTreeDragLeave(object sender, DragEventArgs e) => SetDropTarget(null);
+
+    private void OnTreeDrop(object sender, DragEventArgs e)
+    {
+        SetDropTarget(null);
+        e.Handled = true;
+        if (e.Data.GetData(DragFormat) is not Guid[] ids)
+        {
+            return;
+        }
+
+        var (folderId, _) = DropFolder(e.OriginalSource);
+        var entries = ViewModel.EntriesByIds(ids);
+        if (ViewModel.CanDrop(entries, folderId))
+        {
+            ViewModel.MoveEntries(entries, folderId, confirmContents: true);
+        }
+    }
+
+    /// <summary>Folder that receives a drop: the folder under the mouse, the folder of the entry under it, or the root.</summary>
+    private static (Guid? FolderId, TreeItemViewModel? Highlight) DropFolder(object source)
+    {
+        TreeViewItem? hit = null;
+        for (var d = source as DependencyObject; d is not null && hit is null; d = VisualTreeHelper.GetParent(d))
+        {
+            hit = d as TreeViewItem;
+        }
+
+        if (hit?.DataContext is not TreeItemViewModel row)
+        {
+            return (null, null);
+        }
+
+        if (row.IsFolder)
+        {
+            return (row.Entry.Id, row);
+        }
+
+        // An entry: its own folder receives the drop.
+        for (var d = VisualTreeHelper.GetParent(hit); d is not null; d = VisualTreeHelper.GetParent(d))
+        {
+            if (d is TreeViewItem { DataContext: TreeItemViewModel parent })
+            {
+                return (row.Entry.ParentId, parent);
+            }
+        }
+
+        return (row.Entry.ParentId, null);
+    }
+
+    /// <summary>Outlines the receiving folder; a closed folder opens after a short hover.</summary>
+    private void SetDropTarget(TreeItemViewModel? target)
+    {
+        if (ReferenceEquals(target, _dropTarget))
+        {
+            return;
+        }
+
+        if (_dropTarget is not null)
+        {
+            _dropTarget.IsDropTarget = false;
+        }
+
+        _dropTarget = target;
+        _expandTimer?.Stop();
+        if (target is null)
+        {
+            return;
+        }
+
+        target.IsDropTarget = true;
+        if (!target.IsExpanded && target.Children.Count > 0)
+        {
+            _expandTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
+            _expandTimer.Tick += (_, _) =>
+            {
+                _expandTimer?.Stop();
+                if (ReferenceEquals(_dropTarget, target))
+                {
+                    target.IsExpanded = true;
+                    ViewModel.OnFolderExpanded(target, true);
+                }
+            };
+            _expandTimer.Start();
+        }
+    }
+
+    /// <summary>Near the top or bottom edge, the tree scrolls while dragging.</summary>
+    private void AutoScroll(Point position)
+    {
+        if (FindChild<ScrollViewer>(EntriesTree) is not { } scroll)
+        {
+            return;
+        }
+
+        const double edge = 24;
+        if (position.Y < edge)
+        {
+            scroll.LineUp();
+        }
+        else if (position.Y > EntriesTree.ActualHeight - edge)
+        {
+            scroll.LineDown();
+        }
+    }
+
+    private static T? FindChild<T>(DependencyObject parent)
+        where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is T found)
+            {
+                return found;
+            }
+
+            if (FindChild<T>(child) is { } deeper)
+            {
+                return deeper;
+            }
+        }
+
+        return null;
+    }
+
+    // ---- Rename in place ----
+
+    private void OnRenameBoxVisible(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (sender is TextBox box && box.IsVisible)
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+            {
+                box.Focus();
+                box.SelectAll();
+            }));
+        }
+    }
+
+    private void OnRenameKeyDown(object sender, KeyEventArgs e)
+    {
+        if (sender is not TextBox { DataContext: TreeItemViewModel row })
+        {
+            return;
+        }
+
+        if (e.Key is Key.Enter or Key.Escape)
+        {
+            e.Handled = true;
+            ViewModel.EndRename(row, save: e.Key == Key.Enter);
+            EntriesTree.Focus();
+        }
+    }
+
+    private void OnRenameLostFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (sender is TextBox { DataContext: TreeItemViewModel row })
+        {
+            ViewModel.EndRename(row, save: true);
         }
     }
 

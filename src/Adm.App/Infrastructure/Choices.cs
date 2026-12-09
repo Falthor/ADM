@@ -54,11 +54,6 @@ public static class ChoiceLists
         return (options, from is null ? Loc.T("Rdp_SourceDefaults") : Loc.F("Rdp_SourceFolder", from.Name));
     }
 
-    public static List<PlatformChoice> ForFolder(Workspace workspace) =>
-        new[] { new PlatformChoice(null, Loc.T("Common_None")) }
-            .Concat(workspace.Platforms.Select(p => new PlatformChoice(p.Id, p.Name)))
-            .ToList();
-
     public static List<PlatformChoice> ForTemplate(Workspace workspace) =>
         new[] { new PlatformChoice(null, Loc.T("Platform_InheritFolder")) }
             .Concat(workspace.Platforms.Select(p => new PlatformChoice(p.Id, p.Name)))

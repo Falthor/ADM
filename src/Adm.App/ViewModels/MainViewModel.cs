@@ -33,12 +33,12 @@ public sealed partial class MainViewModel : ObservableObject
         _entryStore = CreateEntryStore(_settings);
         _workspace = LoadWorkspace();
 
-        ConnectCommand = new RelayCommand(async _ => await ConnectAsync(), _ => !IsBusy && SelectedEntry is SessionEntry);
+        ConnectCommand = new RelayCommand(async _ => await ConnectSelectionAsync(), _ => CanConnectSelection());
         NewConnectionCommand = new RelayCommand(_ => NewConnection());
         NewFolderCommand = new RelayCommand(_ => NewFolder());
         EditCommand = new RelayCommand(_ => Edit(), _ => SelectedEntry is not null);
         DuplicateCommand = new RelayCommand(_ => Duplicate(), _ => SelectedEntry is not null);
-        DeleteCommand = new RelayCommand(_ => Delete(), _ => SelectedEntry is not null);
+        DeleteCommand = new RelayCommand(_ => DeleteSelection(), _ => SelectedEntries.Count > 0);
         SaveAsTemplateCommand = new RelayCommand(_ => SaveAsTemplate(), _ => SelectedEntry is ConnectionEntry);
         TemplatesCommand = new RelayCommand(_ => ManageTemplates());
         SettingsCommand = new RelayCommand(p => EditSettings(p as string));
@@ -53,11 +53,11 @@ public sealed partial class MainViewModel : ObservableObject
         ShowPaneCommand = new RelayCommand(p => Pane = p as string ?? PaneConnections);
         AddEntryCommand = new RelayCommand(_ => NewConnection());
         NewSessionCommand = new RelayCommand(_ => NewConnection("session"));
-        RenameCommand = new RelayCommand(_ => Rename(), _ => SelectedEntry is not null);
-        MoveCommand = new RelayCommand(_ => MoveEntry(), _ => SelectedEntry is not null);
+        RenameCommand = new RelayCommand(_ => BeginRename(), _ => SelectedEntry is not null);
+        MoveCommand = new RelayCommand(_ => MoveSelection(), _ => SelectedEntries.Count > 0);
         PropertiesCommand = new RelayCommand(_ => Edit(), _ => SelectedEntry is not null);
-        CopyEntryCommand = new RelayCommand(_ => CopyEntry(), _ => SelectedEntry is not null);
-        PasteEntryCommand = new RelayCommand(_ => PasteEntry(), _ => _copiedId is { } id && _workspace.Find(id) is not null);
+        CopyEntryCommand = new RelayCommand(_ => CopySelection(), _ => SelectedEntries.Count > 0);
+        PasteEntryCommand = new RelayCommand(_ => PasteSelection(), _ => CanPaste());
         CopyNameCommand = new RelayCommand(_ => CopyText(SelectedEntry?.Name), _ => SelectedEntry is not null);
         CopyHostCommand = new RelayCommand(_ => CopyText(SelectedEntry is SessionEntry s ? _workspace.AddressOf(s) : null), _ => SelectedEntry is SessionEntry);
         CopyCredentialsCommand = new RelayCommand(async _ => await CopyCredentialsAsync(CredentialPart.Both), _ => !IsBusy && SelectedEntry is RdpEntry);
@@ -540,7 +540,7 @@ public sealed partial class MainViewModel : ObservableObject
     public bool IsSelectedSessionOpen => SelectedEntry is SessionEntry entry && OpenSessionOf(entry.Id) is not null;
 
     /// <summary>"Se connecter" is shown for a session entry that has no open tab.</summary>
-    public bool ShowConnectItem => IsSessionSelected && !IsSelectedSessionOpen;
+    public bool ShowConnectItem => IsMultiSelection ? SelectedEntries.Any(e => e is SessionEntry) : IsSessionSelected && !IsSelectedSessionOpen;
 
     private void CloseOtherTabs(TabViewModel? keep)
     {
@@ -619,7 +619,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             if (Set(ref _filter, value))
             {
-                RebuildTree(SelectedEntry?.Id);
+                RebuildTree(SelectedItem?.Entry.Id);
                 OnPropertyChanged(nameof(IsFiltering));
             }
         }
@@ -628,7 +628,11 @@ public sealed partial class MainViewModel : ObservableObject
     public TreeItemViewModel? SelectedItem
     {
         get => _selectedItem;
-        set => Set(ref _selectedItem, value);
+        set
+        {
+            Set(ref _selectedItem, value);
+            OnAnchorChanged(value);
+        }
     }
 
     public TabViewModel? SelectedTab
@@ -646,10 +650,11 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    private Entry? SelectedEntry => SelectedItem?.Entry;
+    /// <summary>The selected entry for one-entry actions; null when several rows are selected.</summary>
+    private Entry? SelectedEntry => IsMultiSelection ? null : SelectedItem?.Entry;
 
     /// <summary>Folder for new items: the selected folder, or the folder of the selected connection.</summary>
-    private Guid? CurrentFolderId => SelectedEntry switch
+    private Guid? CurrentFolderId => SelectedItem?.Entry switch
     {
         FolderEntry f => f.Id,
         { } e => e.ParentId,
@@ -772,23 +777,6 @@ public sealed partial class MainViewModel : ObservableObject
         if (edited is not null)
         {
             Upsert(edited);
-        }
-    }
-
-    private void Delete()
-    {
-        if (SelectedEntry is not { } entry)
-        {
-            return;
-        }
-
-        var message = entry is FolderEntry && _workspace.Children(entry.Id).Any()
-            ? Loc.F("Main_DeleteFolder", entry.Name)
-            : Loc.F("Main_DeleteEntry", entry.Name);
-        if (_dialogs.Confirm(message))
-        {
-            _workspace.Remove(entry);
-            SaveAndRefresh();
         }
     }
 
@@ -1227,7 +1215,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         _entryStore.Save(_workspace.Data);
-        RebuildTree(select ?? SelectedEntry?.Id);
+        RebuildTree(select ?? SelectedItem?.Entry.Id);
     }
 
     /// <summary>Theme changed: colors computed in view models are rebuilt.</summary>
@@ -1248,6 +1236,8 @@ public sealed partial class MainViewModel : ObservableObject
         {
             selected.IsSelected = true;
         }
+
+        ApplySelectionMarks();
 
         RefreshHome();
         QuickMatches = FindQuickMatches(QuickText);
