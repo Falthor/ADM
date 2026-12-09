@@ -274,28 +274,8 @@ public partial class SettingsDialog : Window
         _settings.EntriesPath = string.Equals(entriesPath, AppPaths.DefaultEntriesFile, StringComparison.OrdinalIgnoreCase) ? string.Empty : entriesPath;
     }
 
-    /// <summary>Keepass ⇄ Manual: what the other method had configured is removed, after confirmation.</summary>
-    private void OnMethodChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (sender is not ComboBox { Tag: PlatformRow row } combo || combo.SelectedIndex < 0 || combo.SelectedIndex == row.MethodIndex)
-        {
-            return;
-        }
-
-        var toManual = combo.SelectedIndex == 1;
-        if (row.HasConfiguration
-            && TopWindow.Show(Loc.F(toManual ? "Psm_SwitchToManual" : "Psm_SwitchToKeePass", row.Platform.Name), "ADM",
-                MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
-        {
-            combo.SelectedIndex = row.MethodIndex;
-            return;
-        }
-
-        row.SwitchMethod(toManual);
-    }
-
-    /// <summary>Keepass > Configurer… : a specific entry (Parcourir…) or the list at each connection.</summary>
-    private void OnConfigureKeePass(object sender, RoutedEventArgs e)
+    /// <summary>"Configurer…": method tiles (step 1), then the settings of the chosen method (step 2).</summary>
+    private void OnConfigureMethod(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: PlatformRow row })
         {
@@ -303,8 +283,8 @@ public partial class SettingsDialog : Window
         }
 
         ApplyFields();
-        KeePassConfigDialog? dialog = null;
-        dialog = new KeePassConfigDialog(row.Platform.Name, row.Mode, row.Entry, async uuid =>
+        PsmMethodDialog? dialog = null;
+        dialog = new PsmMethodDialog(row.Platform, row.Mode, row.Entry, row.ManualLogin, row.HasConfiguration, _settings.KeePassExePath, async uuid =>
         {
             var tree = await _listKeePass(_settings);
             if (tree is null)
@@ -318,7 +298,7 @@ public partial class SettingsDialog : Window
         { Owner = this };
         if (dialog.ShowDialog() == true)
         {
-            row.Configure(dialog.Mode, dialog.Entry);
+            row.Configure(dialog.Mode, dialog.Entry, dialog.ManualLogin);
         }
 
         Activate();
@@ -391,7 +371,7 @@ public partial class SettingsDialog : Window
         ApplyFields();
         foreach (var row in PlatformList.Items.OfType<PlatformRow>())
         {
-            _settings.SetLoginMode(row.Platform.Id, row.Mode, row.Entry, row.ManualLogin.Trim());
+            _settings.SetLoginMode(row.Platform.Id, row.Mode, row.Entry, row.ManualLogin);
         }
 
         DialogResult = true;
@@ -428,8 +408,8 @@ public partial class SettingsDialog : Window
     }
 
     /// <summary>
-    /// A platform on the "Connexion PSM" page. Method Keepass (a specific entry, or the list at
-    /// each connection; not configured yet = orange) or Manual (login saved, password asked).
+    /// A platform on the "Connexion PSM" page: the method (KeePass entry or list, Saisie manuelle,
+    /// or nothing yet = orange), shown on one compact line and changed with "Configurer…".
     /// </summary>
     private sealed class PlatformRow : INotifyPropertyChanged
     {
@@ -451,15 +431,15 @@ public partial class SettingsDialog : Window
 
         public Platform Platform { get; }
 
-        /// <summary>None means "Keepass, not configured yet".</summary>
         public PsmLoginMode Mode => _mode;
 
         public KeePassEntryRef? Entry => _entry;
 
-        /// <summary>0 = Keepass, 1 = Manual (the "Méthode" list).</summary>
-        public int MethodIndex => _mode == PsmLoginMode.Manual ? 1 : 0;
+        public string ManualLogin => _manualLogin;
 
-        /// <summary>"Linked", "List", "ToConfigure" or "Manual": drives the colors of the row.</summary>
+        private PsmMethod? Method => PsmMethodDialog.MethodOf(_mode);
+
+        /// <summary>"Linked", "List", "Manual" or "ToConfigure": drives the colors of the row.</summary>
         public string State => _mode switch
         {
             PsmLoginMode.Manual => "Manual",
@@ -473,44 +453,41 @@ public partial class SettingsDialog : Window
         /// <summary>Something would be lost by switching method.</summary>
         public bool HasConfiguration => _mode is PsmLoginMode.KeePassList || _entry is not null || _manualLogin.Trim().Length > 0;
 
-        public string EntryLabel => _mode == PsmLoginMode.KeePassList
-            ? Loc.T("Psm_ListEachTimeText")
-            : _entry is null ? string.Empty : Loc.F("Psm_LinkedEntry", _entry.Path.Replace("\\", " › ", StringComparison.Ordinal));
-
-        public string ManualLogin
+        public string PillText => State switch
         {
-            get => _manualLogin;
-            set
-            {
-                _manualLogin = value ?? string.Empty;
-                Changed();
-            }
-        }
+            "Linked" => Loc.T("Psm_Linked"),
+            "List" => Loc.T("Psm_ListEachTime"),
+            "Manual" => Loc.T("PsmM_Ready"),
+            _ => Loc.T("Psm_ToConfigure"),
+        };
 
-        /// <summary>Changes the method and forgets what the other one had.</summary>
-        public void SwitchMethod(bool toManual)
+        public string MethodName => Method is { } m ? PsmMethodDialog.NameOf(m) : Loc.T("PsmM_NoMethod");
+
+        public string Detail => State switch
         {
-            _mode = toManual ? PsmLoginMode.Manual : PsmLoginMode.None;
-            _entry = null;
-            _manualLogin = string.Empty;
-            ChangedAll();
-        }
+            "Linked" => _entry!.Path.Replace("\\", " › ", StringComparison.Ordinal),
+            "List" => Loc.T("PsmM_ListDetail"),
+            "Manual" => Loc.F("PsmM_ManualDetail", _manualLogin),
+            _ => Loc.T("PsmM_NoneDetail"),
+        };
 
-        public void Configure(PsmLoginMode mode, KeePassEntryRef? entry)
+        /// <summary>Icon of the method; a "+" in a dashed orange square when nothing is chosen.</summary>
+        public string Glyph => Method is { } m ? PsmMethodDialog.GlyphOf(m) : "\uE710";
+
+        public Brush BadgeFg => Method is { } m ? PsmMethodDialog.ColorsOf(m).Fg : Brushes.Transparent;
+
+        public Brush BadgeBg => Method is { } m ? PsmMethodDialog.ColorsOf(m).Bg : Brushes.Transparent;
+
+        public void Configure(PsmLoginMode mode, KeePassEntryRef? entry, string manualLogin)
         {
             _mode = mode == PsmLoginMode.KeePass && entry is null ? PsmLoginMode.None : mode;
-            _entry = mode == PsmLoginMode.KeePass ? entry : null;
-            ChangedAll();
-        }
+            _entry = _mode == PsmLoginMode.KeePass ? entry : null;
+            _manualLogin = _mode == PsmLoginMode.Manual ? manualLogin : string.Empty;
+            foreach (var name in new[] { nameof(Mode), nameof(Entry), nameof(ManualLogin), nameof(State), nameof(PillText), nameof(MethodName), nameof(Detail), nameof(Glyph), nameof(BadgeFg), nameof(BadgeBg) })
+            {
+                Changed(name);
+            }
 
-        private void ChangedAll()
-        {
-            Changed(nameof(Mode));
-            Changed(nameof(Entry));
-            Changed(nameof(MethodIndex));
-            Changed(nameof(State));
-            Changed(nameof(EntryLabel));
-            Changed(nameof(ManualLogin));
             StateChanged?.Invoke(this, EventArgs.Empty);
         }
 

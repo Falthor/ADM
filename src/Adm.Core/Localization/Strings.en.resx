@@ -31,7 +31,7 @@
   <data name="Catalog_User" xml:space="preserve"><value>Your PSM login</value></data>
   <data name="Champs_Personnalises" xml:space="preserve"><value>Custom fields</value></data>
   <data name="Choisir_Dans_Keepass" xml:space="preserve"><value>Pick in KeePass…</value></data>
-  <data name="Choisis_Dans_Keepass_L_Entree_Qui" xml:space="preserve"><value>For each platform: Keepass, or Manual (login saved, password typed when connecting).</value></data>
+  <data name="Choisis_Dans_Keepass_L_Entree_Qui" xml:space="preserve"><value>One line per platform: the method used and its state. "Configure…" opens the method choice.</value></data>
   <data name="Choisis_Une_De_Tes_Variables_Parametres" xml:space="preserve"><value>Pick one of your variables (Settings &gt; Variables), or type an account or a folder variable ($CUSTOM_FIELD1$, $DOMAIN_NAME$…).</value></data>
   <data name="Common_CopyName" xml:space="preserve"><value>{0} - Copy</value></data>
   <data name="Common_No" xml:space="preserve"><value>no</value></data>
@@ -689,7 +689,7 @@
   <data name="Psm_ModeManual" xml:space="preserve"><value>Manual</value></data>
   <data name="Psm_ManualHint" xml:space="preserve"><value>The password is never saved: it is asked at the first connection.</value></data>
   <data name="Psm_ConfiguredCount" xml:space="preserve"><value>{0} of {1} platforms set up.</value></data>
-  <data name="Home_PlatformManual" xml:space="preserve"><value>● Manual</value></data>
+  <data name="Home_PlatformManual" xml:space="preserve"><value>● Manual entry</value></data>
   <data name="Session_StepPsmPassword" xml:space="preserve"><value>PSM password</value></data>
   <data name="Psm_Method" xml:space="preserve"><value>Method</value></data>
   <data name="Psm_Configure" xml:space="preserve"><value>Configure…</value></data>
@@ -932,4 +932,36 @@ The login typed in Manual will be removed.</value></data>
   <data name="Pvwa_NotDetected" xml:space="preserve"><value>ADM does not detect the PVWA session. API calls seen: {0} (statuses {1}). Headers: {2}. Check from ADM: {3}.</value></data>
   <data name="Pvwa_NotRdpDetail" xml:space="preserve"><value>The PVWA did not return an RDP file for this connection (type {0}, {1} bytes, content: {2}).</value></data>
   <data name="Emergency_NoSafe" xml:space="preserve"><value>No emergency safe ({0}) is available to your PVWA account: emergency search is for the teams that have access to it.</value></data>
+  <data name="PsmM_Title" xml:space="preserve"><value>PSM sign-in method</value></data>
+  <data name="PsmM_StepMethod" xml:space="preserve"><value>Method</value></data>
+  <data name="PsmM_StepSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="PsmM_StepSettingsOf" xml:space="preserve"><value>{0} settings</value></data>
+  <data name="PsmM_Question" xml:space="preserve"><value>How does ADM get the PSM login?</value></data>
+  <data name="PsmM_QuestionHint" xml:space="preserve"><value>Choose a method for this platform.</value></data>
+  <data name="PsmM_DoubleClickHint" xml:space="preserve"><value>Double-click a tile = Next</value></data>
+  <data name="PsmM_Next" xml:space="preserve"><value>Next</value></data>
+  <data name="PsmM_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="PsmM_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="PsmM_Current" xml:space="preserve"><value>Current</value></data>
+  <data name="PsmM_Manual" xml:space="preserve"><value>Manual entry</value></data>
+  <data name="PsmM_KeePassText" xml:space="preserve"><value>Login and password read from your KeePass database.</value></data>
+  <data name="PsmM_KeeperText" xml:space="preserve"><value>Login and password read from your Keeper vault (SSO).</value></data>
+  <data name="PsmM_ManualText" xml:space="preserve"><value>Login saved, password typed when connecting.</value></data>
+  <data name="PsmM_KeePassMissing" xml:space="preserve"><value>KeePass not found on this computer</value></data>
+  <data name="PsmM_KeeperSoon" xml:space="preserve"><value>Coming soon in ADM</value></data>
+  <data name="PsmM_ManualState" xml:space="preserve"><value>Always available</value></data>
+  <data name="PsmM_Rescan" xml:space="preserve"><value>Search again</value></data>
+  <data name="PsmM_More" xml:space="preserve"><value>New methods will be added here, without changing this screen.</value></data>
+  <data name="PsmM_SwitchConfirm" xml:space="preserve"><value>Switch from {0} to {1}?
+
+The {0} settings of {2} will be removed when you save. Other platforms do not change.</value></data>
+  <data name="PsmM_SettingsTitle" xml:space="preserve"><value>{0} settings</value></data>
+  <data name="PsmM_ForPlatform" xml:space="preserve"><value>For {0}</value></data>
+  <data name="PsmM_Login" xml:space="preserve"><value>PSM login</value></data>
+  <data name="PsmM_ManualHint" xml:space="preserve"><value>The password is never saved: it is asked at the first connection, and kept in memory until ADM closes if you choose so.</value></data>
+  <data name="PsmM_Ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="PsmM_NoMethod" xml:space="preserve"><value>No method</value></data>
+  <data name="PsmM_ListDetail" xml:space="preserve"><value>Entry list at each connection</value></data>
+  <data name="PsmM_ManualDetail" xml:space="preserve"><value>Login {0} · password asked</value></data>
+  <data name="PsmM_NoneDetail" xml:space="preserve"><value>Choose a method before the first connection</value></data>
 </root>
