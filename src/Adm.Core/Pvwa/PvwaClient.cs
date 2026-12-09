@@ -110,10 +110,13 @@ public sealed class PvwaClient : IDisposable
     }
 
     /// <summary>True when the session works: the accounts list answers.</summary>
-    public async Task<bool> IsSignedInAsync(CancellationToken cancel = default)
+    public async Task<bool> IsSignedInAsync(CancellationToken cancel = default) => await CheckSessionAsync(cancel) is >= 200 and < 300;
+
+    /// <summary>HTTP status of the accounts list with this session (diagnostic of the sign-in).</summary>
+    public async Task<int> CheckSessionAsync(CancellationToken cancel = default)
     {
         using var response = await _http.GetAsync($"{_base}/API/Accounts?limit=1", cancel).ConfigureAwait(false);
-        return response.IsSuccessStatusCode;
+        return (int)response.StatusCode;
     }
 
     /// <summary>Accounts whose name, user or address match (server name or FQDN).</summary>

@@ -929,4 +929,5 @@ Le login saisi en Manual sera supprimé.</value></data>
   <data name="Pvwa_StepIdp" xml:space="preserve"><value>PingID</value></data>
   <data name="Pvwa_StepPvwa" xml:space="preserve"><value>PVWA</value></data>
   <data name="Pvwa_Unreachable" xml:space="preserve"><value>PVWA injoignable : {0}</value></data>
+  <data name="Pvwa_NotDetected" xml:space="preserve"><value>ADM ne détecte pas la session du PVWA. Appels API vus : {0} (statuts {1}). En-têtes : {2}. Test depuis ADM : {3}.</value></data>
 </root>

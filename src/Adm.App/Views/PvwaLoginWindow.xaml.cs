@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Adm.App.Infrastructure;
 using Adm.Core.Localization;
 using Adm.Core.Pvwa;
@@ -207,10 +208,22 @@ public partial class PvwaLoginWindow : Window
     /// </summary>
     private void OnWebApiResponse(object? sender, CoreWebView2WebResourceResponseReceivedEventArgs e)
     {
-        if (_captured || _checking || e.Response.StatusCode != 200
-            || !Uri.TryCreate(e.Request.Uri, UriKind.Absolute, out var uri)
+        if (_captured || !Uri.TryCreate(e.Request.Uri, UriKind.Absolute, out var uri)
             || !string.Equals(uri.Host, _pvwaHost, StringComparison.OrdinalIgnoreCase)
             || uri.AbsolutePath.IndexOf("/api/", StringComparison.OrdinalIgnoreCase) < 0)
+        {
+            return;
+        }
+
+        // Diagnostic (names and statuses only, never values).
+        _apiSeen++;
+        _apiStatuses.Add(e.Response.StatusCode);
+        foreach (var header in e.Request.Headers)
+        {
+            _headerNames.Add(header.Key);
+        }
+
+        if (_checking || e.Response.StatusCode != 200)
         {
             return;
         }
@@ -236,6 +249,37 @@ public partial class PvwaLoginWindow : Window
     }
 
     private bool _checking;
+    private int _apiSeen;
+    private readonly HashSet<int> _apiStatuses = new();
+    private readonly HashSet<string> _headerNames = new(StringComparer.OrdinalIgnoreCase);
+    private string _lastCheck = "-";
+    private DispatcherTimer? _diagnostic;
+
+    /// <summary>Back on the PVWA after the identity provider: if no session is found after 20 s, say what ADM saw.</summary>
+    private void StartDiagnostic()
+    {
+        if (_samlApiLogon || _diagnostic is not null)
+        {
+            return;
+        }
+
+        _diagnostic = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
+        _diagnostic.Tick += (_, _) =>
+        {
+            _diagnostic.Stop();
+            if (!_captured)
+            {
+                ErrorText.Text = Loc.F(
+                    "Pvwa_NotDetected",
+                    _apiSeen,
+                    _apiStatuses.Count == 0 ? "-" : string.Join(", ", _apiStatuses.Order()),
+                    _headerNames.Count == 0 ? "-" : string.Join(", ", _headerNames.Order()),
+                    _lastCheck);
+                ErrorBand.Visibility = Visibility.Visible;
+            }
+        };
+        _diagnostic.Start();
+    }
 
     /// <summary>Checks the web session from ADM (accounts list); keeps waiting when it is not signed in yet.</summary>
     private async Task TryWebSessionAsync(Dictionary<string, string> headers)
@@ -246,7 +290,9 @@ public partial class PvwaLoginWindow : Window
             var cookies = await PvwaCookiesAsync();
             headers.Remove("Authorization", out var token);
             using var client = new PvwaClient(_base, token ?? string.Empty, cookies: cookies, headers: headers);
-            if (!await client.IsSignedInAsync())
+            var status = await client.CheckSessionAsync();
+            _lastCheck = $"{status} ({string.Join(", ", headers.Keys.Prepend(token is null ? "-" : "Authorization"))})";
+            if (status is < 200 or >= 300)
             {
                 return;
             }
@@ -341,6 +387,10 @@ public partial class PvwaLoginWindow : Window
         }
 
         ShowStep(onPvwa && _leftPvwa ? 1 : 0);
+        if (onPvwa && _leftPvwa)
+        {
+            StartDiagnostic();
+        }
     }
 
     private void ShowAddress(string url)
