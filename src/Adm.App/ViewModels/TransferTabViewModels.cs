@@ -370,6 +370,15 @@ public sealed class ImportTabViewModel : TabViewModel
         }
     }
 
+    /// <summary>Rail "Importer" again: a finished import starts over at step 1 (same destination).</summary>
+    public void StartOverIfDone()
+    {
+        if (Step == 3)
+        {
+            Restart();
+        }
+    }
+
     public bool IsCsv => SelectedTile.Format == TransferFormat.Csv;
 
     public string DropHint => Loc.F("Import_DropHint", SelectedTile.Extension);

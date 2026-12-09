@@ -365,6 +365,10 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 tab.UseDestination(folder.Id);
             }
+            else
+            {
+                tab.StartOverIfDone();
+            }
         }
         else
         {

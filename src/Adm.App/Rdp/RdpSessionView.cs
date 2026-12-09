@@ -147,8 +147,8 @@ public sealed class RdpSessionView : Grid
         session.OnConnecting();
         try
         {
-            var size = _formsHost.Child.ClientSize;
-            _rdp.Connect(settings, size.Width, size.Height);
+            var (width, height) = TabSizeInPixels();
+            _rdp.Connect(settings, width, height);
         }
         catch (Exception ex)
         {
@@ -158,6 +158,24 @@ public sealed class RdpSessionView : Grid
         {
             UpdateHostVisibility();
         }
+    }
+
+    /// <summary>
+    /// Size of the session area in screen pixels, from the WPF layout. The control has just been
+    /// created and has not been laid out yet: its own ClientSize is still the default one, which
+    /// made the PSM desktop open at 640x480 (only the target session was resized after the logon).
+    /// </summary>
+    private (int Width, int Height) TabSizeInPixels()
+    {
+        var width = ActualWidth;
+        var height = ActualHeight;
+        if (width < 1 || height < 1)
+        {
+            return (_rdp?.ClientSize.Width ?? 0, _rdp?.ClientSize.Height ?? 0);
+        }
+
+        var toDevice = PresentationSource.FromVisual(this)?.CompositionTarget?.TransformToDevice ?? System.Windows.Media.Matrix.Identity;
+        return ((int)Math.Round(width * toDevice.M11), (int)Math.Round(height * toDevice.M22));
     }
 
     /// <summary>
