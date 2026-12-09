@@ -24,6 +24,31 @@ public sealed class GatewayBrowser : Grid
     {
         Children.Add(_browser);
         Loaded += OnLoaded;
+        Unloaded += OnUnloaded;
+    }
+
+    /// <summary>
+    /// The tab was closed: free the browser once WPF is done with it (never inside one of its own
+    /// events, which brings the whole application down).
+    /// </summary>
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        if (_tab is null || !_tab.IsClosed)
+        {
+            return;
+        }
+
+        Dispatcher.BeginInvoke(() =>
+        {
+            try
+            {
+                _browser.Dispose();
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException or ObjectDisposedException)
+            {
+                // Already gone with its process.
+            }
+        }, System.Windows.Threading.DispatcherPriority.Background);
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
@@ -51,7 +76,10 @@ public sealed class GatewayBrowser : Grid
                 args.Handled = true;
                 core.Navigate(args.Uri);
             };
-            core.WindowCloseRequested += (_, _) => tab.CloseCommand.Execute(null);
+            // Logoff in the gateway page closes its window: close the tab, but only after this event
+            // returns (closing the tab frees the browser that raises it).
+            core.WindowCloseRequested += (_, _) => Dispatcher.BeginInvoke(() => tab.CloseCommand.Execute(null));
+            core.ProcessFailed += (_, args) => Dispatcher.BeginInvoke(() => ShowError(Loc.F("Gateway_Failed", args.ProcessFailedKind.ToString())));
 
             var body = "PSMGWRequest=" + Uri.EscapeDataString(tab.Gateway.Request);
             var stream = new MemoryStream(Encoding.UTF8.GetBytes(body));

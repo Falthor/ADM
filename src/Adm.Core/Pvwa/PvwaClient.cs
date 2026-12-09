@@ -157,6 +157,89 @@ public sealed class PvwaClient : IDisposable
         return list;
     }
 
+    /// <summary>
+    /// "PVWA (SSO)" method: accounts whose user name starts with <paramref name="account"/> (full
+    /// name or beginning, e.g. "zzagop0"), in <paramref name="domain"/> (address = the domain, or
+    /// any domain when empty), optionally only in safes whose name contains one of <paramref name="safeFilter"/>.
+    /// The lock of each account is read when the PVWA gives it (else Unknown).
+    /// </summary>
+    public async Task<IReadOnlyList<PvwaSupportAccount>> SearchSupportAccountsAsync(string account, string domain, IReadOnlyList<string> safeFilter, CancellationToken cancel = default)
+    {
+        const int Page = 100;
+        var name = account.Trim();
+        var found = new List<(PvwaAccount Account, PvwaLock Lock)>();
+        for (var offset = 0; offset < 2000; offset += Page)
+        {
+            var url = $"{_base}/API/Accounts?limit={Page}&offset={offset}&search={Uri.EscapeDataString(name)}&searchType=startswith";
+            using var response = await _http.GetAsync(url, cancel).ConfigureAwait(false);
+            var body = await response.Content.ReadAsStringAsync(cancel).ConfigureAwait(false);
+            Check(response, body);
+            using var json = JsonDocument.Parse(body);
+            var count = 0;
+            if (Array(json.RootElement, "value") is { } value)
+            {
+                foreach (var a in value.EnumerateArray())
+                {
+                    count++;
+                    var item = new PvwaAccount(Str(a, "id"), Str(a, "userName"), Str(a, "address"), Str(a, "platformId"), Str(a, "safeName"), Str(a, "name"));
+                    if (item.UserName.StartsWith(name, StringComparison.OrdinalIgnoreCase)
+                        && (domain.Length == 0 || PvwaSupport.IsInDomain(item.Address, domain))
+                        && (safeFilter.Count == 0 || safeFilter.Any(f => item.SafeName.Contains(f, StringComparison.OrdinalIgnoreCase)))
+                        && !found.Any(f => f.Account.Id == item.Id))
+                    {
+                        found.Add((item, PvwaSupport.LockOf(a)));
+                    }
+                }
+            }
+
+            if (count < Page)
+            {
+                break;
+            }
+        }
+
+        // The accounts list rarely says who locked an account: ask the details the PVWA web page
+        // uses, for the few accounts found (best effort, ignored when this PVWA does not have them).
+        var result = new List<PvwaSupportAccount>();
+        foreach (var (item, known) in found.OrderBy(f => f.Account.UserName, StringComparer.OrdinalIgnoreCase).ThenBy(f => f.Account.Address, StringComparer.OrdinalIgnoreCase))
+        {
+            var lockInfo = known.Known || found.Count > 30 ? known : await LockDetailsAsync(item.Id, cancel).ConfigureAwait(false);
+            result.Add(new PvwaSupportAccount(item, lockInfo));
+        }
+
+        return result;
+    }
+
+    /// <summary>Lock of one account from its details (PVWA web endpoints), or Unknown.</summary>
+    private async Task<PvwaLock> LockDetailsAsync(string accountId, CancellationToken cancel)
+    {
+        foreach (var path in new[] { $"/API/ExtendedAccounts/{Uri.EscapeDataString(accountId)}/overview", $"/API/ExtendedAccounts/{Uri.EscapeDataString(accountId)}" })
+        {
+            try
+            {
+                using var response = await _http.GetAsync(_base + path, cancel).ConfigureAwait(false);
+                if (!response.IsSuccessStatusCode)
+                {
+                    continue;
+                }
+
+                var body = await response.Content.ReadAsStringAsync(cancel).ConfigureAwait(false);
+                using var json = JsonDocument.Parse(body);
+                var lockInfo = PvwaSupport.LockOf(json.RootElement);
+                if (lockInfo.Known)
+                {
+                    return lockInfo;
+                }
+            }
+            catch (Exception ex) when (ex is HttpRequestException or JsonException or TaskCanceledException)
+            {
+                // Details not available on this PVWA: the lock stays unknown.
+            }
+        }
+
+        return PvwaLock.Unknown;
+    }
+
     /// <summary>Names of the safes the user can see whose name contains <paramref name="search"/> (all pages).</summary>
     public async Task<IReadOnlyList<string>> ListSafesAsync(string search, CancellationToken cancel = default)
     {
@@ -256,9 +339,27 @@ public sealed class PvwaClient : IDisposable
     /// Asks the PSM connection of an account. Accept application/octet-stream asks an RDP file; a PVWA
     /// set to HTML5 only still answers with a gateway request (PSMGWURL + PSMGWRequest), returned as is.
     /// </summary>
-    public async Task<PsmConnection> PsmConnectAsync(string accountId, string reason, string component, CancellationToken cancel = default)
+    /// <param name="remoteMachine">
+    /// Target machine for an account that is not tied to one (domain support account): sent as the
+    /// PSMRemoteMachine connection parameter, like the machine typed on the PVWA web page. Null: none.
+    /// </param>
+    public async Task<PsmConnection> PsmConnectAsync(string accountId, string reason, string component, CancellationToken cancel = default, string? remoteMachine = null)
     {
-        var payload = JsonSerializer.Serialize(new Dictionary<string, string> { ["reason"] = reason, ["ConnectionComponent"] = component });
+        var body0 = new Dictionary<string, object> { ["ConnectionComponent"] = component };
+        if (!string.IsNullOrWhiteSpace(reason))
+        {
+            body0["reason"] = reason;
+        }
+
+        if (!string.IsNullOrWhiteSpace(remoteMachine))
+        {
+            body0["ConnectionParams"] = new Dictionary<string, object>
+            {
+                ["PSMRemoteMachine"] = new Dictionary<string, string> { ["value"] = remoteMachine.Trim() },
+            };
+        }
+
+        var payload = JsonSerializer.Serialize(body0);
         using var request = new HttpRequestMessage(HttpMethod.Post, $"{_base}/API/Accounts/{Uri.EscapeDataString(accountId)}/PSMConnect")
         {
             Content = new StringContent(payload, Encoding.UTF8, "application/json"),

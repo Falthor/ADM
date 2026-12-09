@@ -1134,6 +1134,11 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         (tab as EmergencyTabViewModel)?.StopClock();
+        if (tab is GatewayTabViewModel gateway)
+        {
+            gateway.IsClosed = true;
+        }
+
         if (tab is SessionTabViewModel { History: { Ended: null } history })
         {
             history.Ended = DateTimeOffset.Now;

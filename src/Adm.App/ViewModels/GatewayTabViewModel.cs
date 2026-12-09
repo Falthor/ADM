@@ -30,7 +30,14 @@ public sealed class GatewayTabViewModel : TabViewModel
             IconColor = EntryIcons.DefaultColor(EntryIcons.Emergency),
         };
         _status = Loc.T("Gateway_Opening");
-        CloseCommand = new RelayCommand(_ => CloseRequested?.Invoke(this, EventArgs.Empty));
+        CloseCommand = new RelayCommand(_ =>
+        {
+            if (!IsClosed)
+            {
+                IsClosed = true;
+                CloseRequested?.Invoke(this, EventArgs.Empty);
+            }
+        });
     }
 
     public PvwaAccount Account { get; }
@@ -39,6 +46,9 @@ public sealed class GatewayTabViewModel : TabViewModel
     public PsmGateway Gateway { get; }
 
     public event EventHandler? CloseRequested;
+
+    /// <summary>True once the tab is closed: the view then frees its browser.</summary>
+    public bool IsClosed { get; set; }
 
     public RelayCommand CloseCommand { get; }
 

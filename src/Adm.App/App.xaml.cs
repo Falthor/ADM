@@ -13,6 +13,12 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         DispatcherUnhandledException += OnUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += (_, args) => WriteCrashLog(args.ExceptionObject as Exception);
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            WriteCrashLog(args.Exception);
+            args.SetObserved();
+        };
         ApplyLanguage();
         ApplyTheme();
         WindowBar.Register();
@@ -56,8 +62,38 @@ public partial class App : Application
         Thread.CurrentThread.CurrentUICulture = culture;
     }
 
+    /// <summary>
+    /// Last errors that would close ADM, in %LOCALAPPDATA%\ADM\crash.log (type, message and stack
+    /// only: never passwords or tokens), so a sudden close can be understood.
+    /// </summary>
+    internal static void WriteCrashLog(Exception? exception)
+    {
+        if (exception is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var folder = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ADM");
+            System.IO.Directory.CreateDirectory(folder);
+            var file = System.IO.Path.Combine(folder, "crash.log");
+            if (System.IO.File.Exists(file) && new System.IO.FileInfo(file).Length > 512 * 1024)
+            {
+                System.IO.File.Delete(file);
+            }
+
+            System.IO.File.AppendAllText(file, $"[{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss}] {exception}{Environment.NewLine}{Environment.NewLine}");
+        }
+        catch (Exception)
+        {
+            // Nothing more can be done while crashing.
+        }
+    }
+
     private static void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
+        WriteCrashLog(e.Exception);
         TopWindow.Show(e.Exception.Message, Loc.T("App_ErrorTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;
     }
