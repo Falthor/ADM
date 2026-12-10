@@ -1031,16 +1031,6 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="Kdbx_Use" xml:space="preserve"><value>Utiliser cette base</value></data>
   <data name="Kdbx_NotFound" xml:space="preserve"><value>Fichier introuvable. Vérifie le chemin.</value></data>
   <data name="Icon_ClickForAppearance" xml:space="preserve"><value>Cliquer pour ouvrir la page Apparence</value></data>
-  <data name="AutoColor_keepass" xml:space="preserve"><value>PSM · KeePass</value></data>
-  <data name="AutoColor_keeper" xml:space="preserve"><value>PSM · Keeper</value></data>
-  <data name="AutoColor_manual" xml:space="preserve"><value>PSM · Manuel</value></data>
-  <data name="AutoColor_pvwa" xml:space="preserve"><value>PSM · PVWA (SSO)</value></data>
-  <data name="AutoColor_rdp" xml:space="preserve"><value>RDP classique</value></data>
-  <data name="AutoColor_emergency" xml:space="preserve"><value>Emergency</value></data>
-  <data name="AutoColors_Title" xml:space="preserve"><value>Couleur automatique des entrées</value></data>
-  <data name="AutoColors_Hint" xml:space="preserve"><value>Utilisée par toute entrée restée sur « Automatique ».</value></data>
-  <data name="AutoColors_Reset" xml:space="preserve"><value>Rétablir les couleurs par défaut</value></data>
-  <data name="Color_Sky" xml:space="preserve"><value>Ciel</value></data>
   <data name="Gateway_Ended" xml:space="preserve"><value>Session terminée (déconnexion côté serveur). Tu peux fermer l'onglet.</value></data>
   <data name="Sso_Connected" xml:space="preserve"><value>SSO PVWA connecté</value></data>
   <data name="Sso_Disconnected" xml:space="preserve"><value>SSO PVWA non connecté</value></data>
@@ -1272,7 +1262,6 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="Ssh_KeyMissing" xml:space="preserve"><value>Le PVWA n’a pas renvoyé de clé SSH (MFA caching). Vérifie que la fonction est activée sur votre CyberArk.</value></data>
   <data name="Ssh_KeyRefused" xml:space="preserve"><value>Le PSMP a refusé la clé SSH : {0}</value></data>
   <data name="Ssh_KeyUnreadable" xml:space="preserve"><value>Clé SSH illisible : {0}</value></data>
-  <data name="AutoColor_ssh" xml:space="preserve"><value>PSM-SSH · Linux</value></data>
   <data name="Connection_InheritedAccount" xml:space="preserve"><value>Hérité de « {0} » : {1}</value></data>
   <data name="Folder_SshAccountPlaceholder" xml:space="preserve"><value>ex. lin_ops#012345_P (facultatif)</value></data>
   <data name="Folder_SshAccountTip" xml:space="preserve"><value>Compte Linux et adresse CyberArk (appID) des serveurs PSM-SSH de ce dossier.</value></data>

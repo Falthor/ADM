@@ -58,11 +58,8 @@ public static class EntryIcons
     /// <summary>Method of an entry for the "Automatique" color (<see cref="AutoColors"/>); set by the app.</summary>
     public static Func<Entry, string?>? AutoKeyResolver { get; set; }
 
-    /// <summary>Color of a method (user's choice or built-in); set by the app.</summary>
-    public static Func<string, string>? AutoColorResolver { get; set; }
-
-    /// <summary>Color of a method, as set in Settings &gt; Appearance.</summary>
-    public static string MethodColor(string key) => AutoColorResolver?.Invoke(key) ?? AutoColors.Default(key);
+    /// <summary>Built-in color of a method.</summary>
+    public static string MethodColor(string key) => AutoColors.Default(key);
 
     /// <summary>Method of the entry for the "Automatique" color; null for a folder.</summary>
     public static string? AutoKey(Entry entry) =>
@@ -97,11 +94,4 @@ public static class EntryIcons
         ("#111111", "Black"),
     };
 
-    /// <summary>Colors that a method can take in Settings &gt; Appearance: the default blue ("Sky") and the 10 named colors.</summary>
-    public static IReadOnlyList<(string Key, string Name)> MethodPalette { get; } =
-        new[] { ("#2B88D8", "Sky") }.Concat(Colors.Skip(1)).ToList();
-
-    /// <summary>Name key of a color ("Purple"), or null when it is not one of the palette.</summary>
-    public static string? ColorName(string color) =>
-        MethodPalette.FirstOrDefault(c => string.Equals(c.Key, color, StringComparison.OrdinalIgnoreCase)).Name;
 }

@@ -65,7 +65,6 @@ public sealed partial class MainViewModel : ObservableObject
         Controls.AccountSearchBox.CanSearch = () => IsPvwaConnected;
         Controls.AccountSearchBox.PvwaHost = () => _workspace.ItConfig.ResolveEmergencyPvwaUrl() is { Length: > 0 } url && Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.Host : string.Empty;
         Controls.AccountSearchBox.SignIn = async () => await EnsurePvwaAsync() is not null;
-        EntryIcons.AutoColorResolver = key => AutoColors.ColorOf(key, _settings);
 
         ConnectCommand = new RelayCommand(async _ => await ConnectSelectionAsync(), _ => CanConnectSelection());
         NewConnectionCommand = new RelayCommand(_ => NewConnection());

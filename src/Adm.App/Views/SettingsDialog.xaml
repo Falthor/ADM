@@ -58,13 +58,6 @@
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
-        <!-- A color of "Couleur automatique des entrées": session icon in that color, then its name. -->
-        <DataTemplate x:Key="AutoColorTemplate">
-            <StackPanel Orientation="Horizontal">
-                <c:TypeIcon Kind="psm" Color="{Binding Fill}" Size="16" VerticalAlignment="Center" Margin="0,0,8,0" />
-                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-            </StackPanel>
-        </DataTemplate>
         <!-- Theme pastille (Chrome-like): a big round swatch with its label below -->
         <Style x:Key="ThemeSwatch" TargetType="RadioButton">
             <Setter Property="Cursor" Value="Hand" />
@@ -220,14 +213,6 @@
                     </StackPanel>
                 </Border>
                 <TextBlock Style="{StaticResource Hint}" Margin="2,0,0,12" Text="{l:T Appearance_Hint}" />
-                <Border Style="{StaticResource Card}">
-                    <StackPanel>
-                        <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,4" Text="{l:T AutoColors_Title}" />
-                        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10" Text="{l:T AutoColors_Hint}" />
-                        <StackPanel x:Name="AutoColorsPanel" />
-                        <Button Content="{l:T AutoColors_Reset}" Click="OnResetAutoColors" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,8,0,0" />
-                    </StackPanel>
-                </Border>
             </StackPanel>
             </ScrollViewer>
 
