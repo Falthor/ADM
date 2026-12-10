@@ -110,4 +110,19 @@ public class SshTests
         Assert.Equal("SUPADM01", back.SupportAccount);
         Assert.NotNull(workspace);
     }
+
+    [Theory]
+    [InlineData("lin_ops#049270_P", true)]
+    [InlineData(" lin_ops#049270_P ", true)]
+    [InlineData("lin_ops 049270_P", false)]
+    [InlineData("lin_ops#0492 70_P", false)]
+    [InlineData("lin_ops", false)]
+    [InlineData("lin_ops#", false)]
+    [InlineData("#049270_P", false)]
+    [InlineData("lin_ops#a#b", false)]
+    [InlineData("u@lin_ops#049270_P", false)]
+    public void SshAccount_Format(string account, bool valid)
+    {
+        Assert.Equal(valid, PsmpTarget.IsValidAccount(account));
+    }
 }

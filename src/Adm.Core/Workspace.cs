@@ -256,6 +256,10 @@ public sealed partial class Workspace
         {
             problems.Add(Loc.T(entry.Protocol == ConnectionProtocol.Ssh ? "Problem_EmptySshAccount" : "Problem_EmptyAccount"));
         }
+        else if (entry.Protocol == ConnectionProtocol.Ssh && !string.IsNullOrWhiteSpace(platform?.PsmpHost) && !Adm.Core.Ssh.PsmpTarget.IsValidAccount(account))
+        {
+            problems.Add(Loc.F("Problem_BadSshAccount", account.Trim()));
+        }
 
         if (string.IsNullOrWhiteSpace(address))
         {

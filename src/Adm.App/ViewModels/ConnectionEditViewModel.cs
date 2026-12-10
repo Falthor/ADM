@@ -261,6 +261,10 @@ public sealed class ConnectionEditViewModel : ObservableObject
         {
             errors.Add(Loc.T(IsSsh ? "Problem_EmptySshAccount" : "Error_AccountRequired"));
         }
+        else if (IsSsh && Entry.Account.Trim().Length > 0 && !Entry.Account.Contains('$') && !Adm.Core.Ssh.PsmpTarget.IsValidAccount(Entry.Account))
+        {
+            errors.Add(Loc.F("Problem_BadSshAccount", Entry.Account.Trim()));
+        }
 
         return errors;
     }

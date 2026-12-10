@@ -217,6 +217,13 @@ public partial class FolderDialog : Window
             return;
         }
 
+        var sshAccount = SshAccountBox.Text.Trim();
+        if (sshAccount.Length > 0 && !sshAccount.Contains('$') && !Adm.Core.Ssh.PsmpTarget.IsValidAccount(sshAccount))
+        {
+            TopWindow.Show(Loc.F("Problem_BadSshAccount", sshAccount), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
         _folder.Name = name;
         _folder.FolderType = SelectedType;
         _folder.Icon = null;

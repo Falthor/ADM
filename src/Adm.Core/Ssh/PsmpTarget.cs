@@ -19,6 +19,10 @@ public sealed record PsmpTarget(string Host, int Port, string UserName)
         return new PsmpTarget(platform.PsmpHost.Trim(), platform.SshPort > 0 ? platform.SshPort : 22, UserOf(psmLogin, connection.Account, connection.TargetAddress));
     }
 
+    /// <summary>"compte#adresse": one '#', something on each side, no space and no '@'.</summary>
+    public static bool IsValidAccount(string account) =>
+        System.Text.RegularExpressions.Regex.IsMatch(account.Trim(), @"^[^\s#@]+#[^\s#@]+$");
+
     /// <summary>"U12345-ADM@lin_ops#012345_P@srv01.corp.example".</summary>
     public static string UserOf(string psmLogin, string account, string target) =>
         $"{psmLogin.Trim()}@{account.Trim()}@{target.Trim()}";

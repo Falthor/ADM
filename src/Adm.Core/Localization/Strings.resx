@@ -1327,8 +1327,11 @@ Si l’équipe CyberArk n’a pas changé le PSMP, ne continue pas. Continuer qu
   <data name="Ssh_Recent" xml:space="preserve"><value>Récents</value></data>
   <data name="Ssh_SearchCount" xml:space="preserve"><value>{0} compte(s) dans CyberArk</value></data>
   <data name="Ssh_SearchHint" xml:space="preserve"><value>Tape au moins 3 caractères pour chercher dans CyberArk.</value></data>
-  <data name="Ssh_SearchNeedsSso" xml:space="preserve"><value>Connecte-toi au PVWA (SSO) pour chercher dans CyberArk.</value></data>
+  <data name="Ssh_SearchNeedsSso" xml:space="preserve"><value>Recherche CyberArk indisponible : tu n’es pas connecté au PVWA {0} (le « SSO PVWA » en haut à droite).</value></data>
   <data name="Ssh_SearchNone" xml:space="preserve"><value>Aucun compte pour « {0} » (tu peux le taper en entier).</value></data>
   <data name="Ssh_Searching" xml:space="preserve"><value>Recherche dans CyberArk…</value></data>
   <data name="Tree_SystemAll" xml:space="preserve"><value>Tous</value></data>
+  <data name="Ssh_AccountFormat" xml:space="preserve"><value>Format attendu : compte#adresse, sans espace (ex. lin_ops#012345_P).</value></data>
+  <data name="Ssh_SearchSignIn" xml:space="preserve"><value>Se connecter au PVWA (PingID)…</value></data>
+  <data name="Problem_BadSshAccount" xml:space="preserve"><value>« {0} » n’est pas au format compte#adresse (ex. lin_ops#012345_P), sans espace.</value></data>
 </root>
