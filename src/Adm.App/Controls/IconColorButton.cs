@@ -21,14 +21,14 @@ public sealed class IconColorButton : ContentControl
         nameof(SelectedColor), typeof(string), typeof(IconColorButton),
         new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, (d, _) => ((IconColorButton)d).Sync()));
 
-    private readonly TypeIcon _icon = new() { Size = 20, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+    private readonly TypeIcon _icon = new() { Size = 26, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
     private readonly IconColorPicker _picker = new() { Width = 250 };
     private readonly Popup _popup;
     private bool _syncing;
 
     public IconColorButton()
     {
-        var toggle = new ToggleButton { Width = 32, Height = 32, Content = _icon, ToolTip = Loc.T("Icon_ClickForColor") };
+        var toggle = new ToggleButton { Width = 38, Height = 38, Content = _icon, ToolTip = Loc.T("Icon_ClickForColor") };
         toggle.SetResourceReference(StyleProperty, "IconToggle");
 
         var title = new TextBlock { Text = Loc.T("Icon_Color"), FontSize = 11, Margin = new Thickness(6, 2, 0, 6) };

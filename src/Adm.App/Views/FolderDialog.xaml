@@ -83,10 +83,9 @@
                     <TextBlock x:Name="TypeHint" Style="{StaticResource Hint}" Margin="150,0,0,4" />
 
                     <c:FormSection Title="{l:T Card_Platform}" />
-                    <c:FormRow Label="{l:T Folder_PlatformLabel}" Hint="{l:T Folder_Optional}">
+                    <c:FormRow Label="{l:T Folder_PlatformLabel}" Hint="{l:T Folder_Optional}" ToolTip="{l:T Si_Elle_Est_Renseignee_Les_Entrees}">
                         <ComboBox x:Name="PlatformBox" DisplayMemberPath="Label" />
                     </c:FormRow>
-                    <TextBlock Style="{StaticResource Hint}" Margin="150,0,0,4" Text="{l:T Si_Elle_Est_Renseignee_Les_Entrees}" />
 
                     <c:FormSection Title="{l:T Folder_AdvancedSummary}" />
                     <c:FormRow Label="{l:T Champs_Personnalises}">
@@ -113,31 +112,74 @@
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,4" Text="{l:T Champs_Personnalises}" />
-                        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8"
-                                   Text="{l:T Les_Entrees_Et_Sous_Dossiers_De}" />
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10" Text="{l:T Folder_FieldsHint}" />
+                        <!-- Like RDM: #n, name, value; hover = variable name and delete; "Ajouter un champ" up to 5 -->
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="34" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="1.6*" />
+                                <ColumnDefinition Width="40" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="1" Text="{l:T Nom}" FontSize="12" Foreground="{DynamicResource TextMuted}" />
+                            <TextBlock Grid.Column="3" Text="{l:T Valeur}" FontSize="12" Foreground="{DynamicResource TextMuted}" />
+                        </Grid>
                         <ItemsControl x:Name="FieldList">
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Setter Property="Visibility" Value="{Binding RowVisibility}" />
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Margin="0,0,0,10">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="200" />
-                                            <ColumnDefinition Width="12" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding TitleLabel}" />
-                                        <TextBlock Grid.Column="2" Style="{StaticResource FieldLabel}" Text="{l:T Valeur}" />
-                                        <TextBox Grid.Row="1" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" />
-                                        <TextBox Grid.Row="1" Grid.Column="2" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" />
-                                        <TextBlock Grid.Row="2" Grid.Column="2" Style="{StaticResource Hint}" Text="{Binding Usage}" FontFamily="Consolas" />
-                                    </Grid>
+                                    <Border x:Name="Row" CornerRadius="6" Padding="0,4" Margin="0,0,0,4" Background="Transparent" ToolTip="{Binding Usage}"
+                                            ToolTipService.Placement="Left" ToolTipService.InitialShowDelay="200">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="34" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="10" />
+                                                <ColumnDefinition Width="1.6*" />
+                                                <ColumnDefinition Width="40" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding NumberLabel}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,8,0" />
+                                            <TextBox Grid.Column="1" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" />
+                                            <TextBox Grid.Column="3" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" />
+                                            <Button x:Name="DeleteButton" Grid.Column="4" Style="{StaticResource SubtleButton}" Content="&#xE74D;" FontFamily="{StaticResource IconFont}"
+                                                    FontSize="13" Padding="6" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Hidden"
+                                                    ToolTip="{l:T Folder_FieldDelete}" Click="OnDeleteField" />
+                                        </Grid>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource HoverBg}" />
+                                            <Setter TargetName="DeleteButton" Property="Visibility" Value="Visible" />
+                                        </Trigger>
+                                    </DataTemplate.Triggers>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                        <Button x:Name="AddFieldButton" Margin="34,4,40,0" Height="30" Click="OnAddField" Cursor="Hand">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="Bd" CornerRadius="6" Background="Transparent">
+                                        <Grid>
+                                            <Rectangle RadiusX="6" RadiusY="6" StrokeDashArray="4 3" StrokeThickness="1" Stroke="{DynamicResource Accent}" Opacity="0.6" />
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="12" Foreground="{DynamicResource AccentText}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="{l:T Folder_FieldAdd}" Foreground="{DynamicResource AccentText}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBg}" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
                     </StackPanel>
                 </Border>
             </TabItem>

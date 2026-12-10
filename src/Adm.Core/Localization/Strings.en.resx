@@ -977,7 +977,7 @@ The folders take their contents ({1} item(s)) into "{2}".</value></data>
   <data name="Main_DeleteMany" xml:space="preserve"><value>Delete the {0} selected items?
 Folders are deleted with everything in them.</value></data>
   <data name="Clipboard_EntriesCopied" xml:space="preserve"><value>{0} items copied: Ctrl+V to paste them.</value></data>
-  <data name="Folder_PlatformNoneInherit" xml:space="preserve"><value>None: inherit from {0} ({1})</value></data>
+  <data name="Folder_PlatformNoneInherit" xml:space="preserve"><value>Inherit from {0} ({1})</value></data>
   <data name="Folder_PlatformNone" xml:space="preserve"><value>None</value></data>
   <data name="Entry_TypeDirect" xml:space="preserve"><value>Classic RDP · Direct</value></data>
   <data name="Gateway_Opening" xml:space="preserve"><value>Opening the PVWA HTML5 session…</value></data>
@@ -1038,4 +1038,7 @@ Folders are deleted with everything in them.</value></data>
   <data name="History_Title" xml:space="preserve"><value>History</value></data>
   <data name="History_Search" xml:space="preserve"><value>Search a name or an account</value></data>
   <data name="History_Count" xml:space="preserve"><value>{0} connection(s)</value></data>
+  <data name="Folder_FieldsHint" xml:space="preserve"><value>Entries and subfolders of this folder can use these values (5 fields at most). Hover a field to see its variable name.</value></data>
+  <data name="Folder_FieldAdd" xml:space="preserve"><value>Add field</value></data>
+  <data name="Folder_FieldDelete" xml:space="preserve"><value>Delete this field</value></data>
 </root>

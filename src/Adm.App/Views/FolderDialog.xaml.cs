@@ -30,6 +30,7 @@ public partial class FolderDialog : Window
 
         _fields = folder.CustomFields.Select((f, i) => new FieldRow(i + 1, f.Title, f.Value)).ToList();
         FieldList.ItemsSource = _fields;
+        RefreshAddField();
 
         NameBox.Text = folder.Name;
         _types = FolderTypeChoice.All.Select(c => new TypeRow(c.Type, c.Label)).ToList();
@@ -255,26 +256,85 @@ public partial class FolderDialog : Window
         }
     }
 
+    /// <summary>"Ajouter un champ": shows the first unused field (5 at most).</summary>
+    private void OnAddField(object sender, RoutedEventArgs e)
+    {
+        if (_fields.FirstOrDefault(f => !f.IsShown) is { } field)
+        {
+            field.IsShown = true;
+        }
+
+        RefreshAddField();
+    }
+
+    /// <summary>Delete (hover): empties the field and hides it; the others keep their number.</summary>
+    private void OnDeleteField(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: FieldRow field })
+        {
+            field.Title = string.Empty;
+            field.Value = string.Empty;
+            field.IsShown = false;
+            RefreshAddField();
+            RefreshSummary();
+        }
+    }
+
+    private void RefreshAddField() =>
+        AddFieldButton.Visibility = _fields.Any(f => !f.IsShown) ? Visibility.Visible : Visibility.Collapsed;
+
     private sealed class FieldRow : INotifyPropertyChanged
     {
         private string _prefix = "FOLDER";
+        private string _title;
+        private string _value;
+        private bool _shown;
 
         public FieldRow(int number, string title, string value)
         {
             Number = number;
-            Title = title;
-            Value = value;
+            _title = title;
+            _value = value;
+            _shown = title.Length > 0 || value.Length > 0;
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
         public int Number { get; }
 
-        public string TitleLabel => Loc.F("Folder_FieldTitle", Number);
+        public string NumberLabel => $"#{Number}";
 
-        public string Title { get; set; }
+        public string Title
+        {
+            get => _title;
+            set
+            {
+                _title = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Title)));
+            }
+        }
 
-        public string Value { get; set; }
+        public string Value
+        {
+            get => _value;
+            set
+            {
+                _value = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Value)));
+            }
+        }
+
+        public bool IsShown
+        {
+            get => _shown;
+            set
+            {
+                _shown = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(RowVisibility)));
+            }
+        }
+
+        public Visibility RowVisibility => _shown ? Visibility.Visible : Visibility.Collapsed;
 
         public string Prefix
         {
@@ -285,6 +345,7 @@ public partial class FolderDialog : Window
             }
         }
 
+        /// <summary>Tooltip of the line: the variables that give this value.</summary>
         public string Usage => Loc.F("Folder_FieldUsage", Number, _prefix);
     }
 }

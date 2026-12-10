@@ -17,7 +17,7 @@
                     <TextBlock Text="{l:T Menu_Dock}" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
-            <c:TypeIcon Kind="{Binding Glyph}" Color="{Binding GlyphColor}" Size="20" Margin="0,0,12,0" VerticalAlignment="Center" />
+            <c:TypeIcon Kind="{Binding Glyph}" Color="{Binding GlyphColor}" Size="26" Margin="0,0,12,0" VerticalAlignment="Center" />
             <StackPanel VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />

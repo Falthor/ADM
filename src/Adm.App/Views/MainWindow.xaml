@@ -401,8 +401,8 @@
                 <Button Style="{StaticResource CaptionButton}" Tag="AdmClose" Content="&#xE8BB;" ToolTip="{l:T Window_Close}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{Binding EntriesPathLabel}">
-                <Border Width="26" Height="26" CornerRadius="7" Background="{DynamicResource LogoBg}" Margin="0,0,10,0">
-                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE7F4;" FontSize="14" Foreground="{DynamicResource LogoFg}" HorizontalAlignment="Center" />
+                <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource LogoBg}" Margin="0,0,10,0">
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE7F4;" FontSize="16" Foreground="{DynamicResource LogoFg}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <TextBlock Text="ADM" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
                 <TextBlock Text="{l:T Top_Subtitle}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />

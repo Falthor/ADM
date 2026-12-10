@@ -977,7 +977,7 @@ Les dossiers emportent leur contenu ({1} élément(s)) dans « {2} ».</value></
   <data name="Main_DeleteMany" xml:space="preserve"><value>Supprimer les {0} éléments sélectionnés ?
 Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="Clipboard_EntriesCopied" xml:space="preserve"><value>{0} éléments copiés : Ctrl+V pour les coller.</value></data>
-  <data name="Folder_PlatformNoneInherit" xml:space="preserve"><value>Aucune : hériter de {0} ({1})</value></data>
+  <data name="Folder_PlatformNoneInherit" xml:space="preserve"><value>Hériter de {0} ({1})</value></data>
   <data name="Folder_PlatformNone" xml:space="preserve"><value>Aucune</value></data>
   <data name="Entry_TypeDirect" xml:space="preserve"><value>RDP classique · Direct</value></data>
   <data name="Gateway_Opening" xml:space="preserve"><value>Ouverture de la session HTML5 du PVWA…</value></data>
@@ -1038,4 +1038,7 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="History_Title" xml:space="preserve"><value>Historique</value></data>
   <data name="History_Search" xml:space="preserve"><value>Rechercher un nom ou un compte</value></data>
   <data name="History_Count" xml:space="preserve"><value>{0} connexion(s)</value></data>
+  <data name="Folder_FieldsHint" xml:space="preserve"><value>Les entrées et sous-dossiers de ce dossier peuvent utiliser ces valeurs (5 champs au plus). Survole un champ pour voir le nom de sa variable.</value></data>
+  <data name="Folder_FieldAdd" xml:space="preserve"><value>Ajouter un champ</value></data>
+  <data name="Folder_FieldDelete" xml:space="preserve"><value>Supprimer ce champ</value></data>
 </root>
