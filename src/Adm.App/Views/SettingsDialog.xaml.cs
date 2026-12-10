@@ -182,7 +182,7 @@ public partial class SettingsDialog : Window
     {
         AutoColorsPanel.Children.Clear();
         var palette = EntryIcons.MethodPalette
-            .Select(c => new AutoColorChoice(c.Key, Loc.T("Color_" + c.Name), ThemeManager.Adapt(c.Key)))
+            .Select(c => new AutoColorChoice(c.Key, Loc.T($"Color_{c.Name}"), ThemeManager.Adapt(c.Key)))
             .ToList();
         foreach (var key in AutoColors.Keys)
         {
@@ -209,7 +209,7 @@ public partial class SettingsDialog : Window
                     }
                 }
             };
-            AutoColorsPanel.Children.Add(new FormRow { Label = Loc.T("AutoColor_" + key), Field = box });
+            AutoColorsPanel.Children.Add(new FormRow { Label = Loc.T($"AutoColor_{key}"), Field = box });
         }
     }
 

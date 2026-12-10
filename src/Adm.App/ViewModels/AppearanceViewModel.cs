@@ -69,7 +69,7 @@ public sealed class AppearanceViewModel : ObservableObject
     /// <summary>"Automatique · PSM · PVWA (SSO) → Violet" or "Choisie à la main : Rouge".</summary>
     public string StateText => IsAuto
         ? (_autoKey() is { } key
-            ? Loc.F("Appearance_AutoMethod", Loc.T("AutoColor_" + key), NameOf(AutoColor))
+            ? Loc.F("Appearance_AutoMethod", Loc.T($"AutoColor_{key}"), NameOf(AutoColor))
             : Loc.F("Appearance_AutoType", NameOf(AutoColor)))
         : Loc.F("Appearance_Manual", NameOf(_color));
 
@@ -85,5 +85,5 @@ public sealed class AppearanceViewModel : ObservableObject
     }
 
     private static string NameOf(string color) =>
-        EntryIcons.ColorName(color) is { } name ? Loc.T("Color_" + name) : color;
+        EntryIcons.ColorName(color) is { } name ? Loc.T($"Color_{name}") : color;
 }
