@@ -83,7 +83,7 @@ public sealed class ConnectionEditViewModel : ObservableObject
     private void LoadPsmLoginChoices()
     {
         _psmLoginList = new List<KeePassCredentialChoice> { new(null, Loc.T("Connection_PsmLoginPlatform"), string.Empty, string.Empty) };
-        _psmLoginList.AddRange(_keePass.Choices());
+        _psmLoginList.AddRange(_keePass.PsmChoices());
         PsmLoginChoices = KeePassCredentialChoice.Grouped(_psmLoginList);
         OnPropertyChanged(nameof(SelectedPsmLogin));
         OnPropertyChanged(nameof(PsmLoginHint));
@@ -91,7 +91,15 @@ public sealed class ConnectionEditViewModel : ObservableObject
 
     private void ManagePsmLogin()
     {
-        _keePass.Manage(Entry.PsmCredentialId);
+        if (_psmLoginList.FirstOrDefault(c => c.Id == Entry.PsmCredentialId) is { IsKeeper: true })
+        {
+            _keePass.ManageKeeper(Entry.PsmCredentialId);
+        }
+        else
+        {
+            _keePass.Manage(Entry.PsmCredentialId);
+        }
+
         LoadPsmLoginChoices();
     }
 

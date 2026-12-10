@@ -35,13 +35,16 @@ public interface IDialogService
     bool ManageTemplates(Workspace workspace);
 
     /// <summary>Edits the settings and, in place on OK, the copy of the user's variables.</summary>
-    UserSettings? EditSettings(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<KeePassDatabase, Task<KeePassTree?>> listKeePass, string? page = null);
+    UserSettings? EditSettings(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<KeePassDatabase, Task<KeePassTree?>> listKeePass, IKeeperSession keeper, string? page = null);
+
+    /// <summary>"Connexion à Keeper": SSO page, device approval, vault opened. False = cancelled or failed.</summary>
+    bool SignInKeeper(Adm.Core.Keeper.KeeperClient client, string email);
 
     /// <summary>"Choisir le compte" of Identifiants in mode Sélection (last used first); null = Cancel.</summary>
     KeePassEntryRef? ChooseKeePassAccount(KeePassCredential credential, string databaseName, string forName);
 
-    /// <summary>"Choisis l'entrée KeePass" (tree, search); null = Cancel.</summary>
-    KeePassEntryRef? PickKeePassEntry(KeePassTree tree, string forName, string kdbxPath, Func<Task<KeePassTree?>> reload, string? selectedUuid);
+    /// <summary>"Choisis l'entrée KeePass" (tree, search); null = Cancel. <paramref name="keeper"/>: records of the Keeper vault.</summary>
+    KeePassEntryRef? PickKeePassEntry(KeePassTree tree, string forName, string kdbxPath, Func<Task<KeePassTree?>> reload, string? selectedUuid, bool keeper = false);
 
     /// <summary>"Connexion au PVWA" (PingID then PVWA in the built-in browser): API token, null = Cancel.</summary>
     /// <param name="startUrl">IdP-initiated sign-in page from the IT config; empty = the PVWA SAML page.</param>

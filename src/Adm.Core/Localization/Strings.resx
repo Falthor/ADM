@@ -1177,4 +1177,80 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="PsmM_CredentialDetail" xml:space="preserve"><value>Identifiants « {0} »</value></data>
   <data name="PsmM_CredentialHint" xml:space="preserve"><value>Entrée précise : connexion directe. Sélection : tu choisis parmi quelques comptes. Toute la liste : la liste KeePass s'ouvre à chaque connexion.</value></data>
   <data name="PsmM_NoCredential" xml:space="preserve"><value>Aucun identifiant KeePass encore : « Gérer… » pour les créer dans Paramètres &gt; KeePass.</value></data>
+  <data name="Keeper_MyVault" xml:space="preserve"><value>Mon coffre</value></data>
+  <data name="Keeper_NoEmail" xml:space="preserve"><value>Renseigne ton e-mail Keeper dans Paramètres &gt; Keeper : le SSO ouvre ensuite ton coffre.</value></data>
+  <data name="Keeper_OpenAs" xml:space="preserve"><value>Coffre Keeper ouvert ({0})</value></data>
+  <data name="Keeper_Closed" xml:space="preserve"><value>Coffre Keeper fermé</value></data>
+  <data name="Keeper_Reading" xml:space="preserve"><value>Lecture du coffre Keeper…</value></data>
+  <data name="Keeper_Error" xml:space="preserve"><value>Keeper : {0}</value></data>
+  <data name="Keeper_CredEmpty" xml:space="preserve"><value>Les identifiants « {0} » n'ont pas d'enregistrement Keeper. Choisis-le dans Paramètres &gt; Keeper.</value></data>
+  <data name="Keeper_RecordMissing" xml:space="preserve"><value>L'enregistrement Keeper des identifiants « {0} » n'est plus dans ton coffre (supprimé ou plus partagé).</value></data>
+  <data name="Keeper_CredIncomplete" xml:space="preserve"><value>Identifiants « {0} » : choisis au moins un enregistrement Keeper.</value></data>
+  <data name="Cred_Keeper" xml:space="preserve"><value>Keeper</value></data>
+  <data name="Session_StepKeeper" xml:space="preserve"><value>Identifiants lus dans Keeper</value></data>
+  <data name="Keeper_PickTitle" xml:space="preserve"><value>Enregistrements Keeper</value></data>
+  <data name="Keeper_PickHeader" xml:space="preserve"><value>Choisis l'enregistrement Keeper</value></data>
+  <data name="Keeper_PickEmpty" xml:space="preserve"><value>Aucun enregistrement. Vérifie le partage dans Keeper, puis clique sur Actualiser.</value></data>
+  <data name="Keeper_PickSearch" xml:space="preserve"><value>Rechercher un enregistrement, un dossier ou un login…</value></data>
+  <data name="Keeper_LoginTitle" xml:space="preserve"><value>Connexion à Keeper</value></data>
+  <data name="Keeper_LoginFooter" xml:space="preserve"><value>La page est celle de ton SSO : ADM ne voit jamais ton mot de passe.</value></data>
+  <data name="Keeper_HintSso" xml:space="preserve"><value>page de ton SSO</value></data>
+  <data name="Keeper_PasteHeader" xml:space="preserve"><value>La page reste bloquée ? Colle le jeton de connexion</value></data>
+  <data name="Keeper_PasteHint" xml:space="preserve"><value>Si la dernière page Keeper affiche un bouton « Copier », clique dessus puis colle le jeton ici.</value></data>
+  <data name="Keeper_PasteOk" xml:space="preserve"><value>Valider</value></data>
+  <data name="Keeper_ApprovalTitle" xml:space="preserve"><value>Nouvel appareil pour Keeper</value></data>
+  <data name="Keeper_ApprovalText" xml:space="preserve"><value>Première connexion depuis ADM sur ce poste : Keeper demande de l'approuver, une seule fois.</value></data>
+  <data name="Keeper_ApprovalPush" xml:space="preserve"><value>Envoyer</value></data>
+  <data name="Keeper_ApprovalPushTitle" xml:space="preserve"><value>Notification Keeper</value></data>
+  <data name="Keeper_ApprovalPushText" xml:space="preserve"><value>Approuve depuis Keeper déjà connecté ailleurs (coffre web ou application).</value></data>
+  <data name="Keeper_ApprovalAdmin" xml:space="preserve"><value>Demander</value></data>
+  <data name="Keeper_ApprovalAdminTitle" xml:space="preserve"><value>Approbation par l'administrateur (Keeper Automator)</value></data>
+  <data name="Keeper_ApprovalAdminText" xml:space="preserve"><value>Demande envoyée automatiquement : avec Keeper Automator, l'approbation est immédiate.</value></data>
+  <data name="Keeper_ApprovalWaiting" xml:space="preserve"><value>En attente de l'approbation…</value></data>
+  <data name="Keeper_ApprovalPushSent" xml:space="preserve"><value>Notification envoyée : approuve-la dans Keeper. ADM attend…</value></data>
+  <data name="Keeper_ApprovalAdminSent" xml:space="preserve"><value>Demande envoyée aux administrateurs Keeper. ADM attend…</value></data>
+  <data name="Keeper_Starting" xml:space="preserve"><value>Connexion à Keeper…</value></data>
+  <data name="Keeper_CheckingToken" xml:space="preserve"><value>Vérification de la connexion SSO…</value></data>
+  <data name="Keeper_ReadingVault" xml:space="preserve"><value>Ouverture du coffre…</value></data>
+  <data name="Keeper_NeedsPassword" xml:space="preserve"><value>Keeper demande un mot de passe maître : ce compte n'utilise pas le SSO. ADM ne prend en charge que la connexion SSO.</value></data>
+  <data name="Keeper_NeedsTwoFactor" xml:space="preserve"><value>Keeper demande une double authentification propre à Keeper : ADM ne prend en charge que la connexion SSO.</value></data>
+  <data name="Keeper_Restricted" xml:space="preserve"><value>Connexion Keeper restreinte (compte à finaliser dans le coffre web Keeper).</value></data>
+  <data name="Keeper_StepSso" xml:space="preserve"><value>SSO</value></data>
+  <data name="Keeper_StepApproval" xml:space="preserve"><value>Approbation de l'appareil</value></data>
+  <data name="Keeper_StepOpen" xml:space="preserve"><value>Coffre ouvert</value></data>
+  <data name="PsmM_KeeperNoEmail" xml:space="preserve"><value>E-mail à renseigner dans Paramètres &gt; Keeper</value></data>
+  <data name="Keeper_CredLabel" xml:space="preserve"><value>Identifiants Keeper</value></data>
+  <data name="Keeper_NoCredential" xml:space="preserve"><value>Aucun identifiant Keeper encore : « Gérer… » pour les créer dans Paramètres &gt; Keeper.</value></data>
+  <data name="Keeper_CredentialHint" xml:space="preserve"><value>Enregistrement précis : connexion directe. Sélection : tu choisis parmi quelques comptes. Toute la liste : la liste du coffre Keeper s'ouvre à chaque connexion.</value></data>
+  <data name="Keeper_SignIn" xml:space="preserve"><value>Se connecter</value></data>
+  <data name="Keeper_SignOut" xml:space="preserve"><value>Se déconnecter</value></data>
+  <data name="Keeper_Email" xml:space="preserve"><value>E-mail Keeper</value></data>
+  <data name="Keeper_Region" xml:space="preserve"><value>Région</value></data>
+  <data name="Keeper_Device" xml:space="preserve"><value>Cet appareil</value></data>
+  <data name="Keeper_ForgetDevice" xml:space="preserve"><value>Oublier cet appareil</value></data>
+  <data name="Keeper_ForgetConfirm" xml:space="preserve"><value>Oublier cet appareil ? Keeper demandera de l'approuver à nouveau à la prochaine connexion.</value></data>
+  <data name="Keeper_DeviceApproved" xml:space="preserve"><value>Déjà approuvé par Keeper</value></data>
+  <data name="Keeper_DeviceNew" xml:space="preserve"><value>Pas encore approuvé (demandé à la première connexion)</value></data>
+  <data name="Keeper_StatusOpen" xml:space="preserve"><value>Coffre Keeper ouvert</value></data>
+  <data name="Keeper_StatusClosed" xml:space="preserve"><value>Coffre Keeper fermé</value></data>
+  <data name="Keeper_StatusOpenText" xml:space="preserve"><value>{0} · SSO · {1}. Le coffre reste en mémoire jusqu'à la fermeture d'ADM.</value></data>
+  <data name="Keeper_StatusClosedText" xml:space="preserve"><value>Pas de mot de passe maître : le SSO ouvre le coffre au premier besoin. ADM ne garde que la clé de cet appareil, chiffrée pour ta session Windows.</value></data>
+  <data name="Keeper_SetHint" xml:space="preserve"><value>Les plateformes PSM et les connexions PSM choisissent ces identifiants. Ils sont personnels : jamais exportés.</value></data>
+  <data name="Keeper_SetEmpty" xml:space="preserve"><value>Aucun identifiant Keeper. Crée-les avec « Nouveaux identifiants ».</value></data>
+  <data name="Keeper_SelectHint" xml:space="preserve"><value>Choisis des identifiants à gauche.</value></data>
+  <data name="Keeper_ModeRecord" xml:space="preserve"><value>Enregistrement précis</value></data>
+  <data name="Keeper_ModeRecordHint" xml:space="preserve"><value>Un enregistrement, connexion directe sans rien demander.</value></data>
+  <data name="Keeper_Record" xml:space="preserve"><value>Enregistrement Keeper</value></data>
+  <data name="Keeper_Records" xml:space="preserve"><value>Enregistrements Keeper</value></data>
+  <data name="Keeper_AddRecords" xml:space="preserve"><value>+ Ajouter des enregistrements…</value></data>
+  <data name="Keeper_Folder" xml:space="preserve"><value>Limiter au dossier (facultatif)</value></data>
+  <data name="Keeper_LoadFolders" xml:space="preserve"><value>Lire les dossiers</value></data>
+  <data name="Keeper_ModeListHint" xml:space="preserve"><value>À chaque connexion, la liste du coffre (ou de ce dossier) s'ouvre et tu choisis l'enregistrement. Le mot de passe n'est jamais affiché.</value></data>
+  <data name="Keeper_RegionEu" xml:space="preserve"><value>Europe (keepersecurity.eu)</value></data>
+  <data name="Keeper_RegionUs" xml:space="preserve"><value>États-Unis (keepersecurity.com)</value></data>
+  <data name="Keeper_RegionCa" xml:space="preserve"><value>Canada (keepersecurity.ca)</value></data>
+  <data name="Keeper_RegionAu" xml:space="preserve"><value>Australie (keepersecurity.com.au)</value></data>
+  <data name="Keeper_RegionJp" xml:space="preserve"><value>Japon (keepersecurity.jp)</value></data>
+  <data name="Keeper_RegionGov" xml:space="preserve"><value>US GovCloud</value></data>
+  <data name="Home_PlatformKeeper" xml:space="preserve"><value>Keeper</value></data>
 </root>

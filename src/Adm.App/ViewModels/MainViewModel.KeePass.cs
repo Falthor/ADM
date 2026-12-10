@@ -44,6 +44,9 @@ public sealed partial class MainViewModel
     /// <summary>Identifiants for the dropdowns: grouped by base, in the order of Paramètres &gt; KeePass.</summary>
     internal IReadOnlyList<KeePassCredentialChoice> CredentialChoices() => KeePassCredentialChoice.From(_settings);
 
+    /// <summary>For a PSM login: the KeePass Identifiants, then the Keeper ones.</summary>
+    internal IReadOnlyList<KeePassCredentialChoice> PsmCredentialChoices() => KeePassCredentialChoice.From(_settings, includeKeeper: true);
+
     /// <summary>
     /// Login of Identifiants: the entry itself, one of the selection (asked in ADM, last used
     /// first) or one of the base's list. KeePass asks its master password itself. Null = cancelled
@@ -51,6 +54,11 @@ public sealed partial class MainViewModel
     /// </summary>
     internal async Task<BridgeEntry?> ReadCredentialAsync(string? credentialId, string forName)
     {
+        if (_settings.FindKeeperCredential(credentialId) is { } keeper)
+        {
+            return await ReadKeeperCredentialAsync(keeper, forName);
+        }
+
         var credential = _settings.FindCredential(credentialId);
         if (credential is null)
         {
@@ -207,16 +215,20 @@ public sealed partial class MainViewModel
 
         public IReadOnlyList<KeePassCredentialChoice> Choices() => _main.CredentialChoices();
 
+        public IReadOnlyList<KeePassCredentialChoice> PsmChoices() => _main.PsmCredentialChoices();
+
         public void Manage(string? credentialId) => _main.ManageCredentials(credentialId);
 
         public Task<BridgeEntry?> ReadAsync(string credentialId, string forName) => _main.ReadCredentialAsync(credentialId, forName);
 
-        public string? NameOf(string? credentialId) => _main._settings.FindCredential(credentialId)?.Name;
+        public string? NameOf(string? credentialId) => _main._settings.FindAnyCredential(credentialId)?.Name;
+
+        public void ManageKeeper(string? credentialId) => _main.EditSettings(credentialId is null ? "Keeper" : "Keeper:" + credentialId);
     }
 }
 
 /// <summary>An Identifiants line of a dropdown: name, base (group header) and mode.</summary>
-public sealed record KeePassCredentialChoice(string? Id, string Name, string DatabaseName, string ModeLabel)
+public sealed record KeePassCredentialChoice(string? Id, string Name, string DatabaseName, string ModeLabel, bool IsKeeper = false)
 {
     public override string ToString() => Name;
 
@@ -237,9 +249,21 @@ public sealed record KeePassCredentialChoice(string? Id, string Name, string Dat
         return view;
     }
 
-    public static List<KeePassCredentialChoice> From(UserSettings settings)
+    /// <param name="includeKeeper">PSM login: the Keeper Identifiants too, after the KeePass bases.</param>
+    public static List<KeePassCredentialChoice> From(UserSettings settings, bool includeKeeper = false)
     {
         var list = new List<KeePassCredentialChoice>();
+        if (includeKeeper)
+        {
+            list.AddRange(settings.KeeperCredentials.Select(c => new KeePassCredentialChoice(c.Id, c.Name, "Keeper", LabelOf(c), IsKeeper: true)));
+            // KeePass bases first, Keeper last.
+            var keeper = list.ToList();
+            list.Clear();
+            list.AddRange(From(settings));
+            list.AddRange(keeper);
+            return list;
+        }
+
         foreach (var database in settings.KeePassDatabases)
         {
             foreach (var credential in settings.KeePassCredentials.Where(c => c.DatabaseId == database.Id))

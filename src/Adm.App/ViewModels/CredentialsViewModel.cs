@@ -18,8 +18,14 @@ public interface IKeePassAccess
     /// <summary>Reads the login and password of Identifiants (asks which entry when needed).</summary>
     Task<BridgeEntry?> ReadAsync(string credentialId, string forName);
 
-    /// <summary>Name of Identifiants, null when they no longer exist.</summary>
+    /// <summary>Name of Identifiants (KeePass or Keeper), null when they no longer exist.</summary>
     string? NameOf(string? credentialId);
+
+    /// <summary>For a PSM login: the KeePass Identifiants, then the Keeper ones (group "Keeper").</summary>
+    IReadOnlyList<KeePassCredentialChoice> PsmChoices();
+
+    /// <summary>"Gérer…" on Keeper Identifiants: opens Paramètres &gt; Keeper.</summary>
+    void ManageKeeper(string? credentialId);
 }
 
 /// <summary>

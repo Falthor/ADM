@@ -25,10 +25,13 @@ public partial class SettingsDialog : Window
     private readonly Workspace _workspace;
     private readonly List<PlatformRow> _platformRows;
     private readonly KeePassSettingsViewModel _keePass;
+    private readonly KeePassSettingsViewModel _keeperCredentials;
+    private readonly IKeeperSession _keeper;
 
     /// <param name="variables">Copy of the user's variables, replaced in place on OK.</param>
     /// <param name="listKeePass">Reads the tree of a base through the plugin (never a password).</param>
-    public SettingsDialog(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<KeePassDatabase, Task<KeePassTree?>> listKeePass)
+    /// <param name="keeper">The Keeper vault of this ADM (sign in, list the records).</param>
+    public SettingsDialog(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<KeePassDatabase, Task<KeePassTree?>> listKeePass, IKeeperSession keeper)
     {
         InitializeComponent();
         _settings = settings;
@@ -43,6 +46,17 @@ public partial class SettingsDialog : Window
             PlatformsUsing);
         KeePassPage.DataContext = _keePass;
         UpdateKeePassStatus();
+
+        _keeper = keeper;
+        _keeperCredentials = new KeePassSettingsViewModel(settings, workspace.Data, PickKeeperRecordAsync, _ => ListKeeperAsync(), BrowseKdbx,
+            message => TopWindow.Show(message, "ADM", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK,
+            PlatformsUsing, keeper: true);
+        KeeperPage.DataContext = _keeperCredentials;
+        KeeperEmailBox.Text = settings.KeeperEmail;
+        KeeperRegionBox.ItemsSource = KeeperRegions;
+        KeeperRegionBox.SelectedItem = KeeperRegions.FirstOrDefault(r => string.Equals(r.Server, settings.KeeperServer, StringComparison.OrdinalIgnoreCase))
+            ?? KeeperRegions[0];
+        UpdateKeeperStatus();
         EntriesPathBox.Text = string.IsNullOrWhiteSpace(settings.EntriesPath) ? AppPaths.DefaultEntriesFile : settings.EntriesPath;
         ConfigPathText.Text = Loc.F("Settings_ItConfigPath", AppPaths.ItConfigFile);
 
@@ -53,7 +67,7 @@ public partial class SettingsDialog : Window
         PersonalUnreadableText.Visibility = _personalPasswordUnreadable ? Visibility.Visible : Visibility.Collapsed;
 
         _platformRows = workspace.Platforms
-            .Select(p => new PlatformRow(p, settings.LoginModeOf(p.Id), settings.PlatformKeePassCredentials.GetValueOrDefault(p.Id), settings.PlatformManualLogins.GetValueOrDefault(p.Id), id => _keePass.NameOf(id)))
+            .Select(p => new PlatformRow(p, settings.LoginModeOf(p.Id), settings.PlatformKeePassCredentials.GetValueOrDefault(p.Id), settings.PlatformManualLogins.GetValueOrDefault(p.Id), id => _keePass.NameOf(id) ?? _keeperCredentials.NameOf(id)))
             .ToList();
         foreach (var row in _platformRows)
         {
@@ -232,6 +246,9 @@ public partial class SettingsDialog : Window
     /// <summary>Paramètres &gt; KeePass on these Identifiants (or base).</summary>
     public void SelectKeePassItem(string id) => _keePass.Select(id);
 
+    /// <summary>Paramètres &gt; Keeper on these Identifiants.</summary>
+    public void SelectKeeperItem(string id) => _keeperCredentials.Select(id);
+
     public void ShowPage(string name)
     {
         foreach (var item in MenuList.Items.OfType<ListBoxItem>())
@@ -325,6 +342,8 @@ public partial class SettingsDialog : Window
 
     private void ApplyFields()
     {
+        _settings.KeeperEmail = KeeperEmailBox.Text.Trim();
+        _settings.KeeperServer = KeeperServer;
         _settings.Language = (LanguageBox.SelectedItem as LanguageChoice)?.Code ?? Loc.Automatic;
         var personalPassword = PersonalPasswordBox.Password;
         _settings.PersonalCredentials = new PersonalCredentials
@@ -349,11 +368,21 @@ public partial class SettingsDialog : Window
         }
 
         ApplyFields();
-        var dialog = new PsmMethodDialog(row.Platform, row.Mode, row.CredentialId, row.ManualLogin, row.HasConfiguration, _settings.KeePassExePath, _keePass.Choices())
+        var dialog = new PsmMethodDialog(row.Platform, row.Mode, row.CredentialId, row.ManualLogin, row.HasConfiguration, _settings.KeePassExePath,
+            _keePass.Choices().Concat(_keeperCredentials.Choices()).ToList(), KeeperEmailBox.Text)
         { Owner = this };
         if (dialog.ShowDialog() == true)
         {
             row.Configure(dialog.Mode, dialog.CredentialId, dialog.ManualLogin);
+        }
+        else if (dialog.ManageKeeper)
+        {
+            // "Gérer…" on Keeper Identifiants: the Keeper page.
+            ShowPage("Keeper");
+            if (dialog.CredentialId is { } keeperId)
+            {
+                _keeperCredentials.Select(keeperId);
+            }
         }
         else if (dialog.ManageRequested)
         {
@@ -404,12 +433,93 @@ public partial class SettingsDialog : Window
 
     /// <summary>Names of the platforms set to these Identifiants on the PSM page (as being edited).</summary>
     private IReadOnlyList<string> PlatformsUsing(string credentialId) =>
-        _platformRows?.Where(r => r.Mode == PsmLoginMode.KeePass && r.CredentialId == credentialId).Select(r => r.Platform.Name).ToList()
+        _platformRows?.Where(r => r.Mode is PsmLoginMode.KeePass or PsmLoginMode.Keeper && r.CredentialId == credentialId).Select(r => r.Platform.Name).ToList()
         ?? (IReadOnlyList<string>)Array.Empty<string>();
 
 
 
     private void OnRescanKeePass(object sender, RoutedEventArgs e) => UpdateKeePassStatus();
+
+    // ---- Keeper ----
+
+    /// <summary>Keeper data centers (the company's is Europe).</summary>
+    private static readonly KeeperRegion[] KeeperRegions =
+    {
+        new(UserSettings.DefaultKeeperServer, Loc.T("Keeper_RegionEu")),
+        new("keepersecurity.com", Loc.T("Keeper_RegionUs")),
+        new("keepersecurity.ca", Loc.T("Keeper_RegionCa")),
+        new("keepersecurity.com.au", Loc.T("Keeper_RegionAu")),
+        new("keepersecurity.jp", Loc.T("Keeper_RegionJp")),
+        new("govcloud.keepersecurity.us", Loc.T("Keeper_RegionGov")),
+    };
+
+    private sealed record KeeperRegion(string Server, string Label);
+
+    private string KeeperServer => (KeeperRegionBox.SelectedItem as KeeperRegion)?.Server ?? UserSettings.DefaultKeeperServer;
+
+    private async void OnKeeperSignIn(object sender, RoutedEventArgs e)
+    {
+        await _keeper.SignInAsync(KeeperEmailBox.Text.Trim(), KeeperServer);
+        UpdateKeeperStatus();
+        Activate();
+    }
+
+    private async void OnKeeperSignOut(object sender, RoutedEventArgs e)
+    {
+        await _keeper.SignOutAsync();
+        UpdateKeeperStatus();
+    }
+
+    private void OnKeeperForgetDevice(object sender, RoutedEventArgs e)
+    {
+        if (TopWindow.Show(Loc.T("Keeper_ForgetConfirm"), "ADM", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK)
+        {
+            _keeper.ForgetDevice();
+            UpdateKeeperStatus();
+        }
+    }
+
+    /// <summary>Records of the vault for "Parcourir…" and the folders of "Toute la liste".</summary>
+    private async Task<KeePassTree?> ListKeeperAsync()
+    {
+        var tree = await _keeper.ListAsync(KeeperEmailBox.Text.Trim(), KeeperServer);
+        UpdateKeeperStatus();
+        Activate();
+        return tree;
+    }
+
+    /// <summary>ADM's list of the Keeper records, above this dialog.</summary>
+    private async Task<KeePassEntryRef?> PickKeeperRecordAsync(KeePassDatabase vault, string? currentUid)
+    {
+        var tree = await ListKeeperAsync();
+        if (tree is null)
+        {
+            return null;
+        }
+
+        var picker = new KeePassPickerDialog(tree, string.Empty, "Keeper", ListKeeperAsync, currentUid, keeper: true) { Owner = this };
+        var picked = picker.ShowDialog() == true ? picker.Selected : null;
+        Activate();
+        return picked;
+    }
+
+    /// <summary>Green card when the vault is open, grey when closed.</summary>
+    private void UpdateKeeperStatus()
+    {
+        var open = _keeper.IsOpen;
+        string Pick(string whenOpen, string whenClosed) => open ? whenOpen : whenClosed;
+        KeeperStatus.SetResourceReference(Border.BorderBrushProperty, Pick("Success", "CardBorder"));
+        KeeperStatus.SetResourceReference(Border.BackgroundProperty, Pick("SuccessBandBg", "CardBg"));
+        KeeperStatusBadge.SetResourceReference(Border.BackgroundProperty, Pick("SuccessPillBg", "InputBg"));
+        KeeperStatusGlyph.SetResourceReference(TextBlock.ForegroundProperty, Pick("Success", "TextMuted"));
+        KeeperStatusGlyph.Text = open ? "\uE73E" : "\uE72E";
+        KeeperStatusTitle.Text = Loc.T(open ? "Keeper_StatusOpen" : "Keeper_StatusClosed");
+        KeeperStatusText.Text = open ? Loc.F("Keeper_StatusOpenText", _keeper.UserName, KeeperServer) : Loc.T("Keeper_StatusClosedText");
+        KeeperSignInButton.Visibility = open ? Visibility.Collapsed : Visibility.Visible;
+        KeeperSignOutButton.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        KeeperDeviceText.Text = Loc.T(_keeper.DeviceKnown ? "Keeper_DeviceApproved" : "Keeper_DeviceNew");
+        KeeperForgetButton.IsEnabled = _keeper.DeviceKnown;
+    }
 
     /// <summary>KeePass is found by ADM itself: green card when found, red card when missing.</summary>
     private void UpdateKeePassStatus()
@@ -476,14 +586,25 @@ public partial class SettingsDialog : Window
             return;
         }
 
+        if (_keeperCredentials.Validate() is { } keeperProblem)
+        {
+            ShowPage("Keeper");
+            _keeperCredentials.Selected = keeperProblem.Item;
+            TopWindow.Show(keeperProblem.Message, "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
         _variablesResult.Clear();
         _variablesResult.AddRange(_variables);
         ApplyFields();
         _keePass.Apply(_settings);
+        _keeperCredentials.Apply(_settings);
+        _settings.UnlinkMissingCredentials();
         foreach (var row in PlatformList.Items.OfType<PlatformRow>())
         {
-            var credentialId = row.Mode == PsmLoginMode.KeePass && _settings.FindCredential(row.CredentialId) is not null ? row.CredentialId : null;
-            var mode = row.Mode == PsmLoginMode.KeePass && credentialId is null ? PsmLoginMode.None : row.Mode;
+            var linked = row.Mode is PsmLoginMode.KeePass or PsmLoginMode.Keeper;
+            var credentialId = linked && _settings.FindAnyCredential(row.CredentialId) is not null ? row.CredentialId : null;
+            var mode = linked && credentialId is null ? PsmLoginMode.None : row.Mode;
             if (mode == PsmLoginMode.None && _settings.LoginModeOf(row.Platform.Id) == PsmLoginMode.None)
             {
                 continue;
@@ -541,7 +662,7 @@ public partial class SettingsDialog : Window
             Platform = platform;
             _credentialName = credentialName;
             _mode = mode;
-            _credentialId = mode == PsmLoginMode.KeePass ? credentialId : null;
+            _credentialId = mode is PsmLoginMode.KeePass or PsmLoginMode.Keeper ? credentialId : null;
             _manualLogin = mode == PsmLoginMode.Manual ? manualLogin ?? string.Empty : string.Empty;
         }
 
@@ -566,7 +687,7 @@ public partial class SettingsDialog : Window
         {
             PsmLoginMode.Manual => "Manual",
             PsmLoginMode.Pvwa => "Pvwa",
-            PsmLoginMode.KeePass when CredentialName is not null => "Linked",
+            PsmLoginMode.KeePass or PsmLoginMode.Keeper when CredentialName is not null => "Linked",
             _ => "ToConfigure",
         };
 
@@ -601,8 +722,8 @@ public partial class SettingsDialog : Window
 
         public void Configure(PsmLoginMode mode, string? credentialId, string manualLogin)
         {
-            _mode = mode == PsmLoginMode.KeePass && credentialId is null ? PsmLoginMode.None : mode;
-            _credentialId = _mode == PsmLoginMode.KeePass ? credentialId : null;
+            _mode = mode is PsmLoginMode.KeePass or PsmLoginMode.Keeper && credentialId is null ? PsmLoginMode.None : mode;
+            _credentialId = _mode is PsmLoginMode.KeePass or PsmLoginMode.Keeper ? credentialId : null;
             _manualLogin = _mode == PsmLoginMode.Manual ? manualLogin : string.Empty;
             RefreshCredential();
         }

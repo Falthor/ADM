@@ -7,4 +7,9 @@
     <NeutralLanguage>fr</NeutralLanguage>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Keeper vault (PSM login "Keeper"): official Keeper SDK, SSO sign-in, records read in memory. -->
+    <PackageReference Include="Keeper.Sdk" Version="1.1.15" />
+  </ItemGroup>
+
 </Project>

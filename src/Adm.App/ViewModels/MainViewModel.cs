@@ -1078,8 +1078,10 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
 
-        var credentialName = _settings.FindCredential(credentialId)?.Name ?? Loc.T("Cred_KeePass");
-        var tab = SessionTabViewModel.ForPsm(resolved, EntryVisuals.Path(_workspace, entry.ParentId), EntryVisuals.FolderColor(_workspace, entry.ParentId));
+        var fromKeeper = _settings.IsKeeperCredential(credentialId);
+        var credentialName = _settings.FindAnyCredential(credentialId)?.Name ?? Loc.T(fromKeeper ? "Cred_Keeper" : "Cred_KeePass");
+        var tab = SessionTabViewModel.ForPsm(resolved, EntryVisuals.Path(_workspace, entry.ParentId), EntryVisuals.FolderColor(_workspace, entry.ParentId),
+            firstStep: fromKeeper ? "Session_StepKeeper" : null);
         tab.CloseRequested += (_, _) => CloseTab(tab);
         Tabs.Add(tab);
         SelectedTab = tab;
@@ -1199,7 +1201,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void EditSettings(string? page = null)
     {
         var variables = _workspace.Data.Variables.Select(v => v.Clone()).ToList();
-        var edited = _dialogs.EditSettings(_settings.Clone(), variables, _workspace, ListBaseAsync, page);
+        var edited = _dialogs.EditSettings(_settings.Clone(), variables, _workspace, ListBaseAsync, new KeeperSession(this), page);
         if (edited is null)
         {
             return;

@@ -1,0 +1,109 @@
+<Window x:Class="Adm.App.Views.KeeperLoginWindow"
+        Style="{StaticResource AdmDialog}"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:Adm.App.Infrastructure"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="{l:T Keeper_LoginTitle}"
+        Width="1000" Height="820" MinWidth="680" MinHeight="520" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <!-- Keeper sign-in: the company's SSO page in the built-in browser, then device approval (first time only), then the vault. -->
+    <DockPanel>
+        <!-- Steps: SSO, Approbation de l'appareil, Coffre ouvert -->
+        <Border DockPanel.Dock="Top" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource CardBorder}" Padding="16,12">
+            <DockPanel>
+                <TextBlock x:Name="AccountText" DockPanel.Dock="Right" FontSize="12" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+                <StackPanel x:Name="StepsPanel" Orientation="Horizontal" />
+            </DockPanel>
+        </Border>
+
+        <!-- Footer -->
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="{l:T Annuler}" IsCancel="True" Style="{StaticResource DialogButton}" />
+                <Button x:Name="RetryButton" DockPanel.Dock="Right" Content="{l:T Pvwa_Retry}" Click="OnRetry" Style="{StaticResource DialogButton}" Visibility="Collapsed" />
+                <TextBlock Text="{l:T Keeper_LoginFooter}" FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+
+        <!-- Address of the page shown -->
+        <Border x:Name="AddressBar" DockPanel.Dock="Top" Margin="16,10" Height="30" Padding="10,0" CornerRadius="5" Background="{DynamicResource InputBg}"
+                BorderBrush="{DynamicResource InputBorder}" BorderThickness="1">
+            <DockPanel VerticalAlignment="Center">
+                <TextBlock x:Name="LockGlyph" DockPanel.Dock="Left" Style="{StaticResource Glyph}" Text="&#xE72E;" FontSize="12" Margin="0,0,8,0"
+                           Foreground="{DynamicResource Success}" VerticalAlignment="Center" />
+                <TextBlock DockPanel.Dock="Right" Text="{l:T Keeper_HintSso}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                <TextBlock x:Name="AddressText" FontFamily="{StaticResource MonoFont}" FontSize="12" Foreground="{DynamicResource TextSoft}"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+
+        <!-- Error band -->
+        <Border x:Name="ErrorBand" DockPanel.Dock="Top" Margin="16,0,16,10" Padding="10,8" CornerRadius="6" Visibility="Collapsed"
+                Background="{DynamicResource DangerBandBg}" BorderBrush="{DynamicResource Danger}" BorderThickness="1">
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{DynamicResource Text}" />
+        </Border>
+
+        <!-- Backup when the SSO page ends without handing the token to ADM ("Copier le jeton" of Keeper) -->
+        <Expander x:Name="PastePanel" DockPanel.Dock="Bottom" Margin="16,0,16,10" Header="{l:T Keeper_PasteHeader}" Foreground="{DynamicResource TextSoft}">
+            <StackPanel Margin="0,8,0,0">
+                <TextBlock Text="{l:T Keeper_PasteHint}" FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="{l:T Keeper_PasteOk}" Click="OnPasteToken" Style="{StaticResource SmallButton}" Margin="8,0,0,0" />
+                    <TextBox x:Name="TokenBox" FontFamily="{StaticResource MonoFont}" />
+                </DockPanel>
+            </StackPanel>
+        </Expander>
+
+        <Grid Margin="16,0,16,16">
+            <Border x:Name="BrowserBack" CornerRadius="6" Background="#F4F6F8" />
+            <wv2:WebView2 x:Name="Browser" />
+
+            <!-- First time only: Keeper asks to approve this device (Keeper Automator does it at once) -->
+            <ScrollViewer x:Name="ApprovalPanel" VerticalScrollBarVisibility="Auto" Visibility="Collapsed" Background="{DynamicResource WindowBg}">
+                <StackPanel Margin="10,6,10,10" MaxWidth="640" HorizontalAlignment="Left">
+                    <DockPanel Margin="0,0,0,18">
+                        <Border DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="10" Background="#3D3522" Margin="0,0,12,0">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE72E;" FontSize="20" Foreground="#F2C94C" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{l:T Keeper_ApprovalTitle}" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Text="{l:T Keeper_ApprovalText}" FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource Accent}" Padding="14,12" Margin="0,0,0,10">
+                        <DockPanel>
+                            <Button x:Name="PushButton" DockPanel.Dock="Right" Content="{l:T Keeper_ApprovalPush}" Click="OnApprovePush" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            <StackPanel>
+                                <TextBlock Text="{l:T Keeper_ApprovalPushTitle}" FontWeight="SemiBold" />
+                                <TextBlock Text="{l:T Keeper_ApprovalPushText}" FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource CardBorder}" Padding="14,12">
+                        <DockPanel>
+                            <Button x:Name="AdminButton" DockPanel.Dock="Right" Content="{l:T Keeper_ApprovalAdmin}" Click="OnApproveAdmin" Style="{StaticResource DialogButton}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            <StackPanel>
+                                <TextBlock Text="{l:T Keeper_ApprovalAdminTitle}" FontWeight="SemiBold" />
+                                <TextBlock Text="{l:T Keeper_ApprovalAdminText}" FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border CornerRadius="6" Padding="10,8" Margin="0,16,0,0" Background="{DynamicResource WarnBandBg}" BorderBrush="{DynamicResource Warning}" BorderThickness="1">
+                        <DockPanel>
+                            <ProgressBar DockPanel.Dock="Left" IsIndeterminate="True" Width="60" Height="4" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock x:Name="ApprovalStatus" Text="{l:T Keeper_ApprovalWaiting}" FontSize="12" TextWrapping="Wrap" />
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- While ADM talks to Keeper (token checked, vault read) -->
+            <Border x:Name="BusyPanel" Background="{DynamicResource WindowBg}" Visibility="Collapsed">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <ProgressBar IsIndeterminate="True" Width="220" Height="4" Margin="0,0,0,12" />
+                    <TextBlock x:Name="BusyText" HorizontalAlignment="Center" Foreground="{DynamicResource TextSoft}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

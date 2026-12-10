@@ -19,9 +19,18 @@ public partial class KeePassPickerDialog : Window
     private KeePassTree _tree;
 
     /// <param name="reload">Reads the tree again from KeePass ("Actualiser"); null keeps the current one.</param>
-    public KeePassPickerDialog(KeePassTree tree, string platformName, string kdbxPath, Func<Task<KeePassTree?>> reload, string? selectedUuid = null)
+    /// <param name="keeper">Records of the Keeper vault (same tree: folders, then records).</param>
+    public KeePassPickerDialog(KeePassTree tree, string platformName, string kdbxPath, Func<Task<KeePassTree?>> reload, string? selectedUuid = null, bool keeper = false)
     {
         InitializeComponent();
+        if (keeper)
+        {
+            Title = Loc.T("Keeper_PickTitle");
+            HeaderText.Text = Loc.T("Keeper_PickHeader");
+            EmptyText.Text = Loc.T("Keeper_PickEmpty");
+            SearchHint.Text = Loc.T("Keeper_PickSearch");
+        }
+
         _tree = tree;
         _reload = reload;
         SubtitleText.Text = string.IsNullOrEmpty(platformName)
