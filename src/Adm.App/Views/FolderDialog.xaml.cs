@@ -40,7 +40,10 @@ public partial class FolderDialog : Window
         HeaderPath.Text = folder.ParentId is { } parentId ? workspace.FolderPath(parentId).Replace("\\", " › ", StringComparison.Ordinal) : Loc.T("Common_Root");
         FavoriteToggle.IsChecked = folder.IsFavorite;
         _appearance = new AppearanceViewModel(EntryIcons.Kind(folder.FolderType), folder.Color,
-            () => EntryIcons.DefaultColor(_appearance?.Kind ?? EntryIcons.Folder), () => null, _ => UpdateHeaderIcon(), isFolder: true);
+            () => EntryIcons.DefaultColor(_appearance?.Kind ?? EntryIcons.Folder), () => null, _ => UpdateHeaderIcon(), isFolder: true)
+        {
+            Colors = new EntryColorsViewModel(folder, workspace),
+        };
         HeaderIcon.DataContext = _appearance;
         AppearanceView.DataContext = _appearance;
         UpdateHeaderIcon();

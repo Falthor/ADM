@@ -29,6 +29,9 @@ public sealed class AppearanceViewModel : ObservableObject
 
     public RelayCommand ResetCommand { get; }
 
+    /// <summary>Left panel › Text color and Tab › Tab color.</summary>
+    public EntryColorsViewModel? Colors { get; init; }
+
     /// <summary>Text under the pastilles.</summary>
     public string Hint { get; }
 

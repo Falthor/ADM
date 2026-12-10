@@ -60,6 +60,12 @@ public sealed partial class MainViewModel : ObservableObject
         // "Automatique" icon colors follow the connection method of each entry (Settings > Appearance).
         EntryIcons.AutoKeyResolver = entry => AutoColors.KeyOf(entry, _workspace, _settings);
         Controls.AccountSearchBox.Recents = RecentSshAccounts;
+        Controls.SpectrumColorButton.Recents = () => _settings.RecentColors;
+        Controls.SpectrumColorButton.Remember = color =>
+        {
+            _settings.RememberColor(color);
+            SaveSettingsQuietly();
+        };
         Controls.AccountSearchBox.Variables = () => _workspace.AccountVariables(VariableSystem.Linux);
         Controls.AccountSearchBox.Search = SearchSshAccountsAsync;
         Controls.AccountSearchBox.CanSearch = () => IsPvwaConnected;
@@ -112,6 +118,7 @@ public sealed partial class MainViewModel : ObservableObject
         SelectedTab = Home;
         Tabs.CollectionChanged += (_, _) =>
         {
+            RefreshTabColors();
             RefreshHome();
             RefreshActiveSessions();
         };
@@ -1403,10 +1410,27 @@ public sealed partial class MainViewModel : ObservableObject
 
         ApplySelectionMarks();
         RefreshActiveSessions();
+        RefreshTabColors();
         OnPropertyChanged(nameof(HasLinuxEntries));
 
         RefreshHome();
         QuickMatches = FindQuickMatches(QuickText);
+    }
+
+    /// <summary>Tab color (Appearance › Tab) of each session tab, from its entry as saved now.</summary>
+    private void RefreshTabColors()
+    {
+        foreach (var tab in Tabs)
+        {
+            Entry? entry = tab switch
+            {
+                SessionTabViewModel session => session.Entry,
+                GatewayTabViewModel gateway => gateway.Entry,
+                SshTabViewModel ssh => ssh.Entry,
+                _ => null,
+            };
+            tab.TabColor = entry is null ? null : _workspace.EffectiveTabColor(_workspace.Find(entry.Id) ?? entry);
+        }
     }
 
     private static TreeItemViewModel? Find(IEnumerable<TreeItemViewModel> items, Guid id)

@@ -1328,4 +1328,19 @@ Si l’équipe CyberArk n’a pas changé le PSMP, ne continue pas. Continuer qu
   <data name="Ssh_SearchSignIn" xml:space="preserve"><value>Se connecter au PVWA (PingID)…</value></data>
   <data name="Problem_BadSshAccount" xml:space="preserve"><value>« {0} » n’est pas au format compte#adresse (ex. lin_ops#012345_P), sans espace.</value></data>
   <data name="Variable_System" xml:space="preserve"><value>Système</value></data>
+  <data name="EntryColor_Pick" xml:space="preserve"><value>Choisir la couleur</value></data>
+  <data name="EntryColor_Before" xml:space="preserve"><value>Couleur actuelle</value></data>
+  <data name="EntryColor_After" xml:space="preserve"><value>Nouvelle couleur</value></data>
+  <data name="EntryColor_Recent" xml:space="preserve"><value>Récentes</value></data>
+  <data name="EntryColor_Automatic" xml:space="preserve"><value>Automatique</value></data>
+  <data name="EntryColor_Custom" xml:space="preserve"><value>Couleur personnalisée</value></data>
+  <data name="EntryColor_Inherited" xml:space="preserve"><value>Hérité</value></data>
+  <data name="EntryColor_LeftPanel" xml:space="preserve"><value>Panneau de gauche</value></data>
+  <data name="EntryColor_Text" xml:space="preserve"><value>Couleur du texte</value></data>
+  <data name="EntryColor_TabSection" xml:space="preserve"><value>Onglet</value></data>
+  <data name="EntryColor_Tab" xml:space="preserve"><value>Couleur de l’onglet</value></data>
+  <data name="EntryColor_TextAutoHint" xml:space="preserve"><value>Couleurs d’ADM (session ouverte en gras…), non modifiable.</value></data>
+  <data name="EntryColor_TabAutoHint" xml:space="preserve"><value>Onglet et session sans couleur.</value></data>
+  <data name="EntryColor_InheritedFrom" xml:space="preserve"><value>Comme le dossier « {0} » : {1}</value></data>
+  <data name="EntryColor_InheritedRoot" xml:space="preserve"><value>Pas de dossier au-dessus : Automatique.</value></data>
 </root>

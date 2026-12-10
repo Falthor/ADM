@@ -25,5 +25,24 @@
             <c:IconColorPicker Kind="{Binding Kind}" SelectedColor="{Binding Color}" AutoColor="{Binding AutoColor}" HorizontalAlignment="Left" />
         </c:FormRow>
         <TextBlock Style="{StaticResource Hint}" Text="{Binding Hint}" TextWrapping="Wrap" Margin="150,6,0,0" />
+
+        <!-- Automatique (default): ADM's colors, the button is greyed; Inherited: the folder just above. -->
+        <c:FormSection Title="{l:T EntryColor_LeftPanel}" />
+        <c:FormRow Label="{l:T EntryColor_Text}">
+            <StackPanel Orientation="Horizontal">
+                <ComboBox Width="220" ItemsSource="{Binding Colors.Modes}" DisplayMemberPath="Label" SelectedValuePath="Mode" SelectedValue="{Binding Colors.TextMode}" />
+                <c:SpectrumColorButton Margin="8,0,0,0" Color="{Binding Colors.TextColor}" IsEnabled="{Binding Colors.IsTextCustom}" />
+            </StackPanel>
+        </c:FormRow>
+        <TextBlock Style="{StaticResource Hint}" Text="{Binding Colors.TextHint}" TextWrapping="Wrap" Margin="150,2,0,0" />
+
+        <c:FormSection Title="{l:T EntryColor_TabSection}" />
+        <c:FormRow Label="{l:T EntryColor_Tab}">
+            <StackPanel Orientation="Horizontal">
+                <ComboBox Width="220" ItemsSource="{Binding Colors.Modes}" DisplayMemberPath="Label" SelectedValuePath="Mode" SelectedValue="{Binding Colors.TabMode}" />
+                <c:SpectrumColorButton Margin="8,0,0,0" Color="{Binding Colors.TabColor}" IsEnabled="{Binding Colors.IsTabCustom}" />
+            </StackPanel>
+        </c:FormRow>
+        <TextBlock Style="{StaticResource Hint}" Text="{Binding Colors.TabHint}" TextWrapping="Wrap" Margin="150,2,0,0" />
     </StackPanel>
 </UserControl>

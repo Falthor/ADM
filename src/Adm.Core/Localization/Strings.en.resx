@@ -1328,4 +1328,19 @@ If the CyberArk team did not change the PSMP, do not go on. Continue anyway?</va
   <data name="Ssh_SearchSignIn" xml:space="preserve"><value>Sign in to the PVWA (PingID)…</value></data>
   <data name="Problem_BadSshAccount" xml:space="preserve"><value>"{0}" is not in the account#address format (e.g. lin_ops#012345_P), no space.</value></data>
   <data name="Variable_System" xml:space="preserve"><value>System</value></data>
+  <data name="EntryColor_Pick" xml:space="preserve"><value>Pick the color</value></data>
+  <data name="EntryColor_Before" xml:space="preserve"><value>Current color</value></data>
+  <data name="EntryColor_After" xml:space="preserve"><value>New color</value></data>
+  <data name="EntryColor_Recent" xml:space="preserve"><value>Recent</value></data>
+  <data name="EntryColor_Automatic" xml:space="preserve"><value>Automatic</value></data>
+  <data name="EntryColor_Custom" xml:space="preserve"><value>Custom color</value></data>
+  <data name="EntryColor_Inherited" xml:space="preserve"><value>Inherited</value></data>
+  <data name="EntryColor_LeftPanel" xml:space="preserve"><value>Left panel</value></data>
+  <data name="EntryColor_Text" xml:space="preserve"><value>Text color</value></data>
+  <data name="EntryColor_TabSection" xml:space="preserve"><value>Tab</value></data>
+  <data name="EntryColor_Tab" xml:space="preserve"><value>Tab color</value></data>
+  <data name="EntryColor_TextAutoHint" xml:space="preserve"><value>ADM's colors (open session in bold…), not changeable.</value></data>
+  <data name="EntryColor_TabAutoHint" xml:space="preserve"><value>Tab and session without color.</value></data>
+  <data name="EntryColor_InheritedFrom" xml:space="preserve"><value>Like the folder "{0}": {1}</value></data>
+  <data name="EntryColor_InheritedRoot" xml:space="preserve"><value>No folder above: Automatic.</value></data>
 </root>

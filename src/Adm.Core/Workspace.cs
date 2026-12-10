@@ -107,6 +107,37 @@ public sealed partial class Workspace
             .Append(new VariableValue("USER", UserName))
             .ToList();
 
+    /// <summary>Text color of the entry's name; null = ADM's automatic colors.</summary>
+    public string? EffectiveTextColor(Entry entry) => EffectiveColor(entry, e => (e.TextColorMode, e.TextColor));
+
+    /// <summary>Color of the entry's session tab and frame; null = none.</summary>
+    public string? EffectiveTabColor(Entry entry) => EffectiveColor(entry, e => (e.TabColorMode, e.TabColor));
+
+    /// <summary>Custom = its color, Automatic = null, Inherited = the folder just above (root: null).</summary>
+    private string? EffectiveColor(Entry entry, Func<Entry, (ColorMode Mode, string Color)> setting)
+    {
+        Entry? current = entry;
+        for (var depth = 0; current is not null && depth < 64; depth++)
+        {
+            var (mode, color) = setting(current);
+            switch (mode)
+            {
+                case ColorMode.Custom:
+                    return IsColor(color) ? color.Trim() : null;
+                case ColorMode.Automatic:
+                    return null;
+            }
+
+            current = current.ParentId is { } parent ? Find(parent) as FolderEntry : null;
+        }
+
+        return null;
+    }
+
+    /// <summary>"#RRGGBB".</summary>
+    public static bool IsColor(string? color) =>
+        color is not null && System.Text.RegularExpressions.Regex.IsMatch(color.Trim(), "^#[0-9A-Fa-f]{6}$");
+
     /// <summary>The user's variables of one system, for the account fields (Windows support account, Linux "compte#adresse").</summary>
     public IReadOnlyList<VariableValue> AccountVariables(VariableSystem system) =>
         Variables.Where(v => v.Name != "USER" && v.System == system).ToList();

@@ -37,7 +37,10 @@ public sealed class ConnectionEditViewModel : ObservableObject
             .ToList();
         Folders = ChoiceLists.Folders(workspace);
         RdpSettings = new RdpSettingsViewModel(entry.Options, () => ChoiceLists.InheritedRdp(_workspace, Entry.ParentId), o => Entry.Options = o);
-        Appearance = new AppearanceViewModel(EntryIcons.Kind(entry), entry.IconColor, () => EntryIcons.AutoColor(Entry), () => EntryIcons.AutoKey(Entry), c => Entry.IconColor = c);
+        Appearance = new AppearanceViewModel(EntryIcons.Kind(entry), entry.IconColor, () => EntryIcons.AutoColor(Entry), () => EntryIcons.AutoKey(Entry), c => Entry.IconColor = c)
+        {
+            Colors = new EntryColorsViewModel(entry, workspace),
+        };
         RefreshFolderDependent();
     }
 
@@ -276,6 +279,7 @@ public sealed class ConnectionEditViewModel : ObservableObject
         OnPropertyChanged(nameof(PlatformId));
         OnPropertyChanged(nameof(SelectedPlatform));
         RdpSettings?.Refresh();
+        Appearance?.Colors?.Refresh();
         OnPropertyChanged(nameof(Preview));
     }
 }

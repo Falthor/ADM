@@ -21,6 +21,41 @@ public abstract class TabViewModel : ObservableObject
 
     public virtual string? ToolTip => null;
 
+    private string? _tabColor;
+
+    /// <summary>Appearance › Tab › Tab color of the entry: the tab and a frame around the session; null = none.</summary>
+    public string? TabColor
+    {
+        get => _tabColor;
+        set
+        {
+            if (Set(ref _tabColor, value))
+            {
+                OnPropertyChanged(nameof(HasTabColor));
+                OnPropertyChanged(nameof(TabTextColor));
+            }
+        }
+    }
+
+    public bool HasTabColor => _tabColor is not null;
+
+    /// <summary>Black or white, whichever reads best on <see cref="TabColor"/>.</summary>
+    public string TabTextColor
+    {
+        get
+        {
+            if (_tabColor is not { Length: 7 } hex)
+            {
+                return "#FFFFFF";
+            }
+
+            var r = Convert.ToInt32(hex.Substring(1, 2), 16);
+            var g = Convert.ToInt32(hex.Substring(3, 2), 16);
+            var b = Convert.ToInt32(hex.Substring(5, 2), 16);
+            return (0.299 * r) + (0.587 * g) + (0.114 * b) > 150 ? "#000000" : "#FFFFFF";
+        }
+    }
+
     public bool IsSelected
     {
         get => _isSelected;

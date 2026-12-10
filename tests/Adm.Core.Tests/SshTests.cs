@@ -147,4 +147,21 @@ public class SshTests
         var old = System.Text.Json.JsonSerializer.Deserialize<UserVariable>("""{"name":"X","value":"Y"}""", Options)!;
         Assert.Equal(VariableSystem.Windows, old.System);
     }
+
+    [Fact]
+    public void Colors_FollowModeAndFolders()
+    {
+        var root = new FolderEntry { Name = "Root", TabColorMode = ColorMode.Custom, TabColor = "#E81123", TextColorMode = ColorMode.Automatic };
+        var sub = new FolderEntry { Name = "Sub", ParentId = root.Id, TabColorMode = ColorMode.Inherited, TextColorMode = ColorMode.Custom, TextColor = "#FF8C00" };
+        var entry = new RdpEntry { Name = "srv", ParentId = sub.Id, TabColorMode = ColorMode.Inherited, TextColorMode = ColorMode.Inherited };
+        var alone = new RdpEntry { Name = "top", TabColorMode = ColorMode.Inherited };
+        var workspace = new Workspace(new DataFile { Entries = { root, sub, entry, alone } }, new ItConfig(), "user");
+
+        Assert.Equal("#E81123", workspace.EffectiveTabColor(entry));
+        Assert.Equal("#FF8C00", workspace.EffectiveTextColor(entry));
+        Assert.Null(workspace.EffectiveTextColor(root));
+        Assert.Null(workspace.EffectiveTabColor(alone));
+        entry.TabColorMode = ColorMode.Automatic;
+        Assert.Null(workspace.EffectiveTabColor(entry));
+    }
 }
