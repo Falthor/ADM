@@ -8,41 +8,35 @@
         <l:VisibleWhen x:Key="Visible" />
     </UserControl.Resources>
     <StackPanel Margin="0,0,8,0">
+        <!-- First pastille = Automatique (type / login method color); the change shows at once. -->
         <c:FormSection Title="{l:T Icon_Color}" Margin="0,0,0,6" />
-        <c:FormRow Label="{l:T Appearance_Mode}">
-            <StackPanel Orientation="Horizontal">
-                <Border CornerRadius="14" BorderThickness="1" BorderBrush="{DynamicResource Accent}" Background="{DynamicResource InfoCardBg}" Padding="10,4">
-                    <StackPanel Orientation="Horizontal">
-                        <c:TypeIcon Kind="{Binding Kind}" Color="{Binding Brush}" Size="16" VerticalAlignment="Center" Margin="0,0,8,0" />
-                        <TextBlock Text="{Binding StateText}" VerticalAlignment="Center" />
-                    </StackPanel>
-                </Border>
-                <Button Content="{l:T Appearance_Reset}" Command="{Binding ResetCommand}" Style="{StaticResource LinkButton}" Margin="12,0,0,0" VerticalAlignment="Center"
-                        Visibility="{Binding IsAuto, Converter={StaticResource Visible}, ConverterParameter=Invert}" />
-            </StackPanel>
-        </c:FormRow>
-        <c:FormRow Label="{l:T Appearance_Choose}">
+        <c:FormRow Label="{l:T Couleur}">
             <c:IconColorPicker Kind="{Binding Kind}" SelectedColor="{Binding Color}" AutoColor="{Binding AutoColor}" HorizontalAlignment="Left" />
         </c:FormRow>
-        <TextBlock Style="{StaticResource Hint}" Text="{Binding Hint}" TextWrapping="Wrap" Margin="150,6,0,0" />
 
-        <!-- Automatique (default): ADM's colors, the button is greyed; Inherited: the folder just above. -->
+        <!-- Same pastilles: Automatique = greyed, none picked; Custom = pick one; Inherited = the folder's, greyed. -->
         <c:FormSection Title="{l:T EntryColor_LeftPanel}" />
         <c:FormRow Label="{l:T EntryColor_Text}">
-            <StackPanel Orientation="Horizontal">
-                <ComboBox Width="220" ItemsSource="{Binding Colors.Modes}" DisplayMemberPath="Label" SelectedValuePath="Mode" SelectedValue="{Binding Colors.TextMode}" />
-                <c:SpectrumColorButton Margin="8,0,0,0" Color="{Binding Colors.TextColor}" IsEnabled="{Binding Colors.IsTextCustom}" />
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <ComboBox Width="220" ItemsSource="{Binding Colors.Modes}" DisplayMemberPath="Label" SelectedValuePath="Mode" SelectedValue="{Binding Colors.TextMode}" />
+                    <TextBlock Text="{l:T EntryColor_Undefined}" Foreground="{DynamicResource TextMuted}" FontStyle="Italic" Margin="10,0,0,0" VerticalAlignment="Center"
+                               Visibility="{Binding Colors.IsTextUndefined, Converter={StaticResource Visible}}" />
+                </StackPanel>
+                <c:IconColorPicker ShowAuto="False" SelectedColor="{Binding Colors.TextColor}" IsEnabled="{Binding Colors.IsTextCustom}" HorizontalAlignment="Left" Margin="0,8,0,0" />
             </StackPanel>
         </c:FormRow>
-        <TextBlock Style="{StaticResource Hint}" Text="{Binding Colors.TextHint}" TextWrapping="Wrap" Margin="150,2,0,0" />
 
         <c:FormSection Title="{l:T EntryColor_TabSection}" />
         <c:FormRow Label="{l:T EntryColor_Tab}">
-            <StackPanel Orientation="Horizontal">
-                <ComboBox Width="220" ItemsSource="{Binding Colors.Modes}" DisplayMemberPath="Label" SelectedValuePath="Mode" SelectedValue="{Binding Colors.TabMode}" />
-                <c:SpectrumColorButton Margin="8,0,0,0" Color="{Binding Colors.TabColor}" IsEnabled="{Binding Colors.IsTabCustom}" />
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <ComboBox Width="220" ItemsSource="{Binding Colors.Modes}" DisplayMemberPath="Label" SelectedValuePath="Mode" SelectedValue="{Binding Colors.TabMode}" />
+                    <TextBlock Text="{l:T EntryColor_Undefined}" Foreground="{DynamicResource TextMuted}" FontStyle="Italic" Margin="10,0,0,0" VerticalAlignment="Center"
+                               Visibility="{Binding Colors.IsTabUndefined, Converter={StaticResource Visible}}" />
+                </StackPanel>
+                <c:IconColorPicker ShowAuto="False" SelectedColor="{Binding Colors.TabColor}" IsEnabled="{Binding Colors.IsTabCustom}" HorizontalAlignment="Left" Margin="0,8,0,0" />
             </StackPanel>
         </c:FormRow>
-        <TextBlock Style="{StaticResource Hint}" Text="{Binding Colors.TabHint}" TextWrapping="Wrap" Margin="150,2,0,0" />
     </StackPanel>
 </UserControl>

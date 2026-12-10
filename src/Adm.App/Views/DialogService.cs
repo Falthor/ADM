@@ -32,8 +32,8 @@ public sealed class DialogService : IDialogService
         return chooser.ShowDialog() == true ? chooser.Choice : null;
     }
 
-    public ConnectionEntry? EditConnection(ConnectionEntry entry, Workspace workspace, IKeePassAccess keePass, string? templateName = null) =>
-        new ConnectionDialog(new ConnectionEditViewModel(entry, workspace, keePass, templateName)) { Owner = Owner }.ShowDialog() == true ? entry : null;
+    public ConnectionEntry? EditConnection(ConnectionEntry entry, Workspace workspace, IKeePassAccess keePass) =>
+        new ConnectionDialog(new ConnectionEditViewModel(entry, workspace, keePass)) { Owner = Owner }.ShowDialog() == true ? entry : null;
 
     /// <summary>New PSM entry: always the full form, filled from the template when one was chosen.</summary>
     public ConnectionEntry? CreateConnection(Workspace workspace, IKeePassAccess keePass, Guid? folderId, EntryTemplate? template)
@@ -50,7 +50,7 @@ public sealed class DialogService : IDialogService
             entry.TargetAddress = template.AddressPattern;
         }
 
-        return EditConnection(entry, workspace, keePass, template.Name);
+        return EditConnection(entry, workspace, keePass);
     }
 
     public bool ManageTemplates(Workspace workspace) => ManageTemplates(workspace, ownerOverride: null);

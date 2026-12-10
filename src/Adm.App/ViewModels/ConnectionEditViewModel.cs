@@ -19,11 +19,10 @@ public sealed class ConnectionEditViewModel : ObservableObject
     private List<AccountChoice> _accountChoices = new();
 
 
-    public ConnectionEditViewModel(ConnectionEntry entry, Workspace workspace, IKeePassAccess keePass, string? templateName)
+    public ConnectionEditViewModel(ConnectionEntry entry, Workspace workspace, IKeePassAccess keePass)
     {
         Entry = entry;
         _workspace = workspace;
-        TemplateName = templateName;
         PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(Preview) or nameof(Name))
@@ -37,7 +36,7 @@ public sealed class ConnectionEditViewModel : ObservableObject
             .ToList();
         Folders = ChoiceLists.Folders(workspace);
         RdpSettings = new RdpSettingsViewModel(entry.Options, () => ChoiceLists.InheritedRdp(_workspace, Entry.ParentId), o => Entry.Options = o);
-        Appearance = new AppearanceViewModel(EntryIcons.Kind(entry), entry.IconColor, () => EntryIcons.AutoColor(Entry), () => EntryIcons.AutoKey(Entry), c => Entry.IconColor = c)
+        Appearance = new AppearanceViewModel(EntryIcons.Kind(entry), entry.IconColor, () => EntryIcons.AutoColor(Entry), c => Entry.IconColor = c)
         {
             Colors = new EntryColorsViewModel(entry, workspace),
         };
@@ -47,12 +46,6 @@ public sealed class ConnectionEditViewModel : ObservableObject
     public ConnectionEntry Entry { get; }
 
     public Workspace Workspace => _workspace;
-
-    public string? TemplateName { get; }
-
-    public bool HasTemplate => !string.IsNullOrEmpty(TemplateName);
-
-    public string TemplateBanner => Loc.F("Connection_FromTemplate", TemplateName);
 
     public IReadOnlyList<FolderChoice> Folders { get; }
 

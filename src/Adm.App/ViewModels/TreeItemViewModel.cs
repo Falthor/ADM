@@ -64,7 +64,7 @@ public sealed class TreeItemViewModel : ObservableObject
 
     public bool HasProblem { get; private init; }
 
-    /// <summary>Text color of the name (Appearance › Left panel), exactly as picked; null = ADM's colors.</summary>
+    /// <summary>Text color of the name (Appearance › Left panel), as its pastille shows it; null = ADM's colors.</summary>
     public string? TextColor { get; private init; }
 
     public bool HasTextColor => TextColor is not null;
@@ -185,7 +185,7 @@ public sealed class TreeItemViewModel : ObservableObject
                     _isExpanded = filter.Length > 0 || expanded.Contains(folder.Id),
                     StripeColor = depth == 0 ? ThemeManager.Adapt(color) : null,
                     Suffix = folder.FolderType == FolderType.Folder ? string.Empty : Workspace.TypeLabel(folder.FolderType),
-                    TextColor = workspace.EffectiveTextColor(folder),
+                    TextColor = Adapted(workspace.EffectiveTextColor(folder)),
                 };
                 sub.ForEach(node.Children.Add);
                 node.Count = sub.Sum(c => c.IsFolder ? c.Count : 1);
@@ -216,8 +216,8 @@ public sealed class TreeItemViewModel : ObservableObject
                     Suffix = EntryVisuals.Domain(resolved.TargetAddress),
                     HasProblem = !resolved.IsValid,
                     Tag = resolved.AccountAddress,
-                    TextColor = workspace.EffectiveTextColor(connection),
-                    TabColor = workspace.EffectiveTabColor(connection),
+                    TextColor = Adapted(workspace.EffectiveTextColor(connection)),
+                    TabColor = Adapted(workspace.EffectiveTabColor(connection)),
                 });
             }
             else if (entry is RdpEntry rdp)
@@ -235,14 +235,17 @@ public sealed class TreeItemViewModel : ObservableObject
                 {
                     Suffix = EntryVisuals.Domain(resolved.Host),
                     HasProblem = !resolved.IsValid,
-                    TextColor = workspace.EffectiveTextColor(rdp),
-                    TabColor = workspace.EffectiveTabColor(rdp),
+                    TextColor = Adapted(workspace.EffectiveTextColor(rdp)),
+                    TabColor = Adapted(workspace.EffectiveTabColor(rdp)),
                 });
             }
         }
 
         return result;
     }
+
+    /// <summary>As the pastille shows it (lighter on the dark theme).</summary>
+    private static string? Adapted(string? color) => color is null ? null : ThemeManager.Adapt(color);
 
     private static bool Matches(string? text, string filter) =>
         text?.Contains(filter, StringComparison.CurrentCultureIgnoreCase) == true;

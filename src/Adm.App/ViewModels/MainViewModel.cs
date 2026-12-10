@@ -60,12 +60,6 @@ public sealed partial class MainViewModel : ObservableObject
         // "Automatique" icon colors follow the connection method of each entry (Settings > Appearance).
         EntryIcons.AutoKeyResolver = entry => AutoColors.KeyOf(entry, _workspace, _settings);
         Controls.AccountSearchBox.Recents = RecentSshAccounts;
-        Controls.SpectrumColorButton.Recents = () => _settings.RecentColors;
-        Controls.SpectrumColorButton.Remember = color =>
-        {
-            _settings.RememberColor(color);
-            SaveSettingsQuietly();
-        };
         Controls.AccountSearchBox.Variables = () => _workspace.AccountVariables(VariableSystem.Linux);
         Controls.AccountSearchBox.Search = SearchSshAccountsAsync;
         Controls.AccountSearchBox.CanSearch = () => IsPvwaConnected;
@@ -1019,7 +1013,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     private SessionEntry? Edit(SessionEntry entry) => entry switch
     {
-        ConnectionEntry c => _dialogs.EditConnection(c, _workspace, _keePassAccess, TemplateName(c)),
+        ConnectionEntry c => _dialogs.EditConnection(c, _workspace, _keePassAccess),
         RdpEntry r => _dialogs.EditRdp(r, _workspace, _settings.PersonalCredentials, _keePassAccess),
         _ => null,
     };
@@ -1043,9 +1037,6 @@ public sealed partial class MainViewModel : ObservableObject
             // Only the "Recent" list of the chooser is lost.
         }
     }
-
-    private string? TemplateName(ConnectionEntry entry) =>
-        entry.TemplateId is { } id ? _workspace.Data.Templates.FirstOrDefault(t => t.Id == id)?.Name : null;
 
     private async Task ConnectAsync()
     {
@@ -1429,7 +1420,7 @@ public sealed partial class MainViewModel : ObservableObject
                 SshTabViewModel ssh => ssh.Entry,
                 _ => null,
             };
-            tab.TabColor = entry is null ? null : _workspace.EffectiveTabColor(_workspace.Find(entry.Id) ?? entry);
+            tab.TabColor = entry is null || _workspace.EffectiveTabColor(_workspace.Find(entry.Id) ?? entry) is not { } color ? null : ThemeManager.Adapt(color);
         }
     }
 

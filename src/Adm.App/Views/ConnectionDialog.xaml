@@ -47,24 +47,6 @@
                     </StackPanel>
                 </TabItem.Header>
                 <StackPanel Margin="0,0,8,0">
-                    <Border Background="{DynamicResource InfoCardBg}" BorderBrush="{DynamicResource InfoCardBorder}" BorderThickness="1" CornerRadius="6"
-                            Padding="10,6" Margin="0,0,0,4">
-                        <Border.Style>
-                            <Style TargetType="Border">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding HasTemplate}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Border.Style>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE8A5;" Margin="0,0,8,0" Foreground="{DynamicResource Muted}" />
-                            <TextBlock Text="{Binding TemplateBanner}" FontSize="12" />
-                        </StackPanel>
-                    </Border>
-
                     <c:FormSection Title="{l:T Card_Identity}" Margin="0,0,0,6" />
                     <c:FormRow Label="{l:T Nom}">
                         <TextBox x:Name="NameBox" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />

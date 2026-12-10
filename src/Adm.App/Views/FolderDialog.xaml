@@ -77,7 +77,7 @@
                             </Popup>
                         </Grid>
                     </c:FormRow>
-                    <c:FormRow Label="{l:T Folder_PlatformLabel}" ToolTip="{l:T Si_Elle_Est_Renseignee_Les_Entrees}">
+                    <c:FormRow Label="{l:T Folder_PlatformLabel}" Margin="0,8,0,0" ToolTip="{l:T Si_Elle_Est_Renseignee_Les_Entrees}">
                         <ComboBox x:Name="PlatformBox" DisplayMemberPath="Label" />
                     </c:FormRow>
 

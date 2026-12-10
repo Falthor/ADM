@@ -46,7 +46,6 @@
   <data name="Compte_Local_Emergency_Via_Cyberark_Prochaine" xml:space="preserve"><value>Compte local emergency via CyberArk : prochaine version</value></data>
   <data name="Configuration_It" xml:space="preserve"><value>Configuration IT</value></data>
   <data name="Connection_EditTitle" xml:space="preserve"><value>Connexion PSM – {0}</value></data>
-  <data name="Connection_FromTemplate" xml:space="preserve"><value>Créée à partir du modèle « {0} »</value></data>
   <data name="Connection_NewTitle" xml:space="preserve"><value>Nouvelle connexion PSM</value></data>
   <data name="Connection_SaveAnyway" xml:space="preserve"><value>Enregistrer quand même ?</value></data>
   <data name="Connexion_Psm" xml:space="preserve"><value>Connexion PSM</value></data>
@@ -1031,14 +1030,6 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="Kdbx_Text" xml:space="preserve"><value>Aucune base KeePass n'est encore indiquée. Choisis ton fichier .kdbx : il sera enregistré dans Paramètres &gt; KeePass.</value></data>
   <data name="Kdbx_Use" xml:space="preserve"><value>Utiliser cette base</value></data>
   <data name="Kdbx_NotFound" xml:space="preserve"><value>Fichier introuvable. Vérifie le chemin.</value></data>
-  <data name="Appearance_Mode" xml:space="preserve"><value>Mode</value></data>
-  <data name="Appearance_Choose" xml:space="preserve"><value>Ou choisir</value></data>
-  <data name="Appearance_AutoMethod" xml:space="preserve"><value>Automatique · {0} → {1}</value></data>
-  <data name="Appearance_AutoType" xml:space="preserve"><value>Automatique · couleur du type → {0}</value></data>
-  <data name="Appearance_Manual" xml:space="preserve"><value>Choisie à la main : {0}</value></data>
-  <data name="Appearance_Reset" xml:space="preserve"><value>Revenir à Automatique</value></data>
-  <data name="Appearance_EntryHint" xml:space="preserve"><value>Choisir une pastille fixe la couleur de cette entrée. « Automatique » suit la méthode de connexion : si la plateforme change de méthode, l'icône change d'elle-même. Les couleurs par méthode se règlent dans Paramètres &gt; Apparence.</value></data>
-  <data name="Appearance_FolderHint" xml:space="preserve"><value>Choisir une pastille fixe la couleur de ce dossier. « Automatique » garde la couleur du type de dossier.</value></data>
   <data name="Icon_ClickForAppearance" xml:space="preserve"><value>Cliquer pour ouvrir la page Apparence</value></data>
   <data name="AutoColor_keepass" xml:space="preserve"><value>PSM · KeePass</value></data>
   <data name="AutoColor_keeper" xml:space="preserve"><value>PSM · Keeper</value></data>
@@ -1328,10 +1319,6 @@ Si l’équipe CyberArk n’a pas changé le PSMP, ne continue pas. Continuer qu
   <data name="Ssh_SearchSignIn" xml:space="preserve"><value>Se connecter au PVWA (PingID)…</value></data>
   <data name="Problem_BadSshAccount" xml:space="preserve"><value>« {0} » n’est pas au format compte#adresse (ex. lin_ops#012345_P), sans espace.</value></data>
   <data name="Variable_System" xml:space="preserve"><value>Système</value></data>
-  <data name="EntryColor_Pick" xml:space="preserve"><value>Choisir la couleur</value></data>
-  <data name="EntryColor_Before" xml:space="preserve"><value>Couleur actuelle</value></data>
-  <data name="EntryColor_After" xml:space="preserve"><value>Nouvelle couleur</value></data>
-  <data name="EntryColor_Recent" xml:space="preserve"><value>Récentes</value></data>
   <data name="EntryColor_Automatic" xml:space="preserve"><value>Automatique</value></data>
   <data name="EntryColor_Custom" xml:space="preserve"><value>Couleur personnalisée</value></data>
   <data name="EntryColor_Inherited" xml:space="preserve"><value>Hérité</value></data>
@@ -1339,8 +1326,5 @@ Si l’équipe CyberArk n’a pas changé le PSMP, ne continue pas. Continuer qu
   <data name="EntryColor_Text" xml:space="preserve"><value>Couleur du texte</value></data>
   <data name="EntryColor_TabSection" xml:space="preserve"><value>Onglet</value></data>
   <data name="EntryColor_Tab" xml:space="preserve"><value>Couleur de l’onglet</value></data>
-  <data name="EntryColor_TextAutoHint" xml:space="preserve"><value>Couleurs d’ADM (session ouverte en gras…), non modifiable.</value></data>
-  <data name="EntryColor_TabAutoHint" xml:space="preserve"><value>Onglet et session sans couleur.</value></data>
-  <data name="EntryColor_InheritedFrom" xml:space="preserve"><value>Comme le dossier « {0} » : {1}</value></data>
-  <data name="EntryColor_InheritedRoot" xml:space="preserve"><value>Pas de dossier au-dessus : Automatique.</value></data>
+  <data name="EntryColor_Undefined" xml:space="preserve"><value>Non défini</value></data>
 </root>

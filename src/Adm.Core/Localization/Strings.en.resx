@@ -46,7 +46,6 @@
   <data name="Compte_Local_Emergency_Via_Cyberark_Prochaine" xml:space="preserve"><value>Local emergency account through CyberArk: next version</value></data>
   <data name="Configuration_It" xml:space="preserve"><value>IT configuration</value></data>
   <data name="Connection_EditTitle" xml:space="preserve"><value>PSM connection – {0}</value></data>
-  <data name="Connection_FromTemplate" xml:space="preserve"><value>Created from the template "{0}"</value></data>
   <data name="Connection_NewTitle" xml:space="preserve"><value>New PSM connection</value></data>
   <data name="Connection_SaveAnyway" xml:space="preserve"><value>Save anyway?</value></data>
   <data name="Connexion_Psm" xml:space="preserve"><value>PSM connection</value></data>
@@ -1031,14 +1030,6 @@ Folders are deleted with everything in them.</value></data>
   <data name="Kdbx_Text" xml:space="preserve"><value>No KeePass database is set yet. Choose your .kdbx file: it is saved in Settings &gt; KeePass.</value></data>
   <data name="Kdbx_Use" xml:space="preserve"><value>Use this database</value></data>
   <data name="Kdbx_NotFound" xml:space="preserve"><value>File not found. Check the path.</value></data>
-  <data name="Appearance_Mode" xml:space="preserve"><value>Mode</value></data>
-  <data name="Appearance_Choose" xml:space="preserve"><value>Or pick</value></data>
-  <data name="Appearance_AutoMethod" xml:space="preserve"><value>Automatic · {0} → {1}</value></data>
-  <data name="Appearance_AutoType" xml:space="preserve"><value>Automatic · folder type color → {0}</value></data>
-  <data name="Appearance_Manual" xml:space="preserve"><value>Picked by hand: {0}</value></data>
-  <data name="Appearance_Reset" xml:space="preserve"><value>Back to Automatic</value></data>
-  <data name="Appearance_EntryHint" xml:space="preserve"><value>Picking a swatch fixes this entry's color. "Automatic" follows the connection method: if the platform changes method, the icon follows. Colors per method are set in Settings &gt; Appearance.</value></data>
-  <data name="Appearance_FolderHint" xml:space="preserve"><value>Picking a swatch fixes this folder's color. "Automatic" keeps the folder type's color.</value></data>
   <data name="Icon_ClickForAppearance" xml:space="preserve"><value>Click to open the Appearance page</value></data>
   <data name="AutoColor_keepass" xml:space="preserve"><value>PSM · KeePass</value></data>
   <data name="AutoColor_keeper" xml:space="preserve"><value>PSM · Keeper</value></data>
@@ -1328,10 +1319,6 @@ If the CyberArk team did not change the PSMP, do not go on. Continue anyway?</va
   <data name="Ssh_SearchSignIn" xml:space="preserve"><value>Sign in to the PVWA (PingID)…</value></data>
   <data name="Problem_BadSshAccount" xml:space="preserve"><value>"{0}" is not in the account#address format (e.g. lin_ops#012345_P), no space.</value></data>
   <data name="Variable_System" xml:space="preserve"><value>System</value></data>
-  <data name="EntryColor_Pick" xml:space="preserve"><value>Pick the color</value></data>
-  <data name="EntryColor_Before" xml:space="preserve"><value>Current color</value></data>
-  <data name="EntryColor_After" xml:space="preserve"><value>New color</value></data>
-  <data name="EntryColor_Recent" xml:space="preserve"><value>Recent</value></data>
   <data name="EntryColor_Automatic" xml:space="preserve"><value>Automatic</value></data>
   <data name="EntryColor_Custom" xml:space="preserve"><value>Custom color</value></data>
   <data name="EntryColor_Inherited" xml:space="preserve"><value>Inherited</value></data>
@@ -1339,8 +1326,5 @@ If the CyberArk team did not change the PSMP, do not go on. Continue anyway?</va
   <data name="EntryColor_Text" xml:space="preserve"><value>Text color</value></data>
   <data name="EntryColor_TabSection" xml:space="preserve"><value>Tab</value></data>
   <data name="EntryColor_Tab" xml:space="preserve"><value>Tab color</value></data>
-  <data name="EntryColor_TextAutoHint" xml:space="preserve"><value>ADM's colors (open session in bold…), not changeable.</value></data>
-  <data name="EntryColor_TabAutoHint" xml:space="preserve"><value>Tab and session without color.</value></data>
-  <data name="EntryColor_InheritedFrom" xml:space="preserve"><value>Like the folder "{0}": {1}</value></data>
-  <data name="EntryColor_InheritedRoot" xml:space="preserve"><value>No folder above: Automatic.</value></data>
+  <data name="EntryColor_Undefined" xml:space="preserve"><value>Not defined</value></data>
 </root>

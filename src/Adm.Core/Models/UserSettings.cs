@@ -178,19 +178,6 @@ public sealed class UserSettings
     /// <summary>Last "compte # adresse" used for Linux servers, newest first (suggestions of the account field).</summary>
     public List<string> RecentSshAccounts { get; set; } = new();
 
-    /// <summary>Last colors picked in the spectrum (Text color, Tab color), newest first.</summary>
-    public List<string> RecentColors { get; set; } = new();
-
-    public void RememberColor(string color)
-    {
-        RecentColors.RemoveAll(c => string.Equals(c, color, StringComparison.OrdinalIgnoreCase));
-        RecentColors.Insert(0, color.ToUpperInvariant());
-        if (RecentColors.Count > 8)
-        {
-            RecentColors.RemoveRange(8, RecentColors.Count - 8);
-        }
-    }
-
     /// <summary>Remembers <paramref name="account"/> first among the recent ones (10 kept).</summary>
     public void RememberSshAccount(string account)
     {
@@ -310,7 +297,6 @@ public sealed class UserSettings
         AutoColors = new Dictionary<string, string>(AutoColors, StringComparer.OrdinalIgnoreCase),
         SshHostKeys = new Dictionary<string, string>(SshHostKeys, StringComparer.OrdinalIgnoreCase),
         RecentSshAccounts = new List<string>(RecentSshAccounts),
-        RecentColors = new List<string>(RecentColors),
         Accessibility = (Accessibility ?? new()).Clone(),
         Shortcuts = new Dictionary<string, string>(Shortcuts, StringComparer.OrdinalIgnoreCase),
         PlatformCredentials = new Dictionary<string, KeePassEntryRef>(PlatformCredentials, StringComparer.OrdinalIgnoreCase),

@@ -8,14 +8,13 @@ namespace Adm.App.ViewModels;
 public sealed record ColorModeChoice(ColorMode Mode, string Label);
 
 /// <summary>
-/// Appearance › Left panel › Text color and Tab › Tab color of an entry or folder (edited copy):
-/// Automatique (default, color not changeable), Custom (spectrum) or Inherited (folder just above).
+/// Appearance › Left panel › Text color and Tab › Tab color of an entry or folder (edited copy),
+/// with the same pastilles as the icon color: Automatique (pastilles greyed, none picked),
+/// Custom (a pastille can be picked) or Inherited (the folder's pastille shown, all greyed;
+/// "Non défini" when no folder above sets one).
 /// </summary>
 public sealed class EntryColorsViewModel : ObservableObject
 {
-    private const string DefaultTextColor = "#FF8C00";
-    private const string DefaultTabColor = "#E81123";
-
     private readonly Entry _entry;
     private readonly Workspace _workspace;
 
@@ -38,32 +37,28 @@ public sealed class EntryColorsViewModel : ObservableObject
         set
         {
             _entry.TextColorMode = value;
-            if (value == ColorMode.Custom && !Workspace.IsColor(_entry.TextColor))
-            {
-                _entry.TextColor = DefaultTextColor;
-                OnPropertyChanged(nameof(TextColor));
-            }
-
             OnPropertyChanged();
-            OnPropertyChanged(nameof(IsTextCustom));
-            OnPropertyChanged(nameof(TextHint));
+            RaiseText();
         }
     }
 
+    /// <summary>Pastille shown: own color (Custom), the folder's (Inherited) or none.</summary>
     public string TextColor
     {
-        get => _entry.TextColor;
-        set { _entry.TextColor = value ?? string.Empty; OnPropertyChanged(); }
+        get => Shown(_entry.TextColorMode, _entry.TextColor, f => _workspace.EffectiveTextColor(f));
+        set
+        {
+            if (_entry.TextColorMode == ColorMode.Custom)
+            {
+                _entry.TextColor = value ?? string.Empty;
+                OnPropertyChanged();
+            }
+        }
     }
 
     public bool IsTextCustom => TextMode == ColorMode.Custom;
 
-    public string TextHint => TextMode switch
-    {
-        ColorMode.Automatic => Loc.T("EntryColor_TextAutoHint"),
-        ColorMode.Inherited => Inherited(f => _workspace.EffectiveTextColor(f)),
-        _ => string.Empty,
-    };
+    public bool IsTextUndefined => Undefined(_entry.TextColorMode, f => _workspace.EffectiveTextColor(f));
 
     public ColorMode TabMode
     {
@@ -71,43 +66,58 @@ public sealed class EntryColorsViewModel : ObservableObject
         set
         {
             _entry.TabColorMode = value;
-            if (value == ColorMode.Custom && !Workspace.IsColor(_entry.TabColor))
-            {
-                _entry.TabColor = DefaultTabColor;
-                OnPropertyChanged(nameof(TabColor));
-            }
-
             OnPropertyChanged();
-            OnPropertyChanged(nameof(IsTabCustom));
-            OnPropertyChanged(nameof(TabHint));
+            RaiseTab();
         }
     }
 
     public string TabColor
     {
-        get => _entry.TabColor;
-        set { _entry.TabColor = value ?? string.Empty; OnPropertyChanged(); }
+        get => Shown(_entry.TabColorMode, _entry.TabColor, f => _workspace.EffectiveTabColor(f));
+        set
+        {
+            if (_entry.TabColorMode == ColorMode.Custom)
+            {
+                _entry.TabColor = value ?? string.Empty;
+                OnPropertyChanged();
+            }
+        }
     }
 
     public bool IsTabCustom => TabMode == ColorMode.Custom;
 
-    public string TabHint => TabMode switch
+    public bool IsTabUndefined => Undefined(_entry.TabColorMode, f => _workspace.EffectiveTabColor(f));
+
+    /// <summary>The folder changed in the dialog: what "Inherited" shows follows.</summary>
+    public void Refresh()
     {
-        ColorMode.Automatic => Loc.T("EntryColor_TabAutoHint"),
-        ColorMode.Inherited => Inherited(f => _workspace.EffectiveTabColor(f)),
+        RaiseText();
+        RaiseTab();
+    }
+
+    private void RaiseText()
+    {
+        OnPropertyChanged(nameof(TextColor));
+        OnPropertyChanged(nameof(IsTextCustom));
+        OnPropertyChanged(nameof(IsTextUndefined));
+    }
+
+    private void RaiseTab()
+    {
+        OnPropertyChanged(nameof(TabColor));
+        OnPropertyChanged(nameof(IsTabCustom));
+        OnPropertyChanged(nameof(IsTabUndefined));
+    }
+
+    private string Shown(ColorMode mode, string own, Func<FolderEntry, string?> effective) => mode switch
+    {
+        ColorMode.Custom => own,
+        ColorMode.Inherited => Parent is { } folder ? effective(folder) ?? string.Empty : string.Empty,
         _ => string.Empty,
     };
 
-    /// <summary>The folder moved in the dialog: the "Inherited" hints follow.</summary>
-    public void Refresh()
-    {
-        OnPropertyChanged(nameof(TextHint));
-        OnPropertyChanged(nameof(TabHint));
-    }
+    private bool Undefined(ColorMode mode, Func<FolderEntry, string?> effective) =>
+        mode == ColorMode.Inherited && (Parent is not { } folder || effective(folder) is null);
 
-    /// <summary>"Comme le dossier « Paris » : #E81123" (or Automatique).</summary>
-    private string Inherited(Func<FolderEntry, string?> effective) =>
-        _workspace.Find(_entry.ParentId) is FolderEntry folder
-            ? Loc.F("EntryColor_InheritedFrom", folder.Name, effective(folder) ?? Loc.T("EntryColor_Automatic"))
-            : Loc.T("EntryColor_InheritedRoot");
+    private FolderEntry? Parent => _workspace.Find(_entry.ParentId) as FolderEntry;
 }
