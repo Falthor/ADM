@@ -1074,4 +1074,5 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="Import_NewFolder" xml:space="preserve"><value>Nouveau dossier…</value></data>
   <data name="Import_NewFolderTitle" xml:space="preserve"><value>Nouveau dossier pour l'import</value></data>
   <data name="Import_NewFolderDefault" xml:space="preserve"><value>Import</value></data>
+  <data name="Import_DragToResize" xml:space="preserve"><value>Glisser pour agrandir le panneau de droite</value></data>
 </root>

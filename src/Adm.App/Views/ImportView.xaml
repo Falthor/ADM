@@ -108,10 +108,21 @@
                 <!-- 2. Preview and options -->
                 <Grid Visibility="{Binding IsStep2, Converter={StaticResource Visible}}">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" MinWidth="320" />
                         <ColumnDefinition Width="18" />
-                        <ColumnDefinition Width="310" />
+                        <ColumnDefinition Width="310" MinWidth="260" />
                     </Grid.ColumnDefinitions>
+                    <!-- Drag to widen the right panel (variables to fill, PSM platforms missing, …). -->
+                    <GridSplitter Grid.Column="1" Width="18" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ResizeBehavior="PreviousAndNext"
+                                  ResizeDirection="Columns" Background="Transparent" Cursor="SizeWE" ToolTip="{l:T Import_DragToResize}">
+                        <GridSplitter.Template>
+                            <ControlTemplate TargetType="GridSplitter">
+                                <Grid Background="Transparent">
+                                    <Border Width="3" Height="40" CornerRadius="2" Background="{DynamicResource CardBorder}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Grid>
+                            </ControlTemplate>
+                        </GridSplitter.Template>
+                    </GridSplitter>
 
                     <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource CardBorder}" Background="{DynamicResource CardBg}">
                         <DockPanel>
