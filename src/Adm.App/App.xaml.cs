@@ -22,6 +22,7 @@ public partial class App : Application
         // Closing the main window ends ADM, whatever other window is still open (detached
         // session, PVWA sign-in...).
         ShutdownMode = ShutdownMode.OnMainWindowClose;
+        StartJournal();
         ApplyLanguage();
         ApplyTheme();
         WindowBar.Register();
@@ -45,6 +46,16 @@ public partial class App : Application
         catch (Exception)
         {
             // Sign-out failed: the PVWA session expires by itself.
+        }
+
+        Log($"Sortie normale d'ADM (code {e.ApplicationExitCode}).");
+        try
+        {
+            System.IO.File.Delete(RunningMarker);
+        }
+        catch (Exception)
+        {
+            // Reported as an abrupt stop at the next start: harmless.
         }
 
         base.OnExit(e);
@@ -89,33 +100,70 @@ public partial class App : Application
         Thread.CurrentThread.CurrentUICulture = culture;
     }
 
-    /// <summary>
-    /// Last errors that would close ADM, in %LOCALAPPDATA%\ADM\crash.log (type, message and stack
-    /// only: never passwords or tokens), so a sudden close can be understood.
-    /// </summary>
-    internal static void WriteCrashLog(Exception? exception)
-    {
-        if (exception is null)
-        {
-            return;
-        }
+    private static readonly string LogFolder =
+        System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ADM");
 
+    /// <summary>Present while ADM runs; still there at the next start = ADM stopped without closing.</summary>
+    private static string RunningMarker => System.IO.Path.Combine(LogFolder, "running");
+
+    /// <summary>
+    /// Journal of %LOCALAPPDATA%\ADM\crash.log: errors that would close ADM, how ADM ended (normal
+    /// exit, main window closed and by what, Windows session ending, abrupt stop found at the next
+    /// start) and session ends. Never passwords or tokens.
+    /// </summary>
+    internal static void Log(string line)
+    {
         try
         {
-            var folder = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ADM");
-            System.IO.Directory.CreateDirectory(folder);
-            var file = System.IO.Path.Combine(folder, "crash.log");
+            System.IO.Directory.CreateDirectory(LogFolder);
+            var file = System.IO.Path.Combine(LogFolder, "crash.log");
             if (System.IO.File.Exists(file) && new System.IO.FileInfo(file).Length > 512 * 1024)
             {
                 System.IO.File.Delete(file);
             }
 
-            System.IO.File.AppendAllText(file, $"[{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss}] {exception}{Environment.NewLine}{Environment.NewLine}");
+            System.IO.File.AppendAllText(file, $"[{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss}] {line}{Environment.NewLine}");
         }
         catch (Exception)
         {
             // Nothing more can be done while crashing.
         }
+    }
+
+    /// <summary>Errors that would close ADM (type, message and stack).</summary>
+    internal static void WriteCrashLog(Exception? exception)
+    {
+        if (exception is not null)
+        {
+            Log($"ERREUR {exception}{Environment.NewLine}");
+        }
+    }
+
+    /// <summary>
+    /// A native crash (RDP control, browser) ends the process without any .NET error: the marker
+    /// left by the previous run tells it, and Windows' Event Viewer (Application log) has the
+    /// faulting module.
+    /// </summary>
+    private void StartJournal()
+    {
+        if (System.IO.File.Exists(RunningMarker))
+        {
+            Log("ADM s'était arrêté brutalement à la dernière utilisation, sans erreur .NET (plantage natif probable : contrôle RDP ou navigateur). "
+                + "Détail : Observateur d'événements > Journaux Windows > Application, erreur ADM.exe.");
+        }
+
+        Log($"Démarrage d'ADM {typeof(App).Assembly.GetName().Version} (processus {Environment.ProcessId}).");
+        try
+        {
+            System.IO.Directory.CreateDirectory(LogFolder);
+            System.IO.File.WriteAllText(RunningMarker, Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
+        }
+        catch (Exception)
+        {
+            // No marker: an abrupt stop will just not be reported.
+        }
+
+        SessionEnding += (_, args) => Log($"Fin de la session Windows ({args.ReasonSessionEnding}) : ADM se ferme.");
     }
 
     private static void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

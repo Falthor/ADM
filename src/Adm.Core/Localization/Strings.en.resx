@@ -1294,4 +1294,5 @@ Folders are deleted with everything in them.</value></data>
   <data name="KpSet_Total" xml:space="preserve"><value>{0} credentials</value></data>
   <data name="KpSet_TotalFiltered" xml:space="preserve"><value>{0} of {1} credentials</value></data>
   <data name="Access_SizeDefault" xml:space="preserve"><value>{0} (default)</value></data>
+  <data name="Session_Ended" xml:space="preserve"><value>Session ended (sign-out or disconnect in Windows). Reconnect, or close the tab.</value></data>
 </root>

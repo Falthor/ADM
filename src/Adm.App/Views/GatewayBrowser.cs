@@ -221,8 +221,16 @@ public sealed class GatewayBrowser : Grid
             // Logoff in the remote Windows makes the gateway page close its window. Closing the tab
             // from there brought ADM down: the session is shown as ended and the tab stays until the
             // user closes it.
-            core.WindowCloseRequested += (_, _) => Dispatcher.BeginInvoke(() => tab.MarkEnded());
-            core.ProcessFailed += (_, args) => Dispatcher.BeginInvoke(() => ShowError(Loc.F("Gateway_Failed", args.ProcessFailedKind.ToString())));
+            core.WindowCloseRequested += (_, _) =>
+            {
+                App.Log($"Session HTML5 terminée par la page (logoff) – {tab.Title}");
+                Dispatcher.BeginInvoke(() => tab.MarkEnded());
+            };
+            core.ProcessFailed += (_, args) =>
+            {
+                App.Log($"Navigateur de la session HTML5 en échec : {args.ProcessFailedKind} ({args.Reason}, code {args.ExitCode}) – {tab.Title}");
+                Dispatcher.BeginInvoke(() => ShowError(Loc.F("Gateway_Failed", args.ProcessFailedKind.ToString())));
+            };
 
             var body = "PSMGWRequest=" + Uri.EscapeDataString(tab.Gateway.Request);
             var stream = new MemoryStream(Encoding.UTF8.GetBytes(body));

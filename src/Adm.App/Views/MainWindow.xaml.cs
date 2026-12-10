@@ -20,6 +20,8 @@ public partial class MainWindow : Window
         var viewModel = new MainViewModel(new DialogService(this));
         DataContext = viewModel;
         viewModel.ShortcutsChanged += (_, _) => ApplyShortcuts();
+        // Journal: what closed the main window (and so ADM), to understand an unexpected close.
+        Closing += (_, args) => App.Log($"Fenêtre principale en fermeture{(args.Cancel ? " (annulée)" : string.Empty)}. Appelée par :{Environment.NewLine}{new System.Diagnostics.StackTrace(1, false)}");
         Closed += (_, _) =>
         {
             viewModel.ForgetPsmPasswords();

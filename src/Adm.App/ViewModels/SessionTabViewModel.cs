@@ -286,6 +286,16 @@ public sealed class SessionTabViewModel : TabViewModel
         }
     }
 
+    /// <summary>
+    /// The user ended the remote session (Windows logoff or disconnect): not an error, the tab
+    /// stays with Reconnecter, and the user closes it.
+    /// </summary>
+    public void OnEnded(string message)
+    {
+        Error = message;
+        State = SessionState.Failed;
+    }
+
     public void OnFailed(string message)
     {
         foreach (var step in Steps.Where(s => s.State == StepState.Active))

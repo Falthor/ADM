@@ -1294,4 +1294,5 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="KpSet_Total" xml:space="preserve"><value>{0} identifiants</value></data>
   <data name="KpSet_TotalFiltered" xml:space="preserve"><value>{0} sur {1} identifiants</value></data>
   <data name="Access_SizeDefault" xml:space="preserve"><value>{0} (par défaut)</value></data>
+  <data name="Session_Ended" xml:space="preserve"><value>Session terminée (fermeture de session ou déconnexion dans Windows). Reconnecter, ou ferme l’onglet.</value></data>
 </root>
