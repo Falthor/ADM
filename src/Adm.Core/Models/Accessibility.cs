@@ -14,6 +14,9 @@ public sealed class AccessibilitySettings
 
     public const double MaxSize = 20;
 
+    /// <summary>What "100 %" really is: the former 90 % (Amaury, 2026-12-10), the 100 % of the first versions was too big.</summary>
+    public const double BaseScale = 0.9;
+
     /// <summary>Overall sizes offered (multiply every part).</summary>
     public static IReadOnlyList<double> Scales { get; } = new[] { 0.9, 1.0, 1.1, 1.25, 1.5 };
 
@@ -66,7 +69,7 @@ public sealed class AccessibilitySettings
     }
 
     /// <summary>How much a part is enlarged: its size against the default one, times the overall size.</summary>
-    public double FactorOf(string zone) => SizeOf(zone) / DefaultSize * ClampScale(Scale);
+    public double FactorOf(string zone) => SizeOf(zone) / DefaultSize * ClampScale(Scale) * BaseScale;
 
     /// <summary>Row height of lists and of the tree for the chosen density (normal = <paramref name="normal"/>).</summary>
     public double RowHeight(double normal) => Density switch

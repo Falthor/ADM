@@ -24,8 +24,8 @@ public class AccessibilityTests
     {
         var settings = new AccessibilitySettings { Scale = 1.5 };
         settings.SetSize(AccessibilityZones.Menus, 26 / 2.0);
-        Assert.Equal(1.5, settings.FactorOf(AccessibilityZones.Menus), 3);
-        Assert.Equal(1.5, settings.FactorOf(string.Empty), 3);
+        Assert.Equal(1.5 * AccessibilitySettings.BaseScale, settings.FactorOf(AccessibilityZones.Menus), 3);
+        Assert.Equal(1.5 * AccessibilitySettings.BaseScale, settings.FactorOf(string.Empty), 3);
         settings.Reset();
         Assert.True(settings.IsDefault);
     }
