@@ -212,8 +212,11 @@ public sealed class RdpSessionView : Grid
 
         if (e.IsNormal)
         {
-            // Logoff or disconnect from inside the session: close the tab, like RDM.
-            _session.RequestClose();
+            // Logoff or disconnect from inside the session: close the tab, like RDM. Only once this
+            // event has returned: closing the tab disposes the RDP control that raises it, and
+            // freeing an ActiveX inside its own event brought ADM down a moment later.
+            var session = _session;
+            Dispatcher.BeginInvoke(DispatcherPriority.Background, () => session.RequestClose());
             return;
         }
 
