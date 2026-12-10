@@ -1320,4 +1320,6 @@ Si l’équipe CyberArk n’a pas changé le PSMP, ne continue pas. Continuer qu
 Message du PSMP : {1}</value></data>
   <data name="Ssh_PsmpMessage" xml:space="preserve"><value>Le PSMP a accepté la clé mais a arrêté la connexion : {0}</value></data>
   <data name="Ssh_Tomorrow" xml:space="preserve"><value>demain {0}</value></data>
+  <data name="Store_Recovered" xml:space="preserve"><value>Le fichier {0} était abîmé et n'a pas pu être lu. ADM a repris sa sauvegarde précédente (du {1}) : les dernières modifications faites après peuvent manquer.
+Le fichier abîmé est conservé ici : {2}</value></data>
 </root>

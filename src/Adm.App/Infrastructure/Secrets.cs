@@ -86,7 +86,13 @@ public static class SecretClipboard
     {
         try
         {
-            Clipboard.SetText(secret);
+            // Kept out of the Windows clipboard history (Win+V) and of cloud clipboard sync.
+            var data = new DataObject();
+            data.SetText(secret);
+            data.SetData("ExcludeClipboardContentFromMonitorProcessing", new System.IO.MemoryStream(new byte[4]));
+            data.SetData("CanIncludeInClipboardHistory", new System.IO.MemoryStream(new byte[4]));
+            data.SetData("CanUploadToCloudClipboard", new System.IO.MemoryStream(new byte[4]));
+            Clipboard.SetDataObject(data, copy: true);
         }
         catch (System.Runtime.InteropServices.COMException)
         {
@@ -95,19 +101,29 @@ public static class SecretClipboard
 
         _timer?.Stop();
         _timer = new DispatcherTimer { Interval = Lifetime };
+        var attempts = 0;
         _timer.Tick += (_, _) =>
         {
-            _timer?.Stop();
             try
             {
                 if (Clipboard.ContainsText() && Clipboard.GetText() == secret)
                 {
                     Clipboard.Clear();
                 }
+
+                _timer?.Stop();
             }
             catch (System.Runtime.InteropServices.COMException)
             {
-                // Clipboard busy: leave it.
+                // Clipboard busy (another program has it open): try again every half second, for 10 s.
+                if (++attempts >= 20)
+                {
+                    _timer?.Stop();
+                }
+                else if (_timer is { } timer)
+                {
+                    timer.Interval = TimeSpan.FromMilliseconds(500);
+                }
             }
         };
         _timer.Start();

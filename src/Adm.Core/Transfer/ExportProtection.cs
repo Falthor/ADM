@@ -10,10 +10,14 @@ namespace Adm.Core.Transfer;
 public sealed class ExportProtection
 {
     public const string Prefix = "adm-export:";
-    private const int Iterations = 200_000;
+    /// <summary>PBKDF2 rounds of new exports; written in the file, so it can be raised later.</summary>
+    public const int CurrentIterations = 200_000;
     private const string CheckText = "ADM";
 
     public string Salt { get; set; } = string.Empty;
+
+    /// <summary>PBKDF2 rounds used for this file (0 in exports made before it was written: 200 000).</summary>
+    public int Iterations { get; set; }
 
     /// <summary>"ADM" encrypted with the key, to tell a wrong password at import.</summary>
     public string Check { get; set; } = string.Empty;
@@ -21,8 +25,8 @@ public sealed class ExportProtection
     public static (ExportProtection Protection, byte[] Key) Create(string password)
     {
         var salt = RandomNumberGenerator.GetBytes(16);
-        var key = DeriveKey(password, salt);
-        var protection = new ExportProtection { Salt = Convert.ToBase64String(salt) };
+        var key = DeriveKey(password, salt, CurrentIterations);
+        var protection = new ExportProtection { Salt = Convert.ToBase64String(salt), Iterations = CurrentIterations };
         protection.Check = Encrypt(CheckText, key);
         return (protection, key);
     }
@@ -32,7 +36,7 @@ public sealed class ExportProtection
     {
         try
         {
-            var key = DeriveKey(password, Convert.FromBase64String(Salt));
+            var key = DeriveKey(password, Convert.FromBase64String(Salt), Iterations > 0 ? Iterations : 200_000);
             return Decrypt(Check, key) == CheckText ? key : null;
         }
         catch (FormatException)
@@ -85,6 +89,6 @@ public sealed class ExportProtection
         }
     }
 
-    private static byte[] DeriveKey(string password, byte[] salt) =>
-        Rfc2898DeriveBytes.Pbkdf2(password, salt, Iterations, HashAlgorithmName.SHA256, 32);
+    private static byte[] DeriveKey(string password, byte[] salt, int iterations) =>
+        Rfc2898DeriveBytes.Pbkdf2(password, salt, iterations, HashAlgorithmName.SHA256, 32);
 }

@@ -1320,4 +1320,6 @@ If the CyberArk team did not change the PSMP, do not go on. Continue anyway?</va
 PSMP message: {1}</value></data>
   <data name="Ssh_PsmpMessage" xml:space="preserve"><value>The PSMP accepted the key but stopped the connection: {0}</value></data>
   <data name="Ssh_Tomorrow" xml:space="preserve"><value>tomorrow {0}</value></data>
+  <data name="Store_Recovered" xml:space="preserve"><value>The file {0} was damaged and could not be read. ADM restored its previous save (from {1}): the latest changes made after it may be missing.
+The damaged file is kept here: {2}</value></data>
 </root>

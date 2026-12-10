@@ -45,6 +45,15 @@ public sealed partial class MainViewModel : ObservableObject
             }
         }
 
+        // A damaged entries/settings file was replaced by its previous save: say so once the window is up.
+        if (StorageRecovery.Take() is { Count: > 0 } recovered)
+        {
+            System.Windows.Application.Current?.Dispatcher.BeginInvoke(
+                System.Windows.Threading.DispatcherPriority.ApplicationIdle,
+                () => _dialogs.ShowInfo(string.Join(Environment.NewLine + Environment.NewLine, recovered.Select(r =>
+                    Loc.F("Store_Recovered", r.Path, r.BackupTime.ToString("g", System.Globalization.CultureInfo.CurrentCulture), r.DamagedCopy)))));
+        }
+
         // Paramètres > Accessibilité: sizes changed with Ctrl + wheel / Ctrl + "+" are saved at once
         // (not while Settings is open on a copy: OK saves it there).
         _settings.Accessibility ??= new AccessibilitySettings();
