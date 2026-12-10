@@ -749,14 +749,6 @@ Le login saisi en Manual sera supprimé.</value></data>
   <data name="Transfer_RdpTitleExport" xml:space="preserve"><value>Fichiers RDP</value></data>
   <data name="Transfer_JsonTitle" xml:space="preserve"><value>Fichier ADM</value></data>
   <data name="Transfer_CsvTitle" xml:space="preserve"><value>Tableur CSV</value></data>
-  <data name="Import_RdmHint" xml:space="preserve"><value>Export .rdm de RDM. Dossiers, sessions CyberArk PSM et serveurs PSM.</value></data>
-  <data name="Import_RdpHint" xml:space="preserve"><value>Un ou plusieurs fichiers .rdp (mstsc). Crée des entrées RDP classiques.</value></data>
-  <data name="Import_JsonHint" xml:space="preserve"><value>Export ADM d'un collègue ou sauvegarde. Restitue tout tel quel.</value></data>
-  <data name="Import_CsvHint" xml:space="preserve"><value>Liste venant d'Excel : une ligne par serveur.</value></data>
-  <data name="Export_RdmHint" xml:space="preserve"><value>Pour réouvrir ces connexions dans RDM.</value></data>
-  <data name="Export_RdpHint" xml:space="preserve"><value>Un .rdp par session (PSM compris), dans un .zip.</value></data>
-  <data name="Export_JsonHint" xml:space="preserve"><value>Complet et réimportable : sauvegarde, ou partage avec un collègue ADM.</value></data>
-  <data name="Export_CsvHint" xml:space="preserve"><value>Inventaire pour Excel : nom, dossier, hôte, plateforme, compte.</value></data>
   <data name="Import_Root" xml:space="preserve"><value>Racine</value></data>
   <data name="Import_Title" xml:space="preserve"><value>Importer</value></data>
   <data name="Import_Subtitle" xml:space="preserve"><value>Ajoute des connexions venant d'un autre outil ou d'un fichier</value></data>
