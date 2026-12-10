@@ -339,8 +339,9 @@
         <Setter Property="FontSize" Value="13" />
     </Style>
 
-    <!-- Text boxes: Fluent underline -->
+    <!-- Text boxes: Fluent underline. Values typed or chosen in fields are a little smaller (12) than labels and menus (13). -->
     <Style TargetType="TextBox">
+        <Setter Property="FontSize" Value="12" />
         <Setter Property="Margin" Value="0,2,0,8" />
         <Setter Property="Padding" Value="6,5" />
         <Setter Property="MinHeight" Value="32" />
@@ -384,6 +385,7 @@
         </Setter>
     </Style>
     <Style TargetType="PasswordBox">
+        <Setter Property="FontSize" Value="12" />
         <Setter Property="Padding" Value="6,5" />
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="Background" Value="{DynamicResource InputBg}" />
@@ -538,6 +540,7 @@
         </Setter>
     </Style>
     <Style TargetType="ComboBox">
+        <Setter Property="FontSize" Value="12" />
         <Setter Property="Margin" Value="0,2,0,8" />
         <Setter Property="Padding" Value="10,6,30,6" />
         <Setter Property="MinHeight" Value="32" />
