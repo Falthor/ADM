@@ -1284,8 +1284,6 @@ Folders are deleted with everything in them.</value></data>
   <data name="Access_ZoneHint_tabs" xml:space="preserve"><value>Tab titles, quick search, KeePass and SSO states</value></data>
   <data name="Access_Zone_menus" xml:space="preserve"><value>Menus</value></data>
   <data name="Access_ZoneHint_menus" xml:space="preserve"><value>Right-click menus and tooltips</value></data>
-  <data name="Access_Smaller" xml:space="preserve"><value>Smaller</value></data>
-  <data name="Access_Larger" xml:space="preserve"><value>Larger</value></data>
   <data name="Access_Default" xml:space="preserve"><value>Default</value></data>
   <data name="Access_ShortcutsHint" xml:space="preserve"><value>Shortcuts: Ctrl + mouse wheel, or Ctrl + "+" / "−", over a part changes its size; Ctrl + 0 puts it back to default.</value></data>
   <data name="Access_Reset" xml:space="preserve"><value>Reset all</value></data>
@@ -1295,4 +1293,5 @@ Folders are deleted with everything in them.</value></data>
   <data name="KpSet_NoMatch" xml:space="preserve"><value>No credentials match.</value></data>
   <data name="KpSet_Total" xml:space="preserve"><value>{0} credentials</value></data>
   <data name="KpSet_TotalFiltered" xml:space="preserve"><value>{0} of {1} credentials</value></data>
+  <data name="Access_SizeDefault" xml:space="preserve"><value>{0} (default)</value></data>
 </root>

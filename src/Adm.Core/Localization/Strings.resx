@@ -1284,8 +1284,6 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="Access_ZoneHint_tabs" xml:space="preserve"><value>Titres des onglets, recherche rapide, états KeePass et SSO</value></data>
   <data name="Access_Zone_menus" xml:space="preserve"><value>Menus</value></data>
   <data name="Access_ZoneHint_menus" xml:space="preserve"><value>Menus du clic droit et info-bulles</value></data>
-  <data name="Access_Smaller" xml:space="preserve"><value>Plus petit</value></data>
-  <data name="Access_Larger" xml:space="preserve"><value>Plus grand</value></data>
   <data name="Access_Default" xml:space="preserve"><value>Par défaut</value></data>
   <data name="Access_ShortcutsHint" xml:space="preserve"><value>Raccourcis : Ctrl + molette, ou Ctrl + « + » / « − », sur une partie change sa taille ; Ctrl + 0 la remet par défaut.</value></data>
   <data name="Access_Reset" xml:space="preserve"><value>Tout réinitialiser</value></data>
@@ -1295,4 +1293,5 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="KpSet_NoMatch" xml:space="preserve"><value>Aucun identifiant ne correspond.</value></data>
   <data name="KpSet_Total" xml:space="preserve"><value>{0} identifiants</value></data>
   <data name="KpSet_TotalFiltered" xml:space="preserve"><value>{0} sur {1} identifiants</value></data>
+  <data name="Access_SizeDefault" xml:space="preserve"><value>{0} (par défaut)</value></data>
 </root>

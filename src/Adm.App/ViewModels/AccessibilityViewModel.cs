@@ -88,7 +88,7 @@ public sealed class AccessibilityViewModel : ObservableObject
         Changed();
     }
 
-    /// <summary>One part of ADM: its name, what it covers, its size with "−" / "+" and "Par défaut".</summary>
+    /// <summary>One part of ADM: its name, what it covers, its size in a dropdown, and "Par défaut".</summary>
     public sealed class ZoneRow : ObservableObject
     {
         private readonly AccessibilityViewModel _owner;
@@ -99,10 +99,17 @@ public sealed class AccessibilityViewModel : ObservableObject
             Zone = zone;
             Label = Loc.T($"Access_Zone_{zone}");
             Hint = Loc.T($"Access_ZoneHint_{zone}");
-            SmallerCommand = new RelayCommand(_ => Step(-0.5), _ => Size > AccessibilitySettings.MinSize);
-            LargerCommand = new RelayCommand(_ => Step(0.5), _ => Size < AccessibilitySettings.MaxSize);
-            DefaultCommand = new RelayCommand(_ => SetSize(AccessibilitySettings.DefaultSize), _ => IsChanged);
+            DefaultCommand = new RelayCommand(_ => SelectedSize = Sizes.First(c => c.Value == AccessibilitySettings.DefaultSize), _ => IsChanged);
         }
+
+        /// <summary>9 to 20, the default one marked "13 (par défaut)".</summary>
+        public IReadOnlyList<Choice<double>> Sizes => AllSizes;
+
+        private static readonly IReadOnlyList<Choice<double>> AllSizes = AccessibilitySettings.SizeChoices
+            .Select(v => new Choice<double>(v, Math.Abs(v - AccessibilitySettings.DefaultSize) < 0.001
+                ? Loc.F("Access_SizeDefault", v.ToString("0", CultureInfo.CurrentCulture))
+                : v.ToString("0", CultureInfo.CurrentCulture)))
+            .ToList();
 
         public string Zone { get; }
 
@@ -110,32 +117,27 @@ public sealed class AccessibilityViewModel : ObservableObject
 
         public string Hint { get; }
 
-        public double Size => _owner.Settings.SizeOf(Zone);
-
-        public string SizeLabel => Size.ToString("0.#", CultureInfo.CurrentCulture);
+        public Choice<double> SelectedSize
+        {
+            get => Sizes.FirstOrDefault(c => Math.Abs(c.Value - _owner.Settings.SizeOf(Zone)) < 0.001) ?? Sizes[0];
+            set
+            {
+                if (value is not null && Math.Abs(value.Value - _owner.Settings.SizeOf(Zone)) > 0.001)
+                {
+                    _owner.Settings.SetSize(Zone, value.Value);
+                    _owner.Changed();
+                }
+            }
+        }
 
         public bool IsChanged => _owner.Settings.IsChanged(Zone);
-
-        public RelayCommand SmallerCommand { get; }
-
-        public RelayCommand LargerCommand { get; }
 
         public RelayCommand DefaultCommand { get; }
 
         internal void Refresh()
         {
             OnPropertyChanged(string.Empty);
-            SmallerCommand.RaiseCanExecuteChanged();
-            LargerCommand.RaiseCanExecuteChanged();
             DefaultCommand.RaiseCanExecuteChanged();
-        }
-
-        private void Step(double delta) => SetSize(Size + delta);
-
-        private void SetSize(double size)
-        {
-            _owner.Settings.SetSize(Zone, size);
-            _owner.Changed();
         }
     }
 }

@@ -27,10 +27,6 @@ public static class Zoom
     public static readonly DependencyProperty ZoneProperty = DependencyProperty.RegisterAttached(
         "Zone", typeof(string), typeof(Zoom), new PropertyMetadata(null, OnZoneChanged));
 
-    /// <summary>Base size of a dialog before the "forms" size is applied (to resize it again on a change).</summary>
-    private static readonly DependencyProperty BaseSizeProperty = DependencyProperty.RegisterAttached(
-        "BaseSize", typeof(Size?), typeof(Zoom), new PropertyMetadata(null));
-
     private static AccessibilitySettings _current = new();
     private static bool _registered;
 
@@ -111,8 +107,12 @@ public static class Zoom
     }
 
     /// <summary>
-    /// A dialog is as large as written in its XAML times the "forms" size, but never larger than
-    /// 95 % of the width and 90 % of the height of its screen (14-inch laptop).
+    /// Only the overall size changes the size of a dialog (the size of a part, "forms" included,
+    /// never does: its content scrolls, the user enlarges the window if he wants). At opening:
+    /// size written in XAML times the overall size; later changes of the overall size scale the
+    /// current size (a size set by hand is kept in proportion). Never larger than 95 % of the
+    /// width and 90 % of the height of its screen. The window stays where it is, and only moves
+    /// to stay inside its screen.
     /// </summary>
     public static void FitDialog(Window window, bool first = false)
     {
@@ -123,68 +123,92 @@ public static class Zoom
             return;
         }
 
-        if (window.GetValue(BaseSizeProperty) is not Size size)
+        var factor = _current.FactorOf(string.Empty);
+        double ratio;
+        if (window.GetValue(AppliedProperty) is double applied)
         {
-            if (!first)
+            ratio = factor / applied;
+            if (Math.Abs(ratio - 1) < 0.001)
             {
                 return;
             }
-
-            size = new Size(window.Width, window.Height);
-            window.SetValue(BaseSizeProperty, size);
-            window.SetValue(BaseMinProperty, new Size(window.MinWidth, window.MinHeight));
         }
-
-        var factor = _current.FactorOf(AccessibilityZones.Forms);
-        var area = WorkArea(window);
-        var min = (Size)window.GetValue(BaseMinProperty);
-        var oldWidth = window.ActualWidth;
-        var oldHeight = window.ActualHeight;
-        if (window.SizeToContent is SizeToContent.Manual or SizeToContent.Height && !double.IsNaN(size.Width))
+        else if (first)
         {
-            window.MinWidth = Math.Min(min.Width * factor, area.Width * 0.95);
-            window.Width = Math.Min(size.Width * factor, area.Width * 0.95);
+            ratio = factor;
         }
-
-        if (window.SizeToContent is SizeToContent.Manual or SizeToContent.Width && !double.IsNaN(size.Height))
-        {
-            window.MinHeight = Math.Min(min.Height * factor, area.Height * 0.9);
-            window.Height = Math.Min(size.Height * factor, area.Height * 0.9);
-        }
-
-        Recenter(window, area, oldWidth, oldHeight);
-    }
-
-    /// <summary>Changes the height a dialog had in XAML (Settings growing for its lists), then fits it again.</summary>
-    public static void SetBaseHeight(Window window, double height)
-    {
-        if (window.GetValue(BaseSizeProperty) is Size size)
-        {
-            window.SetValue(BaseSizeProperty, new Size(size.Width, height));
-            FitDialog(window);
-        }
-    }
-
-    public static double BaseHeight(Window window) =>
-        window.GetValue(BaseSizeProperty) is Size size ? size.Height : window.Height;
-
-    private static readonly DependencyProperty BaseMinProperty = DependencyProperty.RegisterAttached(
-        "BaseMin", typeof(Size), typeof(Zoom), new PropertyMetadata(new Size(0, 0)));
-
-    /// <summary>Keeps the window centred on where it was, and inside its screen.</summary>
-    private static void Recenter(Window window, Rect area, double oldWidth, double oldHeight)
-    {
-        if (double.IsNaN(window.Left) || double.IsNaN(window.Top) || oldWidth <= 0)
+        else
         {
             return;
         }
 
-        var width = double.IsNaN(window.Width) ? oldWidth : window.Width;
-        var height = double.IsNaN(window.Height) ? oldHeight : window.Height;
-        var left = window.Left + (oldWidth - width) / 2;
-        var top = window.Top + (oldHeight - height) / 2;
-        window.Left = Math.Max(area.Left, Math.Min(left, area.Right - width));
-        window.Top = Math.Max(area.Top, Math.Min(top, area.Bottom - height));
+        window.SetValue(AppliedProperty, factor);
+        var area = WorkArea(window);
+        if (window.SizeToContent is SizeToContent.Manual or SizeToContent.Height && !double.IsNaN(window.Width))
+        {
+            window.MinWidth = Math.Min(window.MinWidth * ratio, area.Width * 0.95);
+            window.Width = Math.Min(window.Width * ratio, area.Width * 0.95);
+        }
+
+        if (window.SizeToContent is SizeToContent.Manual or SizeToContent.Width && !double.IsNaN(window.Height))
+        {
+            window.MinHeight = Math.Min(window.MinHeight * ratio, area.Height * 0.9);
+            window.Height = Math.Min(window.Height * ratio, area.Height * 0.9);
+        }
+
+        KeepInside(window, area);
+    }
+
+    /// <summary>Makes a dialog taller (Settings for its lists), up to 90 % of its screen.</summary>
+    public static void GrowHeight(Window window, double extra)
+    {
+        if (window.WindowState != WindowState.Normal || extra <= 0 || double.IsNaN(window.Height))
+        {
+            return;
+        }
+
+        var area = WorkArea(window);
+        var height = Math.Min(window.Height + extra, area.Height * 0.9);
+        if (height > window.Height + 0.5)
+        {
+            window.Height = height;
+            KeepInside(window, area);
+        }
+    }
+
+    /// <summary>Overall size the dialog was last sized for.</summary>
+    private static readonly DependencyProperty AppliedProperty = DependencyProperty.RegisterAttached(
+        "Applied", typeof(double?), typeof(Zoom), new PropertyMetadata(null));
+
+    /// <summary>The window keeps its place; it only moves back inside its screen.</summary>
+    private static void KeepInside(Window window, Rect area)
+    {
+        if (double.IsNaN(window.Left) || double.IsNaN(window.Top))
+        {
+            return;
+        }
+
+        var width = double.IsNaN(window.Width) ? window.ActualWidth : window.Width;
+        var height = double.IsNaN(window.Height) ? window.ActualHeight : window.Height;
+        if (window.Left + width > area.Right)
+        {
+            window.Left = Math.Max(area.Left, area.Right - width);
+        }
+
+        if (window.Top + height > area.Bottom)
+        {
+            window.Top = Math.Max(area.Top, area.Bottom - height);
+        }
+
+        if (window.Left < area.Left)
+        {
+            window.Left = area.Left;
+        }
+
+        if (window.Top < area.Top)
+        {
+            window.Top = area.Top;
+        }
     }
 
     private static ScaleTransform Transform(double factor)
@@ -232,7 +256,7 @@ public static class Zoom
             return;
         }
 
-        Step(zone, e.Delta > 0 ? 0.5 : -0.5);
+        Step(zone, e.Delta > 0 ? 1 : -1);
         e.Handled = true;
     }
 
@@ -246,8 +270,8 @@ public static class Zoom
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
         double? step = key switch
         {
-            Key.OemPlus or Key.Add => 0.5,
-            Key.OemMinus or Key.Subtract => -0.5,
+            Key.OemPlus or Key.Add => 1,
+            Key.OemMinus or Key.Subtract => -1,
             Key.D0 or Key.NumPad0 => 0,
             _ => null,
         };

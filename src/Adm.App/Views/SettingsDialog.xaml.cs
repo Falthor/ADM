@@ -323,10 +323,9 @@ public partial class SettingsDialog : Window
             return;
         }
 
-        // List units → window units (forms and lists sizes), then back to the size written in XAML.
+        // List units → window units (forms and lists sizes).
         var toWindow = list.TransformToAncestor(this).TransformBounds(new Rect(0, 0, 1, 1)).Height;
-        var forms = Zoom.Current.FactorOf(AccessibilityZones.Forms);
-        Zoom.SetBaseHeight(this, Zoom.BaseHeight(this) + missing * toWindow / forms);
+        Zoom.GrowHeight(this, missing * toWindow);
     }
 
     /// <summary>Ctrl+F: search box of the KeePass or Keeper page.</summary>

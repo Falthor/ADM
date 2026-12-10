@@ -43,14 +43,18 @@ public sealed class AccessibilitySettings
 
     /// <summary>Text size of a part, kept between <see cref="MinSize"/> and <see cref="MaxSize"/>.</summary>
     public double SizeOf(string zone) =>
-        _sizes.TryGetValue(zone, out var size) ? Clamp(size) : DefaultSize;
+        _sizes.TryGetValue(zone, out var size) ? Clamp(Math.Round(size, MidpointRounding.AwayFromZero)) : DefaultSize;
+
+    /// <summary>Sizes offered in the dropdowns: whole sizes from <see cref="MinSize"/> to <see cref="MaxSize"/>.</summary>
+    public static IReadOnlyList<double> SizeChoices { get; } =
+        Enumerable.Range((int)MinSize, (int)(MaxSize - MinSize) + 1).Select(i => (double)i).ToList();
 
     public bool IsChanged(string zone) => Math.Abs(SizeOf(zone) - DefaultSize) > 0.001;
 
-    /// <summary>Sets the size of a part (rounded to 0.5); the default size removes the setting.</summary>
+    /// <summary>Sets the size of a part (whole size); the default size removes the setting.</summary>
     public void SetSize(string zone, double size)
     {
-        size = Clamp(Math.Round(size * 2, MidpointRounding.AwayFromZero) / 2);
+        size = Clamp(Math.Round(size, MidpointRounding.AwayFromZero));
         if (Math.Abs(size - DefaultSize) < 0.001)
         {
             _sizes.Remove(zone);

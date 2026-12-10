@@ -273,11 +273,8 @@
                                     <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource RowLine}" Padding="0,6">
                                         <DockPanel>
                                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Button Content="A−" Command="{Binding SmallerCommand}" Style="{StaticResource SmallButton}" FontSize="11" MinWidth="34"
-                                                        ToolTip="{l:T Access_Smaller}" />
-                                                <TextBlock x:Name="SizeText" Text="{Binding SizeLabel}" Width="40" TextAlignment="Center" VerticalAlignment="Center" />
-                                                <Button Content="A+" Command="{Binding LargerCommand}" Style="{StaticResource SmallButton}" FontSize="14" MinWidth="34"
-                                                        ToolTip="{l:T Access_Larger}" />
+                                                <ComboBox x:Name="SizeBox" ItemsSource="{Binding Sizes}" SelectedItem="{Binding SelectedSize}" DisplayMemberPath="Label"
+                                                          Width="150" MaxDropDownHeight="420" />
                                                 <Button Content="{l:T Access_Default}" Command="{Binding DefaultCommand}" Style="{StaticResource LinkButton}"
                                                         Margin="12,0,0,0" Width="80" VerticalAlignment="Center" x:Name="DefaultLink" Visibility="Hidden" />
                                             </StackPanel>
@@ -289,8 +286,7 @@
                                     </Border>
                                     <DataTemplate.Triggers>
                                         <DataTrigger Binding="{Binding IsChanged}" Value="True">
-                                            <Setter TargetName="SizeText" Property="Foreground" Value="{DynamicResource Accent}" />
-                                            <Setter TargetName="SizeText" Property="FontWeight" Value="SemiBold" />
+                                            <Setter TargetName="SizeBox" Property="FontWeight" Value="SemiBold" />
                                             <Setter TargetName="ZoneName" Property="FontWeight" Value="SemiBold" />
                                             <Setter TargetName="DefaultLink" Property="Visibility" Value="Visible" />
                                         </DataTrigger>
