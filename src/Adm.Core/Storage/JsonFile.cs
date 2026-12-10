@@ -27,9 +27,15 @@ internal static class JsonFile
         {
             return Parse<T>(path);
         }
-        catch (JsonException) when (TryRestore<T>(path, out var restored))
+        catch (JsonException)
         {
-            return restored;
+            // Not in an exception filter: the filter would run before the file is closed (Windows then refuses to move it).
+            if (TryRestore<T>(path, out var restored))
+            {
+                return restored;
+            }
+
+            throw;
         }
     }
 
