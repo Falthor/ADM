@@ -515,6 +515,22 @@ public partial class MainWindow : Window
             menu.Items.Add(Item(Loc.T("Menu_Disconnect"), "\uE7E8", vm.DisconnectCommand));
             menu.Items.Add(new Separator());
         }
+        else if (tab is GatewayTabViewModel { IsUndocked: true } detachedGateway)
+        {
+            menu.Items.Add(Item(Loc.T("Session_ShowWindow"), "\uE8A7", detachedGateway.ShowWindowCommand, bold: true));
+            menu.Items.Add(Item(Loc.T("Menu_Dock"), "\uE8A0", vm.UndockTabCommand));
+            menu.Items.Add(new Separator());
+        }
+        else if (tab is GatewayTabViewModel gateway)
+        {
+            menu.Items.Add(Item(Loc.T("Menu_Undock"), "\uE8A7", vm.UndockTabCommand, bold: true));
+            if (!gateway.IsEmergency)
+            {
+                menu.Items.Add(Item(Loc.T("Menu_ShowInTree"), "\uE8B7", vm.ShowInTreeCommand));
+            }
+
+            menu.Items.Add(new Separator());
+        }
         else if (tab is SessionTabViewModel)
         {
             menu.Items.Add(Item(Loc.T("Menu_Reconnect"), "\uE72C", vm.ReconnectCommand, gestures["Reconnect"], bold: true));
@@ -530,7 +546,7 @@ public partial class MainWindow : Window
         menu.Items.Add(Item(Loc.T("Menu_CloseTab"), "\uE711", vm.CloseTabCommand, gestures["CloseTab"]));
         menu.Items.Add(Item(Loc.T("Menu_CloseOtherTabs"), "\uE711", vm.CloseOtherTabsCommand));
         // A detached tab is not selected: that would bring its window over this menu.
-        if (tab is not SessionTabViewModel { IsUndocked: true })
+        if (tab is not SessionTabViewModel { IsUndocked: true } and not GatewayTabViewModel { IsUndocked: true })
         {
             vm.SelectedTab = tab;
         }

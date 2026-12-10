@@ -17,14 +17,124 @@ namespace Adm.App.Views;
 public sealed class GatewayBrowser : Grid
 {
     private readonly WebView2 _browser = new();
+    private readonly Border _undockedCard = new() { Visibility = Visibility.Collapsed };
     private GatewayTabViewModel? _tab;
+    private GatewayWindow? _window;
     private bool _started;
 
     public GatewayBrowser()
     {
         Children.Add(_browser);
+        Children.Add(_undockedCard);
+        BuildUndockedCard();
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
+    }
+
+    /// <summary>"Cette session est ouverte dans sa propre fenêtre", with Rattacher and Afficher la fenêtre.</summary>
+    private void BuildUndockedCard()
+    {
+        var text = new TextBlock { Text = Loc.T("Session_Undocked"), FontSize = 14, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 12) };
+        text.SetResourceReference(TextBlock.ForegroundProperty, "TextSoft");
+        var dock = new Button { Content = Loc.T("Menu_Dock"), Margin = new Thickness(0, 0, 8, 0) };
+        dock.SetResourceReference(StyleProperty, "PrimaryButton");
+        dock.Click += (_, _) => Dock(fromWindow: false);
+        var show = new Button { Content = Loc.T("Session_ShowWindow") };
+        show.SetResourceReference(StyleProperty, "DialogButton");
+        show.Click += (_, _) => ShowWindow();
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+        buttons.Children.Add(dock);
+        buttons.Children.Add(show);
+        var panel = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        panel.Children.Add(text);
+        panel.Children.Add(buttons);
+        _undockedCard.Child = panel;
+    }
+
+    /// <summary>
+    /// Moves the browser (the running session, not a new one) into its own window, same size as the
+    /// tab so the remote screen keeps its size. "Rattacher" or closing the window puts it back.
+    /// </summary>
+    private void Undock()
+    {
+        if (_window is not null || _tab is null || _tab.IsClosed)
+        {
+            return;
+        }
+
+        var source = PresentationSource.FromVisual(this);
+        var scale = source?.CompositionTarget?.TransformFromDevice ?? System.Windows.Media.Matrix.Identity;
+        var topLeft = scale.Transform(PointToScreen(new Point(0, 0)));
+        var width = Math.Max(640, ActualWidth);
+        var height = Math.Max(420, ActualHeight);
+        Children.Remove(_browser);
+        var window = new GatewayWindow(_tab, _browser)
+        {
+            Left = topLeft.X + 40,
+            Top = topLeft.Y,
+            Width = width + GatewayWindow.Chrome.Width,
+            Height = height + GatewayWindow.Chrome.Height,
+        };
+        window.DockClicked += (_, _) => Dock(fromWindow: false);
+        window.Closing += (_, _) => Dock(fromWindow: true);
+        if (Window.GetWindow(this) is { } main)
+        {
+            // ADM closes: the detached window goes with it.
+            EventHandler onMainClosed = (_, _) => window.Close();
+            main.Closed += onMainClosed;
+            window.Closed += (_, _) => main.Closed -= onMainClosed;
+        }
+
+        _window = window;
+        _tab.IsUndocked = true;
+        _undockedCard.Visibility = Visibility.Visible;
+        window.Show();
+    }
+
+    private void ShowWindow()
+    {
+        if (_window is not { } window)
+        {
+            return;
+        }
+
+        if (window.WindowState == WindowState.Minimized)
+        {
+            window.WindowState = WindowState.Normal;
+        }
+
+        window.Activate();
+    }
+
+    /// <summary>Puts the browser back into its tab (also when its window is closed).</summary>
+    private void Dock(bool fromWindow)
+    {
+        if (_window is not { } window)
+        {
+            return;
+        }
+
+        _window = null;
+        window.ReleaseBrowser();
+        if (!Children.Contains(_browser))
+        {
+            Children.Insert(0, _browser);
+        }
+
+        if (!fromWindow)
+        {
+            window.Close();
+        }
+
+        _undockedCard.Visibility = Visibility.Collapsed;
+        if (_tab is not null)
+        {
+            _tab.IsUndocked = false;
+            if (!_tab.IsClosed && Window.GetWindow(this)?.DataContext is MainViewModel main)
+            {
+                main.SelectedTab = _tab;
+            }
+        }
     }
 
     /// <summary>
@@ -37,6 +147,9 @@ public sealed class GatewayBrowser : Grid
         {
             return;
         }
+
+        // Closed while detached: its window closes, the browser comes back here to be freed.
+        Dock(fromWindow: false);
 
         // Leave the gateway page first (ends its session cleanly), then free the browser a moment
         // later, outside any WebView2 or layout event.
@@ -75,6 +188,9 @@ public sealed class GatewayBrowser : Grid
 
         _started = true;
         _tab = tab;
+        tab.UndockRequested += (_, _) => Undock();
+        tab.DockRequested += (_, _) => Dock(fromWindow: false);
+        tab.ShowWindowRequested += (_, _) => ShowWindow();
         try
         {
             var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ADM", "WebView2");

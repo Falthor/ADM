@@ -99,11 +99,13 @@ public sealed partial class MainViewModel : ObservableObject
         NextTabCommand = new RelayCommand(_ => MoveTab(1), _ => Tabs.Count > 1);
         PreviousTabCommand = new RelayCommand(_ => MoveTab(-1), _ => Tabs.Count > 1);
         ReconnectCommand = new RelayCommand(p => SessionFor(p)?.Reconnect(), p => SessionFor(p)?.CanReconnect == true);
-        DisconnectCommand = new RelayCommand(p => CloseTab(SessionFor(p)), p => SessionFor(p) is not null);
-        GoToSessionCommand = new RelayCommand(p => SelectedTab = SessionFor(p), p => SessionFor(p) is not null);
-        UndockTabCommand = new RelayCommand(p => SessionFor(p)?.UndockCommand.Execute(null), p => SessionFor(p)?.UndockCommand.CanExecute(null) == true);
+        DisconnectCommand = new RelayCommand(p => CloseTab(TabFor(p)), p => TabFor(p) is not null);
+        GoToSessionCommand = new RelayCommand(p => SelectedTab = TabFor(p), p => TabFor(p) is not null);
+        UndockTabCommand = new RelayCommand(p => UndockOf(p)?.Execute(null), p => UndockOf(p)?.CanExecute(null) == true);
         FullScreenTabCommand = new RelayCommand(p => SessionFor(p)?.FullScreenCommand.Execute(null), p => SessionFor(p)?.FullScreenCommand.CanExecute(null) == true);
-        ShowInTreeCommand = new RelayCommand(p => { if (SessionFor(p) is { } t) { SelectInTree(t.Entry.Id); } }, p => SessionFor(p) is not null);
+        ShowInTreeCommand = new RelayCommand(
+            p => { if ((SessionFor(p)?.Entry.Id ?? GatewayFor(p)?.Entry.Id) is { } id) { SelectInTree(id); } },
+            p => SessionFor(p) is not null || GatewayFor(p) is { IsEmergency: false });
         CloseOtherTabsCommand = new RelayCommand(p => CloseOtherTabs(p as TabViewModel), p => p is TabViewModel && Tabs.Count > 1);
         ImportCommand = new RelayCommand(_ => OpenImport(null));
         HistoryCommand = new RelayCommand(_ => OpenHistory());
@@ -553,6 +555,25 @@ public sealed partial class MainViewModel : ObservableObject
         _ => SelectedTab as SessionTabViewModel,
     };
 
+    /// <summary>HTML5 gateway tab targeted by a menu: the tab itself, the tree selection ("tree"), or the current tab.</summary>
+    private GatewayTabViewModel? GatewayFor(object? parameter) => parameter switch
+    {
+        GatewayTabViewModel tab => tab,
+        "tree" => SelectedEntry is { } entry ? ActiveTabOf(entry.Id) as GatewayTabViewModel : null,
+        TabViewModel => null,
+        _ => SelectedTab as GatewayTabViewModel,
+    };
+
+    /// <summary>RDP session or HTML5 gateway session targeted by a menu.</summary>
+    private TabViewModel? TabFor(object? parameter) => parameter is GatewayTabViewModel gateway
+        ? gateway
+        : (TabViewModel?)SessionFor(parameter) ?? GatewayFor(parameter);
+
+    /// <summary>Détacher / Rattacher of an RDP session or of an HTML5 gateway session.</summary>
+    private RelayCommand? UndockOf(object? parameter) => parameter is GatewayTabViewModel gateway
+        ? gateway.UndockCommand
+        : SessionFor(parameter)?.UndockCommand ?? GatewayFor(parameter)?.UndockCommand;
+
     /// <summary>Open tab of an entry: RDP/PSM session, or HTML5 gateway session ("PVWA (SSO)").</summary>
     private TabViewModel? ActiveTabOf(Guid entryId) =>
         (TabViewModel?)OpenSessionOf(entryId)
@@ -591,7 +612,7 @@ public sealed partial class MainViewModel : ObservableObject
         Tabs.OfType<SessionTabViewModel>().FirstOrDefault(t => t.Entry.Id == entryId);
 
     /// <summary>True when the selected tree entry has an open session tab (menu: Go to session, Reconnect, Disconnect).</summary>
-    public bool IsSelectedSessionOpen => SelectedEntry is SessionEntry entry && OpenSessionOf(entry.Id) is not null;
+    public bool IsSelectedSessionOpen => SelectedEntry is SessionEntry entry && ActiveTabOf(entry.Id) is not null;
 
     /// <summary>"Se connecter" is shown for a session entry that has no open tab.</summary>
     public bool ShowConnectItem => IsMultiSelection ? SelectedEntries.Any(e => e is SessionEntry) : IsSessionSelected && !IsSelectedSessionOpen;

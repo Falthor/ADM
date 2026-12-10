@@ -33,6 +33,8 @@ public sealed class GatewayTabViewModel : TabViewModel
             IconColor = EntryIcons.MethodColor(AutoColors.Emergency),
         };
         _status = Loc.T("Gateway_Opening");
+        UndockCommand = new RelayCommand(_ => (IsUndocked ? DockRequested : UndockRequested)?.Invoke(this, EventArgs.Empty), _ => !IsClosed);
+        ShowWindowCommand = new RelayCommand(_ => ShowWindowRequested?.Invoke(this, EventArgs.Empty), _ => IsUndocked);
         CloseCommand = new RelayCommand(_ =>
         {
             if (!IsClosed)
@@ -44,6 +46,33 @@ public sealed class GatewayTabViewModel : TabViewModel
     }
 
     public PvwaAccount Account { get; }
+
+    private bool _isUndocked;
+
+    /// <summary>The tab is in its own window ("Détacher"): dashed tab, card with Rattacher in the tab.</summary>
+    public bool IsUndocked
+    {
+        get => _isUndocked;
+        set
+        {
+            if (Set(ref _isUndocked, value))
+            {
+                UndockCommand.RaiseCanExecuteChanged();
+            }
+        }
+    }
+
+    /// <summary>Détacher / Rattacher.</summary>
+    public RelayCommand UndockCommand { get; private set; } = null!;
+
+    /// <summary>Brings the window of the detached tab to the front.</summary>
+    public RelayCommand ShowWindowCommand { get; private set; } = null!;
+
+    public event EventHandler? UndockRequested;
+
+    public event EventHandler? DockRequested;
+
+    public event EventHandler? ShowWindowRequested;
 
     /// <summary>Entry of the session (a transient one for an emergency account).</summary>
     public ConnectionEntry Entry => _entry;
