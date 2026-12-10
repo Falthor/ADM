@@ -41,7 +41,7 @@ public static class EntryIcons
         Rdp => AutoColors.Default(AutoColors.Rdp),
         Psm => AutoColors.Default(AutoColors.KeePass),
         Emergency => AutoColors.Default(AutoColors.Emergency),
-        _ => "#E8B04B",
+        _ => "#B8860B",
     };
 
     /// <summary>Chosen color, empty = default.</summary>

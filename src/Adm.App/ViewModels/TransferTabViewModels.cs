@@ -107,7 +107,7 @@ public sealed class ImportRow : ObservableObject
 
     public string Glyph => EntryVisuals.Glyph(Item.Entry);
 
-    public string GlyphColor => Item.Entry is FolderEntry ? ThemeManager.Adapt("#E8B04B") : EntryVisuals.IconColor(Item.Entry);
+    public string GlyphColor => Item.Entry is FolderEntry ? ThemeManager.Adapt("#B8860B") : EntryVisuals.IconColor(Item.Entry);
 
     public string TypeLabel => Item.Entry switch
     {
