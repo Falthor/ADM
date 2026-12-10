@@ -93,6 +93,12 @@ public sealed class DialogService : IDialogService
         return dialog.ShowDialog() == true ? dialog.Reason : null;
     }
 
+    public string? AskConnectionReason(string subtitle, string initial)
+    {
+        var dialog = new EmergencyReasonDialog(Loc.T("Pvwa_ReasonTitle"), subtitle, Loc.T("Search_Connect"), "\uE768", initial) { Owner = Owner };
+        return dialog.ShowDialog() == true ? dialog.Reason : null;
+    }
+
     public void ShowEmergencyPassword(string userName, string address, string password, string reason) =>
         new EmergencyPasswordDialog(userName, address, password, reason) { Owner = Owner }.ShowDialog();
 

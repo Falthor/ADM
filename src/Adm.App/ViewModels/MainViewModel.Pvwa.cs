@@ -95,16 +95,57 @@ public sealed partial class MainViewModel
     private static string PvwaDetail(PvwaSupportAccount account) =>
         $"{account.Account.UserName} @ {account.Account.Address} · {account.Account.SafeName}";
 
+    /// <summary>Platforms whose PVWA asked for a reason, while ADM runs (asked before connecting next time).</summary>
+    private readonly HashSet<string> _pvwaReasonRequired = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Last reason typed (prefilled next time); memory only.</summary>
+    private string _lastPvwaReason = string.Empty;
+
+    private static bool IsReasonMissing(PvwaException ex) =>
+        ex.Status == System.Net.HttpStatusCode.BadRequest && ex.Message.Contains("Reason", StringComparison.OrdinalIgnoreCase);
+
     /// <summary>PSMConnect for the account on the machine of the entry; null when the sign-in was cancelled or it failed (message shown).</summary>
     private async Task<PsmConnection?> RequestPvwaConnectionAsync(Platform platform, PvwaAccount account, ResolvedConnection resolved, bool showErrors = true)
     {
+        var subtitle = $"{account.UserName} → {resolved.TargetAddress}";
+        var reason = string.Empty;
+        if (_pvwaReasonRequired.Contains(platform.Id))
+        {
+            if (_dialogs.AskConnectionReason(subtitle, _lastPvwaReason) is not { } asked)
+            {
+                return null;
+            }
+
+            reason = _lastPvwaReason = asked;
+        }
+
         IsBusy = true;
         Status = Loc.F("Emergency_Connecting", account.UserName, resolved.TargetAddress);
         try
         {
-            return await CallPvwaAsync(
-                c => c.PsmConnectAsync(account.Id, string.Empty, resolved.Entry.ConnectionComponent, remoteMachine: resolved.TargetAddress),
-                platform.PvwaUrl);
+            try
+            {
+                return await CallPvwaAsync(
+                    c => c.PsmConnectAsync(account.Id, reason, resolved.Entry.ConnectionComponent, remoteMachine: resolved.TargetAddress),
+                    platform.PvwaUrl);
+            }
+            catch (PvwaException ex) when (reason.Length == 0 && IsReasonMissing(ex))
+            {
+                // The PVWA platform requires a reason ("Missing mandatory parameter - Reason"):
+                // ask it, then ask it directly next time for this platform.
+                _pvwaReasonRequired.Add(platform.Id);
+                IsBusy = false;
+                if (_dialogs.AskConnectionReason(subtitle, _lastPvwaReason) is not { } asked)
+                {
+                    return null;
+                }
+
+                reason = _lastPvwaReason = asked;
+                IsBusy = true;
+                return await CallPvwaAsync(
+                    c => c.PsmConnectAsync(account.Id, reason, resolved.Entry.ConnectionComponent, remoteMachine: resolved.TargetAddress),
+                    platform.PvwaUrl);
+            }
         }
         catch (PvwaException ex) when (showErrors)
         {
