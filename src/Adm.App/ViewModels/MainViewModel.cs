@@ -32,7 +32,8 @@ public sealed partial class MainViewModel : ObservableObject
         _settings = _settingsStore.Load();
         _entryStore = CreateEntryStore(_settings);
         _workspace = LoadWorkspace();
-        if (_settings.ApplyDefaultMethods(_workspace.ItConfig.Platforms))
+        var migrated = MigrateKeePass(save: false);
+        if (_settings.ApplyDefaultMethods(_workspace.ItConfig.Platforms) | migrated)
         {
             try
             {
@@ -229,7 +230,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string KeePassToolTip => KeePassState == KeePassState.Unlocked
         ? Loc.F("KeePass_LastRead", _keePassReadAt.ToString("t", Loc.Culture))
-        : Path.GetFileName(_settings.KeePassPath);
+        : string.Join(", ", _settings.KeePassDatabases.Select(d => d.Name));
 
     public string NewEntryGesture => Shortcuts.Effective(_settings, ShortcutAction.NewEntry);
 
@@ -420,9 +421,19 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     /// <summary>Adds the import to the user's file and saves.</summary>
+    /// <summary>The user's settings, read only (import preview: KeePass bases already known).</summary>
+    internal UserSettings CurrentSettings => _settings;
+
     internal Adm.Core.Transfer.ImportResult ApplyImport(Adm.Core.Transfer.ImportPackage package, Adm.Core.Transfer.ImportOptions options)
     {
+        options.Settings = _settings;
         var result = Adm.Core.Transfer.ImportPlanner.Apply(_workspace.Data, package, options, _workspace.Platforms);
+        if (result.CredentialsAdded > 0 || result.DatabasesAdded > 0)
+        {
+            // KeePass bases and Identifiants of the file: Paramètres > KeePass.
+            SaveSettingsQuietly();
+            OnPropertyChanged(nameof(KeePassToolTip));
+        }
         if (options.DestinationId is { } destination)
         {
             _expanded.Add(destination);
@@ -820,7 +831,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         Entry? entry = choice.Key == NewEntryChoice.Rdp
             ? _dialogs.EditRdp(new RdpEntry { ParentId = CurrentFolderId }, _workspace, _settings.PersonalCredentials, _keePassAccess)
-            : _dialogs.CreateConnection(_workspace, CurrentFolderId, choice.Template);
+            : _dialogs.CreateConnection(_workspace, _keePassAccess, CurrentFolderId, choice.Template);
         if (entry is null)
         {
             // Templates may have been edited from the dialog.
@@ -905,7 +916,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     private SessionEntry? Edit(SessionEntry entry) => entry switch
     {
-        ConnectionEntry c => _dialogs.EditConnection(c, _workspace, TemplateName(c)),
+        ConnectionEntry c => _dialogs.EditConnection(c, _workspace, _keePassAccess, TemplateName(c)),
         RdpEntry r => _dialogs.EditRdp(r, _workspace, _settings.PersonalCredentials, _keePassAccess),
         _ => null,
     };
@@ -989,7 +1000,7 @@ public sealed partial class MainViewModel : ObservableObject
 
                 break;
             default:
-                source = credentials.KeePassEntry?.Path ?? Loc.T("Cred_KeePass");
+                source = _settings.FindCredential(credentials.KeePassCredentialId)?.Name ?? Loc.T("Cred_KeePass");
                 break;
         }
 
@@ -1006,7 +1017,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         if (credentials.Mode == CredentialMode.KeePass)
         {
-            var read = await RunKeePassAsync(_settings, Loc.T("Main_WaitingKeePass"), bridge => bridge.GetAsync(credentials.KeePassEntry!.Uuid));
+            var read = await ReadCredentialAsync(credentials.KeePassCredentialId, entry.Name);
             if (read is null)
             {
                 CloseTab(tab);
@@ -1047,43 +1058,33 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         var platform = resolved.Platform!;
-        if (_settings.LoginModeOf(platform.Id) == PsmLoginMode.Pvwa)
+        // PSM login of this entry only (RDM entry with its own KeePass credential) wins.
+        var credentialId = entry.PsmCredentialId;
+        if (credentialId is null && _settings.LoginModeOf(platform.Id) == PsmLoginMode.Pvwa)
         {
             await ConnectPvwaAsync(entry, resolved, platform);
             return;
         }
 
-        if (_settings.LoginModeOf(platform.Id) == PsmLoginMode.Manual)
+        if (credentialId is null && _settings.LoginModeOf(platform.Id) == PsmLoginMode.Manual)
         {
             ConnectPsmManual(entry, resolved, platform, _settings.PlatformManualLogins[platform.Id]);
             return;
         }
 
-        KeePassEntryRef? keePassEntry;
-        if (_settings.LoginModeOf(platform.Id) == PsmLoginMode.KeePassList)
-        {
-            // "Toujours demander avec la liste": choose the entry for this connection.
-            keePassEntry = await PickKeePassEntryAsync(_settings, platform.Name, null);
-            if (keePassEntry is null)
-            {
-                return;
-            }
-        }
-        else if (!_settings.PlatformCredentials.TryGetValue(platform.Id, out keePassEntry))
+        if (credentialId is null && !_settings.PlatformKeePassCredentials.TryGetValue(platform.Id, out credentialId))
         {
             _dialogs.ShowError(Loc.F("Main_NoKeePassEntry", platform.Name));
             return;
         }
 
+        var credentialName = _settings.FindCredential(credentialId)?.Name ?? Loc.T("Cred_KeePass");
         var tab = SessionTabViewModel.ForPsm(resolved, EntryVisuals.Path(_workspace, entry.ParentId), EntryVisuals.FolderColor(_workspace, entry.ParentId));
         tab.CloseRequested += (_, _) => CloseTab(tab);
         Tabs.Add(tab);
         SelectedTab = tab;
 
-        var credential = await RunKeePassAsync(
-            _settings,
-            Loc.T("Main_WaitingKeePass"),
-            bridge => bridge.GetAsync(keePassEntry.Uuid));
+        var credential = await ReadCredentialAsync(credentialId, entry.Name);
         if (credential is null)
         {
             CloseTab(tab);
@@ -1101,7 +1102,7 @@ public sealed partial class MainViewModel : ObservableObject
         SaveQuietly();
         tab.Start(
             RdpSessionSettings.ForPsm(resolved, credential.Credential),
-            $"{keePassEntry.Path} ({credential.Credential.UserName})");
+            $"{credentialName} ({credential.Credential.UserName})");
         RefreshHome();
     }
 
@@ -1156,78 +1157,6 @@ public sealed partial class MainViewModel : ObservableObject
         return answer.Credential;
     }
 
-    private sealed class KeePassAccess : IKeePassAccess
-    {
-        private readonly MainViewModel _main;
-
-        public KeePassAccess(MainViewModel main)
-        {
-            _main = main;
-        }
-
-        public Task<KeePassEntryRef?> PickAsync(string? currentUuid = null) =>
-            _main.PickKeePassEntryAsync(_main._settings, string.Empty, currentUuid);
-
-        public Task<BridgeEntry?> ReadAsync(KeePassEntryRef entry) =>
-            _main.RunKeePassAsync(_main._settings, Loc.T("Main_WaitingKeePass"), bridge => bridge.GetAsync(entry.Uuid));
-    }
-
-    /// <summary>Used by the settings dialog, with the settings being edited.</summary>
-    private Task<KeePassTree?> ListKeePassAsync(UserSettings settings) =>
-        RunKeePassAsync(settings, Loc.T("Main_PickInKeePass"), bridge => bridge.ListAsync());
-
-    /// <summary>Reads the KeePass tree (no passwords), then lets the user choose an entry in ADM's list.</summary>
-    private async Task<KeePassEntryRef?> PickKeePassEntryAsync(UserSettings settings, string forName, string? currentUuid)
-    {
-        var tree = await ListKeePassAsync(settings);
-        return tree is null ? null : _dialogs.PickKeePassEntry(tree, forName, settings.KeePassPath, () => ListKeePassAsync(settings), currentUuid);
-    }
-
-    private async Task<T?> RunKeePassAsync<T>(UserSettings settings, string status, Func<KeePassBridgeClient, Task<T>> action)
-        where T : class
-    {
-        if (string.IsNullOrWhiteSpace(settings.KeePassPath))
-        {
-            // No database yet: ask it here and keep it (Settings > KeePass shows it too).
-            if (_dialogs.AskKdbxPath() is not { } kdbx)
-            {
-                return null;
-            }
-
-            settings.KeePassPath = kdbx;
-            _settings.KeePassPath = kdbx;
-            _settingsStore.Save(_settings);
-            OnPropertyChanged(nameof(KeePassToolTip));
-        }
-
-        var exe = KeePassLocator.FindExe(settings.KeePassExePath);
-        IsBusy = true;
-        Status = status;
-        try
-        {
-            var result = await action(new KeePassBridgeClient(exe, settings.KeePassPath));
-            _keePassReadAt = DateTime.Now;
-            KeePassState = KeePassState.Unlocked;
-            return result;
-        }
-        catch (KeePassCancelledException)
-        {
-            // Cancelled in KeePass (master password or list): the action stops, no message.
-            return null;
-        }
-        catch (KeePassException ex)
-        {
-            KeePassState = KeePassState.Unavailable;
-            _dialogs.ShowError(ex.Message);
-            return null;
-        }
-        finally
-        {
-            IsBusy = false;
-            Status = string.Empty;
-        }
-    }
-
     private void CloseTab(TabViewModel? tab)
     {
         if (tab is null)
@@ -1270,7 +1199,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void EditSettings(string? page = null)
     {
         var variables = _workspace.Data.Variables.Select(v => v.Clone()).ToList();
-        var edited = _dialogs.EditSettings(_settings.Clone(), variables, _workspace, ListKeePassAsync, page);
+        var edited = _dialogs.EditSettings(_settings.Clone(), variables, _workspace, ListBaseAsync, page);
         if (edited is null)
         {
             return;
@@ -1287,6 +1216,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             _entryStore = CreateEntryStore(_settings);
             _workspace = LoadWorkspace();
+            MigrateKeePass(save: true);
             OnPropertyChanged(nameof(EntriesPath));
             OnPropertyChanged(nameof(EntriesPathLabel));
             RebuildTree();

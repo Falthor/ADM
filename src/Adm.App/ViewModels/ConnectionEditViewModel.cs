@@ -18,10 +18,17 @@ public sealed class ConnectionEditViewModel : ObservableObject
     private List<PlatformChoice> _platformChoices = new();
     private List<AccountChoice> _accountChoices = new();
 
-    public ConnectionEditViewModel(ConnectionEntry entry, Workspace workspace, string? templateName)
+    private readonly IKeePassAccess _keePass;
+    private System.ComponentModel.ICollectionView _psmLoginChoices = null!;
+    private List<KeePassCredentialChoice> _psmLoginList = new();
+
+    public ConnectionEditViewModel(ConnectionEntry entry, Workspace workspace, IKeePassAccess keePass, string? templateName)
     {
         Entry = entry;
         _workspace = workspace;
+        _keePass = keePass;
+        ManagePsmLoginCommand = new RelayCommand(_ => ManagePsmLogin());
+        LoadPsmLoginChoices();
         TemplateName = templateName;
         PropertyChanged += (_, e) =>
         {
@@ -42,6 +49,51 @@ public sealed class ConnectionEditViewModel : ObservableObject
     }
 
     public ConnectionEntry Entry { get; }
+
+    /// <summary>
+    /// "Login PSM": the platform's (default) or KeePass Identifiants for this entry only
+    /// (RDM entries that had their own KeePass credential).
+    /// </summary>
+    public System.ComponentModel.ICollectionView PsmLoginChoices
+    {
+        get => _psmLoginChoices;
+        private set => Set(ref _psmLoginChoices, value);
+    }
+
+    public KeePassCredentialChoice? SelectedPsmLogin
+    {
+        get => _psmLoginList.FirstOrDefault(c => c.Id == Entry.PsmCredentialId) ?? _psmLoginList[0];
+        set
+        {
+            if (value is not null && value.Id != Entry.PsmCredentialId)
+            {
+                Entry.PsmCredentialId = value.Id;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(PsmLoginHint));
+            }
+        }
+    }
+
+    public string PsmLoginHint => Entry.PsmCredentialId is null
+        ? Loc.T("Connection_PsmLoginPlatformHint")
+        : _keePass.NameOf(Entry.PsmCredentialId) is null ? Loc.T("KpCred_NotFound") : Loc.T("Connection_PsmLoginOwnHint");
+
+    public RelayCommand ManagePsmLoginCommand { get; }
+
+    private void LoadPsmLoginChoices()
+    {
+        _psmLoginList = new List<KeePassCredentialChoice> { new(null, Loc.T("Connection_PsmLoginPlatform"), string.Empty, string.Empty) };
+        _psmLoginList.AddRange(_keePass.Choices());
+        PsmLoginChoices = KeePassCredentialChoice.Grouped(_psmLoginList);
+        OnPropertyChanged(nameof(SelectedPsmLogin));
+        OnPropertyChanged(nameof(PsmLoginHint));
+    }
+
+    private void ManagePsmLogin()
+    {
+        _keePass.Manage(Entry.PsmCredentialId);
+        LoadPsmLoginChoices();
+    }
 
     public Workspace Workspace => _workspace;
 

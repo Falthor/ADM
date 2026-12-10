@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using Adm.App.Infrastructure;
+using Adm.App.ViewModels;
 using Adm.Core.KeePass;
 using Adm.Core.Localization;
 using Adm.Core.Models;
@@ -36,15 +37,14 @@ public partial class PsmMethodDialog : Window
     private readonly PsmMethod? _current;
     private readonly bool _currentHasConfiguration;
     private readonly string _keePassExePath;
-    private readonly Func<string?, Task<KeePassEntryRef?>> _browse;
+    private readonly IReadOnlyList<KeePassCredentialChoice> _choices;
     private readonly Dictionary<PsmMethod, Border> _tiles = new();
     private PsmMethod? _selected;
-    private KeePassEntryRef? _entry;
     private bool _onSettings;
 
-    /// <param name="browse">Opens the KeePass entry list (current UUID given); null = cancelled.</param>
-    public PsmMethodDialog(Platform platform, PsmLoginMode mode, KeePassEntryRef? entry, string manualLogin, bool hasConfiguration,
-        string keePassExePath, Func<string?, Task<KeePassEntryRef?>> browse)
+    /// <param name="choices">Identifiants of Paramètres &gt; KeePass (as being edited), grouped by base.</param>
+    public PsmMethodDialog(Platform platform, PsmLoginMode mode, string? credentialId, string manualLogin, bool hasConfiguration,
+        string keePassExePath, IReadOnlyList<KeePassCredentialChoice> choices)
     {
         InitializeComponent();
         _platformName = platform.Name;
@@ -54,40 +54,39 @@ public partial class PsmMethodDialog : Window
         _current = MethodOf(mode);
         _currentHasConfiguration = hasConfiguration;
         _keePassExePath = keePassExePath;
-        _browse = browse;
-        _entry = mode == PsmLoginMode.KeePass ? entry : null;
+        _choices = choices;
         _selected = _current;
         ManualLoginBox.Text = mode == PsmLoginMode.Manual ? manualLogin : string.Empty;
-        if (mode == PsmLoginMode.KeePassList)
-        {
-            ListRadio.IsChecked = true;
-        }
-        else
-        {
-            SpecificRadio.IsChecked = true;
-        }
+        CredentialBox.ItemsSource = KeePassCredentialChoice.Grouped(choices);
+        CredentialBox.SelectedItem = choices.FirstOrDefault(c => c.Id == credentialId);
+        NoCredentialText.Visibility = choices.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
         BuildTiles();
         ShowPage(settings: false);
     }
 
-    /// <summary>The result: KeePass (specific entry or list) or Manual.</summary>
+    /// <summary>The result: KeePass Identifiants, Saisie manuelle or PVWA.</summary>
     public PsmLoginMode Mode => _selected switch
     {
         PsmMethod.Manual => PsmLoginMode.Manual,
         PsmMethod.Pvwa => PsmLoginMode.Pvwa,
-        PsmMethod.KeePass when ListRadio.IsChecked == true => PsmLoginMode.KeePassList,
-        PsmMethod.KeePass when _entry is not null => PsmLoginMode.KeePass,
+        PsmMethod.KeePass when SelectedCredentialId is not null => PsmLoginMode.KeePass,
         _ => PsmLoginMode.None,
     };
 
-    public KeePassEntryRef? Entry => Mode == PsmLoginMode.KeePass ? _entry : null;
+    /// <summary>Identifiants chosen (also given back with "Gérer…").</summary>
+    public string? CredentialId => SelectedCredentialId;
+
+    /// <summary>"Gérer…" was clicked: the dialog closed to show Paramètres &gt; KeePass.</summary>
+    public bool ManageRequested { get; private set; }
+
+    private string? SelectedCredentialId => (CredentialBox.SelectedItem as KeePassCredentialChoice)?.Id;
 
     public string ManualLogin => Mode == PsmLoginMode.Manual ? ManualLoginBox.Text.Trim() : string.Empty;
 
     public static PsmMethod? MethodOf(PsmLoginMode mode) => mode switch
     {
-        PsmLoginMode.KeePass or PsmLoginMode.KeePassList => PsmMethod.KeePass,
+        PsmLoginMode.KeePass => PsmMethod.KeePass,
         PsmLoginMode.Manual => PsmMethod.Manual,
         PsmLoginMode.Pvwa => PsmMethod.Pvwa,
         _ => null,
@@ -470,69 +469,34 @@ public partial class PsmMethodDialog : Window
         }
     }
 
-    private void OnSpecificCard(object sender, MouseButtonEventArgs e) => SpecificRadio.IsChecked = true;
-
-    private void OnListCard(object sender, MouseButtonEventArgs e) => ListRadio.IsChecked = true;
-
-    private void OnModeChanged(object sender, RoutedEventArgs e) => RefreshSettings();
+    private void OnCredentialChanged(object sender, SelectionChangedEventArgs e) => RefreshSettings();
 
     private void OnManualLoginChanged(object sender, TextChangedEventArgs e) => RefreshSettings();
 
     private void RefreshSettings()
     {
-        if (EntryText is null || SaveButton is null)
+        if (SaveButton is null || CredentialBox is null)
         {
             return;
         }
 
-        var specific = SpecificRadio.IsChecked == true;
-        Highlight(SpecificCard, specific);
-        Highlight(ListCard, !specific);
-        EntryText.Text = _entry is null ? Loc.T("KpCfg_NoEntry") : _entry.Path.Replace("\\", " › ", StringComparison.Ordinal);
-        EntryText.SetResourceReference(TextBlock.ForegroundProperty, Brush(_entry is null, "TextMuted", "Text"));
-        EntryGlyph.Visibility = _entry is null ? Visibility.Collapsed : Visibility.Visible;
         SaveButton.IsEnabled = _selected switch
         {
-            PsmMethod.KeePass => !specific || _entry is not null,
+            PsmMethod.KeePass => SelectedCredentialId is not null,
             PsmMethod.Manual => ManualLoginBox.Text.Trim().Length > 0,
             _ => false,
         };
     }
 
+    /// <summary>"Gérer…": closes, and Paramètres shows its KeePass page (on the chosen Identifiants).</summary>
+    private void OnManage(object sender, RoutedEventArgs e)
+    {
+        ManageRequested = true;
+        DialogResult = false;
+    }
+
     /// <summary>Theme resource name (not a localized text).</summary>
     private static string Brush(bool condition, string whenTrue, string whenFalse) => condition ? whenTrue : whenFalse;
-
-    private static void Highlight(Border card, bool on)
-    {
-        card.SetResourceReference(Border.BorderBrushProperty, Brush(on, "Accent", "CardBorder"));
-        if (on)
-        {
-            card.SetResourceReference(Border.BackgroundProperty, "SelectedBg");
-        }
-        else
-        {
-            card.Background = Brushes.Transparent;
-        }
-    }
-
-    private async void OnBrowse(object sender, RoutedEventArgs e)
-    {
-        SpecificRadio.IsChecked = true;
-        BrowseButton.IsEnabled = false;
-        try
-        {
-            if (await _browse(_entry?.Uuid) is { } picked)
-            {
-                _entry = picked;
-                RefreshSettings();
-            }
-        }
-        finally
-        {
-            BrowseButton.IsEnabled = true;
-            Activate();
-        }
-    }
 
     private void OnSave(object sender, RoutedEventArgs e)
     {

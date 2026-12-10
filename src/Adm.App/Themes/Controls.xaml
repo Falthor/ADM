@@ -1166,4 +1166,21 @@
         </Setter>
     </Style>
 
+    <!-- KeePass Identifiants in a dropdown, grouped by base (ComboBox.GroupStyle HeaderTemplate). -->
+    <DataTemplate x:Key="KeePassGroupHeader">
+        <TextBlock x:Name="Header" Text="{Binding Name}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}" Margin="6,6,0,2" />
+        <DataTemplate.Triggers>
+            <!-- The "none" line (platform login) has no base: no header above it. -->
+            <DataTrigger Binding="{Binding Name}" Value="">
+                <Setter TargetName="Header" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+    <DataTemplate x:Key="KeePassChoiceTemplate">
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding ModeLabel}" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="12,0,0,0" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Name}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+        </DockPanel>
+    </DataTemplate>
+
 </ResourceDictionary>

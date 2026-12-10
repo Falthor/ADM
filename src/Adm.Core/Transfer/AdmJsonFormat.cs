@@ -52,6 +52,15 @@ public static class AdmJsonFormat
             {
                 var plain = credentials.ProtectedPassword.Length > 0 && key is not null ? unprotect(credentials.ProtectedPassword) : null;
                 credentials.ProtectedPassword = string.IsNullOrEmpty(plain) ? string.Empty : ExportProtection.Encrypt(plain, key!);
+
+                // KeePass Identifiants are personal (Paramètres > KeePass): the receiver picks his own.
+                credentials.KeePassCredentialId = null;
+                credentials.KeePassEntry = null;
+            }
+
+            if (copy is ConnectionEntry connection)
+            {
+                connection.PsmCredentialId = null;
             }
 
             file.Entries.Add(copy);

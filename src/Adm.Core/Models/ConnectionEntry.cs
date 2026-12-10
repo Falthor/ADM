@@ -34,6 +34,12 @@ public sealed class ConnectionEntry : SessionEntry
     /// <summary>Search the remembered account answers ("account|domain", lower case).</summary>
     public string? PvwaAccountKey { get; set; }
 
+    /// <summary>
+    /// PSM login of this entry only: KeePass Identifiants used instead of the platform's method
+    /// (RDM entries that had their own KeePass credential). Null = the platform's login.
+    /// </summary>
+    public string? PsmCredentialId { get; set; }
+
     /// <summary>Template the entry was created from, for information.</summary>
     public Guid? TemplateId { get; set; }
 

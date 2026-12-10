@@ -28,6 +28,49 @@ public enum ImportState
     Unsupported,
 }
 
+/// <summary>Kind of a line, for the colored badge and the filter of the preview.</summary>
+public enum ImportKind
+{
+    Folder,
+
+    /// <summary>RDM "RDP" entry to the PSM server with "psm /u … /a … /c PSM-RDP" as shell: becomes a real PSM entry.</summary>
+    LegacyPsm,
+
+    /// <summary>A PSM entry (RDM CyberArk PSM, ADM PSM entry…).</summary>
+    Psm,
+
+    /// <summary>A direct RDP connection to the server itself.</summary>
+    RdpDirect,
+
+    /// <summary>RDM KeePass credential entry: becomes Identifiants in Paramètres &gt; KeePass.</summary>
+    Credential,
+
+    Unsupported,
+}
+
+/// <summary>An RDM KeePass credential entry: base (.kdbx path of the sender), KeePass entry, name.</summary>
+public sealed class ImportCredential
+{
+    /// <summary>RDM ID, what connections point to (CredentialConnectionID).</summary>
+    public string Key { get; set; } = string.Empty;
+
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>"Dossier\Nom" in RDM, what connections may point to instead (CredentialConnectionSavedPath).</summary>
+    public string SavedPath { get; set; } = string.Empty;
+
+    /// <summary>.kdbx path as written in the file (the sender's own path).</summary>
+    public string DatabasePath { get; set; } = string.Empty;
+
+    /// <summary>"Groupe\Titre" of the KeePass entry.</summary>
+    public string EntryPath { get; set; } = string.Empty;
+
+    /// <summary>KeePass entry UUID (32 hex); empty = unknown (Identifiants "Toute la liste").</summary>
+    public string Uuid { get; set; } = string.Empty;
+
+    public bool HasUuid => Uuid.Length == 32 && Uuid.All(Uri.IsHexDigit);
+}
+
 /// <summary>What to do with an entry that already exists in the destination.</summary>
 public enum DuplicateMode
 {
@@ -61,6 +104,29 @@ public sealed class ImportItem
     public bool IsSupported => Unsupported is null;
 
     public bool IsFolder => Entry is FolderEntry;
+
+    /// <summary>Kind given by the reader (RDM); null = from the entry's type.</summary>
+    public ImportKind? SourceKind { get; set; }
+
+    /// <summary>Badge and filter of the preview.</summary>
+    public ImportKind Kind => !IsSupported ? ImportKind.Unsupported
+        : SourceKind ?? Entry switch
+        {
+            FolderEntry => ImportKind.Folder,
+            ConnectionEntry => ImportKind.Psm,
+            _ => ImportKind.RdpDirect,
+        };
+
+    /// <summary>This line is a KeePass credential (not an entry of the tree).</summary>
+    public ImportCredential? Credential { get; set; }
+
+    public bool IsCredential => Credential is not null;
+
+    /// <summary>Key of the credential this connection uses (RDP login, or PSM login of a legacy PSM entry).</summary>
+    public string? CredentialKey { get; set; }
+
+    /// <summary>"psm /u ACCT /a FQDN": the PSM host the RDM entry connected to.</summary>
+    public string? LegacyPsmHost { get; set; }
 }
 
 /// <summary>A PSM server as the file names it (RDM "CyberArk PSM server" entry, .rdp host, CSV platform column…).</summary>
@@ -94,7 +160,14 @@ public sealed class ImportPackage
 
     public int FolderCount => Items.Count(i => i.IsFolder);
 
-    public int SessionCount => Items.Count(i => !i.IsFolder);
+    public int SessionCount => Items.Count(i => !i.IsFolder && !i.IsCredential);
+
+    public int CredentialCount => Items.Count(i => i.IsCredential);
+
+    /// <summary>.kdbx paths named by the credential lines (the sender's paths), in order.</summary>
+    public IReadOnlyList<string> DatabasePaths() =>
+        Items.Where(i => i.Credential is { DatabasePath.Length: > 0 }).Select(i => i.Credential!.DatabasePath)
+            .DistinctBy(Models.KeePassDatabase.NormalizePath, StringComparer.OrdinalIgnoreCase).ToList();
 
     public ImportItem? Find(Guid id) => Items.FirstOrDefault(i => i.Entry.Id == id);
 

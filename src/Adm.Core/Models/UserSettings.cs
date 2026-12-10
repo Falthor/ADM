@@ -2,8 +2,101 @@ namespace Adm.Core.Models;
 
 public sealed class UserSettings
 {
-    /// <summary>Path of the user's own KeePass (.kdbx) file holding the PSM credentials.</summary>
+    /// <summary>Single .kdbx of earlier builds; moved into <see cref="KeePassDatabases"/> at start-up.</summary>
     public string KeePassPath { get; set; } = string.Empty;
+
+    /// <summary>The user's KeePass bases (Paramètres &gt; KeePass).</summary>
+    public List<KeePassDatabase> KeePassDatabases { get; set; } = new();
+
+    /// <summary>"Identifiants": a way to take a login in one base (entry, selection or list).</summary>
+    public List<KeePassCredential> KeePassCredentials { get; set; } = new();
+
+    /// <summary>Platforms set to KeePass: platform id → id of the Identifiants giving the PSM login.</summary>
+    public Dictionary<string, string> PlatformKeePassCredentials
+    {
+        get => _platformKeePassCredentials;
+        set => _platformKeePassCredentials = new Dictionary<string, string>(value ?? new(), StringComparer.OrdinalIgnoreCase);
+    }
+
+    private Dictionary<string, string> _platformKeePassCredentials = new(StringComparer.OrdinalIgnoreCase);
+
+    public KeePassCredential? FindCredential(string? id) =>
+        id is null ? null : KeePassCredentials.FirstOrDefault(c => c.Id == id);
+
+    public KeePassDatabase? FindDatabase(string? id) =>
+        id is null ? null : KeePassDatabases.FirstOrDefault(d => d.Id == id);
+
+    public KeePassDatabase? DatabaseOf(KeePassCredential credential) => FindDatabase(credential.DatabaseId);
+
+    /// <summary>The base of that path (same file), added with a name from the file when missing.</summary>
+    public KeePassDatabase EnsureDatabase(string path, string? name = null)
+    {
+        var existing = KeePassDatabases.FirstOrDefault(d => KeePassDatabase.SamePath(d.Path, path));
+        if (existing is not null)
+        {
+            return existing;
+        }
+
+        var database = new KeePassDatabase
+        {
+            Name = UniqueDatabaseName(string.IsNullOrWhiteSpace(name) ? KeePassDatabase.NameFromPath(path) : name.Trim()),
+            Path = path.Trim(),
+        };
+        KeePassDatabases.Add(database);
+        return database;
+    }
+
+    /// <summary>"Équipe AD", or "Équipe AD (2)" when the name is taken.</summary>
+    public string UniqueDatabaseName(string name)
+    {
+        name = name.Length == 0 ? "KeePass" : name;
+        var candidate = name;
+        for (var i = 2; KeePassDatabases.Any(d => string.Equals(d.Name, candidate, StringComparison.CurrentCultureIgnoreCase)); i++)
+        {
+            candidate = $"{name} ({i})";
+        }
+
+        return candidate;
+    }
+
+    /// <summary>Unique Identifiants name in a base.</summary>
+    public string UniqueCredentialName(string databaseId, string name)
+    {
+        name = name.Length == 0 ? "Identifiants" : name;
+        var candidate = name;
+        for (var i = 2; KeePassCredentials.Any(c => c.DatabaseId == databaseId && string.Equals(c.Name, candidate, StringComparison.CurrentCultureIgnoreCase)); i++)
+        {
+            candidate = $"{name} ({i})";
+        }
+
+        return candidate;
+    }
+
+    /// <summary>
+    /// Identifiants "Entrée précise" of that KeePass entry in that base: reused when they exist
+    /// (same UUID), created otherwise.
+    /// </summary>
+    public KeePassCredential EnsureEntryCredential(KeePassDatabase database, KeePassEntryRef entry, string? name = null)
+    {
+        var existing = KeePassCredentials.FirstOrDefault(c =>
+            c.DatabaseId == database.Id && c.Mode == KeePassCredentialMode.Entry
+            && c.Entries.Count == 1 && string.Equals(c.Entries[0].Uuid, entry.Uuid, StringComparison.OrdinalIgnoreCase));
+        if (existing is not null)
+        {
+            return existing;
+        }
+
+        var title = string.IsNullOrWhiteSpace(name) ? entry.Path[(entry.Path.LastIndexOf('\\') + 1)..] : name.Trim();
+        var credential = new KeePassCredential
+        {
+            DatabaseId = database.Id,
+            Name = UniqueCredentialName(database.Id, title),
+            Mode = KeePassCredentialMode.Entry,
+            Entries = { entry },
+        };
+        KeePassCredentials.Add(credential);
+        return credential;
+    }
 
     /// <summary>KeePass.exe, started on <see cref="KeePassPath"/> when not running. Empty = usual install folder.</summary>
     public string KeePassExePath { get; set; } = string.Empty;
@@ -44,7 +137,7 @@ public sealed class UserSettings
 
     private Dictionary<string, string> _shortcuts = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>KeePass entry holding the PSM login, per platform id.</summary>
+    /// <summary>Earlier builds: KeePass entry holding the PSM login, per platform id (moved into Identifiants at start-up).</summary>
     public Dictionary<string, KeePassEntryRef> PlatformCredentials
     {
         get => _platformCredentials;
@@ -65,7 +158,7 @@ public sealed class UserSettings
 
     private Dictionary<string, string> _platformManualLogins = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Platforms set to KeePass "Toujours demander avec la liste": the KeePass list opens at each connection.</summary>
+    /// <summary>Earlier builds: platforms set to "Toujours demander avec la liste" (moved into Identifiants at start-up).</summary>
     public List<string> PlatformKeePassPrompt { get; set; } = new();
 
     /// <summary>Platforms set to "PVWA (SSO)": SSO on the PVWA, support account found in the vault, no PSM login.</summary>
@@ -81,13 +174,13 @@ public sealed class UserSettings
     public PsmLoginMode LoginModeOf(string platformId) =>
         PlatformPvwa.Contains(platformId, StringComparer.OrdinalIgnoreCase) ? PsmLoginMode.Pvwa
         : PlatformManualLogins.ContainsKey(platformId) ? PsmLoginMode.Manual
-        : PromptsKeePassList(platformId) ? PsmLoginMode.KeePassList
-        : PlatformCredentials.ContainsKey(platformId) ? PsmLoginMode.KeePass
+        : PlatformKeePassCredentials.ContainsKey(platformId) ? PsmLoginMode.KeePass
         : PsmLoginMode.None;
 
     /// <summary>Sets how the PSM login of a platform is obtained, removing what the other methods had saved.</summary>
-    public void SetLoginMode(string platformId, PsmLoginMode mode, KeePassEntryRef? entry = null, string? manualLogin = null)
+    public void SetLoginMode(string platformId, PsmLoginMode mode, string? credentialId = null, string? manualLogin = null)
     {
+        PlatformKeePassCredentials.Remove(platformId);
         PlatformCredentials.Remove(platformId);
         PlatformManualLogins.Remove(platformId);
         PlatformKeePassPrompt.RemoveAll(id => string.Equals(id, platformId, StringComparison.OrdinalIgnoreCase));
@@ -102,11 +195,8 @@ public sealed class UserSettings
             case PsmLoginMode.Pvwa:
                 PlatformPvwa.Add(platformId);
                 break;
-            case PsmLoginMode.KeePass when entry is not null:
-                PlatformCredentials[platformId] = entry;
-                break;
-            case PsmLoginMode.KeePassList:
-                PlatformKeePassPrompt.Add(platformId);
+            case PsmLoginMode.KeePass when credentialId is not null:
+                PlatformKeePassCredentials[platformId] = credentialId;
                 break;
             case PsmLoginMode.Manual:
                 PlatformManualLogins[platformId] = manualLogin ?? string.Empty;
@@ -117,6 +207,9 @@ public sealed class UserSettings
     public UserSettings Clone() => new()
     {
         KeePassPath = KeePassPath,
+        KeePassDatabases = KeePassDatabases.Select(d => d.Clone()).ToList(),
+        KeePassCredentials = KeePassCredentials.Select(c => c.Clone()).ToList(),
+        PlatformKeePassCredentials = new Dictionary<string, string>(PlatformKeePassCredentials, StringComparer.OrdinalIgnoreCase),
         KeePassExePath = KeePassExePath,
         EntriesPath = EntriesPath,
         Language = Language,
@@ -160,10 +253,10 @@ public enum PsmLoginMode
     /// <summary>Nothing chosen yet.</summary>
     None,
 
-    /// <summary>A specific KeePass entry (by UUID), read through the plugin without asking.</summary>
+    /// <summary>KeePass "Identifiants" (an entry, a selection, or the list of a base).</summary>
     KeePass,
 
-    /// <summary>The list of KeePass entries opens at each connection.</summary>
+    /// <summary>Earlier builds only ("Toujours demander avec la liste"); now Identifiants in mode List.</summary>
     KeePassList,
 
     /// <summary>Login saved, password typed at connection time and never saved.</summary>
@@ -174,7 +267,14 @@ public enum PsmLoginMode
 }
 
 /// <summary>A KeePass entry picked in KeePass: its UUID, and its path for display.</summary>
-public sealed record KeePassEntryRef(string Uuid, string Path);
+public sealed record KeePassEntryRef(string Uuid, string Path)
+{
+    /// <summary>Login of the entry when it was picked, for display (never the password).</summary>
+    public string UserName { get; init; } = string.Empty;
+
+    /// <summary>Last part of the path: the entry's title.</summary>
+    public string Title => Path[(Path.LastIndexOf('\\') + 1)..];
+}
 
 /// <summary>Values of <see cref="UserSettings.Theme"/>.</summary>
 public static class Themes

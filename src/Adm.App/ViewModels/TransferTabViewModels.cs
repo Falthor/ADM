@@ -113,9 +113,30 @@ public sealed class ImportRow : ObservableObject
     {
         FolderEntry => Loc.T("Import_TypeFolder"),
         _ when !Item.IsSupported => Item.SourceType,
+        _ when Item.IsCredential => Loc.T("Import_TypeCredential"),
         ConnectionEntry => "PSM",
         _ => "RDP",
     };
+
+    public ImportKind Kind => Item.Kind;
+
+    /// <summary>Colored badge: "PSM ancien shell", "PSM", "RDP direct", "Identifiants", "Non pris en charge".</summary>
+    public string KindLabel => IsFolder ? string.Empty : ImportKinds.Label(Kind);
+
+    public System.Windows.Media.Brush KindFg => ImportKinds.Colors(Kind).Fg;
+
+    public System.Windows.Media.Brush KindBg => ImportKinds.Colors(Kind).Bg;
+
+    public bool HasKind => !IsFolder;
+
+    /// <summary>What the line becomes ("→ entrée PSM · login PSM : Équipe AD – admin").</summary>
+    public string Detail
+    {
+        get => _detail;
+        set => Set(ref _detail, value);
+    }
+
+    private string _detail = string.Empty;
 
     public string Host { get; }
 
@@ -178,7 +199,148 @@ public sealed class ImportRow : ObservableObject
         _ => Loc.T("Import_StateNew"),
     };
 
-    public string? ToolTip => Item.Unsupported;
+    public string? ToolTip => Item.Unsupported ?? (Detail.Length > 0 ? Detail : null);
+}
+
+/// <summary>Labels and colors of the import kinds (badges and filter chips).</summary>
+public static class ImportKinds
+{
+    public static IReadOnlyList<ImportKind> Filterable { get; } = new[]
+    {
+        ImportKind.LegacyPsm, ImportKind.Psm, ImportKind.RdpDirect, ImportKind.Credential, ImportKind.Unsupported,
+    };
+
+    public static string Label(ImportKind kind) => kind switch
+    {
+        ImportKind.LegacyPsm => Loc.T("Import_KindLegacyPsm"),
+        ImportKind.Psm => "PSM",
+        ImportKind.RdpDirect => Loc.T("Import_KindRdpDirect"),
+        ImportKind.Credential => Loc.T("Import_KindCredential"),
+        ImportKind.Unsupported => Loc.T("Import_KindUnsupported"),
+        _ => Loc.T("Import_TypeFolder"),
+    };
+
+    public static (System.Windows.Media.Brush Fg, System.Windows.Media.Brush Bg) Colors(ImportKind kind)
+    {
+        var dark = ThemeManager.IsDark;
+        var (fg, bg) = kind switch
+        {
+            ImportKind.LegacyPsm => dark ? ("#FCB34B", "#46371F") : ("#9A4A00", "#FCE6CC"),
+            ImportKind.Psm => dark ? ("#60CDFF", "#1F3A4D") : ("#0F5A9E", "#D6E8F8"),
+            ImportKind.RdpDirect => dark ? ("#6CCB5F", "#2E3F2B") : ("#0E6A0E", "#D9F0D6"),
+            ImportKind.Credential => dark ? ("#C69CFF", "#352A45") : ("#6B2FB8", "#EFE4FB"),
+            _ => dark ? ("#C8C8C8", "#3A3A3A") : ("#5C5C5C", "#E8E8E8"),
+        };
+        return (Frozen(fg), Frozen(bg));
+    }
+
+    private static System.Windows.Media.Brush Frozen(string hex)
+    {
+        var brush = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex));
+        brush.Freeze();
+        return brush;
+    }
+}
+
+/// <summary>A filter chip above the preview: "Tous 128", "PSM ancien shell 41"…</summary>
+public sealed class ImportFilter : ObservableObject
+{
+    private bool _isSelected;
+    private int _count;
+
+    public ImportFilter(ImportKind? kind)
+    {
+        Kind = kind;
+    }
+
+    /// <summary>Null = "Tous".</summary>
+    public ImportKind? Kind { get; }
+
+    public string Label => Kind is { } k ? ImportKinds.Label(k) : Loc.T("Import_FilterAll");
+
+    public System.Windows.Media.Brush Fg => Kind is { } k ? ImportKinds.Colors(k).Fg : System.Windows.Application.Current?.TryFindResource("Text") as System.Windows.Media.Brush ?? System.Windows.Media.Brushes.Gray;
+
+    public System.Windows.Media.Brush Bg => Kind is { } k ? ImportKinds.Colors(k).Bg : System.Windows.Media.Brushes.Transparent;
+
+    public int Count
+    {
+        get => _count;
+        set => Set(ref _count, value);
+    }
+
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set => Set(ref _isSelected, value);
+    }
+}
+
+/// <summary>A .kdbx named by the KeePass credentials of the file, and what it becomes here.</summary>
+public sealed class ImportDatabase : ObservableObject
+{
+    private readonly Action _changed;
+    private string _path;
+
+    public ImportDatabase(string filePath, int uses, Action changed)
+    {
+        FilePath = filePath;
+        _path = filePath;
+        Uses = uses;
+        _changed = changed;
+        BrowseCommand = new RelayCommand(_ => Browse());
+    }
+
+    /// <summary>Path as written in the file (the sender's).</summary>
+    public string FilePath { get; }
+
+    public int Uses { get; }
+
+    /// <summary>Path on this computer (the file's, or the one chosen with "Parcourir…").</summary>
+    public string Path
+    {
+        get => _path;
+        private set
+        {
+            if (Set(ref _path, value))
+            {
+                OnPropertyChanged(string.Empty);
+                _changed();
+            }
+        }
+    }
+
+    public bool IsChanged => !KeePassDatabase.SamePath(_path, FilePath);
+
+    public UserSettings? Settings { get; set; }
+
+    public KeePassDatabase? Known => Settings?.KeePassDatabases.FirstOrDefault(d => KeePassDatabase.SamePath(d.Path, _path));
+
+    public string Name => Known?.Name ?? KeePassDatabase.NameFromPath(_path);
+
+    public bool Exists => _path.Length > 0 && File.Exists(_path);
+
+    /// <summary>"déjà connue", "nouvelle" or "introuvable sur ce PC".</summary>
+    public string State => Known is not null ? Loc.T("Import_BaseKnown") : Exists ? Loc.T("Import_BaseNew") : Loc.T("Import_BaseMissing");
+
+    /// <summary>"Known", "New" or "Missing": drives the color.</summary>
+    public string StateKind => Known is not null ? "Known" : Exists ? "New" : "Missing";
+
+    public bool IsMissing => Known is null && !Exists;
+
+    public string UsesLabel => Uses == 1 ? Loc.T("Import_BaseOneUse") : Loc.F("Import_BaseUses", Uses);
+
+    public RelayCommand BrowseCommand { get; }
+
+    /// <summary>Set by the tab: "Parcourir…" for a .kdbx.</summary>
+    public Func<string, string?>? BrowseKdbx { get; set; }
+
+    private void Browse()
+    {
+        if (BrowseKdbx?.Invoke(_path) is { } chosen)
+        {
+            Path = chosen;
+        }
+    }
 }
 
 /// <summary>A PSM server of the file and the ADM platform it becomes.</summary>
@@ -282,12 +444,16 @@ public sealed class ImportTabViewModel : TabViewModel
         BrowseCommand = new RelayCommand(_ => Browse());
         NextCommand = new RelayCommand(_ => ReadFiles(), _ => _files.Length > 0);
         BackCommand = new RelayCommand(_ => Step = 1);
-        ImportCommand = new RelayCommand(_ => Import(), _ => CheckedCount > 0);
+        ImportCommand = new RelayCommand(_ => Import(), _ => CheckedCount > 0 || CheckedCredentials > 0);
         CancelCommand = new RelayCommand(_ => _main.CloseTabCommand.Execute(this));
         TemplateCommand = new RelayCommand(_ => SaveCsvTemplate());
         AgainCommand = new RelayCommand(_ => Restart());
         ShowImportedCommand = new RelayCommand(_ => _main.ShowImported(_firstImported), _ => _firstImported is not null);
         VariablesCommand = new RelayCommand(_ => _main.SettingsCommand.Execute("Variables"));
+        OpenKeePassSettingsCommand = new RelayCommand(_ => _main.SettingsCommand.Execute("KeePass"));
+        FilterCommand = new RelayCommand(p => SelectFilter(p as ImportFilter));
+        RowsView = System.Windows.Data.CollectionViewSource.GetDefaultView(Rows);
+        RowsView.Filter = o => o is ImportRow row && (_filter is not { } kind ? true : !row.IsFolder && row.Kind == kind);
         CheckAllCommand = new RelayCommand(p => CheckAll(p is bool b ? b : !Rows.Where(r => r.IsEnabled).All(r => r.IsChecked)));
         NewFolderCommand = new RelayCommand(_ =>
         {
@@ -300,6 +466,90 @@ public sealed class ImportTabViewModel : TabViewModel
 
     /// <summary>"Nouveau dossier…" next to "Importer dans": created inside the chosen folder, then selected.</summary>
     public RelayCommand NewFolderCommand { get; }
+
+    private ImportKind? _filter;
+
+    private void SelectFilter(ImportFilter? filter)
+    {
+        if (filter is null)
+        {
+            return;
+        }
+
+        foreach (var f in Filters)
+        {
+            f.IsSelected = ReferenceEquals(f, filter);
+        }
+
+        _filter = filter.Kind;
+        RowsView.Refresh();
+    }
+
+    private void BuildFilters()
+    {
+        Filters.Clear();
+        var sessions = Rows.Where(r => !r.IsFolder).ToList();
+        Filters.Add(new ImportFilter(null) { Count = sessions.Count, IsSelected = true });
+        foreach (var kind in ImportKinds.Filterable)
+        {
+            var count = sessions.Count(r => r.Kind == kind);
+            if (count > 0)
+            {
+                Filters.Add(new ImportFilter(kind) { Count = count });
+            }
+        }
+
+        _filter = null;
+        RowsView.Refresh();
+        OnPropertyChanged(nameof(HasFilters));
+    }
+
+    private void BuildDatabases(ImportPackage package)
+    {
+        Databases.Clear();
+        foreach (var path in package.DatabasePaths())
+        {
+            var uses = package.Items.Count(i => i.Credential is { } c && KeePassDatabase.SamePath(c.DatabasePath, path));
+            Databases.Add(new ImportDatabase(path, uses, RefreshStates)
+            {
+                Settings = _main.CurrentSettings,
+                BrowseKdbx = current => _main.Dialogs.OpenFiles(Loc.T("Settings_KdbxFilter"), multiple: false) is { Length: > 0 } files ? files[0] : null,
+            });
+        }
+
+        OnPropertyChanged(nameof(HasDatabases));
+        OnPropertyChanged(nameof(DatabasesTitle));
+    }
+
+    /// <summary>"→ entrée PSM · login PSM : Équipe AD – admin", per line.</summary>
+    private void RefreshDetails(ImportOptions options)
+    {
+        if (_package is null)
+        {
+            return;
+        }
+
+        var credentials = _package.Items.Where(i => i.Credential is not null).ToDictionary(i => i.Credential!.Key, i => i, StringComparer.OrdinalIgnoreCase);
+        foreach (var row in Rows)
+        {
+            var item = row.Item;
+            string? credentialName = item.CredentialKey is { } key && credentials.TryGetValue(key, out var c)
+                ? (options.Excluded.Contains(c.Entry.Id) ? Loc.T("Import_CredentialSkipped") : c.Credential!.Name)
+                : null;
+            row.Detail = item.Kind switch
+            {
+                ImportKind.LegacyPsm => Loc.F("Import_DetailLegacy", item.LegacyPsmHost ?? string.Empty)
+                    + (credentialName is null ? string.Empty : " · " + Loc.F("Import_DetailPsmLogin", credentialName)),
+                ImportKind.RdpDirect when credentialName is not null => Loc.F("Import_DetailRdpCredential", credentialName),
+                ImportKind.Credential => item.Credential is { } cred
+                    ? Loc.F("Import_DetailCredential", Databases.FirstOrDefault(d => KeePassDatabase.SamePath(d.FilePath, cred.DatabasePath))?.Name ?? KeePassDatabase.NameFromPath(cred.DatabasePath),
+                        cred.EntryPath.Length > 0 ? cred.EntryPath.Replace("\\", " \\ ", StringComparison.Ordinal) : cred.Name)
+                        + (cred.HasUuid ? string.Empty : " · " + Loc.T("Import_DetailNoUuid"))
+                    : string.Empty,
+                _ => string.Empty,
+            };
+        }
+    }
 
     public override string Title => Loc.T("Import_Title");
 
@@ -424,6 +674,25 @@ public sealed class ImportTabViewModel : TabViewModel
 
     public ObservableCollection<VariableToFill> Variables { get; } = new();
 
+    /// <summary>Chips above the list: "Tous", then each kind present in the file.</summary>
+    public ObservableCollection<ImportFilter> Filters { get; } = new();
+
+    public bool HasFilters => Filters.Count > 2;
+
+    /// <summary>The rows shown, after the chip filter.</summary>
+    public System.ComponentModel.ICollectionView RowsView { get; private set; } = null!;
+
+    public RelayCommand FilterCommand { get; }
+
+    /// <summary>Bases named by the KeePass credentials of the file.</summary>
+    public ObservableCollection<ImportDatabase> Databases { get; } = new();
+
+    public bool HasDatabases => Databases.Count > 0;
+
+    public string DatabasesTitle => Loc.F("Import_BasesTitle", Databases.Count);
+
+    public RelayCommand OpenKeePassSettingsCommand { get; }
+
     public bool HasServers => Servers.Count > 0;
 
     public bool HasVariables => Variables.Count > 0;
@@ -456,7 +725,10 @@ public sealed class ImportTabViewModel : TabViewModel
         set => SetDuplicates(value, DuplicateMode.KeepBoth);
     }
 
-    public int CheckedCount => Rows.Count(r => !r.IsFolder && r.IsChecked && !(r.State == ImportState.Exists && _duplicates == DuplicateMode.Ignore));
+    public int CheckedCount => Rows.Count(r => !r.IsFolder && !r.Item.IsCredential && r.IsChecked && !(r.State == ImportState.Exists && _duplicates == DuplicateMode.Ignore));
+
+    /// <summary>KeePass credentials ticked (they become Identifiants even with no entry).</summary>
+    public int CheckedCredentials => Rows.Count(r => r.Item.IsCredential && r.IsChecked && r.State != ImportState.Exists);
 
     public string CountsLabel
     {
@@ -497,6 +769,23 @@ public sealed class ImportTabViewModel : TabViewModel
     }
 
     public bool HasResultWarning => ResultWarning.Length > 0;
+
+    /// <summary>"6 identifiants et 1 base KeePass ajoutés dans Paramètres > KeePass."</summary>
+    public string KeePassResultText
+    {
+        get => _keePassResultText;
+        private set
+        {
+            if (Set(ref _keePassResultText, value))
+            {
+                OnPropertyChanged(nameof(HasKeePassResult));
+            }
+        }
+    }
+
+    private string _keePassResultText = string.Empty;
+
+    public bool HasKeePassResult => KeePassResultText.Length > 0;
 
     /// <summary>Files dropped on the tab.</summary>
     public void UseFiles(string[] files)
@@ -612,16 +901,19 @@ public sealed class ImportTabViewModel : TabViewModel
         {
             var d = item.Entry.ParentId is { } parent && depth.TryGetValue(parent, out var pd) ? pd + 1 : 0;
             depth[item.Entry.Id] = d;
-            var host = item.Entry switch
-            {
-                ConnectionEntry c => c.TargetAddress,
-                RdpEntry r => r.Host,
-                _ => string.Empty,
-            };
+            var host = item.Credential is { } credential ? credential.EntryPath
+                : item.Entry switch
+                {
+                    ConnectionEntry c => c.TargetAddress,
+                    RdpEntry r => r.Host,
+                    _ => string.Empty,
+                };
             Rows.Add(new ImportRow(this, item, d, host, string.Empty));
         }
 
-        var entries = package.Items.Where(i => i.IsSupported).Select(i => i.Entry).ToList();
+        BuildDatabases(package);
+        BuildFilters();
+        var entries = package.Items.Where(i => i.IsSupported && !i.IsCredential).Select(i => i.Entry).ToList();
         foreach (var name in ImportPlanner.VariablesToFill(workspace.Data, package))
         {
             var value = package.Variables.FirstOrDefault(v => string.Equals(v.Name, name, StringComparison.OrdinalIgnoreCase))?.Value ?? string.Empty;
@@ -645,7 +937,13 @@ public sealed class ImportTabViewModel : TabViewModel
             Duplicates = _duplicates,
             ExportPassword = ExportPassword,
             ProtectPassword = Secrets.Protect,
+            Settings = _main.CurrentSettings,
         };
+        foreach (var database in Databases.Where(d => d.IsChanged))
+        {
+            options.DatabasePaths[KeePassDatabase.NormalizePath(database.FilePath)] = database.Path;
+        }
+
         foreach (var server in Servers)
         {
             options.ServerPlatforms[server.Server.Key] = server.Selected.Id;
@@ -674,6 +972,7 @@ public sealed class ImportTabViewModel : TabViewModel
         var workspace = _main.CurrentWorkspace;
         var options = Options();
         var states = ImportPlanner.Preview(workspace.Data, _package, options, workspace.Platforms);
+        RefreshDetails(options);
         foreach (var row in Rows)
         {
             row.State = states.GetValueOrDefault(row.Item.Entry.Id);
@@ -689,6 +988,7 @@ public sealed class ImportTabViewModel : TabViewModel
     private void RefreshCounts()
     {
         OnPropertyChanged(nameof(CheckedCount));
+        OnPropertyChanged(nameof(CheckedCredentials));
         OnPropertyChanged(nameof(CountsLabel));
         OnPropertyChanged(nameof(ImportButtonText));
         OnPropertyChanged(nameof(ImportSummary));
@@ -698,6 +998,12 @@ public sealed class ImportTabViewModel : TabViewModel
     /// <summary>A folder ticks or unticks everything below it.</summary>
     public void OnRowChecked(ImportRow row)
     {
+        if (row.Item.IsCredential)
+        {
+            // Lines using it show whether their login comes along.
+            RefreshStates();
+        }
+
         if (row.IsFolder)
         {
             var below = false;
@@ -764,6 +1070,8 @@ public sealed class ImportTabViewModel : TabViewModel
         var result = _main.ApplyImport(_package, Options());
         _firstImported = result.FirstId;
         ResultText = Loc.F("Import_Result", result.Added, result.Replaced, result.Skipped, Destination.Label);
+        KeePassResultText = result.CredentialsAdded == 0 && result.DatabasesAdded == 0 ? string.Empty
+            : Loc.F("Import_ResultKeePass", result.CredentialsAdded, result.DatabasesAdded);
         ResultWarning = result.EmptyVariables.Count == 0 ? string.Empty
             : Loc.F("Import_ResultEmptyVariables", string.Join(", ", result.EmptyVariables.Select(v => $"${v}$")));
         ShowImportedCommand.RaiseCanExecuteChanged();

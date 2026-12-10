@@ -54,14 +54,17 @@ public sealed class KeePassBridgeClient
     public string Language { get; init; } = Loc.Culture.TwoLetterISOLanguageName == Loc.English ? Loc.English : Loc.French;
 
     public Task<BridgeEntry> GetAsync(string uuidHex, CancellationToken cancellation = default) =>
-        SendAsync($"{BridgeProtocol.Get} {uuidHex} {Language}", cancellation);
+        SendAsync($"{BridgeProtocol.Get} {uuidHex}{DatabaseToken} {Language}", cancellation);
 
     public Task<BridgeEntry> SelectAsync(CancellationToken cancellation = default) =>
-        SendAsync($"{BridgeProtocol.Select} {Language}", cancellation);
+        SendAsync($"{BridgeProtocol.Select}{DatabaseToken} {Language}", cancellation);
 
-    /// <summary>Groups and entries of the open databases (titles and logins, never passwords).</summary>
+    /// <summary>Groups and entries of the base (titles and logins, never passwords).</summary>
     public async Task<KeePassTree> ListAsync(CancellationToken cancellation = default) =>
-        ParseListResponse(await SendRawAsync($"{BridgeProtocol.List} {Language}", cancellation).ConfigureAwait(false));
+        ParseListResponse(await SendRawAsync($"{BridgeProtocol.List}{DatabaseToken} {Language}", cancellation).ConfigureAwait(false));
+
+    /// <summary>" @base64(path)": the plugin opens (unlocks) this base and answers from it.</summary>
+    private string DatabaseToken => string.IsNullOrWhiteSpace(_kdbxPath) ? string.Empty : " " + BridgeProtocol.DatabaseToken(_kdbxPath);
 
     public static KeePassTree ParseListResponse(string? line)
     {

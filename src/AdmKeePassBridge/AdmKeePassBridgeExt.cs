@@ -117,23 +117,24 @@ namespace AdmKeePassBridge
         {
             var parts = request.Split(' ');
             Texts.Language = BridgeProtocol.LanguageOf(parts);
+            var database = BridgeProtocol.DatabaseOf(parts);
             switch (parts[0])
             {
                 case BridgeProtocol.Ping:
                     return BridgeProtocol.Pong;
                 case BridgeProtocol.Get when parts.Length >= 2:
-                    return WaitForUnlock() ?? OnUiThread(() => _entries.Get(parts[1]));
+                    return WaitForUnlock(database) ?? OnUiThread(() => _entries.Get(parts[1], database));
                 case BridgeProtocol.Select:
-                    return WaitForUnlock() ?? OnUiThread(() => _entries.Select());
+                    return WaitForUnlock(database) ?? OnUiThread(() => _entries.Select(database));
                 case BridgeProtocol.List:
-                    return WaitForUnlock() ?? OnUiThread(() => _entries.List());
+                    return WaitForUnlock(database) ?? OnUiThread(() => _entries.List(database));
                 default:
                     return BridgeProtocol.ErrorResponse(Texts.T("UnknownRequest"));
             }
         }
 
         /// <summary>Waits (off the UI thread) until the user has unlocked KeePass. Null when unlocked.</summary>
-        private string WaitForUnlock()
+        private string WaitForUnlock(string database)
         {
             var deadline = DateTime.UtcNow + UnlockTimeout;
             var sawPrompt = false;
@@ -142,7 +143,7 @@ namespace AdmKeePassBridge
                 // Ask KeePass to unlock only if no KeePass prompt has been shown yet: once the
                 // user has closed one (Cancel), everything stops, with no other KeePass window.
                 var prompt = !sawPrompt;
-                var state = (UnlockState)_host.MainWindow.Invoke(new Func<UnlockState>(() => _entries.CheckUnlock(prompt)));
+                var state = (UnlockState)_host.MainWindow.Invoke(new Func<UnlockState>(() => _entries.CheckUnlock(prompt, database)));
                 switch (state)
                 {
                     case UnlockState.Unlocked:

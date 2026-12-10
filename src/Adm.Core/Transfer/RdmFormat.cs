@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 using Adm.Core.Localization;
@@ -11,7 +12,7 @@ namespace Adm.Core.Transfer;
 /// RDM may write more or fewer fields, in any order. Folders are "Group" connections whose
 /// &lt;Group&gt; is their path; entries give their folder path in &lt;Group&gt;.
 /// </summary>
-public static class RdmFormat
+public static partial class RdmFormat
 {
     public static ImportPackage Read(string xml, string sourceName)
     {
@@ -78,7 +79,49 @@ public static class RdmFormat
 
             var parent = Text(connection, "Group") is { Length: > 0 } groupPath ? EnsureFolder(package, folders, Normalize(groupPath)).Entry.Id : (Guid?)null;
             var description = Text(connection, "Description") ?? string.Empty;
+            var credentialKey = Text(connection, "CredentialConnectionID") ?? Text(connection, "CredentialConnectionSavedPath");
             ImportItem item;
+            if (type.Equals("Credential", StringComparison.OrdinalIgnoreCase))
+            {
+                package.Items.Add(ReadCredential(connection, name, parent));
+                continue;
+            }
+
+            if (type.StartsWith("RDP", StringComparison.OrdinalIgnoreCase) && ParsePsmShell(Deep(connection, "AlternateShell")) is { } shell)
+            {
+                // Older entries: plain RDP to the PSM server, the PSM command as alternate shell.
+                var psmHost = Text(connection, "Url") ?? Text(connection, "Host") ?? string.Empty;
+                var entry = new ConnectionEntry
+                {
+                    Name = name,
+                    ParentId = parent,
+                    Description = description,
+                    Account = shell.Account,
+                    TargetAddress = shell.Address,
+                    Protocol = ConnectionComponents.ProtocolOf(shell.Component),
+                };
+                item = new ImportItem(entry)
+                {
+                    SourceType = type,
+                    SourceKind = ImportKind.LegacyPsm,
+                    PsmServerKey = LegacyServerKey(psmHost),
+                    LegacyPsmHost = psmHost,
+                    CredentialKey = credentialKey,
+                };
+                if (!ConnectionComponents.All.Contains(shell.Component, StringComparer.OrdinalIgnoreCase))
+                {
+                    item.Unsupported = Loc.F("Import_UnsupportedComponent", shell.Component.Length == 0 ? "?" : shell.Component);
+                }
+
+                if (psmHost.Length > 0 && !package.PsmServers.Any(s => s.Key == item.PsmServerKey))
+                {
+                    package.PsmServers.Add(new PsmServerRef { Key = item.PsmServerKey!, Name = psmHost, Host = psmHost });
+                }
+
+                package.Items.Add(item);
+                continue;
+            }
+
             if (type.Equals("CyberArkPSM", StringComparison.OrdinalIgnoreCase))
             {
                 var component = Text(connection, "CyberArkPSM/Component");
@@ -117,7 +160,12 @@ public static class RdmFormat
                     Host = Text(connection, "Url") ?? Text(connection, "Host") ?? Deep(connection, "Host") ?? string.Empty,
                 };
                 var user = Deep(connection, "UserName");
-                if (!string.IsNullOrWhiteSpace(user))
+                if (credentialKey is not null)
+                {
+                    // Login from an RDM credential entry: Identifiants after the import.
+                    entry.Credentials = new CredentialSettings { Mode = CredentialMode.KeePass };
+                }
+                else if (!string.IsNullOrWhiteSpace(user))
                 {
                     var domain = Deep(connection, "Domain");
                     entry.Credentials = new CredentialSettings
@@ -127,7 +175,7 @@ public static class RdmFormat
                     };
                 }
 
-                item = new ImportItem(entry) { SourceType = type };
+                item = new ImportItem(entry) { SourceType = type, SourceKind = ImportKind.RdpDirect, CredentialKey = credentialKey };
             }
             else
             {
@@ -142,8 +190,119 @@ public static class RdmFormat
         }
 
         AddMissingServers(package);
+        LinkCredentials(package);
+        DropCredentialFolders(package);
         package.SortParentsFirst();
         return package;
+    }
+
+    /// <summary>An RDM "Credential" entry: KeePass (base, entry, UUID) becomes Identifiants; other kinds are not supported.</summary>
+    private static ImportItem ReadCredential(XElement connection, string name, Guid? parent)
+    {
+        var database = Deep(connection, "KeepassDatabase") ?? Deep(connection, "KeePassDatabase") ?? string.Empty;
+        var entryName = Deep(connection, "KeepassName") ?? string.Empty;
+        var uuid = (Deep(connection, "KeepassUuid") ?? string.Empty).Replace("-", string.Empty, StringComparison.Ordinal).Trim('{', '}');
+        var kind = Deep(connection, "CredentialType") ?? string.Empty;
+        var group = Normalize(Text(connection, "Group"));
+        var item = new ImportItem(new RdpEntry { Name = name, ParentId = parent })
+        {
+            SourceType = "Credential",
+            SourceKind = ImportKind.Credential,
+            Credential = new ImportCredential
+            {
+                Key = Text(connection, "ID") ?? name,
+                Name = name,
+                SavedPath = group.Length > 0 ? $"{group}\\{name}" : name,
+                DatabasePath = database,
+                EntryPath = entryName.Replace('/', '\\'),
+                Uuid = uuid,
+            },
+        };
+        var isKeePass = kind.Contains("KeePass", StringComparison.OrdinalIgnoreCase) || database.Length > 0 || uuid.Length > 0;
+        if (!isKeePass)
+        {
+            item.Unsupported = Loc.F("Import_UnsupportedCredential", kind.Length == 0 ? "?" : kind);
+        }
+
+        return item;
+    }
+
+    /// <summary>"psm /u ACCT /a FQDN /c PSM-RDP" (any order, quotes allowed); null when it is not a PSM command.</summary>
+    public static (string Account, string Address, string Component)? ParsePsmShell(string? shell)
+    {
+        if (string.IsNullOrWhiteSpace(shell) || !PsmCommand().IsMatch(shell))
+        {
+            return null;
+        }
+
+        string Arg(string letter) =>
+            PsmArgument().Matches(shell).Where(m => string.Equals(m.Groups[1].Value, letter, StringComparison.OrdinalIgnoreCase))
+                .Select(m => m.Groups[3].Success ? m.Groups[3].Value : m.Groups[2].Value).FirstOrDefault()?.Trim() ?? string.Empty;
+
+        var account = Arg("u");
+        var address = Arg("a");
+        return account.Length == 0 && address.Length == 0 ? null : (account, address, Arg("c"));
+    }
+
+    [GeneratedRegex(@"^\s*""?(?:[^""]*\\)?psm(?:\.exe)?""?\s", RegexOptions.IgnoreCase)]
+    private static partial Regex PsmCommand();
+
+    [GeneratedRegex(@"/([uac])\s+(""([^""]*)""|\S+)", RegexOptions.IgnoreCase)]
+    private static partial Regex PsmArgument();
+
+    /// <summary>Key of the PSM server of legacy entries: their RDP host.</summary>
+    private static string LegacyServerKey(string host) => "host:" + host.ToLowerInvariant();
+
+    /// <summary>Connections point to credentials by RDM ID, or by "Dossier\Nom": both lead to the credential's key.</summary>
+    private static void LinkCredentials(ImportPackage package)
+    {
+        var credentials = package.Items.Where(i => i.Credential is not null).Select(i => i.Credential!).ToList();
+        foreach (var item in package.Items.Where(i => i.CredentialKey is not null))
+        {
+            var key = item.CredentialKey!;
+            var match = credentials.FirstOrDefault(c => string.Equals(c.Key, key, StringComparison.OrdinalIgnoreCase))
+                ?? credentials.FirstOrDefault(c => string.Equals(Normalize(c.SavedPath), Normalize(key), StringComparison.CurrentCultureIgnoreCase))
+                ?? credentials.FirstOrDefault(c => string.Equals(c.Name, key[(key.Replace('/', '\\').LastIndexOf('\\') + 1)..], StringComparison.CurrentCultureIgnoreCase));
+            item.CredentialKey = match?.Key;
+            if (match is null && item.Entry is RdpEntry rdp && rdp.Credentials.Mode == CredentialMode.KeePass)
+            {
+                // The credential is not in the file: the login stays to choose after the import.
+                rdp.Credentials = new CredentialSettings { Mode = CredentialMode.KeePass };
+            }
+        }
+    }
+
+    /// <summary>Folders that hold only credentials ("_Credentials Keepass") are not created in the tree.</summary>
+    private static void DropCredentialFolders(ImportPackage package)
+    {
+        var byId = package.Items.ToDictionary(i => i.Entry.Id);
+        bool Under(ImportItem item, Guid folder)
+        {
+            var seen = new HashSet<Guid>();
+            for (var p = item.Entry.ParentId; p is { } id && seen.Add(id); p = byId.TryGetValue(id, out var parent) ? parent.Entry.ParentId : null)
+            {
+                if (id == folder)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        var drop = package.Items.Where(f => f.IsFolder
+            && package.Items.Any(i => i.IsCredential && Under(i, f.Entry.Id))
+            && !package.Items.Any(i => !i.IsFolder && !i.IsCredential && Under(i, f.Entry.Id))).ToList();
+        foreach (var folder in drop)
+        {
+            package.Items.Remove(folder);
+        }
+
+        var dropped = drop.Select(f => f.Entry.Id).ToHashSet();
+        foreach (var item in package.Items.Where(i => i.Entry.ParentId is { } p && dropped.Contains(p)))
+        {
+            item.Entry.ParentId = null;
+        }
     }
 
     /// <summary>Writes <paramref name="set"/> as an RDM export: folders, one "CyberArk PSM server" per platform used, then the entries.</summary>

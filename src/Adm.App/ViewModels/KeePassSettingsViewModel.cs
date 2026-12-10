@@ -1,0 +1,638 @@
+using System.Collections.ObjectModel;
+using System.IO;
+using Adm.Core.KeePass;
+using Adm.Core.Localization;
+using Adm.Core.Models;
+
+namespace Adm.App.ViewModels;
+
+/// <summary>
+/// Paramètres &gt; KeePass: the bases (name and path of this user) and, under each one, its
+/// "Identifiants" (Entrée précise, Sélection, Toute la liste). Works on copies, written back on OK.
+/// </summary>
+public sealed class KeePassSettingsViewModel : ObservableObject
+{
+    private readonly List<KeePassBaseItem> _bases = new();
+    private readonly DataFile _data;
+    private readonly UserSettings _settings;
+    private readonly Func<KeePassDatabase, string?, Task<KeePassEntryRef?>> _pickEntry;
+    private readonly Func<KeePassDatabase, Task<KeePassTree?>> _listTree;
+    private readonly Func<string, string?> _browseKdbx;
+    private readonly Func<string, bool> _confirm;
+    private readonly Func<string, IReadOnlyList<string>> _platformsUsing;
+    private KeePassItem? _selected;
+    private bool _busy;
+
+    /// <param name="pickEntry">ADM's KeePass list for a base (current UUID given); null = cancelled.</param>
+    /// <param name="listTree">Reads the groups and entries of a base (never a password).</param>
+    /// <param name="browseKdbx">"Parcourir…" for a .kdbx (current path given).</param>
+    /// <param name="platformsUsing">Platforms using Identifiants (by id), as set on the PSM page.</param>
+    public KeePassSettingsViewModel(UserSettings settings, DataFile data,
+        Func<KeePassDatabase, string?, Task<KeePassEntryRef?>> pickEntry,
+        Func<KeePassDatabase, Task<KeePassTree?>> listTree,
+        Func<string, string?> browseKdbx,
+        Func<string, bool> confirm,
+        Func<string, IReadOnlyList<string>> platformsUsing)
+    {
+        _platformsUsing = platformsUsing;
+        _settings = settings;
+        _data = data;
+        _pickEntry = pickEntry;
+        _listTree = listTree;
+        _browseKdbx = browseKdbx;
+        _confirm = confirm;
+        foreach (var database in settings.KeePassDatabases)
+        {
+            var item = new KeePassBaseItem(this, database.Clone());
+            _bases.Add(item);
+            foreach (var credential in settings.KeePassCredentials.Where(c => c.DatabaseId == database.Id))
+            {
+                item.Credentials.Add(new KeePassCredentialItem(this, credential.Clone(), item));
+            }
+        }
+
+        AddBaseCommand = new RelayCommand(_ => AddBase());
+        AddCredentialCommand = new RelayCommand(p => AddCredential(p as KeePassBaseItem ?? SelectedBase ?? SelectedCredential?.Base), _ => _bases.Count > 0);
+        DeleteCommand = new RelayCommand(_ => DeleteSelected(), _ => Selected is not null);
+        BrowsePathCommand = new RelayCommand(_ => BrowsePath(), _ => SelectedBase is not null);
+        PickEntryCommand = new RelayCommand(async _ => await PickEntryAsync(add: false), _ => !_busy && SelectedCredential is not null);
+        AddEntriesCommand = new RelayCommand(async _ => await PickEntryAsync(add: true), _ => !_busy && SelectedCredential is not null);
+        RemoveEntryCommand = new RelayCommand(p => RemoveEntry(p as KeePassEntryRef));
+        LoadGroupsCommand = new RelayCommand(async _ => await LoadGroupsAsync(), _ => !_busy && SelectedCredential is not null);
+        Rebuild();
+        Selected = Items.FirstOrDefault();
+    }
+
+    /// <summary>Bases and their Identifiants, flattened for the list (Identifiants indented).</summary>
+    public ObservableCollection<KeePassItem> Items { get; } = new();
+
+    public IReadOnlyList<KeePassBaseItem> Bases => _bases;
+
+    public bool IsEmpty => _bases.Count == 0;
+
+    public KeePassItem? Selected
+    {
+        get => _selected;
+        set
+        {
+            if (Set(ref _selected, value))
+            {
+                OnPropertyChanged(nameof(SelectedBase));
+                OnPropertyChanged(nameof(SelectedCredential));
+                OnPropertyChanged(nameof(HasBaseSelected));
+                OnPropertyChanged(nameof(HasCredentialSelected));
+                OnPropertyChanged(nameof(HasNothingSelected));
+                RaiseCommands();
+            }
+        }
+    }
+
+    public KeePassBaseItem? SelectedBase => _selected as KeePassBaseItem;
+
+    public KeePassCredentialItem? SelectedCredential => _selected as KeePassCredentialItem;
+
+    public bool HasBaseSelected => SelectedBase is not null;
+
+    public bool HasCredentialSelected => SelectedCredential is not null;
+
+    public bool HasNothingSelected => _selected is null;
+
+    public RelayCommand AddBaseCommand { get; }
+
+    public RelayCommand AddCredentialCommand { get; }
+
+    public RelayCommand DeleteCommand { get; }
+
+    public RelayCommand BrowsePathCommand { get; }
+
+    public RelayCommand PickEntryCommand { get; }
+
+    public RelayCommand AddEntriesCommand { get; }
+
+    public RelayCommand RemoveEntryCommand { get; }
+
+    public RelayCommand LoadGroupsCommand { get; }
+
+    /// <summary>Selects Identifiants or a base by id ("Gérer…" from an entry).</summary>
+    public void Select(string id) =>
+        Selected = Items.FirstOrDefault(i => i.Id == id) ?? Selected;
+
+    /// <summary>Identifiants as they are being edited, for the platforms page.</summary>
+    public IReadOnlyList<KeePassCredentialChoice> Choices() =>
+        _bases.SelectMany(b => b.Credentials.Select(c => new KeePassCredentialChoice(c.Id, c.Name, b.Name, KeePassCredentialChoice.LabelOf(c.Model)))).ToList();
+
+    public string? NameOf(string? credentialId) =>
+        credentialId is null ? null : _bases.SelectMany(b => b.Credentials).FirstOrDefault(c => c.Id == credentialId)?.Name;
+
+    /// <summary>First problem, with the item to show; null when everything can be saved.</summary>
+    public (string Message, KeePassItem Item)? Validate()
+    {
+        foreach (var database in _bases)
+        {
+            if (database.Name.Trim().Length == 0)
+            {
+                return (Loc.T("KpBase_NameRequired"), database);
+            }
+
+            if (_bases.Any(b => b != database && string.Equals(b.Name.Trim(), database.Name.Trim(), StringComparison.CurrentCultureIgnoreCase)))
+            {
+                return (Loc.F("KpBase_NameTaken", database.Name.Trim()), database);
+            }
+
+            foreach (var credential in database.Credentials)
+            {
+                if (credential.Name.Trim().Length == 0)
+                {
+                    return (Loc.T("KpCred_NameRequired"), credential);
+                }
+
+                if (!credential.Model.IsComplete)
+                {
+                    return (Loc.F("KpCred_Incomplete", credential.Name.Trim()), credential);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Writes the bases and Identifiants back; platforms of deleted Identifiants are unlinked.</summary>
+    public void Apply(UserSettings target)
+    {
+        target.KeePassDatabases = _bases.Select(b =>
+        {
+            b.Model.Name = b.Model.Name.Trim();
+            b.Model.Path = b.Model.Path.Trim();
+            return b.Model;
+        }).ToList();
+        target.KeePassCredentials = _bases.SelectMany(b => b.Credentials.Select(c =>
+        {
+            c.Model.DatabaseId = b.Id;
+            c.Model.Name = c.Model.Name.Trim();
+            c.Model.GroupPath = c.Model.GroupPath.Trim();
+            if (c.Model.Mode == KeePassCredentialMode.Entry && c.Model.Entries.Count > 1)
+            {
+                c.Model.Entries = c.Model.Entries.Take(1).ToList();
+            }
+
+            return c.Model;
+        })).ToList();
+        foreach (var (platform, id) in target.PlatformKeePassCredentials.ToList())
+        {
+            if (target.FindCredential(id) is null)
+            {
+                target.PlatformKeePassCredentials.Remove(platform);
+            }
+        }
+    }
+
+    internal int UseCount(KeePassCredentialItem item) => KeePassMigration.UseCount(item.Model, _settings, _data);
+
+    /// <summary>Names of the platforms whose PSM login comes from these Identifiants (as edited on the PSM page).</summary>
+    internal IReadOnlyList<string> PlatformsOf(KeePassCredentialItem item) => _platformsUsing(item.Id);
+
+    internal void Rebuild()
+    {
+        var selected = _selected;
+        Items.Clear();
+        foreach (var database in _bases)
+        {
+            Items.Add(database);
+            database.Refresh();
+            foreach (var credential in database.Credentials)
+            {
+                Items.Add(credential);
+                credential.Refresh();
+            }
+        }
+
+        _selected = selected is not null && Items.Contains(selected) ? selected : null;
+        OnPropertyChanged(nameof(Selected));
+        OnPropertyChanged(nameof(IsEmpty));
+        RaiseCommands();
+    }
+
+    /// <summary>A credential moved to another base (Base dropdown).</summary>
+    internal void Move(KeePassCredentialItem credential, KeePassBaseItem to)
+    {
+        credential.Base.Credentials.Remove(credential);
+        to.Credentials.Add(credential);
+        credential.Base = to;
+        credential.Model.DatabaseId = to.Id;
+        Rebuild();
+        Selected = credential;
+    }
+
+    private void RaiseCommands()
+    {
+        AddCredentialCommand.RaiseCanExecuteChanged();
+        DeleteCommand.RaiseCanExecuteChanged();
+        BrowsePathCommand.RaiseCanExecuteChanged();
+        PickEntryCommand.RaiseCanExecuteChanged();
+        AddEntriesCommand.RaiseCanExecuteChanged();
+        LoadGroupsCommand.RaiseCanExecuteChanged();
+    }
+
+    private void AddBase()
+    {
+        if (_browseKdbx(string.Empty) is not { } path)
+        {
+            return;
+        }
+
+        var existing = _bases.FirstOrDefault(b => KeePassDatabase.SamePath(b.Path, path));
+        if (existing is not null)
+        {
+            Selected = existing;
+            return;
+        }
+
+        var name = KeePassDatabase.NameFromPath(path);
+        var unique = name;
+        for (var i = 2; _bases.Any(b => string.Equals(b.Name, unique, StringComparison.CurrentCultureIgnoreCase)); i++)
+        {
+            unique = $"{name} ({i})";
+        }
+
+        var item = new KeePassBaseItem(this, new KeePassDatabase { Name = unique, Path = path });
+        _bases.Add(item);
+        Rebuild();
+        Selected = item;
+    }
+
+    private void AddCredential(KeePassBaseItem? database)
+    {
+        if (database is null)
+        {
+            return;
+        }
+
+        var name = Loc.F("KpCred_NewName", database.Name);
+        var unique = name;
+        for (var i = 2; database.Credentials.Any(c => string.Equals(c.Name, unique, StringComparison.CurrentCultureIgnoreCase)); i++)
+        {
+            unique = $"{name} ({i})";
+        }
+
+        var item = new KeePassCredentialItem(this, new KeePassCredential { DatabaseId = database.Id, Name = unique }, database);
+        database.Credentials.Add(item);
+        Rebuild();
+        Selected = item;
+    }
+
+    private void DeleteSelected()
+    {
+        switch (_selected)
+        {
+            case KeePassBaseItem database:
+                var uses = database.Credentials.Sum(UseCount) + database.Credentials.Sum(c => PlatformsOf(c).Count);
+                var message = database.Credentials.Count == 0 ? Loc.F("KpBase_DeleteConfirm", database.Name)
+                    : Loc.F("KpBase_DeleteWithCredentials", database.Name, database.Credentials.Count, uses);
+                if (!_confirm(message))
+                {
+                    return;
+                }
+
+                _bases.Remove(database);
+                break;
+            case KeePassCredentialItem credential:
+                var count = UseCount(credential) + PlatformsOf(credential).Count;
+                if (!_confirm(count == 0 ? Loc.F("KpCred_DeleteConfirm", credential.Name) : Loc.F("KpCred_DeleteUsed", credential.Name, count)))
+                {
+                    return;
+                }
+
+                credential.Base.Credentials.Remove(credential);
+                break;
+            default:
+                return;
+        }
+
+        Rebuild();
+        Selected = Items.FirstOrDefault();
+    }
+
+    private void BrowsePath()
+    {
+        if (SelectedBase is { } database && _browseKdbx(database.Path) is { } path)
+        {
+            database.Path = path;
+        }
+    }
+
+    private async Task PickEntryAsync(bool add)
+    {
+        if (SelectedCredential is not { } credential)
+        {
+            return;
+        }
+
+        _busy = true;
+        RaiseCommands();
+        try
+        {
+            var current = add ? null : credential.Model.Entries.FirstOrDefault()?.Uuid;
+            if (await _pickEntry(credential.Base.Model, current) is not { } picked)
+            {
+                return;
+            }
+
+            if (add)
+            {
+                credential.AddEntry(picked);
+            }
+            else
+            {
+                credential.SetEntry(picked);
+            }
+        }
+        finally
+        {
+            _busy = false;
+            RaiseCommands();
+        }
+    }
+
+    private void RemoveEntry(KeePassEntryRef? entry)
+    {
+        if (entry is not null)
+        {
+            SelectedCredential?.RemoveEntry(entry);
+        }
+    }
+
+    private async Task LoadGroupsAsync()
+    {
+        if (SelectedCredential is not { } credential)
+        {
+            return;
+        }
+
+        _busy = true;
+        RaiseCommands();
+        try
+        {
+            if (await _listTree(credential.Base.Model) is { } tree)
+            {
+                credential.GroupChoices = tree.GroupPaths();
+            }
+        }
+        finally
+        {
+            _busy = false;
+            RaiseCommands();
+        }
+    }
+}
+
+/// <summary>A line of the list in Paramètres &gt; KeePass: a base or Identifiants.</summary>
+public abstract class KeePassItem : ObservableObject
+{
+    public abstract string Id { get; }
+
+    public abstract bool IsBase { get; }
+
+    public void Refresh() => OnPropertyChanged(string.Empty);
+}
+
+public sealed class KeePassBaseItem : KeePassItem
+{
+    private readonly KeePassSettingsViewModel _owner;
+
+    public KeePassBaseItem(KeePassSettingsViewModel owner, KeePassDatabase model)
+    {
+        _owner = owner;
+        Model = model;
+    }
+
+    public KeePassDatabase Model { get; }
+
+    public List<KeePassCredentialItem> Credentials { get; } = new();
+
+    public override string Id => Model.Id;
+
+    public override bool IsBase => true;
+
+    public string Name
+    {
+        get => Model.Name;
+        set
+        {
+            Model.Name = value;
+            OnPropertyChanged();
+            foreach (var credential in Credentials)
+            {
+                credential.Refresh();
+            }
+        }
+    }
+
+    public string Path
+    {
+        get => Model.Path;
+        set
+        {
+            Model.Path = value.Trim();
+            OnPropertyChanged(string.Empty);
+        }
+    }
+
+    /// <summary>The .kdbx is reachable from this computer.</summary>
+    public bool FileFound => Model.Path.Length > 0 && File.Exists(Model.Path);
+
+    public string FileState => Model.Path.Length == 0 ? Loc.T("KpBase_NoPath")
+        : FileFound ? Loc.T("KpBase_Found") : Loc.T("KpBase_NotFound");
+
+    public string CountLabel => Credentials.Count switch
+    {
+        0 => Loc.T("KpBase_NoCredential"),
+        1 => Loc.T("KpBase_OneCredential"),
+        var n => Loc.F("KpBase_Credentials", n),
+    };
+
+    public override string ToString() => Name;
+}
+
+public sealed class KeePassCredentialItem : KeePassItem
+{
+    private readonly KeePassSettingsViewModel _owner;
+    private IReadOnlyList<string> _groupChoices = Array.Empty<string>();
+
+    public KeePassCredentialItem(KeePassSettingsViewModel owner, KeePassCredential model, KeePassBaseItem database)
+    {
+        _owner = owner;
+        Model = model;
+        Base = database;
+        if (model.GroupPath.Length > 0)
+        {
+            _groupChoices = new[] { model.GroupPath };
+        }
+    }
+
+    public KeePassCredential Model { get; }
+
+    public KeePassBaseItem Base { get; set; }
+
+    public override string Id => Model.Id;
+
+    public override bool IsBase => false;
+
+    public string Name
+    {
+        get => Model.Name;
+        set
+        {
+            Model.Name = value;
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>Base dropdown: moving Identifiants to another base keeps them, entries must be chosen again.</summary>
+    public KeePassBaseItem SelectedBase
+    {
+        get => Base;
+        set
+        {
+            if (value is null || value == Base)
+            {
+                return;
+            }
+
+            Model.Entries.Clear();
+            Model.LastUsedUuid = null;
+            _owner.Move(this, value);
+            Refresh();
+        }
+    }
+
+    public IReadOnlyList<KeePassBaseItem> BaseChoices => _owner.Bases;
+
+    public bool IsEntry
+    {
+        get => Model.Mode == KeePassCredentialMode.Entry;
+        set { if (value) SetMode(KeePassCredentialMode.Entry); }
+    }
+
+    public bool IsSelection
+    {
+        get => Model.Mode == KeePassCredentialMode.Selection;
+        set { if (value) SetMode(KeePassCredentialMode.Selection); }
+    }
+
+    public bool IsList
+    {
+        get => Model.Mode == KeePassCredentialMode.List;
+        set { if (value) SetMode(KeePassCredentialMode.List); }
+    }
+
+    /// <summary>Mode Entry: the entry, else "Aucune entrée choisie".</summary>
+    public string EntryPath => Model.Entries.FirstOrDefault() is { } e ? e.Path.Replace("\\", " \\ ", StringComparison.Ordinal) : Loc.T("KpCfg_NoEntry");
+
+    public string EntryLogin => Model.Entries.FirstOrDefault() is { UserName.Length: > 0 } e ? Loc.F("KpAcc_Login", e.UserName) : string.Empty;
+
+    public bool HasEntry => Model.Entries.Count > 0;
+
+    /// <summary>Mode Selection: the ticked entries.</summary>
+    public IReadOnlyList<KeePassEntryRef> Entries => Model.Entries.ToList();
+
+    public string GroupPath
+    {
+        get => Model.GroupPath;
+        set
+        {
+            Model.GroupPath = value ?? string.Empty;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(Summary));
+        }
+    }
+
+    public IReadOnlyList<string> GroupChoices
+    {
+        get => _groupChoices;
+        set => Set(ref _groupChoices, value);
+    }
+
+    /// <summary>Second line in the list: "Entrée précise · Domaines \ AD – admin".</summary>
+    public string Summary => Model.Mode switch
+    {
+        KeePassCredentialMode.Selection => Loc.F("KpMode_SelectionSummary", Model.Entries.Count,
+            string.Join(", ", Model.Entries.Select(e => e.UserName.Length > 0 ? e.UserName : e.Title).Take(3))),
+        KeePassCredentialMode.List => Model.GroupPath.Length > 0 ? Loc.F("KpMode_ListGroupSummary", Model.GroupPath) : Loc.T("KpMode_ListSummary"),
+        _ => Model.Entries.FirstOrDefault() is { } e ? Loc.F("KpMode_EntrySummary", e.Path.Replace("\\", " \\ ", StringComparison.Ordinal)) : Loc.T("KpMode_EntryNone"),
+    };
+
+    public string ModeLabel => KeePassCredentialChoice.LabelOf(Model);
+
+    public bool IsIncomplete => !Model.IsComplete;
+
+    /// <summary>"24 connexions", "plateforme PSM Windows", or "Non utilisés".</summary>
+    public string UseLabel
+    {
+        get
+        {
+            var count = _owner.UseCount(this);
+            var platforms = _owner.PlatformsOf(this);
+            var parts = new List<string>();
+            if (count > 0)
+            {
+                parts.Add(count == 1 ? Loc.T("KpCred_OneUse") : Loc.F("KpCred_Uses", count));
+            }
+
+            if (platforms.Count > 0)
+            {
+                parts.Add(Loc.F("KpCred_Platforms", string.Join(", ", platforms)));
+            }
+
+            return parts.Count == 0 ? Loc.T("KpCred_Unused") : string.Join(" · ", parts);
+        }
+    }
+
+    public void SetEntry(KeePassEntryRef entry)
+    {
+        Model.Entries.Clear();
+        Model.Entries.Add(entry);
+        if (Name.StartsWith(Loc.F("KpCred_NewName", Base.Name), StringComparison.CurrentCulture))
+        {
+            // A new, unnamed Identifiants takes the entry's title.
+            Model.Name = entry.Title;
+        }
+
+        Changed();
+    }
+
+    public void AddEntry(KeePassEntryRef entry)
+    {
+        if (!Model.Entries.Any(e => string.Equals(e.Uuid, entry.Uuid, StringComparison.OrdinalIgnoreCase)))
+        {
+            Model.Entries.Add(entry);
+        }
+
+        Changed();
+    }
+
+    public void RemoveEntry(KeePassEntryRef entry)
+    {
+        Model.Entries.RemoveAll(e => string.Equals(e.Uuid, entry.Uuid, StringComparison.OrdinalIgnoreCase));
+        Changed();
+    }
+
+    private void SetMode(KeePassCredentialMode mode)
+    {
+        if (Model.Mode == mode)
+        {
+            return;
+        }
+
+        Model.Mode = mode;
+        if (mode == KeePassCredentialMode.Entry && Model.Entries.Count > 1)
+        {
+            Model.Entries.RemoveRange(1, Model.Entries.Count - 1);
+        }
+
+        Changed();
+    }
+
+    private void Changed() => OnPropertyChanged(string.Empty);
+
+    public override string ToString() => Name;
+}

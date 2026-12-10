@@ -49,35 +49,20 @@
                     </StackPanel>
                 </DockPanel>
 
-                <!-- KeePass: a specific entry, or the list at each connection -->
+                <!-- KeePass: Identifiants of Paramètres > KeePass (entry, selection or list of a base) -->
                 <StackPanel x:Name="KeePassSettings">
-                    <Border x:Name="SpecificCard" CornerRadius="6" BorderThickness="1" Padding="14,12" Margin="0,0,0,10" Cursor="Hand" MouseLeftButtonUp="OnSpecificCard">
-                        <DockPanel>
-                            <RadioButton x:Name="SpecificRadio" DockPanel.Dock="Left" GroupName="kpmode" VerticalAlignment="Top" Margin="0,1,10,0" Checked="OnModeChanged" />
-                            <StackPanel>
-                                <TextBlock FontWeight="SemiBold" Text="{l:T KpCfg_Specific}" />
-                                <TextBlock FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap" Text="{l:T KpCfg_SpecificHint}" />
-                                <DockPanel Margin="0,10,0,0">
-                                    <Button x:Name="BrowseButton" DockPanel.Dock="Right" Content="{l:T KpCfg_Browse}" Click="OnBrowse" Style="{StaticResource SmallButton}" Margin="6,0,0,0" />
-                                    <Border CornerRadius="5" BorderThickness="1" BorderBrush="{DynamicResource InputBorder}" Background="{DynamicResource InputBg}" Padding="8,0" MinHeight="30">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock x:Name="EntryGlyph" Style="{StaticResource Glyph}" Text="&#xE8D7;" FontSize="12" Foreground="{DynamicResource Success}" Margin="0,0,6,0" />
-                                            <TextBlock x:Name="EntryText" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                        </StackPanel>
-                                    </Border>
-                                </DockPanel>
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
-                    <Border x:Name="ListCard" CornerRadius="6" BorderThickness="1" Padding="14,12" Cursor="Hand" MouseLeftButtonUp="OnListCard">
-                        <DockPanel>
-                            <RadioButton x:Name="ListRadio" DockPanel.Dock="Left" GroupName="kpmode" VerticalAlignment="Top" Margin="0,1,10,0" Checked="OnModeChanged" />
-                            <StackPanel>
-                                <TextBlock FontWeight="SemiBold" Text="{l:T KpCfg_List}" />
-                                <TextBlock FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap" Text="{l:T KpCfg_ListHint}" />
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T KpCred_Label}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="{l:T KpCred_Manage}" Click="OnManage" Style="{StaticResource SmallButton}" Margin="8,0,0,0" />
+                        <ComboBox x:Name="CredentialBox" ItemTemplate="{StaticResource KeePassChoiceTemplate}" SelectionChanged="OnCredentialChanged">
+                            <ComboBox.GroupStyle>
+                                <GroupStyle HeaderTemplate="{StaticResource KeePassGroupHeader}" />
+                            </ComboBox.GroupStyle>
+                        </ComboBox>
+                    </DockPanel>
+                    <TextBlock x:Name="NoCredentialText" Style="{StaticResource Hint}" Foreground="{DynamicResource WarningText}" TextWrapping="Wrap"
+                               Text="{l:T PsmM_NoCredential}" Visibility="Collapsed" />
+                    <TextBlock FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,10,0,0" TextWrapping="Wrap" Text="{l:T PsmM_CredentialHint}" />
                 </StackPanel>
 
                 <!-- Saisie manuelle: login only, the password is never saved -->

@@ -9,7 +9,7 @@ public interface IDialogService
 {
     FolderEntry? EditFolder(FolderEntry folder, Workspace workspace, PersonalCredentials personal, IKeePassAccess keePass);
 
-    ConnectionEntry? EditConnection(ConnectionEntry entry, Workspace workspace, string? templateName = null);
+    ConnectionEntry? EditConnection(ConnectionEntry entry, Workspace workspace, IKeePassAccess keePass, string? templateName = null);
 
     RdpEntry? EditRdp(RdpEntry entry, Workspace workspace, PersonalCredentials personal, IKeePassAccess keePass);
 
@@ -29,13 +29,16 @@ public interface IDialogService
     bool? AskYesNoCancel(string message);
 
     /// <summary>A CyberArk PSM connection from scratch or, with a template, the quick form.</summary>
-    ConnectionEntry? CreateConnection(Workspace workspace, Guid? folderId, EntryTemplate? template);
+    ConnectionEntry? CreateConnection(Workspace workspace, IKeePassAccess keePass, Guid? folderId, EntryTemplate? template);
 
     /// <summary>Template manager. Returns true when the user's templates changed.</summary>
     bool ManageTemplates(Workspace workspace);
 
     /// <summary>Edits the settings and, in place on OK, the copy of the user's variables.</summary>
-    UserSettings? EditSettings(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<UserSettings, Task<KeePassTree?>> listKeePass, string? page = null);
+    UserSettings? EditSettings(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<KeePassDatabase, Task<KeePassTree?>> listKeePass, string? page = null);
+
+    /// <summary>"Choisir le compte" of Identifiants in mode Sélection (last used first); null = Cancel.</summary>
+    KeePassEntryRef? ChooseKeePassAccount(KeePassCredential credential, string databaseName, string forName);
 
     /// <summary>"Choisis l'entrée KeePass" (tree, search); null = Cancel.</summary>
     KeePassEntryRef? PickKeePassEntry(KeePassTree tree, string forName, string kdbxPath, Func<Task<KeePassTree?>> reload, string? selectedUuid);

@@ -39,7 +39,7 @@ public class SessionPasswordCacheTests
     {
         var settings = new UserSettings();
         Assert.Equal(PsmLoginMode.None, settings.LoginModeOf("p"));
-        settings.PlatformCredentials["p"] = new KeePassEntryRef("ab", "PSM\\x");
+        settings.PlatformKeePassCredentials["p"] = "c1";
         Assert.Equal(PsmLoginMode.KeePass, settings.LoginModeOf("p"));
         settings.PlatformManualLogins["P"] = "agoreau";
         Assert.Equal(PsmLoginMode.Manual, settings.LoginModeOf("p"));
@@ -74,12 +74,11 @@ public class KeePassListTests
     {
         var settings = new UserSettings();
         settings.SetLoginMode("p", PsmLoginMode.Manual, manualLogin: "agoreau");
-        settings.SetLoginMode("p", PsmLoginMode.KeePassList);
-        Assert.Equal(PsmLoginMode.KeePassList, settings.LoginModeOf("p"));
-        Assert.Empty(settings.PlatformManualLogins);
-        settings.SetLoginMode("P", PsmLoginMode.KeePass, new KeePassEntryRef("AB", "x"));
+        settings.SetLoginMode("P", PsmLoginMode.KeePass, "c1");
         Assert.Equal(PsmLoginMode.KeePass, settings.LoginModeOf("p"));
-        Assert.Empty(settings.PlatformKeePassPrompt);
+        Assert.Empty(settings.PlatformManualLogins);
+        settings.SetLoginMode("p", PsmLoginMode.Pvwa);
+        Assert.Empty(settings.PlatformKeePassCredentials);
         settings.SetLoginMode("p", PsmLoginMode.None);
         Assert.Equal(PsmLoginMode.None, settings.LoginModeOf("p"));
     }

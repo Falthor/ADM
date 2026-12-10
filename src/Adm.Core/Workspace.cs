@@ -282,7 +282,7 @@ public sealed partial class Workspace
                     }
 
                     break;
-                case CredentialMode.KeePass when credentials.KeePassEntry is null:
+                case CredentialMode.KeePass when !credentials.HasKeePassChoice:
                     problems.Add(Loc.T("Problem_NoKeePassEntry"));
                     break;
             }

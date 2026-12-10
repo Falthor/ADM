@@ -117,7 +117,7 @@
   <data name="Main_DeleteEntry" xml:space="preserve"><value>Delete "{0}"?</value></data>
   <data name="Main_DeleteFolder" xml:space="preserve"><value>Delete the folder "{0}" and everything in it?</value></data>
   <data name="Main_NoKdbx" xml:space="preserve"><value>First set your KeePass file (.kdbx) in the settings.</value></data>
-  <data name="Main_NoKeePassEntry" xml:space="preserve"><value>First configure the KeePass entry of "{0}" in Settings &gt; PSM connection.</value></data>
+  <data name="Main_NoKeePassEntry" xml:space="preserve"><value>First choose the KeePass credentials of "{0}" in Settings &gt; PSM connection.</value></data>
   <data name="Main_NoPlatform" xml:space="preserve"><value>No CyberArk platform configured: file {0} is missing or empty. Contact the IT team.</value></data>
   <data name="Main_PickInKeePass" xml:space="preserve"><value>Pick the entry in the KeePass window…</value></data>
   <data name="Main_SaveBlocked" xml:space="preserve"><value>The file {0} could not be read: nothing is saved so it is not overwritten. Choose another file in the settings.</value></data>
@@ -445,9 +445,7 @@
   <data name="Problem_NoInheritedCredentials" xml:space="preserve">
     <value>No inherited credentials: no parent folder defines any.</value>
   </data>
-  <data name="Problem_NoKeePassEntry" xml:space="preserve">
-    <value>No KeePass entry linked.</value>
-  </data>
+  <data name="Problem_NoKeePassEntry" xml:space="preserve"><value>No KeePass credentials chosen.</value></data>
   <data name="Rdp_DirectChip" xml:space="preserve">
     <value>Direct · 3389</value>
   </data>
@@ -1075,4 +1073,108 @@ Folders are deleted with everything in them.</value></data>
   <data name="Import_NewFolderTitle" xml:space="preserve"><value>New folder for the import</value></data>
   <data name="Import_NewFolderDefault" xml:space="preserve"><value>Import</value></data>
   <data name="Import_DragToResize" xml:space="preserve"><value>Drag to widen the right panel</value></data>
+  <data name="KpBase_DefaultName" xml:space="preserve"><value>My database</value></data>
+  <data name="KpCred_PsmName" xml:space="preserve"><value>PSM – {0}</value></data>
+  <data name="KpCred_ListName" xml:space="preserve"><value>{0} – list</value></data>
+  <data name="Connection_PsmLogin" xml:space="preserve"><value>PSM login</value></data>
+  <data name="Connection_PsmLoginPlatform" xml:space="preserve"><value>The platform's one</value></data>
+  <data name="Connection_PsmLoginPlatformHint" xml:space="preserve"><value>The PSM login set for the platform (Settings &gt; PSM connection).</value></data>
+  <data name="Connection_PsmLoginOwnHint" xml:space="preserve"><value>These KeePass credentials replace the platform's PSM login, for this entry only.</value></data>
+  <data name="Import_BaseBrowse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="Import_BaseKnown" xml:space="preserve"><value>already known</value></data>
+  <data name="Import_BaseMissing" xml:space="preserve"><value>not found on this PC</value></data>
+  <data name="Import_BaseNew" xml:space="preserve"><value>new</value></data>
+  <data name="Import_BaseOneUse" xml:space="preserve"><value>1 credential</value></data>
+  <data name="Import_BaseUses" xml:space="preserve"><value>{0} credentials</value></data>
+  <data name="Import_BasesHint" xml:space="preserve"><value>Added to Settings &gt; KeePass. Path not found: use "Browse…" to point to your own .kdbx file (otherwise the path is kept and can be fixed later).</value></data>
+  <data name="Import_BasesTitle" xml:space="preserve"><value>KeePass databases found ({0})</value></data>
+  <data name="Import_CredentialSkipped" xml:space="preserve"><value>credentials not imported</value></data>
+  <data name="Import_DetailCredential" xml:space="preserve"><value>→ Credentials · database {0} · entry {1}</value></data>
+  <data name="Import_DetailLegacy" xml:space="preserve"><value>→ PSM entry (old shell to {0})</value></data>
+  <data name="Import_DetailNoUuid" xml:space="preserve"><value>no UUID: KeePass list at each connection</value></data>
+  <data name="Import_DetailPsmLogin" xml:space="preserve"><value>PSM login: {0}</value></data>
+  <data name="Import_DetailRdpCredential" xml:space="preserve"><value>→ RDP · credentials: {0}</value></data>
+  <data name="Import_FilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="Import_KindCredential" xml:space="preserve"><value>Credentials</value></data>
+  <data name="Import_KindLegacyPsm" xml:space="preserve"><value>PSM old shell</value></data>
+  <data name="Import_KindRdpDirect" xml:space="preserve"><value>Direct RDP</value></data>
+  <data name="Import_KindUnsupported" xml:space="preserve"><value>Not supported</value></data>
+  <data name="Import_OpenKeePass" xml:space="preserve"><value>Open Settings &gt; KeePass</value></data>
+  <data name="Import_ResultKeePass" xml:space="preserve"><value>{0} credentials and {1} KeePass databases added to Settings &gt; KeePass.</value></data>
+  <data name="Import_TypeCredential" xml:space="preserve"><value>KeePass credentials</value></data>
+  <data name="Import_UnsupportedCredential" xml:space="preserve"><value>{0} credentials (only KeePass credentials are imported)</value></data>
+  <data name="KpAcc_Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="KpAcc_Hint" xml:space="preserve"><value>Double-click = connect. The password is never shown.</value></data>
+  <data name="KpAcc_LastUsed" xml:space="preserve"><value>last used</value></data>
+  <data name="KpAcc_Login" xml:space="preserve"><value>login {0}</value></data>
+  <data name="KpAcc_Subtitle" xml:space="preserve"><value>Credentials "{0}" · database {1}</value></data>
+  <data name="KpAcc_Title" xml:space="preserve"><value>Choose the account</value></data>
+  <data name="KpAcc_TitleFor" xml:space="preserve"><value>Choose the account – {0}</value></data>
+  <data name="KpBase_Credentials" xml:space="preserve"><value>{0} credentials</value></data>
+  <data name="KpBase_DeleteConfirm" xml:space="preserve"><value>Delete the database "{0}"? The .kdbx file is not touched.</value></data>
+  <data name="KpBase_DeleteWithCredentials" xml:space="preserve"><value>Delete the database "{0}" and its {1} credentials? They are used {2} times: those connections and platforms will need new credentials. The .kdbx file is not touched.</value></data>
+  <data name="KpBase_Found" xml:space="preserve"><value>File found on this PC</value></data>
+  <data name="KpBase_Missing" xml:space="preserve"><value>The KeePass database "{0}" cannot be found: {1}. Fix the path in Settings &gt; KeePass.</value></data>
+  <data name="KpBase_NameRequired" xml:space="preserve"><value>Give the database a name.</value></data>
+  <data name="KpBase_NameTaken" xml:space="preserve"><value>Another database is already named "{0}".</value></data>
+  <data name="KpBase_NoCredential" xml:space="preserve"><value>No credentials</value></data>
+  <data name="KpBase_NoPath" xml:space="preserve"><value>No file chosen</value></data>
+  <data name="KpBase_NotFound" xml:space="preserve"><value>File not found on this PC</value></data>
+  <data name="KpBase_OneCredential" xml:space="preserve"><value>1 credential</value></data>
+  <data name="KpCred_DeleteConfirm" xml:space="preserve"><value>Delete the credentials "{0}"?</value></data>
+  <data name="KpCred_DeleteUsed" xml:space="preserve"><value>Delete the credentials "{0}"? They are used {1} times: those connections and platforms will need new credentials.</value></data>
+  <data name="KpCred_Empty" xml:space="preserve"><value>The credentials "{0}" have no KeePass entry. Choose it in Settings &gt; KeePass.</value></data>
+  <data name="KpCred_Incomplete" xml:space="preserve"><value>Credentials "{0}": choose at least one KeePass entry.</value></data>
+  <data name="KpCred_Label" xml:space="preserve"><value>KeePass credentials</value></data>
+  <data name="KpCred_Manage" xml:space="preserve"><value>Manage…</value></data>
+  <data name="KpCred_NameRequired" xml:space="preserve"><value>Give the credentials a name.</value></data>
+  <data name="KpCred_NewName" xml:space="preserve"><value>{0} credentials</value></data>
+  <data name="KpCred_NoBase" xml:space="preserve"><value>The database of the credentials "{0}" was deleted.</value></data>
+  <data name="KpCred_NoneYet" xml:space="preserve"><value>No KeePass credentials yet: create them with "Manage…" (Settings &gt; KeePass).</value></data>
+  <data name="KpCred_NotFound" xml:space="preserve"><value>These KeePass credentials no longer exist: choose others.</value></data>
+  <data name="KpCred_OneUse" xml:space="preserve"><value>1 connection</value></data>
+  <data name="KpCred_PickHint" xml:space="preserve"><value>Credentials are grouped by KeePass database; "Manage…" opens Settings &gt; KeePass.</value></data>
+  <data name="KpCred_Platforms" xml:space="preserve"><value>platform {0}</value></data>
+  <data name="KpCred_Unused" xml:space="preserve"><value>Not used</value></data>
+  <data name="KpCred_Uses" xml:space="preserve"><value>{0} connections</value></data>
+  <data name="KpMode_Entry" xml:space="preserve"><value>Specific entry</value></data>
+  <data name="KpMode_EntryHint" xml:space="preserve"><value>One entry, direct connection without asking (only KeePass asks for its master password).</value></data>
+  <data name="KpMode_EntryNone" xml:space="preserve"><value>No entry chosen</value></data>
+  <data name="KpMode_EntryShort" xml:space="preserve"><value>specific</value></data>
+  <data name="KpMode_EntrySummary" xml:space="preserve"><value>Entry {0}</value></data>
+  <data name="KpMode_List" xml:space="preserve"><value>Whole list</value></data>
+  <data name="KpMode_ListGroupSummary" xml:space="preserve"><value>List of group {0}</value></data>
+  <data name="KpMode_ListHint" xml:space="preserve"><value>At each connection, the KeePass list of the database (or of this group) opens and you choose the entry. The password is never shown.</value></data>
+  <data name="KpMode_ListShort" xml:space="preserve"><value>list</value></data>
+  <data name="KpMode_ListSummary" xml:space="preserve"><value>Whole list of the database</value></data>
+  <data name="KpMode_Selection" xml:space="preserve"><value>Selection</value></data>
+  <data name="KpMode_SelectionHint" xml:space="preserve"><value>At connection time, ADM only offers these entries, the last used first.</value></data>
+  <data name="KpMode_SelectionShort" xml:space="preserve"><value>selection ({0})</value></data>
+  <data name="KpMode_SelectionSummary" xml:space="preserve"><value>Selection ({0}): {1}</value></data>
+  <data name="KpSet_AddBase" xml:space="preserve"><value>+ Add a database…</value></data>
+  <data name="KpSet_AddCredential" xml:space="preserve"><value>+ New credentials</value></data>
+  <data name="KpSet_AddCredentialShort" xml:space="preserve"><value>+ Credentials</value></data>
+  <data name="KpSet_AddEntries" xml:space="preserve"><value>+ Add entries…</value></data>
+  <data name="KpSet_Base" xml:space="preserve"><value>Database</value></data>
+  <data name="KpSet_BaseHint" xml:space="preserve"><value>The path is yours (it may differ for a colleague). The master password is always typed in KeePass.</value></data>
+  <data name="KpSet_BaseName" xml:space="preserve"><value>Short name</value></data>
+  <data name="KpSet_BaseTitle" xml:space="preserve"><value>KeePass database</value></data>
+  <data name="KpSet_Browse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="KpSet_CredentialName" xml:space="preserve"><value>Name</value></data>
+  <data name="KpSet_CredentialTitle" xml:space="preserve"><value>Selected credentials</value></data>
+  <data name="KpSet_DeleteBase" xml:space="preserve"><value>Delete the database</value></data>
+  <data name="KpSet_DeleteCredential" xml:space="preserve"><value>Delete these credentials</value></data>
+  <data name="KpSet_Empty" xml:space="preserve"><value>No KeePass database. Add your .kdbx file with "Add a database…".</value></data>
+  <data name="KpSet_Entries" xml:space="preserve"><value>KeePass entries</value></data>
+  <data name="KpSet_Entry" xml:space="preserve"><value>KeePass entry</value></data>
+  <data name="KpSet_Group" xml:space="preserve"><value>Limit to group (optional)</value></data>
+  <data name="KpSet_Hint" xml:space="preserve"><value>RDP connections, folders and PSM platforms choose these credentials. Databases and credentials are personal: they are never exported.</value></data>
+  <data name="KpSet_LoadGroups" xml:space="preserve"><value>Read groups</value></data>
+  <data name="KpSet_Mode" xml:space="preserve"><value>Mode</value></data>
+  <data name="KpSet_RemoveEntry" xml:space="preserve"><value>Remove</value></data>
+  <data name="KpSet_SelectHint" xml:space="preserve"><value>Choose a database or credentials on the left.</value></data>
+  <data name="KpSet_UsedBy" xml:space="preserve"><value>Used by</value></data>
+  <data name="PsmM_CredentialDetail" xml:space="preserve"><value>Credentials "{0}"</value></data>
+  <data name="PsmM_CredentialHint" xml:space="preserve"><value>Specific entry: direct connection. Selection: you choose among a few accounts. Whole list: the KeePass list opens at each connection.</value></data>
+  <data name="PsmM_NoCredential" xml:space="preserve"><value>No KeePass credentials yet: "Manage…" to create them in Settings &gt; KeePass.</value></data>
 </root>

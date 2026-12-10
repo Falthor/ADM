@@ -184,13 +184,13 @@ public sealed partial class MainViewModel
 
                 break;
             default:
-                if (credentials.KeePassEntry is null)
+                if (credentials.KeePassCredentialId is null)
                 {
                     _dialogs.ShowError(Loc.T("Problem_NoKeePassEntry"));
                     return null;
                 }
 
-                var read = await _keePassAccess.ReadAsync(credentials.KeePassEntry);
+                var read = await ReadCredentialAsync(credentials.KeePassCredentialId, entry.Name);
                 if (read is null)
                 {
                     return null;

@@ -25,9 +25,26 @@ public sealed class ImportOptions
 
     /// <summary>Encrypts a password for this Windows user (DPAPI).</summary>
     public Func<string, string>? ProtectPassword { get; set; }
+
+    /// <summary>The user's settings: KeePass credentials of the file become bases and Identifiants there. Null = not imported.</summary>
+    public UserSettings? Settings { get; set; }
+
+    /// <summary>.kdbx path of the file (sender's path) → path on this computer, when the user chose another one.</summary>
+    public Dictionary<string, string> DatabasePaths { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The path a base of the file will have on this computer.</summary>
+    public string PathFor(string filePath) =>
+        DatabasePaths.TryGetValue(KeePassDatabase.NormalizePath(filePath), out var chosen) ? chosen : filePath;
 }
 
-public sealed record ImportResult(int Added, int Replaced, int Skipped, int VariablesAdded, IReadOnlyList<string> EmptyVariables, Guid? FirstId);
+public sealed record ImportResult(int Added, int Replaced, int Skipped, int VariablesAdded, IReadOnlyList<string> EmptyVariables, Guid? FirstId)
+{
+    /// <summary>Identifiants created in Paramètres &gt; KeePass.</summary>
+    public int CredentialsAdded { get; init; }
+
+    /// <summary>Bases added to Paramètres &gt; KeePass.</summary>
+    public int DatabasesAdded { get; init; }
+}
 
 /// <summary>Turns a package into entries of the user's file: folders merged by name, duplicates handled, platforms mapped.</summary>
 public static class ImportPlanner
@@ -50,6 +67,12 @@ public static class ImportPlanner
         var states = new Dictionary<Guid, ImportState>();
         foreach (var item in package.Items)
         {
+            if (item.Credential is { } credential && item.IsSupported)
+            {
+                states[item.Entry.Id] = CredentialExists(credential, options) ? ImportState.Exists : ImportState.New;
+                continue;
+            }
+
             states[item.Entry.Id] = !item.IsSupported ? ImportState.Unsupported
                 : plan.ContainsKey(item.Entry.Id) && !item.IsFolder ? ImportState.Exists
                 : item.Entry is ConnectionEntry && PlatformFor(item, options, platforms) is null && HasServer(item) ? ImportState.UnknownPlatform
@@ -61,7 +84,7 @@ public static class ImportPlanner
 
     /// <summary>Variables the importable lines use that the user does not have yet, or has empty.</summary>
     public static IReadOnlyList<string> VariablesToFill(DataFile data, ImportPackage package) =>
-        VariableScanner.UserVariables(package.Items.Where(i => i.IsSupported).Select(i => i.Entry))
+        VariableScanner.UserVariables(package.Items.Where(i => i.IsSupported && !i.IsCredential).Select(i => i.Entry))
             .Where(name => !data.Variables.Any(v => string.Equals(v.Name, name, StringComparison.OrdinalIgnoreCase) && v.Value.Length > 0))
             .ToList();
 
@@ -73,10 +96,16 @@ public static class ImportPlanner
         int added = 0, replaced = 0, skipped = 0;
         Guid? first = null;
         var needed = NeededFolders(package, options);
+        var (credentialIds, credentialsAdded, databasesAdded) = ImportCredentials(package, options);
 
         foreach (var item in package.Items)
         {
             var source = item.Entry;
+            if (item.IsCredential)
+            {
+                continue;
+            }
+
             var parent = source.ParentId is { } p && map.TryGetValue(p, out var mapped) ? mapped : options.DestinationId;
             if (source is FolderEntry)
             {
@@ -101,6 +130,21 @@ public static class ImportPlanner
             copy.Id = Guid.NewGuid();
             copy.ParentId = parent;
             SetPlatform(copy, item, options, platforms);
+            if (item.CredentialKey is { } credentialKey)
+            {
+                var credentialId = credentialIds.GetValueOrDefault(credentialKey);
+                switch (copy)
+                {
+                    case RdpEntry rdp:
+                        // Not imported (unticked): KeePass stays chosen, the Identifiants are to pick.
+                        rdp.Credentials = new CredentialSettings { Mode = CredentialMode.KeePass, KeePassCredentialId = credentialId };
+                        break;
+                    case ConnectionEntry connection:
+                        connection.PsmCredentialId = credentialId;
+                        break;
+                }
+            }
+
             foreach (var credentials in AdmJsonFormat.CredentialsOf(copy))
             {
                 credentials.ProtectedPassword = OpenPassword(credentials.ProtectedPassword, key, options.ProtectPassword);
@@ -155,7 +199,74 @@ public static class ImportPlanner
         var empty = options.VariableValues.Keys
             .Where(name => data.Variables.Any(v => string.Equals(v.Name, name, StringComparison.OrdinalIgnoreCase) && v.Value.Length == 0))
             .ToList();
-        return new ImportResult(added, replaced, skipped, variablesAdded, empty, first);
+        return new ImportResult(added, replaced, skipped, variablesAdded, empty, first)
+        {
+            CredentialsAdded = credentialsAdded,
+            DatabasesAdded = databasesAdded,
+        };
+    }
+
+    /// <summary>
+    /// Ticked KeePass credentials → bases (one per .kdbx, reused when already known) and Identifiants
+    /// (Entrée précise, reused for the same entry; Toute la liste when the file gives no UUID).
+    /// </summary>
+    private static (Dictionary<string, string> Ids, int Credentials, int Databases) ImportCredentials(ImportPackage package, ImportOptions options)
+    {
+        var ids = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (options.Settings is not { } settings)
+        {
+            return (ids, 0, 0);
+        }
+
+        int credentialsBefore = settings.KeePassCredentials.Count, databasesBefore = settings.KeePassDatabases.Count;
+        foreach (var item in package.Items.Where(i => i.Credential is not null && i.IsSupported && !options.Excluded.Contains(i.Entry.Id)))
+        {
+            var source = item.Credential!;
+            var path = options.PathFor(source.DatabasePath);
+            var database = path.Length > 0 ? settings.EnsureDatabase(path)
+                : settings.KeePassDatabases.FirstOrDefault() ?? settings.EnsureDatabase(string.Empty, Loc.T("KpBase_DefaultName"));
+            KeePassCredential credential;
+            if (source.HasUuid)
+            {
+                credential = settings.EnsureEntryCredential(database, new KeePassEntryRef(source.Uuid.ToUpperInvariant(), source.EntryPath), source.Name);
+            }
+            else
+            {
+                credential = settings.KeePassCredentials.FirstOrDefault(c => c.DatabaseId == database.Id && c.Mode == KeePassCredentialMode.List
+                    && string.Equals(c.Name, source.Name, StringComparison.CurrentCultureIgnoreCase))
+                    ?? AddList(settings, database, source.Name);
+            }
+
+            ids[source.Key] = credential.Id;
+        }
+
+        return (ids, settings.KeePassCredentials.Count - credentialsBefore, settings.KeePassDatabases.Count - databasesBefore);
+    }
+
+    private static KeePassCredential AddList(UserSettings settings, KeePassDatabase database, string name)
+    {
+        var credential = new KeePassCredential
+        {
+            DatabaseId = database.Id,
+            Name = settings.UniqueCredentialName(database.Id, name),
+            Mode = KeePassCredentialMode.List,
+        };
+        settings.KeePassCredentials.Add(credential);
+        return credential;
+    }
+
+    /// <summary>The user already has Identifiants for that KeePass entry, in a base of the same file.</summary>
+    public static bool CredentialExists(ImportCredential credential, ImportOptions options)
+    {
+        if (options.Settings is not { } settings || !credential.HasUuid)
+        {
+            return false;
+        }
+
+        var path = options.PathFor(credential.DatabasePath);
+        return settings.KeePassDatabases.Where(d => KeePassDatabase.SamePath(d.Path, path)).Any(d =>
+            settings.KeePassCredentials.Any(c => c.DatabaseId == d.Id && c.Mode == KeePassCredentialMode.Entry
+                && c.Entries.Any(e => string.Equals(e.Uuid, credential.Uuid, StringComparison.OrdinalIgnoreCase))));
     }
 
     private static bool HasServer(ImportItem item) => item.PsmServerKey is not null;
@@ -192,7 +303,7 @@ public static class ImportPlanner
     private static HashSet<Guid> NeededFolders(ImportPackage package, ImportOptions options)
     {
         var needed = new HashSet<Guid>();
-        foreach (var item in package.Items.Where(i => !options.Excluded.Contains(i.Entry.Id) && (i.IsFolder || i.IsSupported)))
+        foreach (var item in package.Items.Where(i => !options.Excluded.Contains(i.Entry.Id) && !i.IsCredential && (i.IsFolder || i.IsSupported)))
         {
             for (Guid? id = item.Entry.Id; id is { } current && package.Find(current) is { } node; id = node.Entry.ParentId)
             {
@@ -210,7 +321,7 @@ public static class ImportPlanner
     private static Dictionary<Guid, Entry> Plan(DataFile data, ImportPackage package, Guid? destinationId)
     {
         var existing = new Dictionary<Guid, Entry>();
-        foreach (var item in package.Items)
+        foreach (var item in package.Items.Where(i => !i.IsCredential))
         {
             var source = item.Entry;
             Guid? parent = source.ParentId is { } p

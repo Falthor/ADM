@@ -130,10 +130,41 @@
                                 <Button DockPanel.Dock="Left" Style="{StaticResource LinkButton}" Content="{l:T Import_CheckAll}" Command="{Binding CheckAllCommand}" />
                                 <TextBlock Text="{Binding CountsLabel}" Foreground="{DynamicResource TextMuted}" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" />
                             </DockPanel>
+                            <!-- One chip per kind: colored like the badges, click = only these lines -->
+                            <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Filters}" Margin="10,0,10,8"
+                                          Visibility="{Binding HasFilters, Converter={StaticResource Visible}}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Command="{Binding DataContext.FilterCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
+                                                Cursor="Hand" Margin="0,0,6,4" FocusVisualStyle="{x:Null}">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border x:Name="Chip" CornerRadius="11" Padding="10,2,10,3" Background="{Binding Bg}" BorderThickness="1.5" BorderBrush="Transparent">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="{Binding Label}" Foreground="{Binding Fg}" FontSize="12" FontWeight="SemiBold" />
+                                                            <TextBlock Text="{Binding Count}" Foreground="{Binding Fg}" FontSize="12" Margin="6,0,0,0" Opacity="0.8" />
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                            <Setter TargetName="Chip" Property="BorderBrush" Value="{Binding Fg}" />
+                                                        </DataTrigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                             <Grid DockPanel.Dock="Top" Margin="10,0" Height="28">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="2*" MinWidth="180" />
-                                    <ColumnDefinition Width="60" />
+                                    <ColumnDefinition Width="130" />
                                     <ColumnDefinition Width="1.6*" />
                                     <ColumnDefinition Width="1.1*" />
                                     <ColumnDefinition Width="140" />
@@ -145,7 +176,7 @@
                                 <TextBlock Grid.Column="4" Text="{l:T Import_ColState}" Foreground="{DynamicResource TextMuted}" FontSize="12" VerticalAlignment="Center" />
                             </Grid>
                             <Border DockPanel.Dock="Top" Height="1" Background="{DynamicResource CardBorder}" />
-                            <ListBox ItemsSource="{Binding Rows}" BorderThickness="0" Background="Transparent" Padding="0"
+                            <ListBox ItemsSource="{Binding RowsView}" BorderThickness="0" Background="Transparent" Padding="0"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True">
                                 <ListBox.ItemContainerStyle>
                                     <Style TargetType="ListBoxItem">
@@ -153,7 +184,7 @@
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate TargetType="ListBoxItem">
-                                                    <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource RowLine}" Padding="10,0" Height="32">
+                                                    <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource RowLine}" Padding="10,3" MinHeight="32">
                                                         <ContentPresenter VerticalAlignment="Center" />
                                                     </Border>
                                                 </ControlTemplate>
@@ -166,7 +197,7 @@
                                         <Grid ToolTip="{Binding ToolTip}">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="2*" MinWidth="180" />
-                                                <ColumnDefinition Width="60" />
+                                                <ColumnDefinition Width="130" />
                                                 <ColumnDefinition Width="1.6*" />
                                                 <ColumnDefinition Width="1.1*" />
                                                 <ColumnDefinition Width="140" />
@@ -174,9 +205,16 @@
                                             <StackPanel Orientation="Horizontal" Margin="{Binding Indent}">
                                                 <CheckBox IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsEnabled}" VerticalAlignment="Center" Margin="0,0,8,0" />
                                                 <c:TypeIcon Kind="{Binding Glyph}" Color="{Binding GlyphColor}" Size="15" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Detail}" FontSize="11" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis"
+                                                               Visibility="{Binding Detail, Converter={StaticResource Visible}}" />
+                                                </StackPanel>
                                             </StackPanel>
-                                            <TextBlock Grid.Column="1" Text="{Binding TypeLabel}" Foreground="{DynamicResource TextSoft}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            <Border Grid.Column="1" CornerRadius="9" Padding="8,1,8,2" Background="{Binding KindBg}" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                    Margin="0,0,8,0" ToolTip="{Binding TypeLabel}" Visibility="{Binding HasKind, Converter={StaticResource Visible}}">
+                                                <TextBlock Text="{Binding KindLabel}" Foreground="{Binding KindFg}" FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            </Border>
                                             <TextBlock Grid.Column="2" Text="{Binding Host}" Style="{StaticResource Mono}" Foreground="{DynamicResource TextSoft}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
                                             <TextBlock Grid.Column="3" Text="{Binding Platform}" Foreground="{DynamicResource TextSoft}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
                                             <Border Grid.Column="4" Style="{StaticResource StatePill}" VerticalAlignment="Center">
@@ -214,6 +252,46 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                     <TextBlock Text="{l:T Import_VariablesEmptyHint}" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- KeePass bases named by the credentials of the file -> Paramètres > KeePass -->
+                            <Border Style="{StaticResource OptionCard}" Visibility="{Binding HasDatabases, Converter={StaticResource Visible}}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding DatabasesTitle}" FontWeight="SemiBold" Margin="0,0,0,8" />
+                                    <ItemsControl ItemsSource="{Binding Databases}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Margin="0,0,0,10">
+                                                    <DockPanel>
+                                                        <Border x:Name="Pill" DockPanel.Dock="Right" CornerRadius="9" Padding="8,1,8,2" Margin="6,0,0,0" VerticalAlignment="Center"
+                                                                Background="{DynamicResource SuccessPillBg}">
+                                                            <TextBlock x:Name="PillText" Text="{Binding State}" FontSize="11" Foreground="{DynamicResource Success}" />
+                                                        </Border>
+                                                        <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource Success}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                    </DockPanel>
+                                                    <TextBlock Text="{Binding Path}" Style="{StaticResource Mono}" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="19,1,0,0"
+                                                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}" />
+                                                    <DockPanel Margin="19,2,0,0">
+                                                        <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="{l:T Import_BaseBrowse}" Command="{Binding BrowseCommand}" FontSize="12" />
+                                                        <TextBlock Text="{Binding UsesLabel}" FontSize="11" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+                                                    </DockPanel>
+                                                </StackPanel>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding StateKind}" Value="New">
+                                                        <Setter TargetName="Pill" Property="Background" Value="{DynamicResource ManualPillBg}" />
+                                                        <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource AccentText}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding StateKind}" Value="Missing">
+                                                        <Setter TargetName="Pill" Property="Background" Value="{DynamicResource WarnBandBg}" />
+                                                        <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource WarningText}" />
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="{l:T Import_BasesHint}" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Border>
 
@@ -295,6 +373,10 @@
                         <TextBlock Text="{l:T Import_DoneTitle}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
                     </StackPanel>
                     <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" Foreground="{DynamicResource TextSoft}" />
+                    <DockPanel Margin="0,8,0,0" Visibility="{Binding HasKeePassResult, Converter={StaticResource Visible}}">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="{l:T Import_OpenKeePass}" Command="{Binding OpenKeePassSettingsCommand}" Margin="10,0,0,0" />
+                        <TextBlock Text="{Binding KeePassResultText}" TextWrapping="Wrap" Foreground="{DynamicResource TextSoft}" />
+                    </DockPanel>
                     <Border Style="{StaticResource OptionCard}" Background="{DynamicResource WarnBandBg}" BorderBrush="{DynamicResource Warning}" Margin="0,14,0,0"
                             Visibility="{Binding HasResultWarning, Converter={StaticResource Visible}}">
                         <StackPanel>

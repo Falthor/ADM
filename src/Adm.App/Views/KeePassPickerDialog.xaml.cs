@@ -201,7 +201,7 @@ public partial class KeePassPickerDialog : Window
             return;
         }
 
-        Selected = new KeePassEntryRef(entry.Uuid, _tree.PathOf(entry));
+        Selected = new KeePassEntryRef(entry.Uuid, _tree.PathOf(entry)) { UserName = entry.UserName };
         DialogResult = true;
     }
 
