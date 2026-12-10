@@ -15,6 +15,39 @@ public sealed partial class MainViewModel
     /// <summary>Current PVWA session, null when signed out.</summary>
     public PvwaSession? Pvwa => _pvwa;
 
+    /// <summary>Top bar: a PVWA is configured (emergency or a platform), so the SSO state is shown.</summary>
+    public bool HasPvwaSso => _workspace.ItConfig.ResolveEmergencyPvwaUrl().Length > 0;
+
+    /// <summary>Signed in to the PVWA (SSO) and not idle past the PVWA timeout.</summary>
+    public bool IsPvwaConnected => _pvwa is { Remaining.TotalSeconds: > 0 };
+
+    public string PvwaSsoLabel => Loc.T(IsPvwaConnected ? "Sso_Connected" : "Sso_Disconnected");
+
+    public string PvwaSsoToolTip => _pvwa is { Remaining.TotalSeconds: > 0 } session
+        ? Loc.F("Sso_ConnectedTip", new Uri(session.BaseUrl).Host, Math.Max(1, (int)Math.Ceiling(session.Remaining.TotalMinutes)))
+        : Loc.T("Sso_DisconnectedTip");
+
+    /// <summary>Click on the SSO state: signs in when not connected.</summary>
+    public RelayCommand PvwaSsoCommand => _pvwaSsoCommand ??= new RelayCommand(async _ =>
+    {
+        if (!IsPvwaConnected)
+        {
+            await EnsurePvwaAsync();
+            RaisePvwaState();
+        }
+    });
+
+    private RelayCommand? _pvwaSsoCommand;
+
+    /// <summary>Refreshes the SSO state of the top bar (sign-in, sign-out, use, and every 30 s).</summary>
+    internal void RaisePvwaState()
+    {
+        OnPropertyChanged(nameof(HasPvwaSso));
+        OnPropertyChanged(nameof(IsPvwaConnected));
+        OnPropertyChanged(nameof(PvwaSsoLabel));
+        OnPropertyChanged(nameof(PvwaSsoToolTip));
+    }
+
     /// <summary>Rail "Emergency": opens the tab, empty search.</summary>
     private void OpenEmergency() => _ = OpenEmergencyAsync(string.Empty, null);
 
@@ -79,6 +112,7 @@ public sealed partial class MainViewModel
 
         _pvwa = new PvwaSession(new PvwaClient(url, signIn.Token, cookies: signIn.Cookies, headers: signIn.Headers), Environment.UserName, url);
         RefreshEmergencyTabs();
+        RaisePvwaState();
         return Task.FromResult<PvwaSession?>(_pvwa);
     }
 
@@ -100,6 +134,7 @@ public sealed partial class MainViewModel
             {
                 var result = await call(session.Client);
                 session.Touch();
+                RaisePvwaState();
                 return result;
             }
             catch (PvwaException ex) when (ex.IsUnauthorized && attempt == 0)
@@ -135,6 +170,7 @@ public sealed partial class MainViewModel
         _pvwa.Dispose();
         _pvwa = null;
         RefreshEmergencyTabs();
+        RaisePvwaState();
     }
 
     /// <summary>Called when the main window closes: ends the PVWA session (best effort).</summary>

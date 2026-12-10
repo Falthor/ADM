@@ -90,7 +90,11 @@ public sealed partial class MainViewModel : ObservableObject
         Home = new HomeTabViewModel(this);
         Tabs.Add(Home);
         SelectedTab = Home;
-        Tabs.CollectionChanged += (_, _) => RefreshHome();
+        Tabs.CollectionChanged += (_, _) =>
+        {
+            RefreshHome();
+            RefreshActiveSessions();
+        };
         CloseCurrentTabCommand = new RelayCommand(_ => CloseTab(SelectedTab), _ => SelectedTab is not null);
         NextTabCommand = new RelayCommand(_ => MoveTab(1), _ => Tabs.Count > 1);
         PreviousTabCommand = new RelayCommand(_ => MoveTab(-1), _ => Tabs.Count > 1);
@@ -109,6 +113,11 @@ public sealed partial class MainViewModel : ObservableObject
 
         RebuildTree();
         CloseStaleHistory();
+
+        // SSO state of the top bar follows the PVWA idle timeout.
+        var ssoTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
+        ssoTimer.Tick += (_, _) => RaisePvwaState();
+        ssoTimer.Start();
         if (_workspace.Platforms.Count == 0)
         {
             Status = Loc.F("Main_NoPlatform", AppPaths.ItConfigFile);
@@ -543,6 +552,40 @@ public sealed partial class MainViewModel : ObservableObject
         "tree" => SelectedEntry is SessionEntry entry ? OpenSessionOf(entry.Id) : null,
         _ => SelectedTab as SessionTabViewModel,
     };
+
+    /// <summary>Open tab of an entry: RDP/PSM session, or HTML5 gateway session ("PVWA (SSO)").</summary>
+    private TabViewModel? ActiveTabOf(Guid entryId) =>
+        (TabViewModel?)OpenSessionOf(entryId)
+        ?? Tabs.OfType<GatewayTabViewModel>().FirstOrDefault(t => !t.IsEmergency && !t.IsClosed && t.Entry.Id == entryId);
+
+    /// <summary>Tree click on an entry with an open session: shows that session's tab. False when it has none.</summary>
+    public bool ShowSessionOf(Entry entry)
+    {
+        if (ActiveTabOf(entry.Id) is not { } tab)
+        {
+            return false;
+        }
+
+        SelectedTab = tab;
+        return true;
+    }
+
+    /// <summary>Entries with an open session are bold in the tree.</summary>
+    private void RefreshActiveSessions()
+    {
+        var open = new HashSet<Guid>(Tabs.OfType<SessionTabViewModel>().Select(t => t.Entry.Id)
+            .Concat(Tabs.OfType<GatewayTabViewModel>().Where(t => !t.IsEmergency && !t.IsClosed).Select(t => t.Entry.Id)));
+        void Walk(IEnumerable<TreeItemViewModel> items)
+        {
+            foreach (var item in items)
+            {
+                item.HasSession = !item.IsFolder && open.Contains(item.Entry.Id);
+                Walk(item.Children);
+            }
+        }
+
+        Walk(Tree);
+    }
 
     private SessionTabViewModel? OpenSessionOf(Guid entryId) =>
         Tabs.OfType<SessionTabViewModel>().FirstOrDefault(t => t.Entry.Id == entryId);
@@ -1269,6 +1312,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         ApplySelectionMarks();
+        RefreshActiveSessions();
 
         RefreshHome();
         QuickMatches = FindQuickMatches(QuickText);

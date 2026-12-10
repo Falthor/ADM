@@ -45,6 +45,19 @@ public sealed class GatewayTabViewModel : TabViewModel
 
     public PvwaAccount Account { get; }
 
+    /// <summary>Entry of the session (a transient one for an emergency account).</summary>
+    public ConnectionEntry Entry => _entry;
+
+    /// <summary>The remote session ended (Windows logoff): the page is left as is, the tab says so.</summary>
+    public void MarkEnded()
+    {
+        if (!IsClosed)
+        {
+            IsError = false;
+            Status = Loc.T("Gateway_Ended");
+        }
+    }
+
     /// <summary>Single-use request of the gateway: posted once by the view.</summary>
     public PsmGateway Gateway { get; }
 

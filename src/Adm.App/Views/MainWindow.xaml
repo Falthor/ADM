@@ -351,6 +351,21 @@
                 <Border DockPanel.Dock="Top" Height="40" Padding="12,0" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1">
                     <DockPanel>
                         <Button DockPanel.Dock="Right" Style="{StaticResource ToolbarButton}" Content="{l:T Gateway_Close}" Command="{Binding CloseCommand}" VerticalAlignment="Center" />
+                        <!-- Status in the bar: a line above the browser would change its height once loaded, after the
+                             gateway has sized the remote screen (empty band under the remote taskbar). -->
+                        <TextBlock DockPanel.Dock="Right" Margin="12,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="520" Text="{Binding Status}" ToolTip="{Binding Status}"
+                                   Visibility="{Binding HasStatus, Converter={StaticResource Visible}}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsError}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource Danger}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <c:TypeIcon Margin="0,0,8,0" Kind="{Binding Glyph}" Color="{Binding GlyphColor}" Size="17" VerticalAlignment="Center" />
                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
@@ -363,19 +378,6 @@
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <TextBlock DockPanel.Dock="Top" Margin="12,8" TextWrapping="Wrap" Text="{Binding Status}"
-                           Visibility="{Binding HasStatus, Converter={StaticResource Visible}}">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsError}" Value="True">
-                                    <Setter Property="Foreground" Value="{DynamicResource Danger}" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
                 <v:GatewayBrowser />
             </DockPanel>
         </DataTemplate>
@@ -386,7 +388,7 @@
     </Window.Resources>
 
     <DockPanel>
-        <!-- Top bar: logo, quick connect, KeePass state, user -->
+        <!-- Top bar: logo, quick connect, KeePass and PVWA SSO states -->
         <Grid DockPanel.Dock="Top" Height="48" Margin="14,0,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" MinWidth="200" />
@@ -460,9 +462,29 @@
                     <Ellipse x:Name="KeePassDot" Width="8" Height="8" Margin="0,0,6,0" Fill="{DynamicResource TextFaint}" />
                     <TextBlock Text="{Binding KeePassLabel}" Foreground="{DynamicResource TextSoft}" VerticalAlignment="Center" />
                 </StackPanel>
-                <Border Width="30" Height="30" CornerRadius="15" Background="{DynamicResource AvatarBg}" Margin="12,0,0,0" ToolTip="{Binding UserName}">
-                    <TextBlock Text="{Binding UserInitials}" FontWeight="SemiBold" Foreground="{DynamicResource AvatarFg}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                </Border>
+                <!-- PVWA SSO state, next to KeePass; click = sign in when not connected. -->
+                <Button Command="{Binding PvwaSsoCommand}" Cursor="Hand" Margin="16,0,0,0" VerticalAlignment="Center" ToolTip="{Binding PvwaSsoToolTip}"
+                        Visibility="{Binding HasPvwaSso, Converter={StaticResource Visible}}">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <StackPanel Orientation="Horizontal" Background="Transparent">
+                                <Ellipse Width="8" Height="8" Margin="0,0,6,0">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Fill" Value="{DynamicResource TextFaint}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsPvwaConnected}" Value="True">
+                                                    <Setter Property="Fill" Value="{DynamicResource Success}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <TextBlock Text="{Binding PvwaSsoLabel}" Foreground="{DynamicResource TextSoft}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
             </StackPanel>
         </Grid>
 
@@ -617,6 +639,10 @@
                                     <HierarchicalDataTemplate.Triggers>
                                         <DataTrigger Binding="{Binding InSelection}" Value="True">
                                             <Setter TargetName="ItemName" Property="FontWeight" Value="SemiBold" />
+                                        </DataTrigger>
+                                        <!-- An open session: bold (after the selection trigger, so it wins). -->
+                                        <DataTrigger Binding="{Binding HasSession}" Value="True">
+                                            <Setter TargetName="ItemName" Property="FontWeight" Value="Bold" />
                                         </DataTrigger>
                                         <DataTrigger Binding="{Binding IsRenaming}" Value="True">
                                             <Setter TargetName="ItemName" Property="Visibility" Value="Collapsed" />

@@ -1066,4 +1066,9 @@ Folders are deleted with everything in them.</value></data>
   <data name="AutoColors_Hint" xml:space="preserve"><value>Used by every entry left on "Automatic".</value></data>
   <data name="AutoColors_Reset" xml:space="preserve"><value>Restore default colors</value></data>
   <data name="Color_Sky" xml:space="preserve"><value>Sky</value></data>
+  <data name="Gateway_Ended" xml:space="preserve"><value>Session ended (signed out on the server). You can close the tab.</value></data>
+  <data name="Sso_Connected" xml:space="preserve"><value>PVWA SSO signed in</value></data>
+  <data name="Sso_Disconnected" xml:space="preserve"><value>PVWA SSO signed out</value></data>
+  <data name="Sso_ConnectedTip" xml:space="preserve"><value>Signed in to {0}. Expires in {1} min without activity.</value></data>
+  <data name="Sso_DisconnectedTip" xml:space="preserve"><value>No PVWA session. Click to sign in (PingID).</value></data>
 </root>

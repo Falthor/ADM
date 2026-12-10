@@ -380,6 +380,19 @@ public partial class MainWindow : Window
     /// Click on a search result: once it is clear the click is not a double-click,
     /// the search is cleared and the entry is shown in place in the full tree.
     /// </summary>
+    private static TreeViewItem? HitRow(object? source)
+    {
+        for (var d = source as DependencyObject; d is not null; d = VisualTreeHelper.GetParent(d))
+        {
+            if (d is TreeViewItem row)
+            {
+                return row;
+            }
+        }
+
+        return null;
+    }
+
     private void OnTreeClick(object sender, MouseButtonEventArgs e)
     {
         if (_resetOnUp && _pressed is { } pressed)
@@ -390,6 +403,15 @@ public partial class MainWindow : Window
 
         _pressed = null;
         _resetOnUp = false;
+
+        // Plain click on an entry with an open session: shows its tab.
+        if (Keyboard.Modifiers == ModifierKeys.None && !ViewModel.IsFiltering
+            && HitRow(e.OriginalSource)?.DataContext is TreeItemViewModel { HasSession: true, IsRenaming: false } active)
+        {
+            ViewModel.ShowSessionOf(active.Entry);
+            return;
+        }
+
         if (!ViewModel.IsFiltering)
         {
             return;

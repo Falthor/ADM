@@ -38,8 +38,22 @@ public sealed class GatewayBrowser : Grid
             return;
         }
 
-        Dispatcher.BeginInvoke(() =>
+        // Leave the gateway page first (ends its session cleanly), then free the browser a moment
+        // later, outside any WebView2 or layout event.
+        try
         {
+            _browser.CoreWebView2?.Stop();
+            _browser.CoreWebView2?.Navigate("about:blank");
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException or ObjectDisposedException)
+        {
+            // Already gone with its process.
+        }
+
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
             try
             {
                 _browser.Dispose();
@@ -48,7 +62,8 @@ public sealed class GatewayBrowser : Grid
             {
                 // Already gone with its process.
             }
-        }, System.Windows.Threading.DispatcherPriority.Background);
+        };
+        timer.Start();
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
@@ -76,9 +91,21 @@ public sealed class GatewayBrowser : Grid
                 args.Handled = true;
                 core.Navigate(args.Uri);
             };
-            // Logoff in the gateway page closes its window: close the tab, but only after this event
-            // returns (closing the tab frees the browser that raises it).
-            core.WindowCloseRequested += (_, _) => Dispatcher.BeginInvoke(() => tab.CloseCommand.Execute(null));
+            // The gateway asks for the clipboard (copy/paste with the remote session): always allowed,
+            // so the browser never shows its "souhaite voir le Presse-papiers" prompt.
+            core.PermissionRequested += (_, args) =>
+            {
+                if (args.PermissionKind == CoreWebView2PermissionKind.ClipboardRead)
+                {
+                    args.State = CoreWebView2PermissionState.Allow;
+                    args.Handled = true;
+                }
+            };
+
+            // Logoff in the remote Windows makes the gateway page close its window. Closing the tab
+            // from there brought ADM down: the session is shown as ended and the tab stays until the
+            // user closes it.
+            core.WindowCloseRequested += (_, _) => Dispatcher.BeginInvoke(() => tab.MarkEnded());
             core.ProcessFailed += (_, args) => Dispatcher.BeginInvoke(() => ShowError(Loc.F("Gateway_Failed", args.ProcessFailedKind.ToString())));
 
             var body = "PSMGWRequest=" + Uri.EscapeDataString(tab.Gateway.Request);
