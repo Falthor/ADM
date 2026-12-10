@@ -23,6 +23,19 @@ public sealed class AccountSearchBox : Grid
     public static readonly DependencyProperty PlaceholderProperty = DependencyProperty.Register(
         nameof(Placeholder), typeof(string), typeof(AccountSearchBox), new PropertyMetadata(string.Empty, (d, e) => ((AccountSearchBox)d)._placeholder.Text = e.NewValue as string ?? string.Empty));
 
+    /// <summary>The user's Linux variables (Paramètres › Variables), offered first (set by the application).</summary>
+    public static Func<IReadOnlyList<Adm.Core.VariableValue>>? Variables { get; set; }
+
+    public static readonly DependencyProperty ShowVariablesProperty = DependencyProperty.Register(
+        nameof(ShowVariables), typeof(bool), typeof(AccountSearchBox), new PropertyMetadata(true));
+
+    /// <summary>False in the variable editor itself (a variable can't hold another one).</summary>
+    public bool ShowVariables
+    {
+        get => (bool)GetValue(ShowVariablesProperty);
+        set => SetValue(ShowVariablesProperty, value);
+    }
+
     /// <summary>Recent accounts (set by the application).</summary>
     public static Func<IReadOnlyList<string>>? Recents { get; set; }
 
@@ -178,12 +191,16 @@ public sealed class AccountSearchBox : Grid
         }
 
         var typed = text.Trim();
-        var recents = (Recents?.Invoke() ?? Array.Empty<string>())
+        var variables = (ShowVariables ? Variables?.Invoke() ?? Array.Empty<Adm.Core.VariableValue>() : Array.Empty<Adm.Core.VariableValue>())
+            .Where(v => typed.Length == 0 || v.Token.Contains(typed, StringComparison.OrdinalIgnoreCase) || v.Value.Contains(typed, StringComparison.OrdinalIgnoreCase))
+            .Where(v => !string.Equals(v.Token, typed, StringComparison.OrdinalIgnoreCase))
+            .Select(v => new SshAccountChoice(v.Token, v.Value));
+        var recentAccounts = (Recents?.Invoke() ?? Array.Empty<string>())
             .Where(r => typed.Length == 0 || r.Contains(typed, StringComparison.OrdinalIgnoreCase))
             .Where(r => !string.Equals(r, typed, StringComparison.OrdinalIgnoreCase))
             .Take(8)
-            .Select(r => new SshAccountChoice(r, Loc.T("Ssh_Recent")))
-            .ToList();
+            .Select(r => new SshAccountChoice(r, Loc.T("Ssh_Recent")));
+        var recents = variables.Concat(recentAccounts).ToList();
         var canSearch = CanSearch?.Invoke() == true;
         Show(recents, canSearch ? (typed.Length >= 3 ? Loc.T("Ssh_Searching") : Loc.T("Ssh_SearchHint")) : Loc.F("Ssh_SearchNeedsSso", PvwaHost?.Invoke() ?? string.Empty), !canSearch && SignIn is not null);
         if (typed.Length < 3 || Search is null || CanSearch?.Invoke() != true)

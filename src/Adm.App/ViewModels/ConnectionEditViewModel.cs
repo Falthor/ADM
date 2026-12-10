@@ -32,8 +32,7 @@ public sealed class ConnectionEditViewModel : ObservableObject
                 OnPropertyChanged(nameof(AddressHint));
             }
         };
-        AccountChoices = workspace.Variables
-            .Where(v => v.Name != "USER")
+        AccountChoices = workspace.AccountVariables(VariableSystem.Windows)
             .Select(v => new AccountChoice(v.Token, v.Value))
             .ToList();
         Folders = ChoiceLists.Folders(workspace);

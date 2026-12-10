@@ -796,6 +796,21 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="{l:T Nom}" Binding="{Binding Token}" Width="260" FontFamily="Consolas" />
                         <DataGridTextColumn Header="{l:T Valeur}" Binding="{Binding Value}" Width="*" />
+                        <DataGridTemplateColumn Header="{l:T Variable_System}" Width="110">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border x:Name="Badge" CornerRadius="3" Padding="7,1" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource SelectedBg}">
+                                        <TextBlock x:Name="BadgeText" Text="{Binding System}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentText}" />
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding System}" Value="Linux">
+                                            <Setter TargetName="Badge" Property="Background" Value="{DynamicResource SshPillBg}" />
+                                            <Setter TargetName="BadgeText" Property="Foreground" Value="{DynamicResource SshPillFg}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
             </DockPanel>

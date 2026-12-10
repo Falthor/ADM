@@ -125,4 +125,26 @@ public class SshTests
     {
         Assert.Equal(valid, PsmpTarget.IsValidAccount(account));
     }
+
+    private static readonly System.Text.Json.JsonSerializerOptions Options = new(System.Text.Json.JsonSerializerDefaults.Web)
+    {
+        Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter(System.Text.Json.JsonNamingPolicy.CamelCase) },
+    };
+
+    [Fact]
+    public void AccountVariables_AreSplitBySystem()
+    {
+        var data = new DataFile();
+        data.Variables.Add(new UserVariable { Name = "SUP", Value = "SUPADM01" });
+        data.Variables.Add(new UserVariable { Name = "LIN", Value = "lin_ops#012345_P", System = VariableSystem.Linux });
+        var workspace = new Workspace(data, new ItConfig(), "user");
+
+        Assert.Equal(new[] { "$SUP$" }, workspace.AccountVariables(VariableSystem.Windows).Select(v => v.Token));
+        Assert.Equal(new[] { "$LIN$" }, workspace.AccountVariables(VariableSystem.Linux).Select(v => v.Token));
+
+        var json = System.Text.Json.JsonSerializer.Serialize(data.Variables[1], Options);
+        Assert.Contains("\"linux\"", json);
+        var old = System.Text.Json.JsonSerializer.Deserialize<UserVariable>("""{"name":"X","value":"Y"}""", Options)!;
+        Assert.Equal(VariableSystem.Windows, old.System);
+    }
 }

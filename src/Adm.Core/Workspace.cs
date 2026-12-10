@@ -102,10 +102,14 @@ public sealed partial class Workspace
         Data.Variables
             .Where(v => !string.IsNullOrWhiteSpace(v.Name) && !IsBuiltInName(v.Name))
             .GroupBy(v => v.Name, StringComparer.OrdinalIgnoreCase)
-            .Select(g => new VariableValue(g.First().Name, g.First().Value))
+            .Select(g => new VariableValue(g.First().Name, g.First().Value, g.First().System))
             .OrderBy(v => v.Name, StringComparer.OrdinalIgnoreCase)
             .Append(new VariableValue("USER", UserName))
             .ToList();
+
+    /// <summary>The user's variables of one system, for the account fields (Windows support account, Linux "compte#adresse").</summary>
+    public IReadOnlyList<VariableValue> AccountVariables(VariableSystem system) =>
+        Variables.Where(v => v.Name != "USER" && v.System == system).ToList();
 
     /// <summary>French label of each folder type.</summary>
     public static string TypeLabel(FolderType type) => type switch
@@ -452,7 +456,7 @@ public sealed partial class Workspace
     private static partial Regex BuiltInPattern();
 }
 
-public sealed record VariableValue(string Name, string Value)
+public sealed record VariableValue(string Name, string Value, VariableSystem System = VariableSystem.Windows)
 {
 
     public string Token => $"${Name}$";

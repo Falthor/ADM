@@ -25,7 +25,7 @@ public partial class QuickConnectDialog : Window
         var inherited = workspace.InheritedPlatform(folderId).Platform;
         PlatformBox.SelectedItem = inherited ?? workspace.Platforms.FirstOrDefault();
         PlatformRow.Visibility = workspace.Platforms.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
-        RdpAccountBox.ItemsSource = workspace.Variables.Where(v => v.Name != "USER").Select(v => v.Token).ToList();
+        RdpAccountBox.ItemsSource = workspace.AccountVariables(VariableSystem.Windows).Select(v => v.Token).ToList();
         SaveBox.Content = Loc.F("QuickSsh_Save", folderId is null ? Loc.T("Common_Root") : workspace.FolderPath(folderId).Replace("\\", " › ", StringComparison.Ordinal));
         (linux ? LinuxChoice : WindowsChoice).IsChecked = true;
         Loaded += (_, _) => (ServerBox.Text.Length == 0 ? ServerBox : (UIElement)(IsLinux ? SshAccountBox : RdpAccountBox)).Focus();

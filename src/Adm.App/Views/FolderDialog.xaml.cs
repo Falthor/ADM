@@ -46,18 +46,18 @@ public partial class FolderDialog : Window
         UpdateHeaderIcon();
         HeaderInfo.Text = ContentInfo(workspace, folder.Id);
         FillPlatforms(folder.PlatformId);
-        SupportAccountBox.Text = folder.SupportAccount;
         SshAccountBox.Text = folder.SshAccount;
         DescriptionBox.Text = folder.Description;
         RdpPanel.DataContext = _rdp;
         _credentials = new CredentialsViewModel(folder.Credentials, isFolder: true, () => _workspace.InheritedCredentials(SelectedParentId), personal, keePass);
         CredentialsPanel.DataContext = _credentials;
 
-        Loaded += (_, _) =>
-        {
-            NameBox.Focus();
-            RefreshSummary();
-        };
+        SupportAccountBox.ItemsSource = workspace.AccountVariables(VariableSystem.Windows).Select(v => new AccountChoice(v.Token, v.Value)).ToList();
+        SupportAccountBox.Text = folder.SupportAccount;
+        // The "$DOMAIN_NAME$ = …" explanation of the type: on hover of the closed picker only.
+        FolderPopup.Opened += (_, _) => ToolTipService.SetIsEnabled(FolderToggle, false);
+        FolderPopup.Closed += (_, _) => ToolTipService.SetIsEnabled(FolderToggle, true);
+        Loaded += (_, _) => NameBox.Focus();
     }
 
     /// <summary>"12 entrées · 3 sous-dossiers" in the header (nothing for a new folder).</summary>
@@ -88,53 +88,6 @@ public partial class FolderDialog : Window
         return Loc.F("Folder_ContentInfo", sessions, inside.Count - 1);
     }
 
-    private void OnTabChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (ReferenceEquals(e.OriginalSource, Tabs) && Tabs.SelectedIndex == 0)
-        {
-            RefreshSummary();
-        }
-    }
-
-    /// <summary>One line per advanced page on the General page: what is set, without opening it.</summary>
-    private void RefreshSummary()
-    {
-        if (_fields is null || _credentials is null || SummaryFields is null)
-        {
-            return;
-        }
-
-        var filled = _fields.Where(f => !string.IsNullOrWhiteSpace(f.Value)).ToList();
-        SummaryFields.Text = filled.Count == 0
-            ? Loc.F("Folder_FieldsNone", _fields.Count)
-            : Loc.F("Folder_FieldsSummary", filled.Count, _fields.Count, string.Join(", ", filled.Take(2).Select(f => $"$CUSTOM_FIELD{f.Number}$ = {f.Value}")));
-        SummaryCredentials.Text = _credentials.Mode switch
-        {
-            CredentialMode.Inherited => Loc.T("Cred_FromParent"),
-            CredentialMode.LoginPassword => Loc.T("Cred_LoginPassword"),
-            CredentialMode.Personal => Loc.T("Cred_Personal"),
-            _ => Loc.T("Cred_KeePass"),
-        };
-        if (_rdpOptions is not { } rdp)
-        {
-            SummaryRdp.Text = _rdp.InheritLabel;
-        }
-        else
-        {
-            var on = new List<string>();
-            if (rdp.StartFullScreen) on.Add(Loc.T("Plein_Ecran_A_L_Ouverture"));
-            if (rdp.AutoResize) on.Add(Loc.T("Adapter_La_Resolution_A_La_Taille"));
-            if (rdp.RedirectClipboard) on.Add(Loc.T("Presse_Papiers"));
-            if (rdp.RedirectDrives) on.Add(Loc.T("Lecteurs_Locaux"));
-            if (rdp.RedirectPrinters) on.Add(Loc.T("Imprimantes"));
-            if (rdp.RedirectSmartCards) on.Add(Loc.T("Cartes_A_Puce"));
-            SummaryRdp.Text = on.Count == 0 ? Loc.T("Folder_RdpNothing") : string.Join(", ", on);
-        }
-
-        SummaryRdp.ToolTip = SummaryRdp.Text;
-        SummaryFields.ToolTip = SummaryFields.Text;
-    }
-
     private readonly CredentialsViewModel _credentials;
 
     /// <summary>The folder's parent: it is changed by drag and drop or "Déplacer…", not here.</summary>
@@ -154,7 +107,7 @@ public partial class FolderDialog : Window
 
     private void OnTypeOrNameChanged(object sender, EventArgs e)
     {
-        if (TypeHint is null || _fields is null)
+        if (FolderToggle is null || _fields is null)
         {
             return;
         }
@@ -167,7 +120,7 @@ public partial class FolderDialog : Window
         UpdateHeaderIcon();
         var prefix = Workspace.Prefix(SelectedType);
         var name = NameBox.Text.Trim();
-        TypeHint.Text = Loc.F("Folder_TypeHint", prefix, name);
+        FolderToggle.ToolTip = Loc.F("Folder_TypeHint", prefix, name);
         foreach (var field in _fields)
         {
             field.Prefix = prefix;
@@ -295,7 +248,6 @@ public partial class FolderDialog : Window
             field.Value = string.Empty;
             field.IsShown = false;
             RefreshAddField();
-            RefreshSummary();
         }
     }
 

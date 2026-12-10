@@ -21,12 +21,37 @@ public partial class VariableDialog : Window
         Title = string.IsNullOrEmpty(variable.Name) ? Loc.T("Variable_NewTitle") : Loc.T("Variable_EditTitle");
         NameBox.Text = variable.Name;
         ValueBox.Text = variable.Value;
+        LinuxValueBox.Text = variable.Value;
+        (variable.System == VariableSystem.Linux ? LinuxChoice : WindowsChoice).IsChecked = true;
         Loaded += (_, _) => NameBox.Focus();
     }
 
     public UserVariable Variable { get; }
 
     private string CleanName => NameBox.Text.Trim().Trim('$');
+
+    private bool IsLinux => LinuxChoice.IsChecked == true;
+
+    private void OnSystemChanged(object sender, RoutedEventArgs e)
+    {
+        if (ValueBox is null || LinuxValueBox is null)
+        {
+            return;
+        }
+
+        // The value follows the switch, so nothing typed is lost.
+        if (IsLinux)
+        {
+            LinuxValueBox.Text = ValueBox.Text.Trim();
+        }
+        else
+        {
+            ValueBox.Text = LinuxValueBox.Text;
+        }
+
+        ValueBox.Visibility = IsLinux ? Visibility.Collapsed : Visibility.Visible;
+        LinuxValueBox.Visibility = IsLinux ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     private void OnNameChanged(object sender, TextChangedEventArgs e) =>
         TokenText.Text = Loc.F("Variable_Usage", CleanName.Length == 0 ? Loc.T("Variable_NamePlaceholder") : CleanName);
@@ -48,6 +73,12 @@ public partial class VariableDialog : Window
             error = Loc.F("Variable_Exists", name);
         }
 
+        var value = IsLinux ? LinuxValueBox.Text.Trim() : ValueBox.Text;
+        if (error is null && IsLinux && !Adm.Core.Ssh.PsmpTarget.IsValidAccount(value))
+        {
+            error = Loc.F("Problem_BadSshAccount", value);
+        }
+
         if (error is not null)
         {
             TopWindow.Show(error, "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -55,7 +86,8 @@ public partial class VariableDialog : Window
         }
 
         Variable.Name = name;
-        Variable.Value = ValueBox.Text;
+        Variable.Value = value;
+        Variable.System = IsLinux ? VariableSystem.Linux : VariableSystem.Windows;
         DialogResult = true;
     }
 }

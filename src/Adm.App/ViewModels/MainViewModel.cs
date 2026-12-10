@@ -60,6 +60,7 @@ public sealed partial class MainViewModel : ObservableObject
         // "Automatique" icon colors follow the connection method of each entry (Settings > Appearance).
         EntryIcons.AutoKeyResolver = entry => AutoColors.KeyOf(entry, _workspace, _settings);
         Controls.AccountSearchBox.Recents = RecentSshAccounts;
+        Controls.AccountSearchBox.Variables = () => _workspace.AccountVariables(VariableSystem.Linux);
         Controls.AccountSearchBox.Search = SearchSshAccountsAsync;
         Controls.AccountSearchBox.CanSearch = () => IsPvwaConnected;
         Controls.AccountSearchBox.PvwaHost = () => _workspace.ItConfig.ResolveEmergencyPvwaUrl() is { Length: > 0 } url && Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.Host : string.Empty;

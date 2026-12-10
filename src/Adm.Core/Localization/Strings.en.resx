@@ -843,14 +843,8 @@ The login typed in Manual will be removed.</value></data>
   <data name="Export_Done" xml:space="preserve"><value>{0} entries exported to {1}</value></data>
   <data name="Folder_Picker" xml:space="preserve"><value>Folder</value></data>
   <data name="Folder_PlatformLabel" xml:space="preserve"><value>CyberArk platform</value></data>
-  <data name="Folder_Optional" xml:space="preserve"><value>optional</value></data>
-  <data name="Folder_AdvancedSummary" xml:space="preserve"><value>Advanced summary</value></data>
-  <data name="Folder_RdpSummaryLabel" xml:space="preserve"><value>Default RDP</value></data>
   <data name="Side_Advanced" xml:space="preserve"><value>ADVANCED</value></data>
   <data name="Folder_ContentInfo" xml:space="preserve"><value>{0} entries · {1} subfolders</value></data>
-  <data name="Folder_FieldsNone" xml:space="preserve"><value>None filled out of {0}</value></data>
-  <data name="Folder_FieldsSummary" xml:space="preserve"><value>{0} filled out of {1} ({2})</value></data>
-  <data name="Folder_RdpNothing" xml:space="preserve"><value>Everything off</value></data>
   <data name="Icon_ClickForColor" xml:space="preserve"><value>Click to change the color</value></data>
   <data name="Composant" xml:space="preserve"><value>Component</value></data>
   <data name="Compte_De_Support" xml:space="preserve"><value>Support account</value></data>
@@ -1289,7 +1283,6 @@ Folders are deleted with everything in them.</value></data>
   <data name="Ssh_KeyUnreadable" xml:space="preserve"><value>Unreadable SSH key: {0}</value></data>
   <data name="AutoColor_ssh" xml:space="preserve"><value>PSM-SSH · Linux</value></data>
   <data name="Connection_InheritedAccount" xml:space="preserve"><value>Inherited from "{0}": {1}</value></data>
-  <data name="Folder_AccountsHint" xml:space="preserve"><value>These accounts are inherited by the folder's entries that have none. The system (Windows or Linux) comes from the connection component.</value></data>
   <data name="Folder_SshAccountPlaceholder" xml:space="preserve"><value>e.g. lin_ops#012345_P (optional)</value></data>
   <data name="Folder_SshAccountTip" xml:space="preserve"><value>Linux account and CyberArk address (appID) of this folder's PSM-SSH servers.</value></data>
   <data name="Folder_SupportAccountTip" xml:space="preserve"><value>Windows support account of this folder's PSM-RDP servers.</value></data>
@@ -1334,4 +1327,5 @@ If the CyberArk team did not change the PSMP, do not go on. Continue anyway?</va
   <data name="Ssh_AccountFormat" xml:space="preserve"><value>Expected format: account#address, no space (e.g. lin_ops#012345_P).</value></data>
   <data name="Ssh_SearchSignIn" xml:space="preserve"><value>Sign in to the PVWA (PingID)…</value></data>
   <data name="Problem_BadSshAccount" xml:space="preserve"><value>"{0}" is not in the account#address format (e.g. lin_ops#012345_P), no space.</value></data>
+  <data name="Variable_System" xml:space="preserve"><value>System</value></data>
 </root>
