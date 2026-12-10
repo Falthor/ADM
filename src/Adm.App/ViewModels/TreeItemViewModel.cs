@@ -12,6 +12,11 @@ public sealed class TreeItemViewModel : ObservableObject
 {
     private bool _isExpanded;
     private bool _isSelected;
+    private bool _inSelection;
+    private bool _isDropTarget;
+    private bool _isRenaming;
+    private bool _hasSession;
+    private string _editName = string.Empty;
 
     private TreeItemViewModel(Entry entry, int depth, string glyphColor, string toolTip)
     {
@@ -67,6 +72,40 @@ public sealed class TreeItemViewModel : ObservableObject
     {
         get => _isSelected;
         set => Set(ref _isSelected, value);
+    }
+
+    /// <summary>An open session tab shows this entry: the name is bold, a click shows the session.</summary>
+    public bool HasSession
+    {
+        get => _hasSession;
+        set => Set(ref _hasSession, value);
+    }
+
+    /// <summary>Highlighted: the selected row, or one of the rows picked with Ctrl / Shift + click.</summary>
+    public bool InSelection
+    {
+        get => _inSelection;
+        set => Set(ref _inSelection, value);
+    }
+
+    /// <summary>Folder under the mouse while entries are dragged onto it.</summary>
+    public bool IsDropTarget
+    {
+        get => _isDropTarget;
+        set => Set(ref _isDropTarget, value);
+    }
+
+    /// <summary>The name is edited in place (F2 / Renommer).</summary>
+    public bool IsRenaming
+    {
+        get => _isRenaming;
+        set => Set(ref _isRenaming, value);
+    }
+
+    public string EditName
+    {
+        get => _editName;
+        set => Set(ref _editName, value);
     }
 
     /// <summary>Builds the tree. With a filter, keeps matching connections and their folders, expanded.</summary>

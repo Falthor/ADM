@@ -15,6 +15,7 @@ public sealed class RdpEditViewModel : ObservableObject
         Folders = ChoiceLists.Folders(workspace);
         Credentials = new CredentialsViewModel(entry.Credentials, isFolder: false, () => workspace.InheritedCredentials(Entry.ParentId), personal, keePass);
         RdpSettings = new RdpSettingsViewModel(entry.Options, () => ChoiceLists.InheritedRdp(Workspace, Entry.ParentId), o => Entry.Options = o);
+        Appearance = new AppearanceViewModel(EntryIcons.Rdp, entry.IconColor, () => EntryIcons.AutoColor(Entry), () => EntryIcons.AutoKey(Entry), c => Entry.IconColor = c);
     }
 
     public RdpEntry Entry { get; }
@@ -33,21 +34,21 @@ public sealed class RdpEditViewModel : ObservableObject
         set { Entry.Name = value; OnPropertyChanged(); }
     }
 
+    /// <summary>Star of the title bar: the entry is in the favorites.</summary>
+    public bool IsFavorite
+    {
+        get => Entry.IsFavorite;
+        set { Entry.IsFavorite = value; OnPropertyChanged(); }
+    }
+
     public string Host
     {
         get => Entry.Host;
         set { Entry.Host = value; OnPropertyChanged(); OnPropertyChanged(nameof(Preview)); }
     }
 
-    /// <summary>Icon color; "" = default color of the type.</summary>
-    public string IconColor
-    {
-        get => Entry.IconColor;
-        set { Entry.IconColor = value ?? string.Empty; OnPropertyChanged(); OnPropertyChanged(nameof(IconBrush)); }
-    }
-
-    /// <summary>Color the header icon is drawn with.</summary>
-    public string IconBrush => ThemeManager.Adapt(Entry.IconColor is { Length: > 0 } c ? c : EntryIcons.DefaultColor(IconKind));
+    /// <summary>"Apparence" page: icon color, "" = Automatique (color of classic RDP).</summary>
+    public AppearanceViewModel Appearance { get; }
 
     public string IconKind => EntryIcons.Rdp;
 
@@ -81,7 +82,7 @@ public sealed class RdpEditViewModel : ObservableObject
     {
         get
         {
-            var host = Workspace.Expand(Entry.Host, Entry.ParentId, out var missing);
+            var host = Workspace.Expand(Entry.Host, Entry.ParentId, out var missing, Entry.Name);
             return missing.Count > 0
                 ? Loc.F("Rdp_PreviewMissing", string.Join(", ", missing.Select(m => $"${m}$")))
                 : $"{host}:{RdpEntry.Port}";

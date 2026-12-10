@@ -113,6 +113,7 @@ public sealed partial class Workspace
         }
 
         list.Add(new VariableInfo(Loc.T("Catalog_System"), "USER", UserName, Loc.T("Catalog_User")));
+        list.Add(new VariableInfo(Loc.T("Catalog_System"), "NAME", null, Loc.T("Catalog_EntryName")));
         list.Add(new VariableInfo(Loc.T("Catalog_Folder"), "PARENT_NAME", Value("PARENT_NAME"), Loc.T("Catalog_ParentName")));
         var ancestors = withFolderContext ? Ancestors(parentId).ToList() : new List<FolderEntry>();
         for (var i = 1; i <= FolderEntry.CustomFieldCount; i++)
@@ -181,14 +182,17 @@ public sealed partial class Workspace
     /// $CUSTOM_FIELD1$…, from the folders above <paramref name="parentId"/>), then the user's variables.
     /// Unknown or empty names are listed in <paramref name="missing"/>.
     /// </summary>
-    public string Expand(string text, Guid? parentId, out IReadOnlyList<string> missing)
+    /// <param name="entryName">Name of the entry being resolved, for $NAME$ (as in RDM); null = unknown.</param>
+    public string Expand(string text, Guid? parentId, out IReadOnlyList<string> missing, string? entryName = null)
     {
         var variables = Variables.ToDictionary(v => v.Name, v => v.Value, StringComparer.OrdinalIgnoreCase);
         var unknown = new List<string>();
         var expanded = VariablePattern().Replace(text ?? string.Empty, match =>
         {
             var name = match.Groups[1].Value;
-            var value = IsBuiltInName(name) ? BuiltInValue(name, parentId) : variables.GetValueOrDefault(name);
+            var value = string.Equals(name, "NAME", StringComparison.OrdinalIgnoreCase)
+                ? entryName
+                : IsBuiltInName(name) ? BuiltInValue(name, parentId) : variables.GetValueOrDefault(name);
             if (value is not null)
             {
                 return value;
@@ -214,8 +218,8 @@ public sealed partial class Workspace
                 : Loc.F("Problem_UnknownPlatform", entry.PlatformId));
         }
 
-        var account = Expand(entry.Account, entry.ParentId, out var missingAccount);
-        var address = Expand(entry.TargetAddress, entry.ParentId, out var missingAddress);
+        var account = Expand(entry.Account, entry.ParentId, out var missingAccount, entry.Name);
+        var address = Expand(entry.TargetAddress, entry.ParentId, out var missingAddress, entry.Name);
         foreach (var name in missingAccount.Concat(missingAddress).Distinct(StringComparer.OrdinalIgnoreCase))
         {
             problems.Add(IsBuiltInName(name)
@@ -258,7 +262,7 @@ public sealed partial class Workspace
     public ResolvedRdp Resolve(RdpEntry entry)
     {
         var problems = new List<string>();
-        var host = Expand(entry.Host, entry.ParentId, out var missingHost);
+        var host = Expand(entry.Host, entry.ParentId, out var missingHost, entry.Name);
         var (credentials, from) = EffectiveCredentials(entry);
         var userName = string.Empty;
         IReadOnlyList<string> missingUser = Array.Empty<string>();
@@ -271,14 +275,14 @@ public sealed partial class Workspace
             switch (credentials.Mode)
             {
                 case CredentialMode.LoginPassword:
-                    userName = Expand(credentials.UserName, entry.ParentId, out missingUser);
+                    userName = Expand(credentials.UserName, entry.ParentId, out missingUser, entry.Name);
                     if (string.IsNullOrWhiteSpace(userName))
                     {
                         problems.Add(Loc.T("Problem_EmptyLogin"));
                     }
 
                     break;
-                case CredentialMode.KeePass when credentials.KeePassEntry is null:
+                case CredentialMode.KeePass when !credentials.HasKeePassChoice:
                     problems.Add(Loc.T("Problem_NoKeePassEntry"));
                     break;
             }
@@ -301,7 +305,7 @@ public sealed partial class Workspace
     public string AddressOf(SessionEntry entry) => entry switch
     {
         ConnectionEntry c => Resolve(c).TargetAddress,
-        RdpEntry r => Expand(r.Host, r.ParentId, out _),
+        RdpEntry r => Expand(r.Host, r.ParentId, out _, r.Name),
         _ => string.Empty,
     };
 
@@ -415,7 +419,7 @@ public sealed partial class Workspace
     [GeneratedRegex(@"\$([A-Za-z0-9_]+)\$")]
     private static partial Regex VariablePattern();
 
-    [GeneratedRegex(@"^(USER|PARENT_NAME|(?:(?<type>FOLDER|DOMAIN|SITE|COMPANY|CUSTOMER)_)?CUSTOM_FIELD(?<field>[1-5])|(?<type>FOLDER|DOMAIN|SITE|COMPANY|CUSTOMER)_NAME)$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"^(USER|NAME|PARENT_NAME|(?:(?<type>FOLDER|DOMAIN|SITE|COMPANY|CUSTOMER)_)?CUSTOM_FIELD(?<field>[1-5])|(?<type>FOLDER|DOMAIN|SITE|COMPANY|CUSTOMER)_NAME)$", RegexOptions.IgnoreCase)]
     private static partial Regex BuiltInPattern();
 }
 

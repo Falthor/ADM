@@ -32,17 +32,34 @@ public sealed partial class MainViewModel : ObservableObject
         _settings = _settingsStore.Load();
         _entryStore = CreateEntryStore(_settings);
         _workspace = LoadWorkspace();
+        var migrated = MigrateKeePass(save: false);
+        if (_settings.ApplyDefaultMethods(_workspace.ItConfig.Platforms) | migrated)
+        {
+            try
+            {
+                _settingsStore.Save(_settings);
+            }
+            catch (IOException)
+            {
+                // Applied again at the next start.
+            }
+        }
 
-        ConnectCommand = new RelayCommand(async _ => await ConnectAsync(), _ => !IsBusy && SelectedEntry is SessionEntry);
+        // "Automatique" icon colors follow the connection method of each entry (Settings > Appearance).
+        EntryIcons.AutoKeyResolver = entry => AutoColors.KeyOf(entry, _workspace, _settings);
+        EntryIcons.AutoColorResolver = key => AutoColors.ColorOf(key, _settings);
+
+        ConnectCommand = new RelayCommand(async _ => await ConnectSelectionAsync(), _ => CanConnectSelection());
         NewConnectionCommand = new RelayCommand(_ => NewConnection());
         NewFolderCommand = new RelayCommand(_ => NewFolder());
         EditCommand = new RelayCommand(_ => Edit(), _ => SelectedEntry is not null);
         DuplicateCommand = new RelayCommand(_ => Duplicate(), _ => SelectedEntry is not null);
-        DeleteCommand = new RelayCommand(_ => Delete(), _ => SelectedEntry is not null);
+        DeleteCommand = new RelayCommand(_ => DeleteSelection(), _ => SelectedEntries.Count > 0);
         SaveAsTemplateCommand = new RelayCommand(_ => SaveAsTemplate(), _ => SelectedEntry is ConnectionEntry);
         TemplatesCommand = new RelayCommand(_ => ManageTemplates());
         SettingsCommand = new RelayCommand(p => EditSettings(p as string));
-        EmergencyCommand = new RelayCommand(_ => { }, _ => false);
+        EmergencyCommand = new RelayCommand(_ => OpenEmergency());
+        EmergencyEntryCommand = new RelayCommand(_ => OpenEmergencyForSelection(), _ => SelectedEntry is SessionEntry);
         CloseTabCommand = new RelayCommand(p => CloseTab(p as TabViewModel));
         ConnectEntryCommand = new RelayCommand(async p => await ConnectEntryAsync(p), _ => !IsBusy);
         EditEntryCommand = new RelayCommand(p => EditEntry(p));
@@ -52,11 +69,11 @@ public sealed partial class MainViewModel : ObservableObject
         ShowPaneCommand = new RelayCommand(p => Pane = p as string ?? PaneConnections);
         AddEntryCommand = new RelayCommand(_ => NewConnection());
         NewSessionCommand = new RelayCommand(_ => NewConnection("session"));
-        RenameCommand = new RelayCommand(_ => Rename(), _ => SelectedEntry is not null);
-        MoveCommand = new RelayCommand(_ => MoveEntry(), _ => SelectedEntry is not null);
+        RenameCommand = new RelayCommand(_ => BeginRename(), _ => SelectedEntry is not null);
+        MoveCommand = new RelayCommand(_ => MoveSelection(), _ => SelectedEntries.Count > 0);
         PropertiesCommand = new RelayCommand(_ => Edit(), _ => SelectedEntry is not null);
-        CopyEntryCommand = new RelayCommand(_ => CopyEntry(), _ => SelectedEntry is not null);
-        PasteEntryCommand = new RelayCommand(_ => PasteEntry(), _ => _copiedId is { } id && _workspace.Find(id) is not null);
+        CopyEntryCommand = new RelayCommand(_ => CopySelection(), _ => SelectedEntries.Count > 0);
+        PasteEntryCommand = new RelayCommand(_ => PasteSelection(), _ => CanPaste());
         CopyNameCommand = new RelayCommand(_ => CopyText(SelectedEntry?.Name), _ => SelectedEntry is not null);
         CopyHostCommand = new RelayCommand(_ => CopyText(SelectedEntry is SessionEntry s ? _workspace.AddressOf(s) : null), _ => SelectedEntry is SessionEntry);
         CopyCredentialsCommand = new RelayCommand(async _ => await CopyCredentialsAsync(CredentialPart.Both), _ => !IsBusy && SelectedEntry is RdpEntry);
@@ -74,13 +91,36 @@ public sealed partial class MainViewModel : ObservableObject
         Home = new HomeTabViewModel(this);
         Tabs.Add(Home);
         SelectedTab = Home;
-        Tabs.CollectionChanged += (_, _) => RefreshHome();
+        Tabs.CollectionChanged += (_, _) =>
+        {
+            RefreshHome();
+            RefreshActiveSessions();
+        };
         CloseCurrentTabCommand = new RelayCommand(_ => CloseTab(SelectedTab), _ => SelectedTab is not null);
         NextTabCommand = new RelayCommand(_ => MoveTab(1), _ => Tabs.Count > 1);
         PreviousTabCommand = new RelayCommand(_ => MoveTab(-1), _ => Tabs.Count > 1);
+        ReconnectCommand = new RelayCommand(p => SessionFor(p)?.Reconnect(), p => SessionFor(p)?.CanReconnect == true);
+        DisconnectCommand = new RelayCommand(p => CloseTab(TabFor(p)), p => TabFor(p) is not null);
+        GoToSessionCommand = new RelayCommand(p => SelectedTab = TabFor(p), p => TabFor(p) is not null);
+        UndockTabCommand = new RelayCommand(p => UndockOf(p)?.Execute(null), p => UndockOf(p)?.CanExecute(null) == true);
+        FullScreenTabCommand = new RelayCommand(p => SessionFor(p)?.FullScreenCommand.Execute(null), p => SessionFor(p)?.FullScreenCommand.CanExecute(null) == true);
+        ShowInTreeCommand = new RelayCommand(
+            p => { if ((SessionFor(p)?.Entry.Id ?? GatewayFor(p)?.Entry.Id) is { } id) { SelectInTree(id); } },
+            p => SessionFor(p) is not null || GatewayFor(p) is { IsEmergency: false });
+        CloseOtherTabsCommand = new RelayCommand(p => CloseOtherTabs(p as TabViewModel), p => p is TabViewModel && Tabs.Count > 1);
+        ImportCommand = new RelayCommand(_ => OpenImport(null));
+        HistoryCommand = new RelayCommand(_ => OpenHistory());
+        ExportCommand = new RelayCommand(_ => OpenExport(null));
+        ImportHereCommand = new RelayCommand(_ => OpenImport(SelectedEntry as FolderEntry), _ => SelectedEntry is FolderEntry);
+        ExportSelectedCommand = new RelayCommand(_ => OpenExport(SelectedEntry), _ => SelectedEntry is not null);
 
         RebuildTree();
         CloseStaleHistory();
+
+        // SSO state of the top bar follows the PVWA idle timeout.
+        var ssoTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
+        ssoTimer.Tick += (_, _) => RaisePvwaState();
+        ssoTimer.Start();
         if (_workspace.Platforms.Count == 0)
         {
             Status = Loc.F("Main_NoPlatform", AppPaths.ItConfigFile);
@@ -123,7 +163,6 @@ public sealed partial class MainViewModel : ObservableObject
     private IReadOnlyList<EntryRow> _quickMatches = Array.Empty<EntryRow>();
     private EntryRow? _quickSelected;
     private IReadOnlyList<EntryRow> _favorites = Array.Empty<EntryRow>();
-    private IReadOnlyList<RecentRow> _recents = Array.Empty<RecentRow>();
     private KeePassState _keePassState;
     private DateTime _keePassReadAt;
 
@@ -167,12 +206,6 @@ public sealed partial class MainViewModel : ObservableObject
         private set => Set(ref _favorites, value);
     }
 
-    public IReadOnlyList<RecentRow> RecentRows
-    {
-        get => _recents;
-        private set => Set(ref _recents, value);
-    }
-
     public string UserInitials => UserIdentity.Initials;
 
     public string UserName => UserIdentity.DisplayName;
@@ -197,7 +230,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string KeePassToolTip => KeePassState == KeePassState.Unlocked
         ? Loc.F("KeePass_LastRead", _keePassReadAt.ToString("t", Loc.Culture))
-        : Path.GetFileName(_settings.KeePassPath);
+        : string.Join(", ", _settings.KeePassDatabases.Select(d => d.Name));
 
     public string NewEntryGesture => Shortcuts.Effective(_settings, ShortcutAction.NewEntry);
 
@@ -331,6 +364,94 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>Workspace in use (it changes when the user picks another data file).</summary>
+    internal Workspace CurrentWorkspace => _workspace;
+
+    internal IDialogService Dialogs => _dialogs;
+
+    /// <summary>Rail "Historique": the History tab.</summary>
+    public RelayCommand HistoryCommand { get; }
+
+    /// <summary>Rail "Importer" / "Exporter", and the folder or entry right-click items.</summary>
+    public RelayCommand ImportCommand { get; }
+
+    public RelayCommand ExportCommand { get; }
+
+    public RelayCommand ImportHereCommand { get; }
+
+    public RelayCommand ExportSelectedCommand { get; }
+
+    /// <summary>Opens the Import tab (one only), on <paramref name="folder"/> as destination when given.</summary>
+    private void OpenImport(FolderEntry? folder)
+    {
+        if (Tabs.OfType<ImportTabViewModel>().FirstOrDefault() is { } tab)
+        {
+            if (folder is not null)
+            {
+                tab.UseDestination(folder.Id);
+            }
+            else
+            {
+                tab.StartOverIfDone();
+            }
+        }
+        else
+        {
+            tab = new ImportTabViewModel(this, folder?.Id);
+            Tabs.Add(tab);
+        }
+
+        SelectedTab = tab;
+    }
+
+    /// <summary>Opens the Export tab (one only), set on <paramref name="selection"/> when given.</summary>
+    private void OpenExport(Entry? selection)
+    {
+        if (Tabs.OfType<ExportTabViewModel>().FirstOrDefault() is { } tab)
+        {
+            tab.Use(selection);
+        }
+        else
+        {
+            tab = new ExportTabViewModel(this, selection);
+            Tabs.Add(tab);
+        }
+
+        SelectedTab = tab;
+    }
+
+    /// <summary>Adds the import to the user's file and saves.</summary>
+    /// <summary>The user's settings, read only (import preview: KeePass bases already known).</summary>
+    internal UserSettings CurrentSettings => _settings;
+
+    internal Adm.Core.Transfer.ImportResult ApplyImport(Adm.Core.Transfer.ImportPackage package, Adm.Core.Transfer.ImportOptions options)
+    {
+        options.Settings = _settings;
+        var result = Adm.Core.Transfer.ImportPlanner.Apply(_workspace.Data, package, options, _workspace.Platforms);
+        if (result.CredentialsAdded > 0 || result.DatabasesAdded > 0)
+        {
+            // KeePass bases and Identifiants of the file: Paramètres > KeePass.
+            SaveSettingsQuietly();
+            OnPropertyChanged(nameof(KeePassToolTip));
+        }
+        if (options.DestinationId is { } destination)
+        {
+            _expanded.Add(destination);
+        }
+
+        SaveAndRefresh(result.FirstId);
+        return result;
+    }
+
+    /// <summary>"Voir dans l'arbre" after an import.</summary>
+    internal void ShowImported(Guid? id)
+    {
+        if (id is { } entryId)
+        {
+            SelectInTree(entryId);
+        }
+    }
+
     private void ShowHome()
     {
         if (!Tabs.Contains(Home))
@@ -361,8 +482,7 @@ public sealed partial class MainViewModel : ObservableObject
         var sessions = Tabs.OfType<SessionTabViewModel>().ToList();
         Home.Refresh(_workspace, _settings, sessions);
         FavoriteRows = Home.Favorites;
-        var open = sessions.Select(s => s.History).Where(h => h is not null).ToHashSet();
-        RecentRows = _workspace.Data.History.Take(30).Select(h => RecentRow.From(_workspace, h, open.Contains(h))).ToList();
+        Tabs.OfType<HistoryTabViewModel>().FirstOrDefault()?.Refresh(_workspace, sessions);
     }
 
     /// <summary>History lines left open by a previous run that did not close normally.</summary>
@@ -415,8 +535,111 @@ public sealed partial class MainViewModel : ObservableObject
         ShortcutAction.CloseTab => CloseCurrentTabCommand,
         ShortcutAction.NextTab => NextTabCommand,
         ShortcutAction.PreviousTab => PreviousTabCommand,
+        ShortcutAction.Reconnect => ReconnectCommand,
+        ShortcutAction.EmergencyConnect => EmergencyEntryCommand,
         _ => null,
     };
+
+    /// <summary>Reconnect, Disconnect… (tab menu, tree menu, shortcut).</summary>
+    public RelayCommand ReconnectCommand { get; }
+
+    public RelayCommand DisconnectCommand { get; }
+
+    public RelayCommand GoToSessionCommand { get; }
+
+    public RelayCommand FullScreenTabCommand { get; }
+
+    public RelayCommand UndockTabCommand { get; }
+
+    public RelayCommand ShowInTreeCommand { get; }
+
+    public RelayCommand CloseOtherTabsCommand { get; }
+
+    /// <summary>
+    /// The session a command acts on: the tab given (tab menu), else the open session of the
+    /// selected tree entry (tree menu), else the current tab (shortcut).
+    /// </summary>
+    private SessionTabViewModel? SessionFor(object? parameter) => parameter switch
+    {
+        SessionTabViewModel tab => tab,
+        "tree" => SelectedEntry is SessionEntry entry ? OpenSessionOf(entry.Id) : null,
+        _ => SelectedTab as SessionTabViewModel,
+    };
+
+    /// <summary>HTML5 gateway tab targeted by a menu: the tab itself, the tree selection ("tree"), or the current tab.</summary>
+    private GatewayTabViewModel? GatewayFor(object? parameter) => parameter switch
+    {
+        GatewayTabViewModel tab => tab,
+        "tree" => SelectedEntry is { } entry ? ActiveTabOf(entry.Id) as GatewayTabViewModel : null,
+        TabViewModel => null,
+        _ => SelectedTab as GatewayTabViewModel,
+    };
+
+    /// <summary>RDP session or HTML5 gateway session targeted by a menu.</summary>
+    private TabViewModel? TabFor(object? parameter) => parameter is GatewayTabViewModel gateway
+        ? gateway
+        : (TabViewModel?)SessionFor(parameter) ?? GatewayFor(parameter);
+
+    /// <summary>Détacher / Rattacher of an RDP session or of an HTML5 gateway session.</summary>
+    private RelayCommand? UndockOf(object? parameter) => parameter is GatewayTabViewModel gateway
+        ? gateway.UndockCommand
+        : SessionFor(parameter)?.UndockCommand ?? GatewayFor(parameter)?.UndockCommand;
+
+    /// <summary>Open tab of an entry: RDP/PSM session, or HTML5 gateway session ("PVWA (SSO)").</summary>
+    private TabViewModel? ActiveTabOf(Guid entryId) =>
+        (TabViewModel?)OpenSessionOf(entryId)
+        ?? Tabs.OfType<GatewayTabViewModel>().FirstOrDefault(t => !t.IsEmergency && !t.IsClosed && t.Entry.Id == entryId);
+
+    /// <summary>Tree click on an entry with an open session: shows that session's tab. False when it has none.</summary>
+    public bool ShowSessionOf(Entry entry)
+    {
+        if (ActiveTabOf(entry.Id) is not { } tab)
+        {
+            return false;
+        }
+
+        SelectedTab = tab;
+        return true;
+    }
+
+    /// <summary>Entries with an open session are bold in the tree.</summary>
+    private void RefreshActiveSessions()
+    {
+        var open = new HashSet<Guid>(Tabs.OfType<SessionTabViewModel>().Select(t => t.Entry.Id)
+            .Concat(Tabs.OfType<GatewayTabViewModel>().Where(t => !t.IsEmergency && !t.IsClosed).Select(t => t.Entry.Id)));
+        void Walk(IEnumerable<TreeItemViewModel> items)
+        {
+            foreach (var item in items)
+            {
+                item.HasSession = !item.IsFolder && open.Contains(item.Entry.Id);
+                Walk(item.Children);
+            }
+        }
+
+        Walk(Tree);
+    }
+
+    private SessionTabViewModel? OpenSessionOf(Guid entryId) =>
+        Tabs.OfType<SessionTabViewModel>().FirstOrDefault(t => t.Entry.Id == entryId);
+
+    /// <summary>True when the selected tree entry has an open session tab (menu: Go to session, Reconnect, Disconnect).</summary>
+    public bool IsSelectedSessionOpen => SelectedEntry is SessionEntry entry && ActiveTabOf(entry.Id) is not null;
+
+    /// <summary>"Se connecter" is shown for a session entry that has no open tab.</summary>
+    public bool ShowConnectItem => IsMultiSelection ? SelectedEntries.Any(e => e is SessionEntry) : IsSessionSelected && !IsSelectedSessionOpen;
+
+    private void CloseOtherTabs(TabViewModel? keep)
+    {
+        foreach (var tab in Tabs.Where(t => !ReferenceEquals(t, keep)).ToList())
+        {
+            CloseTab(tab);
+        }
+
+        if (keep is not null && Tabs.Contains(keep))
+        {
+            SelectedTab = keep;
+        }
+    }
 
     private void MoveTab(int step)
     {
@@ -451,8 +674,11 @@ public sealed partial class MainViewModel : ObservableObject
 
     public RelayCommand SettingsCommand { get; }
 
-    /// <summary>Emergency accounts through the PVWA API: next step, disabled for now.</summary>
+    /// <summary>Rail "Emergency": emergency accounts through the PVWA API.</summary>
     public RelayCommand EmergencyCommand { get; }
+
+    /// <summary>Right-click "Connexion emergency…" (Ctrl+Shift+E): searched with the entry's address.</summary>
+    public RelayCommand EmergencyEntryCommand { get; }
 
     public RelayCommand CloseTabCommand { get; }
 
@@ -479,7 +705,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             if (Set(ref _filter, value))
             {
-                RebuildTree(SelectedEntry?.Id);
+                RebuildTree(SelectedItem?.Entry.Id);
                 OnPropertyChanged(nameof(IsFiltering));
             }
         }
@@ -488,7 +714,11 @@ public sealed partial class MainViewModel : ObservableObject
     public TreeItemViewModel? SelectedItem
     {
         get => _selectedItem;
-        set => Set(ref _selectedItem, value);
+        set
+        {
+            Set(ref _selectedItem, value);
+            OnAnchorChanged(value);
+        }
     }
 
     public TabViewModel? SelectedTab
@@ -506,10 +736,11 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    private Entry? SelectedEntry => SelectedItem?.Entry;
+    /// <summary>The selected entry for one-entry actions; null when several rows are selected.</summary>
+    private Entry? SelectedEntry => IsMultiSelection ? null : SelectedItem?.Entry;
 
     /// <summary>Folder for new items: the selected folder, or the folder of the selected connection.</summary>
-    private Guid? CurrentFolderId => SelectedEntry switch
+    private Guid? CurrentFolderId => SelectedItem?.Entry switch
     {
         FolderEntry f => f.Id,
         { } e => e.ParentId,
@@ -561,6 +792,25 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>Import "Nouveau dossier…": asks a name and creates the folder in <paramref name="parentId"/>. Null when cancelled.</summary>
+    internal Guid? CreateFolderNamed(Guid? parentId)
+    {
+        var name = _dialogs.AskText(Loc.T("Import_NewFolderTitle"), Loc.T("Nom"), Loc.T("Import_NewFolderDefault"))?.Trim();
+        if (string.IsNullOrEmpty(name))
+        {
+            return null;
+        }
+
+        var folder = new FolderEntry { ParentId = parentId, Name = name };
+        if (parentId is { } parent)
+        {
+            _expanded.Add(parent);
+        }
+
+        Upsert(folder);
+        return folder.Id;
+    }
+
     /// <summary>"Ajouter une entrée": type chooser (RDP, CyberArk PSM, folders) or a template, then its form.</summary>
     private void NewConnection(string? category = null)
     {
@@ -581,7 +831,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         Entry? entry = choice.Key == NewEntryChoice.Rdp
             ? _dialogs.EditRdp(new RdpEntry { ParentId = CurrentFolderId }, _workspace, _settings.PersonalCredentials, _keePassAccess)
-            : _dialogs.CreateConnection(_workspace, CurrentFolderId, choice.Template);
+            : _dialogs.CreateConnection(_workspace, _keePassAccess, CurrentFolderId, choice.Template);
         if (entry is null)
         {
             // Templates may have been edited from the dialog.
@@ -635,23 +885,6 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    private void Delete()
-    {
-        if (SelectedEntry is not { } entry)
-        {
-            return;
-        }
-
-        var message = entry is FolderEntry && _workspace.Children(entry.Id).Any()
-            ? Loc.F("Main_DeleteFolder", entry.Name)
-            : Loc.F("Main_DeleteEntry", entry.Name);
-        if (_dialogs.Confirm(message))
-        {
-            _workspace.Remove(entry);
-            SaveAndRefresh();
-        }
-    }
-
     private void SaveAsTemplate()
     {
         if (SelectedEntry is not ConnectionEntry entry)
@@ -683,7 +916,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     private SessionEntry? Edit(SessionEntry entry) => entry switch
     {
-        ConnectionEntry c => _dialogs.EditConnection(c, _workspace, TemplateName(c)),
+        ConnectionEntry c => _dialogs.EditConnection(c, _workspace, _keePassAccess, TemplateName(c)),
         RdpEntry r => _dialogs.EditRdp(r, _workspace, _settings.PersonalCredentials, _keePassAccess),
         _ => null,
     };
@@ -767,7 +1000,7 @@ public sealed partial class MainViewModel : ObservableObject
 
                 break;
             default:
-                source = credentials.KeePassEntry?.Path ?? Loc.T("Cred_KeePass");
+                source = _settings.FindCredential(credentials.KeePassCredentialId)?.Name ?? Loc.T("Cred_KeePass");
                 break;
         }
 
@@ -784,7 +1017,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         if (credentials.Mode == CredentialMode.KeePass)
         {
-            var read = await RunKeePassAsync(_settings, Loc.T("Main_WaitingKeePass"), bridge => bridge.GetAsync(credentials.KeePassEntry!.Uuid));
+            var read = await ReadCredentialAsync(credentials.KeePassCredentialId, entry.Name);
             if (read is null)
             {
                 CloseTab(tab);
@@ -825,37 +1058,33 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         var platform = resolved.Platform!;
-        if (_settings.LoginModeOf(platform.Id) == PsmLoginMode.Manual)
+        // PSM login of this entry only (RDM entry with its own KeePass credential) wins.
+        var credentialId = entry.PsmCredentialId;
+        if (credentialId is null && _settings.LoginModeOf(platform.Id) == PsmLoginMode.Pvwa)
+        {
+            await ConnectPvwaAsync(entry, resolved, platform);
+            return;
+        }
+
+        if (credentialId is null && _settings.LoginModeOf(platform.Id) == PsmLoginMode.Manual)
         {
             ConnectPsmManual(entry, resolved, platform, _settings.PlatformManualLogins[platform.Id]);
             return;
         }
 
-        KeePassEntryRef? keePassEntry;
-        if (_settings.LoginModeOf(platform.Id) == PsmLoginMode.KeePassList)
-        {
-            // "Toujours demander avec la liste": choose the entry for this connection.
-            keePassEntry = await PickKeePassEntryAsync(_settings, platform.Name, null);
-            if (keePassEntry is null)
-            {
-                return;
-            }
-        }
-        else if (!_settings.PlatformCredentials.TryGetValue(platform.Id, out keePassEntry))
+        if (credentialId is null && !_settings.PlatformKeePassCredentials.TryGetValue(platform.Id, out credentialId))
         {
             _dialogs.ShowError(Loc.F("Main_NoKeePassEntry", platform.Name));
             return;
         }
 
+        var credentialName = _settings.FindCredential(credentialId)?.Name ?? Loc.T("Cred_KeePass");
         var tab = SessionTabViewModel.ForPsm(resolved, EntryVisuals.Path(_workspace, entry.ParentId), EntryVisuals.FolderColor(_workspace, entry.ParentId));
         tab.CloseRequested += (_, _) => CloseTab(tab);
         Tabs.Add(tab);
         SelectedTab = tab;
 
-        var credential = await RunKeePassAsync(
-            _settings,
-            Loc.T("Main_WaitingKeePass"),
-            bridge => bridge.GetAsync(keePassEntry.Uuid));
+        var credential = await ReadCredentialAsync(credentialId, entry.Name);
         if (credential is null)
         {
             CloseTab(tab);
@@ -873,7 +1102,7 @@ public sealed partial class MainViewModel : ObservableObject
         SaveQuietly();
         tab.Start(
             RdpSessionSettings.ForPsm(resolved, credential.Credential),
-            $"{keePassEntry.Path} ({credential.Credential.UserName})");
+            $"{credentialName} ({credential.Credential.UserName})");
         RefreshHome();
     }
 
@@ -928,70 +1157,6 @@ public sealed partial class MainViewModel : ObservableObject
         return answer.Credential;
     }
 
-    private sealed class KeePassAccess : IKeePassAccess
-    {
-        private readonly MainViewModel _main;
-
-        public KeePassAccess(MainViewModel main)
-        {
-            _main = main;
-        }
-
-        public Task<KeePassEntryRef?> PickAsync(string? currentUuid = null) =>
-            _main.PickKeePassEntryAsync(_main._settings, string.Empty, currentUuid);
-
-        public Task<BridgeEntry?> ReadAsync(KeePassEntryRef entry) =>
-            _main.RunKeePassAsync(_main._settings, Loc.T("Main_WaitingKeePass"), bridge => bridge.GetAsync(entry.Uuid));
-    }
-
-    /// <summary>Used by the settings dialog, with the settings being edited.</summary>
-    private Task<KeePassTree?> ListKeePassAsync(UserSettings settings) =>
-        RunKeePassAsync(settings, Loc.T("Main_PickInKeePass"), bridge => bridge.ListAsync());
-
-    /// <summary>Reads the KeePass tree (no passwords), then lets the user choose an entry in ADM's list.</summary>
-    private async Task<KeePassEntryRef?> PickKeePassEntryAsync(UserSettings settings, string forName, string? currentUuid)
-    {
-        var tree = await ListKeePassAsync(settings);
-        return tree is null ? null : _dialogs.PickKeePassEntry(tree, forName, settings.KeePassPath, () => ListKeePassAsync(settings), currentUuid);
-    }
-
-    private async Task<T?> RunKeePassAsync<T>(UserSettings settings, string status, Func<KeePassBridgeClient, Task<T>> action)
-        where T : class
-    {
-        if (string.IsNullOrWhiteSpace(settings.KeePassPath))
-        {
-            _dialogs.ShowError(Loc.T("Main_NoKdbx"));
-            return null;
-        }
-
-        var exe = KeePassLocator.FindExe(settings.KeePassExePath);
-        IsBusy = true;
-        Status = status;
-        try
-        {
-            var result = await action(new KeePassBridgeClient(exe, settings.KeePassPath));
-            _keePassReadAt = DateTime.Now;
-            KeePassState = KeePassState.Unlocked;
-            return result;
-        }
-        catch (KeePassCancelledException)
-        {
-            // Cancelled in KeePass (master password or list): the action stops, no message.
-            return null;
-        }
-        catch (KeePassException ex)
-        {
-            KeePassState = KeePassState.Unavailable;
-            _dialogs.ShowError(ex.Message);
-            return null;
-        }
-        finally
-        {
-            IsBusy = false;
-            Status = string.Empty;
-        }
-    }
-
     private void CloseTab(TabViewModel? tab)
     {
         if (tab is null)
@@ -1003,6 +1168,12 @@ public sealed partial class MainViewModel : ObservableObject
         if (index < 0)
         {
             return;
+        }
+
+        (tab as EmergencyTabViewModel)?.StopClock();
+        if (tab is GatewayTabViewModel gateway)
+        {
+            gateway.IsClosed = true;
         }
 
         if (tab is SessionTabViewModel { History: { Ended: null } history })
@@ -1028,7 +1199,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void EditSettings(string? page = null)
     {
         var variables = _workspace.Data.Variables.Select(v => v.Clone()).ToList();
-        var edited = _dialogs.EditSettings(_settings.Clone(), variables, _workspace, ListKeePassAsync, page);
+        var edited = _dialogs.EditSettings(_settings.Clone(), variables, _workspace, ListBaseAsync, page);
         if (edited is null)
         {
             return;
@@ -1045,6 +1216,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             _entryStore = CreateEntryStore(_settings);
             _workspace = LoadWorkspace();
+            MigrateKeePass(save: true);
             OnPropertyChanged(nameof(EntriesPath));
             OnPropertyChanged(nameof(EntriesPathLabel));
             RebuildTree();
@@ -1052,6 +1224,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         ThemeManager.Apply(_settings);
         OnThemeChanged();
+        RefreshHome();
         OnPropertyChanged(nameof(QuickConnectGesture));
         OnPropertyChanged(nameof(NewEntryGesture));
         OnPropertyChanged(nameof(Gestures));
@@ -1086,7 +1259,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         _entryStore.Save(_workspace.Data);
-        RebuildTree(select ?? SelectedEntry?.Id);
+        RebuildTree(select ?? SelectedItem?.Entry.Id);
     }
 
     /// <summary>Theme changed: colors computed in view models are rebuilt.</summary>
@@ -1107,6 +1280,9 @@ public sealed partial class MainViewModel : ObservableObject
         {
             selected.IsSelected = true;
         }
+
+        ApplySelectionMarks();
+        RefreshActiveSessions();
 
         RefreshHome();
         QuickMatches = FindQuickMatches(QuickText);

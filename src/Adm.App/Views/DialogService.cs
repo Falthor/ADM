@@ -3,6 +3,7 @@ using Adm.App.Infrastructure;
 using Adm.App.ViewModels;
 using Adm.Core;
 using Adm.Core.KeePass;
+using Adm.Core.Localization;
 using Adm.Core.Models;
 
 namespace Adm.App.Views;
@@ -31,23 +32,25 @@ public sealed class DialogService : IDialogService
         return chooser.ShowDialog() == true ? chooser.Choice : null;
     }
 
-    public ConnectionEntry? EditConnection(ConnectionEntry entry, Workspace workspace, string? templateName = null) =>
-        new ConnectionDialog(new ConnectionEditViewModel(entry, workspace, templateName)) { Owner = Owner }.ShowDialog() == true ? entry : null;
+    public ConnectionEntry? EditConnection(ConnectionEntry entry, Workspace workspace, IKeePassAccess keePass, string? templateName = null) =>
+        new ConnectionDialog(new ConnectionEditViewModel(entry, workspace, keePass, templateName)) { Owner = Owner }.ShowDialog() == true ? entry : null;
 
-    public ConnectionEntry? CreateConnection(Workspace workspace, Guid? folderId, EntryTemplate? template)
+    /// <summary>New PSM entry: always the full form, filled from the template when one was chosen.</summary>
+    public ConnectionEntry? CreateConnection(Workspace workspace, IKeePassAccess keePass, Guid? folderId, EntryTemplate? template)
     {
         if (template is null)
         {
-            return EditConnection(new ConnectionEntry { ParentId = folderId }, workspace);
+            return EditConnection(new ConnectionEntry { ParentId = folderId }, workspace, keePass);
         }
 
-        var quick = new TemplateEntryDialog(template, workspace, folderId) { Owner = Owner };
-        if (quick.ShowDialog() != true || quick.Result is null)
+        var entry = template.CreateEntry(string.Empty, string.Empty, null, folderId);
+        // An address pattern such as "<serveur>.corp.intra" stays visible, so the user sees what to replace.
+        if (!string.IsNullOrWhiteSpace(template.AddressPattern) && template.AddressPattern != EntryTemplate.ServerPlaceholder)
         {
-            return null;
+            entry.TargetAddress = template.AddressPattern;
         }
 
-        return quick.OpenFullForm ? EditConnection(quick.Result, workspace, template.Name) : quick.Result;
+        return EditConnection(entry, workspace, keePass, template.Name);
     }
 
     public bool ManageTemplates(Workspace workspace) => ManageTemplates(workspace, ownerOverride: null);
@@ -55,16 +58,56 @@ public sealed class DialogService : IDialogService
     private bool ManageTemplates(Workspace workspace, Window? ownerOverride) =>
         new TemplatesDialog(workspace) { Owner = ownerOverride ?? Owner }.ShowDialog() == true;
 
-    public UserSettings? EditSettings(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<UserSettings, Task<KeePassTree?>> listKeePass, string? page = null)
+    public UserSettings? EditSettings(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<KeePassDatabase, Task<KeePassTree?>> listKeePass, string? page = null)
     {
-        var dialog = new SettingsDialog(settings, variables, workspace, listKeePass) { Owner = Owner };
+        // Opened from an entry's form too ("Gérer…" next to the Identifiants): above that form.
+        var dialog = new SettingsDialog(settings, variables, workspace, listKeePass) { Owner = TopWindow.Find() ?? Owner };
         if (page is not null)
         {
-            dialog.ShowPage(page);
+            // "KeePass:<id>" = the KeePass page on those Identifiants.
+            var cut = page.IndexOf(':');
+            dialog.ShowPage(cut < 0 ? page : page[..cut]);
+            if (cut > 0)
+            {
+                dialog.SelectKeePassItem(page[(cut + 1)..]);
+            }
         }
 
         return dialog.ShowDialog() == true ? settings : null;
     }
+
+    public Adm.Core.Pvwa.PvwaSignIn? SignInPvwa(string pvwaUrl, string startUrl, bool samlApiLogon)
+    {
+        var window = new PvwaLoginWindow(pvwaUrl, startUrl, samlApiLogon) { Owner = Owner };
+        return window.ShowDialog() == true && window.Token is { } token ? new Adm.Core.Pvwa.PvwaSignIn(token, window.Cookies, window.Headers) : null;
+    }
+
+    public (Adm.Core.Pvwa.PvwaSupportAccount Account, bool Remember)? PickPvwaAccount(string entryName, string info, string search, IReadOnlyList<Adm.Core.Pvwa.PvwaSupportAccount> accounts)
+    {
+        var dialog = new PvwaAccountDialog(entryName, info, search, accounts, remember: true) { Owner = Owner };
+        return dialog.ShowDialog() == true && dialog.Selected is { } picked ? (picked, dialog.Remember) : null;
+    }
+
+    public string? AskEmergencyReason(bool connect, string subtitle, string initial)
+    {
+        var dialog = new EmergencyReasonDialog(
+            Loc.T(connect ? "Emergency_ConnectTitle" : "Emergency_PasswordTitle"),
+            subtitle,
+            Loc.T(connect ? "Emergency_Connect" : "Emergency_ShowPassword"),
+            connect ? "\uE768" : "\uE8D7",
+            initial)
+        { Owner = Owner };
+        return dialog.ShowDialog() == true ? dialog.Reason : null;
+    }
+
+    public string? AskKdbxPath()
+    {
+        var dialog = new KdbxPathDialog { Owner = TopWindow.Find() ?? Owner };
+        return dialog.ShowDialog() == true ? dialog.Path : null;
+    }
+
+    public void ShowEmergencyPassword(string userName, string address, string password, string reason) =>
+        new EmergencyPasswordDialog(userName, address, password, reason) { Owner = Owner }.ShowDialog();
 
     public string? AskText(string title, string label, string initial)
     {
@@ -72,9 +115,9 @@ public sealed class DialogService : IDialogService
         return dialog.ShowDialog() == true ? dialog.Value : null;
     }
 
-    public MoveTarget? ChooseFolder(Workspace workspace, Entry entry)
+    public MoveTarget? ChooseFolder(Workspace workspace, IReadOnlyList<Entry> entries)
     {
-        var dialog = new MoveDialog(workspace, entry) { Owner = Owner };
+        var dialog = new MoveDialog(workspace, entries) { Owner = Owner };
         return dialog.ShowDialog() == true ? new MoveTarget(dialog.FolderId) : null;
     }
 
@@ -84,6 +127,12 @@ public sealed class DialogService : IDialogService
     public KeePassEntryRef? PickKeePassEntry(KeePassTree tree, string forName, string kdbxPath, Func<Task<KeePassTree?>> reload, string? selectedUuid)
     {
         var dialog = new KeePassPickerDialog(tree, forName, kdbxPath, reload, selectedUuid) { Owner = Owner };
+        return dialog.ShowDialog() == true ? dialog.Selected : null;
+    }
+
+    public KeePassEntryRef? ChooseKeePassAccount(KeePassCredential credential, string databaseName, string forName)
+    {
+        var dialog = new KeePassAccountDialog(credential, databaseName, forName) { Owner = TopWindow.Find() ?? Owner };
         return dialog.ShowDialog() == true ? dialog.Selected : null;
     }
 
@@ -106,4 +155,19 @@ public sealed class DialogService : IDialogService
 
     public void ShowError(string message) =>
         TopWindow.Show(message, "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+
+    public void ShowInfo(string message) =>
+        TopWindow.Show(message, "ADM", MessageBoxButton.OK, MessageBoxImage.Information);
+
+    public string[]? OpenFiles(string filter, bool multiple)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = filter, Multiselect = multiple, CheckFileExists = true };
+        return dialog.ShowDialog(Owner) == true ? dialog.FileNames : null;
+    }
+
+    public string? SaveFile(string filter, string defaultName)
+    {
+        var dialog = new Microsoft.Win32.SaveFileDialog { Filter = filter, FileName = defaultName, OverwritePrompt = true, AddExtension = true };
+        return dialog.ShowDialog(Owner) == true ? dialog.FileName : null;
+    }
 }

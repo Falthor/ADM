@@ -1,0 +1,68 @@
+<Window x:Class="Adm.App.Views.PvwaAccountDialog"
+        Style="{StaticResource AdmDialog}"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:Adm.App.Infrastructure"
+        Width="680" Height="580" MinWidth="560" MinHeight="420" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <!--
+      "PVWA (SSO)": support accounts found for "compte + machine" when there is not exactly one.
+      Columns: account, domain (address), who locked it. Accounts locked by someone else are greyed.
+    -->
+    <Window.Resources>
+        <l:VisibleWhen x:Key="Visible" />
+    </Window.Resources>
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}">
+            <DockPanel>
+                <TextBlock x:Name="CountText" DockPanel.Dock="Left" FontSize="12" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="ConnectButton" Content="{l:T PvwaAcc_Connect}" IsDefault="True" Click="OnConnect" Style="{StaticResource PrimaryButton}" IsEnabled="False" />
+                    <Button Content="{l:T Annuler}" IsCancel="True" Style="{StaticResource DialogButton}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <DockPanel Margin="20,14,20,12">
+            <Border DockPanel.Dock="Top" CornerRadius="6" Padding="12,8" Background="{DynamicResource WarnBandBg}" Margin="0,0,0,12">
+                <TextBlock x:Name="InfoText" FontSize="12" TextWrapping="Wrap" />
+            </Border>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <ComboBox x:Name="FilterBox" DockPanel.Dock="Right" Width="190" Margin="8,0,0,0" SelectionChanged="OnFilterChanged" />
+                <TextBox x:Name="SearchBox" TextChanged="OnSearchChanged" />
+            </DockPanel>
+            <CheckBox x:Name="RememberBox" DockPanel.Dock="Bottom" Margin="0,10,0,0" IsChecked="True" />
+            <Grid DockPanel.Dock="Top" Margin="10,0,10,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="140" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="230" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{l:T PvwaAcc_ColAccount}" FontSize="11" Foreground="{DynamicResource TextMuted}" />
+                <TextBlock Grid.Column="1" Text="{l:T PvwaAcc_ColDomain}" FontSize="11" Foreground="{DynamicResource TextMuted}" />
+                <TextBlock Grid.Column="2" Text="{l:T PvwaAcc_ColLockedBy}" FontSize="11" Foreground="{DynamicResource TextMuted}" />
+            </Grid>
+            <Border BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,1,0,0" Padding="0,4,0,0">
+                <ListBox x:Name="AccountList" BorderThickness="0" Background="Transparent" SelectionChanged="OnSelectionChanged"
+                         MouseDoubleClick="OnDoubleClick" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Height="28" Opacity="{Binding RowOpacity}" ToolTip="{Binding Safe}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="140" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="230" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding UserName}" Style="{StaticResource Mono}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{Binding Domain}" Foreground="{DynamicResource TextSoft}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE72E;" FontSize="12" Margin="0,0,6,0" Foreground="{DynamicResource Warning}"
+                                               Visibility="{Binding IsLocked, Converter={StaticResource Visible}}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding LockText}" Foreground="{Binding LockBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+        </DockPanel>
+    </DockPanel>
+</Window>

@@ -15,7 +15,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: 10.0.x
 
       # The plugin must reference the official, strong-named KeePass.exe (see AdmKeePassBridge.csproj).
       - name: Get official KeePass 2.50 (compile reference for the plugin)
@@ -60,3 +60,22 @@ jobs:
           gh release delete dev --yes --cleanup-tag 2>$null
           $global:LASTEXITCODE = 0
           gh release create dev publish/ADM.exe publish-plugin/AdmKeePassBridge.dll --prerelease --target $env:GITHUB_SHA --title "ADM dev ($($env:GITHUB_SHA.Substring(0,7)))" --notes "Dernière version de la branche ui-v1."
+
+      # The compiled plugin is also kept in the repository (deploy/Plugin KeePass), so it is in
+      # "Source code (zip)". Updated only when the plugin's code changed (git hashes in source.sha).
+      - name: Update committed KeePass plugin
+        if: github.event_name == 'push' && github.ref == 'refs/heads/ui-v1'
+        shell: pwsh
+        run: |
+          $stamp = "$(git rev-parse HEAD:src/AdmKeePassBridge) $(git rev-parse HEAD:src/Adm.Core/KeePass/BridgeProtocol.cs)"
+          $file = "deploy/Plugin KeePass/source.sha"
+          $old = if (Test-Path $file) { (Get-Content $file -Raw).Trim() } else { "" }
+          if ($old -eq $stamp) { Write-Host "Plugin unchanged"; exit 0 }
+          Copy-Item publish-plugin/AdmKeePassBridge.dll "deploy/Plugin KeePass/AdmKeePassBridge.dll" -Force
+          Set-Content -Path $file -Value $stamp -NoNewline
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "deploy/Plugin KeePass"
+          git commit -m "Plugin KeePass compilé mis à jour [skip ci]"
+          git push origin HEAD:ui-v1
+          if ($LASTEXITCODE -ne 0) { Write-Warning "ui-v1 moved on: the plugin will be committed by the next build"; $global:LASTEXITCODE = 0 }

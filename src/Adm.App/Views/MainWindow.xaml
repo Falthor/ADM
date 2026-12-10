@@ -1,5 +1,5 @@
 <Window x:Class="Adm.App.Views.MainWindow"
-        Style="{StaticResource AdmWindow}"
+        Style="{StaticResource AdmMainWindow}"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="clr-namespace:Adm.App.Controls"
@@ -14,6 +14,9 @@
 
         <!-- Rail on the far left (Connexions, Favoris, Récents, Emergency, Paramètres) -->
         <Style x:Key="RailButton" TargetType="RadioButton">
+            <Setter Property="ToolTip" Value="{Binding Content, RelativeSource={RelativeSource Self}}" />
+            <Setter Property="ToolTipService.Placement" Value="Right" />
+            <Setter Property="ToolTipService.InitialShowDelay" Value="250" />
             <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Cursor" Value="Hand" />
@@ -24,10 +27,9 @@
                         <Grid>
                             <Border x:Name="Bar" Width="3" Height="16" HorizontalAlignment="Left" Margin="-8,0,0,0" CornerRadius="2"
                                     Background="{DynamicResource Accent}" Visibility="Hidden" />
-                            <Border x:Name="Bd" CornerRadius="6" Padding="0,7" Background="Transparent">
+                            <Border x:Name="Bd" CornerRadius="6" Padding="0,10" Background="Transparent">
                                 <StackPanel>
                                     <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="18" HorizontalAlignment="Center" Text="{TemplateBinding Tag}" />
-                                    <TextBlock FontSize="10" HorizontalAlignment="Center" Margin="0,3,0,0" Text="{TemplateBinding Content}" />
                                 </StackPanel>
                             </Border>
                         </Grid>
@@ -49,16 +51,18 @@
             </Setter>
         </Style>
         <Style x:Key="RailAction" TargetType="Button">
+            <Setter Property="ToolTip" Value="{Binding Content, RelativeSource={RelativeSource Self}}" />
+            <Setter Property="ToolTipService.Placement" Value="Right" />
+            <Setter Property="ToolTipService.InitialShowDelay" Value="250" />
             <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="6" Padding="0,7" Background="Transparent">
+                        <Border x:Name="Bd" CornerRadius="6" Padding="0,10" Background="Transparent">
                             <StackPanel>
                                 <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="18" HorizontalAlignment="Center" Text="{TemplateBinding Tag}" />
-                                <TextBlock FontSize="10" HorizontalAlignment="Center" Margin="0,3,0,0" Text="{TemplateBinding Content}" />
                             </StackPanel>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -102,12 +106,14 @@
             <EventSetter Event="Expanded" Handler="OnItemExpanded" />
             <EventSetter Event="Collapsed" Handler="OnItemCollapsed" />
             <EventSetter Event="PreviewMouseRightButtonDown" Handler="OnItemRightClick" />
+            <EventSetter Event="PreviewMouseLeftButtonDown" Handler="OnItemMouseDown" />
             <EventSetter Event="Selected" Handler="OnItemSelected" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TreeViewItem">
                         <StackPanel>
-                            <Border x:Name="Bd" Height="30" CornerRadius="5" Background="Transparent" Margin="0,0,0,1" ToolTip="{Binding ToolTip}">
+                            <Border x:Name="Bd" Height="30" CornerRadius="5" Background="Transparent" Margin="0,0,0,1" ToolTip="{Binding ToolTip}"
+                                    BorderThickness="1.5" BorderBrush="Transparent">
                                 <Grid>
                                     <Border x:Name="Bar" Width="3" Height="16" HorizontalAlignment="Left" CornerRadius="2"
                                             Background="{DynamicResource Accent}" Visibility="Hidden" />
@@ -133,10 +139,15 @@
                             <Trigger SourceName="Bd" Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBg}" />
                             </Trigger>
-                            <Trigger Property="IsSelected" Value="True">
+                            <!-- Highlight follows the multiple selection (Ctrl / Shift + click), not only the tree's own selection. -->
+                            <DataTrigger Binding="{Binding InSelection}" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectedBg}" />
                                 <Setter TargetName="Bar" Property="Visibility" Value="Visible" />
-                            </Trigger>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectedBg}" />
+                            </DataTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -153,16 +164,6 @@
                 <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </DockPanel>
         </DataTemplate>
-        <DataTemplate x:Key="RecentRowTemplate" DataType="{x:Type vm:RecentRow}">
-            <DockPanel Height="38" Margin="4,0">
-                <c:TypeIcon DockPanel.Dock="Left" Margin="0,0,10,0" Kind="{Binding Glyph}" Color="{Binding GlyphColor}" Size="17" VerticalAlignment="Center" />
-                <TextBlock DockPanel.Dock="Right" Text="{Binding When}" FontSize="11" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="8,0,0,0" />
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding Account}" Style="{StaticResource Mono}" FontSize="11" Foreground="{DynamicResource TextMuted}" />
-                </StackPanel>
-            </DockPanel>
-        </DataTemplate>
 
         <!-- Tab strip -->
         <Style x:Key="DocTab" TargetType="ListBoxItem">
@@ -175,8 +176,12 @@
                             <Border x:Name="Bd" Height="36" Padding="12,0,6,0" CornerRadius="8,8,0,0" BorderThickness="1,1,1,0"
                                     Background="Transparent" BorderBrush="Transparent">
                                 <StackPanel Orientation="Horizontal">
-                                    <c:TypeIcon Margin="0,0,7,0" Kind="{Binding Glyph}" Color="{Binding GlyphColor}" Size="16" VerticalAlignment="Center" />
+                                    <c:TypeIcon x:Name="TabIcon" Margin="0,0,7,0" Kind="{Binding Glyph}" Color="{Binding GlyphColor}" Size="16" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="WindowGlyph" Style="{StaticResource Glyph}" Text="&#xE8A7;" FontSize="13" Margin="0,0,7,0" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextMuted}" Visibility="Collapsed" />
                                     <TextBlock x:Name="Title" Text="{Binding Title}" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="WindowLabel" Text="{l:T Tab_Window}" FontSize="11" FontStyle="Italic" Margin="6,0,0,0" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextMuted}" Visibility="Collapsed" />
                                     <Ellipse Width="8" Height="8" Margin="7,0,0,0" VerticalAlignment="Center"
                                              Fill="{Binding StatusColor, TargetNullValue=Transparent}" />
                                     <Button Style="{StaticResource SubtleButton}" Content="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10"
@@ -188,6 +193,9 @@
                             </Border>
                             <Border Height="3" VerticalAlignment="Top" Margin="10,0" CornerRadius="0,0,3,3"
                                     Background="{Binding StripeColor, TargetNullValue=Transparent}" />
+                            <!-- Detached tab: dashed outline, the session is in its own window -->
+                            <Rectangle x:Name="WindowDash" Margin="0,0,0,1" RadiusX="8" RadiusY="8" StrokeDashArray="3 2" StrokeThickness="1"
+                                       Stroke="{DynamicResource TextFaint}" Visibility="Collapsed" IsHitTestVisible="False" />
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -199,6 +207,14 @@
                                 <Setter TargetName="Title" Property="FontWeight" Value="SemiBold" />
                                 <Setter Property="Foreground" Value="{DynamicResource Text}" />
                             </Trigger>
+                            <DataTrigger Binding="{Binding IsUndocked, FallbackValue=False}" Value="True">
+                                <Setter TargetName="TabIcon" Property="Visibility" Value="Collapsed" />
+                                <Setter TargetName="WindowGlyph" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="WindowLabel" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="WindowDash" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Title" Property="FontStyle" Value="Italic" />
+                                <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource TextMuted}" />
+                            </DataTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -275,6 +291,10 @@
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <c:TypeIcon Margin="0,0,8,0" Kind="{Binding Glyph}" Color="{Binding GlyphColor}" Size="17" VerticalAlignment="Center" />
                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <Border Background="{DynamicResource EmergencyBg}" CornerRadius="9" Padding="8,1" Margin="0,0,8,0" VerticalAlignment="Center"
+                                    Visibility="{Binding IsEmergency, Converter={StaticResource Visible}}">
+                                <TextBlock Text="{l:T Emergency}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource EmergencyFg}" />
+                            </Border>
                             <TextBlock Text="{Binding Details}" Style="{StaticResource Mono}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"
                                        TextTrimming="CharacterEllipsis" />
                         </StackPanel>
@@ -312,25 +332,85 @@
         <DataTemplate DataType="{x:Type vm:HomeTabViewModel}">
             <v:HomeView />
         </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:ImportTabViewModel}">
+            <v:ImportView />
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:HistoryTabViewModel}">
+            <v:HistoryView />
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:ExportTabViewModel}">
+            <v:ExportView />
+        </DataTemplate>
+
+        <!-- HTML5 gateway session of the PVWA (emergency, PVWA set to open sessions in the browser) -->
+        <DataTemplate DataType="{x:Type vm:GatewayTabViewModel}">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Height="40" Padding="12,0" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource ToolbarButton}" Content="{l:T Gateway_Close}" Command="{Binding CloseCommand}" VerticalAlignment="Center" />
+                        <!-- Status in the bar: a line above the browser would change its height once loaded, after the
+                             gateway has sized the remote screen (empty band under the remote taskbar). -->
+                        <TextBlock DockPanel.Dock="Right" Margin="12,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="520" Text="{Binding Status}" ToolTip="{Binding Status}"
+                                   Visibility="{Binding HasStatus, Converter={StaticResource Visible}}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsError}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource Danger}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <c:TypeIcon Margin="0,0,8,0" Kind="{Binding Glyph}" Color="{Binding GlyphColor}" Size="17" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <Border Background="{DynamicResource EmergencyBg}" CornerRadius="9" Padding="8,1" Margin="0,0,8,0" VerticalAlignment="Center"
+                                    Visibility="{Binding IsEmergency, Converter={StaticResource Visible}}">
+                                <TextBlock Text="{l:T Emergency}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource EmergencyFg}" />
+                            </Border>
+                            <TextBlock Text="{Binding Details}" Style="{StaticResource Mono}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <v:GatewayBrowser />
+            </DockPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:EmergencyTabViewModel}">
+            <v:EmergencyView />
+        </DataTemplate>
     </Window.Resources>
 
     <DockPanel>
-        <!-- Top bar: logo, quick connect, KeePass state, user -->
-        <Grid DockPanel.Dock="Top" Height="48" Margin="14,0">
+        <!-- Top bar: logo, quick connect, KeePass and PVWA SSO states -->
+        <Grid DockPanel.Dock="Top" Height="48" Margin="14,0,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" MinWidth="200" />
                 <ColumnDefinition Width="560" />
                 <ColumnDefinition Width="*" MinWidth="200" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
+            <!-- Window buttons (the Windows caption is replaced by this bar) -->
+            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,0,0,0" WindowChrome.IsHitTestVisibleInChrome="True">
+                <Button Style="{StaticResource CaptionButton}" Tag="AdmMinimize" Content="&#xE921;" ToolTip="{l:T Window_Minimize}" />
+                <Button Style="{StaticResource CaptionButton}" Tag="AdmMaximize" Content="&#xE922;" ToolTip="{l:T Window_Maximize}" />
+                <Button Style="{StaticResource CaptionButton}" Tag="AdmClose" Content="&#xE8BB;" ToolTip="{l:T Window_Close}" />
+            </StackPanel>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{Binding EntriesPathLabel}">
-                <Border Width="26" Height="26" CornerRadius="7" Background="{DynamicResource LogoBg}" Margin="0,0,10,0">
-                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE7F4;" FontSize="14" Foreground="{DynamicResource LogoFg}" HorizontalAlignment="Center" />
+                <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource LogoBg}" Margin="0,0,10,0">
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE7F4;" FontSize="16" Foreground="{DynamicResource LogoFg}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <TextBlock Text="ADM" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
                 <TextBlock Text="{l:T Top_Subtitle}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
             </StackPanel>
 
-            <Grid Grid.Column="1">
+            <Grid Grid.Column="1" WindowChrome.IsHitTestVisibleInChrome="True">
                 <Border x:Name="QuickBorder" Height="32" CornerRadius="6" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource InputBorder}" BorderThickness="1" Padding="12,0">
                     <DockPanel>
                         <TextBlock DockPanel.Dock="Left" Style="{StaticResource Glyph}" Text="&#xE721;" FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,0,8,0" />
@@ -351,7 +431,8 @@
                     <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="4" Margin="0,4,0,0">
                         <StackPanel>
                             <ListBox x:Name="QuickList" ItemsSource="{Binding QuickMatches}" SelectedItem="{Binding QuickSelected}" BorderThickness="0"
-                                     ItemTemplate="{StaticResource EntryRowTemplate}" Focusable="False" PreviewMouseLeftButtonUp="OnQuickListClick" />
+                                     ItemTemplate="{StaticResource EntryRowTemplate}" Focusable="False" PreviewMouseLeftButtonUp="OnQuickListClick"
+                                     MouseDoubleClick="OnQuickListDoubleClick" PreviewMouseRightButtonUp="OnQuickListRightClick" />
                             <TextBlock Text="{l:T QuickConnect_NoMatch}" Foreground="{DynamicResource TextMuted}" Margin="10,8"
                                        Visibility="{Binding QuickNoMatch, Converter={StaticResource Visible}}" />
                         </StackPanel>
@@ -359,7 +440,7 @@
                 </Popup>
             </Grid>
 
-            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
                 <TextBlock Text="{Binding Status}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="0,0,14,0"
                            TextTrimming="CharacterEllipsis" MaxWidth="320" ToolTip="{Binding Status}" />
                 <!-- PSM passwords typed by hand and kept until ADM closes: click to forget them. -->
@@ -381,15 +462,35 @@
                     <Ellipse x:Name="KeePassDot" Width="8" Height="8" Margin="0,0,6,0" Fill="{DynamicResource TextFaint}" />
                     <TextBlock Text="{Binding KeePassLabel}" Foreground="{DynamicResource TextSoft}" VerticalAlignment="Center" />
                 </StackPanel>
-                <Border Width="30" Height="30" CornerRadius="15" Background="{DynamicResource AvatarBg}" Margin="12,0,0,0" ToolTip="{Binding UserName}">
-                    <TextBlock Text="{Binding UserInitials}" FontWeight="SemiBold" Foreground="{DynamicResource AvatarFg}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                </Border>
+                <!-- PVWA SSO state, next to KeePass; click = sign in when not connected. -->
+                <Button Command="{Binding PvwaSsoCommand}" Cursor="Hand" Margin="16,0,0,0" VerticalAlignment="Center" ToolTip="{Binding PvwaSsoToolTip}"
+                        Visibility="{Binding HasPvwaSso, Converter={StaticResource Visible}}">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <StackPanel Orientation="Horizontal" Background="Transparent">
+                                <Ellipse Width="8" Height="8" Margin="0,0,6,0">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Fill" Value="{DynamicResource TextFaint}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsPvwaConnected}" Value="True">
+                                                    <Setter Property="Fill" Value="{DynamicResource Success}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <TextBlock Text="{Binding PvwaSsoLabel}" Foreground="{DynamicResource TextSoft}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
             </StackPanel>
         </Grid>
 
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="68" />
+                <ColumnDefinition Width="56" />
                 <ColumnDefinition Width="310" MinWidth="230" />
                 <ColumnDefinition Width="8" />
                 <ColumnDefinition Width="*" />
@@ -398,15 +499,17 @@
             <!-- Rail -->
             <DockPanel Margin="8,6,8,8">
                 <Button DockPanel.Dock="Bottom" Style="{StaticResource RailAction}" Tag="&#xE713;" Content="{l:T Parametres}" Command="{Binding SettingsCommand}" />
+                <Border DockPanel.Dock="Bottom" Height="1" Margin="6,4" Background="{DynamicResource Line}" />
+                <Button DockPanel.Dock="Bottom" Style="{StaticResource RailAction}" Tag="&#xE898;" Content="{l:T Rail_Export}" Command="{Binding ExportCommand}" Margin="0,0,0,4" />
+                <Button DockPanel.Dock="Bottom" Style="{StaticResource RailAction}" Tag="&#xE896;" Content="{l:T Rail_Import}" Command="{Binding ImportCommand}" Margin="0,0,0,4" />
                 <StackPanel>
                     <RadioButton x:Name="RailConnections" Style="{StaticResource RailButton}" Tag="&#xE8F1;" Content="{l:T Rail_Connections}" GroupName="Rail"
                                  Command="{Binding ShowPaneCommand}" CommandParameter="Connections" IsChecked="True" />
                     <RadioButton x:Name="RailFavorites" Style="{StaticResource RailButton}" Tag="&#xE734;" Content="{l:T Rail_Favorites}" GroupName="Rail"
                                  Command="{Binding ShowPaneCommand}" CommandParameter="Favorites" />
-                    <RadioButton x:Name="RailRecent" Style="{StaticResource RailButton}" Tag="&#xE81C;" Content="{l:T Rail_Recent}" GroupName="Rail"
-                                 Command="{Binding ShowPaneCommand}" CommandParameter="Recent" />
+                    <Button Style="{StaticResource RailAction}" Tag="&#xE81C;" Content="{l:T History_Title}" Command="{Binding HistoryCommand}" Margin="0,0,0,4" />
                     <Button Style="{StaticResource RailAction}" Tag="&#xE7BA;" Content="{l:T Emergency}" Command="{Binding EmergencyCommand}"
-                            ToolTipService.ShowOnDisabled="True" ToolTip="{l:T Compte_Local_Emergency_Via_Cyberark_Prochaine}" Margin="0,0,0,4" />
+                            Margin="0,0,0,4" />
                 </StackPanel>
             </DockPanel>
 
@@ -454,13 +557,18 @@
                     <Grid>
                         <TreeView x:Name="EntriesTree" ItemsSource="{Binding Tree}" BorderThickness="0" Background="Transparent" Padding="6,0"
                                   ItemContainerStyle="{StaticResource TreeRow}"
-                                  SelectedItemChanged="OnTreeSelectionChanged" MouseDoubleClick="OnTreeDoubleClick" PreviewMouseLeftButtonUp="OnTreeClick">
+                                  SelectedItemChanged="OnTreeSelectionChanged" MouseDoubleClick="OnTreeDoubleClick" PreviewMouseLeftButtonUp="OnTreeClick"
+                                  AllowDrop="True" PreviewMouseMove="OnTreeMouseMove" DragOver="OnTreeDragOver" DragLeave="OnTreeDragLeave" Drop="OnTreeDrop">
                             <TreeView.Resources>
                                 <Style TargetType="TreeViewItem" BasedOn="{StaticResource TreeRow}" />
                             </TreeView.Resources>
                             <TreeView.ContextMenu>
                                 <ContextMenu Opened="OnTreeMenuOpened">
-                                    <MenuItem Header="{l:T Menu_Connect}" Command="{Binding ConnectCommand}" InputGestureText="{Binding Gestures[Connect]}" Visibility="{Binding IsSessionSelected, Converter={StaticResource Visible}}" FontWeight="SemiBold"><MenuItem.Icon><TextBlock Text="&#xE768;" /></MenuItem.Icon></MenuItem>
+                                    <MenuItem Header="{l:T Menu_GoToSession}" Command="{Binding GoToSessionCommand}" CommandParameter="tree" InputGestureText="{Binding Gestures[Connect]}" Visibility="{Binding IsSelectedSessionOpen, Converter={StaticResource Visible}}" FontWeight="SemiBold"><MenuItem.Icon><TextBlock Text="&#xE8A7;" /></MenuItem.Icon></MenuItem>
+                                    <MenuItem Header="{l:T Menu_Reconnect}" Command="{Binding ReconnectCommand}" CommandParameter="tree" InputGestureText="{Binding Gestures[Reconnect]}" Visibility="{Binding IsSelectedSessionOpen, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE72C;" /></MenuItem.Icon></MenuItem>
+                                    <MenuItem Header="{l:T Menu_Disconnect}" Command="{Binding DisconnectCommand}" CommandParameter="tree" Visibility="{Binding IsSelectedSessionOpen, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE7E8;" /></MenuItem.Icon></MenuItem>
+                                    <MenuItem Header="{Binding ConnectMenuLabel}" Command="{Binding ConnectCommand}" InputGestureText="{Binding Gestures[Connect]}" Visibility="{Binding ShowConnectItem, Converter={StaticResource Visible}}" FontWeight="SemiBold"><MenuItem.Icon><TextBlock Text="&#xE768;" /></MenuItem.Icon></MenuItem>
+                                    <MenuItem Header="{l:T Menu_Emergency}" Command="{Binding EmergencyEntryCommand}" InputGestureText="{Binding Gestures[EmergencyConnect]}" Visibility="{Binding IsSessionSelected, Converter={StaticResource Visible}}" Foreground="{DynamicResource EmergencyFg}"><MenuItem.Icon><TextBlock Text="&#xE7BA;" Foreground="{DynamicResource EmergencyFg}" /></MenuItem.Icon></MenuItem>
                                     <Separator Visibility="{Binding IsSessionSelected, Converter={StaticResource Visible}}" />
                                     <MenuItem Header="{l:T Menu_ShowPassword}" Command="{Binding ShowPasswordCommand}" Visibility="{Binding IsSessionSelected, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE7B3;" /></MenuItem.Icon></MenuItem>
                                     <MenuItem Header="{l:T Menu_CopyCredentials}" Command="{Binding CopyCredentialsCommand}" Visibility="{Binding IsSessionSelected, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE8C8;" /></MenuItem.Icon></MenuItem>
@@ -501,6 +609,10 @@
                                         <MenuItem Header="{l:T Menu_Paste}" Command="{Binding PasteEntryCommand}" InputGestureText="{Binding Gestures[PasteEntry]}"><MenuItem.Icon><TextBlock Text="&#xE77F;" /></MenuItem.Icon></MenuItem>
                                     </MenuItem>
                                     <Separator />
+                                    <MenuItem Header="{l:T Menu_ImportHere}" Command="{Binding ImportHereCommand}" Visibility="{Binding IsFolderSelected, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE896;" /></MenuItem.Icon></MenuItem>
+                                    <MenuItem Header="{l:T Menu_ExportFolder}" Command="{Binding ExportSelectedCommand}" Visibility="{Binding IsFolderSelected, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE898;" /></MenuItem.Icon></MenuItem>
+                                    <MenuItem Header="{l:T Menu_ExportEntry}" Command="{Binding ExportSelectedCommand}" Visibility="{Binding IsSessionSelected, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE898;" /></MenuItem.Icon></MenuItem>
+                                    <Separator />
                                     <MenuItem Header="{l:T Menu_Properties}" Command="{Binding PropertiesCommand}" InputGestureText="{Binding Gestures[Properties]}"><MenuItem.Icon><TextBlock Text="&#xE946;" /></MenuItem.Icon></MenuItem>
                                 </ContextMenu>
                             </TreeView.ContextMenu>
@@ -517,17 +629,30 @@
                                                    Margin="6,0,0,0" Visibility="{Binding IsFavorite, Converter={StaticResource Visible}}" />
                                         <c:TypeIcon DockPanel.Dock="Left" Margin="2,0,8,0" Kind="{Binding Glyph}" Color="{Binding GlyphColor}" Size="17" VerticalAlignment="Center" />
                                         <TextBlock x:Name="ItemName" DockPanel.Dock="Left" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        <!-- F2 / Renommer: the name is edited here. Enter or leaving saves, Escape cancels. -->
+                                        <TextBox x:Name="RenameBox" DockPanel.Dock="Left" Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}" Visibility="Collapsed"
+                                                 MinWidth="160" MinHeight="0" Height="24" Margin="0" Padding="4,0" VerticalAlignment="Center" VerticalContentAlignment="Center"
+                                                 PreviewKeyDown="OnRenameKeyDown" LostKeyboardFocus="OnRenameLostFocus" IsVisibleChanged="OnRenameBoxVisible" />
                                         <TextBlock x:Name="ItemSuffix" Text="{Binding Suffix}" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="6,0,0,0"
                                                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                     </DockPanel>
                                     <HierarchicalDataTemplate.Triggers>
-                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                        <DataTrigger Binding="{Binding InSelection}" Value="True">
                                             <Setter TargetName="ItemName" Property="FontWeight" Value="SemiBold" />
+                                        </DataTrigger>
+                                        <!-- An open session: bold (after the selection trigger, so it wins). -->
+                                        <DataTrigger Binding="{Binding HasSession}" Value="True">
+                                            <Setter TargetName="ItemName" Property="FontWeight" Value="Bold" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsRenaming}" Value="True">
+                                            <Setter TargetName="ItemName" Property="Visibility" Value="Collapsed" />
+                                            <Setter TargetName="ItemSuffix" Property="Visibility" Value="Collapsed" />
+                                            <Setter TargetName="RenameBox" Property="Visibility" Value="Visible" />
                                         </DataTrigger>
                                         <MultiDataTrigger>
                                             <MultiDataTrigger.Conditions>
                                                 <Condition Binding="{Binding IsFolder}" Value="False" />
-                                                <Condition Binding="{Binding IsSelected}" Value="False" />
+                                                <Condition Binding="{Binding InSelection}" Value="False" />
                                             </MultiDataTrigger.Conditions>
                                             <Setter TargetName="ItemSuffix" Property="Visibility" Value="Collapsed" />
                                         </MultiDataTrigger>
@@ -538,12 +663,10 @@
 
                         <Grid x:Name="FavoritesPane" Visibility="Collapsed">
                             <ListBox ItemsSource="{Binding FavoriteRows}" ItemTemplate="{StaticResource EntryRowTemplate}" BorderThickness="0" Padding="6,0"
-                                     MouseDoubleClick="OnRowDoubleClick" KeyDown="OnRowKeyDown" />
+                                     MouseDoubleClick="OnRowDoubleClick" KeyDown="OnRowKeyDown" PreviewMouseRightButtonUp="OnFavoritesPaneRightClick" />
                             <TextBlock Text="{l:T Favorites_Empty}" Style="{StaticResource Hint}" Margin="16,8" TextAlignment="Center"
                                        Visibility="{Binding Home.HasFavorites, Converter={StaticResource Visible}, ConverterParameter=Invert}" x:Name="FavoritesEmpty" />
                         </Grid>
-                        <ListBox x:Name="RecentPane" ItemsSource="{Binding RecentRows}" ItemTemplate="{StaticResource RecentRowTemplate}" BorderThickness="0" Padding="6,0"
-                                 Visibility="Collapsed" MouseDoubleClick="OnRowDoubleClick" KeyDown="OnRowKeyDown" />
                     </Grid>
                 </DockPanel>
             </Border>
@@ -552,7 +675,7 @@
             <GridSplitter Grid.Column="2" Width="8" HorizontalAlignment="Stretch" Background="Transparent" />
             <DockPanel Grid.Column="3" Margin="0,0,8,8">
                 <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1" Padding="4,0,0,0">
-                    <ListBox x:Name="TabStrip" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" BorderThickness="0" Background="Transparent"
+                    <ListBox x:Name="TabStrip" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" PreviewMouseRightButtonUp="OnTabRightClick" BorderThickness="0" Background="Transparent"
                              ItemContainerStyle="{StaticResource DocTab}" ScrollViewer.HorizontalScrollBarVisibility="Hidden"
                              ScrollViewer.VerticalScrollBarVisibility="Disabled" Margin="0,0,0,-1" Padding="0">
                         <ListBox.ItemsPanel>

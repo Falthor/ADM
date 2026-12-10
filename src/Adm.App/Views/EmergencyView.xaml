@@ -1,0 +1,145 @@
+<UserControl x:Class="Adm.App.Views.EmergencyView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Adm.App.Infrastructure">
+    <!-- "Emergency" tab: PVWA emergency accounts, PSM connection or password, each after a reason. -->
+    <UserControl.Resources>
+        <l:VisibleWhen x:Key="Visible" />
+    </UserControl.Resources>
+
+    <DockPanel Margin="26,22,26,16">
+        <!-- Title and PVWA session pill -->
+        <DockPanel DockPanel.Dock="Top">
+            <Border DockPanel.Dock="Left" Width="44" Height="44" CornerRadius="10" Background="{DynamicResource EmergencyBg}" Margin="0,0,14,0">
+                <TextBlock Style="{StaticResource Glyph}" Text="&#xE7BA;" FontSize="22" Foreground="{DynamicResource EmergencyFg}" HorizontalAlignment="Center" />
+            </Border>
+
+            <!-- Signed in: green pill -->
+            <Border DockPanel.Dock="Right" VerticalAlignment="Center" Padding="12,6" CornerRadius="16" BorderThickness="1"
+                    Background="{DynamicResource SuccessBandBg}" BorderBrush="{DynamicResource Success}"
+                    Visibility="{Binding IsSignedIn, Converter={StaticResource Visible}}">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse Width="8" Height="8" Fill="{DynamicResource Success}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock Text="{Binding SessionLabel}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding ExpiryLabel}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="4,0,0,0" />
+                    <Button Style="{StaticResource LinkButton}" Content="{l:T Emergency_SignOut}" Command="{Binding SignOutCommand}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </Border>
+            <!-- Signed out: grey pill -->
+            <Border DockPanel.Dock="Right" VerticalAlignment="Center" Padding="12,6" CornerRadius="16" BorderThickness="1"
+                    Background="{DynamicResource BadgeBg}" BorderBrush="{DynamicResource CardBorder}"
+                    Visibility="{Binding IsSignedIn, Converter={StaticResource Visible}, ConverterParameter=Invert}">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse Width="8" Height="8" Fill="{DynamicResource TextFaint}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock Text="{Binding SessionLabel}" VerticalAlignment="Center" />
+                    <Button Style="{StaticResource LinkButton}" Content="{l:T Emergency_SignIn}" Command="{Binding SignInCommand}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </Border>
+
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource PageTitle}" Text="{l:T Emergency}" />
+                <TextBlock Foreground="{DynamicResource TextMuted}" Text="{l:T Emergency_Subtitle}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Search -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,22,0,14">
+            <Grid Width="520">
+                <TextBox x:Name="SearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Padding="28,0,0,0" Height="32"
+                         VerticalContentAlignment="Center" KeyDown="OnSearchKey" />
+                <TextBlock Style="{StaticResource Glyph}" Text="&#xE721;" FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="10,0,0,0"
+                           HorizontalAlignment="Left" IsHitTestVisible="False" />
+            </Grid>
+            <Button Style="{StaticResource PrimaryButton}" Content="{l:T Emergency_Search}" Command="{Binding SearchCommand}" />
+            <TextBlock Text="{Binding SearchHint}" Foreground="{DynamicResource TextMuted}" FontSize="12" VerticalAlignment="Center" Margin="14,0,0,0" />
+        </StackPanel>
+
+        <!-- Result line -->
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+            <ProgressBar DockPanel.Dock="Left" IsIndeterminate="True" Width="80" Height="4" Margin="0,0,10,0" VerticalAlignment="Center"
+                         Visibility="{Binding IsBusy, Converter={StaticResource Visible}}" />
+            <TextBlock Text="{Binding ResultText}" FontSize="12" TextWrapping="Wrap">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsError}" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource Danger}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </DockPanel>
+
+        <!-- Accounts -->
+        <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource CardBorder}" Background="{DynamicResource CardBg}" VerticalAlignment="Top"
+                Visibility="{Binding HasResults, Converter={StaticResource Visible}}">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Height="32" Padding="14,0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource CardBorder}">
+                    <Grid VerticalAlignment="Center" TextElement.Foreground="{DynamicResource TextMuted}" TextElement.FontSize="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.1*" />
+                            <ColumnDefinition Width="1.6*" />
+                            <ColumnDefinition Width="1.3*" />
+                            <ColumnDefinition Width="1.1*" />
+                            <ColumnDefinition Width="290" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{l:T Emergency_Account}" />
+                        <TextBlock Grid.Column="1" Text="{l:T Emergency_Address}" />
+                        <TextBlock Grid.Column="2" Text="{l:T Emergency_Platform}" />
+                        <TextBlock Grid.Column="3" Text="{l:T Emergency_Safe}" />
+                    </Grid>
+                </Border>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Results}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border x:Name="Row" Height="42" Padding="14,0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource RowLine}" Background="Transparent">
+                                    <Grid VerticalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1.1*" />
+                                            <ColumnDefinition Width="1.6*" />
+                                            <ColumnDefinition Width="1.3*" />
+                                            <ColumnDefinition Width="1.1*" />
+                                            <ColumnDefinition Width="290" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE77B;" FontSize="14" Foreground="{DynamicResource EmergencyFg}" Margin="0,0,8,0" />
+                                            <TextBlock Text="{Binding UserName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding Address}" Style="{StaticResource Mono}" Foreground="{DynamicResource TextSoft}"
+                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Platform}" Foreground="{DynamicResource TextSoft}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="3" Text="{Binding Safe}" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Button Style="{StaticResource EmergencyButton}" MinWidth="0" Margin="0" Height="28" Padding="12,0"
+                                                    Command="{Binding DataContext.ConnectCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE768;" FontSize="12" Margin="0,0,6,0" />
+                                                    <TextBlock Text="{l:T Emergency_Connect}" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Style="{StaticResource DialogButton}" MinWidth="0" Margin="6,0,0,0" Height="28" Padding="12,0"
+                                                    Command="{Binding DataContext.PasswordCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE7B3;" FontSize="12" Margin="0,0,6,0" />
+                                                    <TextBlock Text="{l:T Emergency_ShowPassword}" />
+                                                </StackPanel>
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Row" Property="Background" Value="{DynamicResource HoverBg}" />
+                                    </Trigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+    </DockPanel>
+</UserControl>

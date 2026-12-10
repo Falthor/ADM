@@ -20,13 +20,13 @@ public static class TopWindow
         return window;
     }
 
-    /// <summary>Message box owned by the top ADM window, brought to the front first.</summary>
+    /// <summary>ADM message (themed, see AdmMessageDialog) owned by the top ADM window, brought to the front first.</summary>
     public static MessageBoxResult Show(string message, string title, MessageBoxButton buttons, MessageBoxImage image)
     {
         var owner = Find();
         if (owner is null || !owner.IsVisible)
         {
-            return MessageBox.Show(message, title, buttons, image);
+            return Adm.App.Views.AdmMessageDialog.Show(null, message, title, buttons, image);
         }
 
         if (owner.WindowState == WindowState.Minimized)
@@ -35,6 +35,6 @@ public static class TopWindow
         }
 
         owner.Activate();
-        return MessageBox.Show(owner, message, title, buttons, image);
+        return Adm.App.Views.AdmMessageDialog.Show(owner, message, title, buttons, image);
     }
 }

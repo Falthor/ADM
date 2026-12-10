@@ -1,13 +1,31 @@
 <Window x:Class="Adm.App.Views.FolderDialog"
-        Style="{StaticResource AdmWindow}"
+        Style="{StaticResource AdmDialog}"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:Adm.App.Infrastructure"
         xmlns:local="clr-namespace:Adm.App.Views"
         xmlns:c="clr-namespace:Adm.App.Controls"
-        Title="{l:T Dossier}" Width="900" Height="660" MinHeight="500"
+        Title="{l:T Dossier}" Width="900" Height="620" MinHeight="500"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <!-- Title bar: icon (click = Apparence page), name, star, then location • type; content on the right. -->
     <DockPanel>
+        <!-- Moved into the ADM title bar by WindowBar.UseAsHeader. -->
+            <DockPanel x:Name="TitleHeader" DockPanel.Dock="Top" Margin="14,8,8,8">
+                <c:IconColorButton x:Name="HeaderIcon" Kind="{Binding Kind}" SelectedColor="{Binding Color}" PageRequested="OnOpenAppearance"
+                                   Margin="0,0,12,0" VerticalAlignment="Center" />
+                <TextBlock DockPanel.Dock="Right" x:Name="HeaderInfo" Foreground="{DynamicResource TextMuted}" FontSize="12" VerticalAlignment="Center" Margin="12,0,8,0" />
+                <StackPanel VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Text, ElementName=NameBox}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <ToggleButton x:Name="FavoriteToggle" Style="{StaticResource StarToggle}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,1,0,0">
+                        <TextBlock x:Name="HeaderPath" FontSize="12" Foreground="{DynamicResource AccentText}" TextTrimming="CharacterEllipsis" MaxWidth="420" />
+                        <TextBlock Text=" • " FontSize="12" Foreground="{DynamicResource TextMuted}" />
+                        <TextBlock Text="{Binding SelectedItem.Label, ElementName=TypeBox}" FontSize="12" Foreground="{DynamicResource TextMuted}" />
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
         <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}" Margin="0,12,0,0">
             <DockPanel>
                 <Button Content="{l:T Toutes_Les_Variables}" Click="OnShowVariables" />
@@ -18,129 +36,157 @@
             </DockPanel>
         </Border>
 
-        <!-- Header: icon, name and chips, updated while typing -->
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,18,22,14">
-            <Border Width="46" Height="46" CornerRadius="10" Background="{DynamicResource SelectedBg}" Margin="0,0,14,0">
-                <c:TypeIcon x:Name="HeaderIcon" Size="30" HorizontalAlignment="Center" VerticalAlignment="Center" />
-            </Border>
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Style="{StaticResource PageTitle}" Text="{Binding Text, ElementName=NameBox}" />
-                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                    <Border Style="{StaticResource Chip}" Background="{DynamicResource SelectedBg}">
-                        <TextBlock Text="{Binding SelectedItem.Label, ElementName=TypeBox}" />
-                    </Border>
-                    <Border Style="{StaticResource Chip}">
-                        <TextBlock Text="{Binding SelectedItem.Label, ElementName=PlatformBox}" />
-                    </Border>
-                </StackPanel>
-            </StackPanel>
-        </StackPanel>
-
-        <TabControl Style="{StaticResource SideTabs}">
+        <TabControl x:Name="Tabs" Style="{StaticResource SideTabs}" SelectionChanged="OnTabChanged" Margin="0,8,0,0">
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE946;" Margin="0,0,10,0" />
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE713;" Margin="0,0,10,0" />
                         <TextBlock Text="{l:T General}" />
                     </StackPanel>
                 </TabItem.Header>
-                <StackPanel>
-                    <Border Style="{StaticResource Card}">
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,12" Text="{l:T Card_Identity}" />
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="14" />
-                                    <ColumnDefinition Width="200" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel>
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Nom_Du_Dossier}" />
-                                    <TextBox x:Name="NameBox" TextChanged="OnTypeOrNameChanged" />
+                <StackPanel Margin="0,0,8,0">
+                    <c:FormSection Title="{l:T Card_Identity}" Margin="0,0,0,6" />
+                    <c:FormRow Label="{l:T Nom}">
+                        <TextBox x:Name="NameBox" TextChanged="OnTypeOrNameChanged" />
+                    </c:FormRow>
+                    <c:FormRow Label="{l:T Folder_Picker}">
+                        <Grid HorizontalAlignment="Left" Width="260">
+                            <ToggleButton x:Name="FolderToggle" Style="{StaticResource PickerToggle}"
+                                          IsChecked="{Binding IsOpen, ElementName=FolderPopup, Mode=TwoWay}">
+                                <StackPanel Orientation="Horizontal">
+                                    <c:TypeIcon x:Name="FolderPickerIcon" Size="16" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBlock x:Name="FolderPickerText" VerticalAlignment="Center" />
                                 </StackPanel>
-                                <StackPanel Grid.Column="2">
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Type_De_Dossier}" />
-                                    <ComboBox x:Name="TypeBox" SelectionChanged="OnTypeOrNameChanged">
-                                        <ComboBox.ItemTemplate>
-                                            <DataTemplate>
-                                                <StackPanel Orientation="Horizontal">
-                                                    <c:TypeIcon Kind="{Binding Kind}" Color="{Binding Color}" Size="18" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                                                </StackPanel>
-                                            </DataTemplate>
-                                        </ComboBox.ItemTemplate>
-                                    </ComboBox>
-                                </StackPanel>
-                            </Grid>
-                            <TextBlock x:Name="TypeHint" Style="{StaticResource Hint}" Margin="0" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </Border>
+                            </ToggleButton>
+                            <Popup x:Name="FolderPopup" PlacementTarget="{Binding ElementName=FolderToggle}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+                                <Border Style="{StaticResource PopupPanel}" Width="300">
+                                    <StackPanel>
+                                        <TextBlock Text="{l:T Type}" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="8,2,0,4" />
+                                        <ListBox x:Name="TypeBox" SelectionChanged="OnTypeOrNameChanged" BorderThickness="0" Background="Transparent">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal" Height="26">
+                                                        <c:TypeIcon Kind="{Binding Kind}" Color="{Binding Color}" Size="18" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </StackPanel>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </c:FormRow>
+                    <TextBlock x:Name="TypeHint" Style="{StaticResource Hint}" Margin="150,0,0,4" />
 
-                    <Border Style="{StaticResource Card}">
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,12" Text="{l:T Card_Appearance}" />
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="0" />
-                                    <ColumnDefinition Width="0" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel>
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Dossier_Parent}" />
-                                    <ComboBox x:Name="ParentBox" DisplayMemberPath="Label" SelectionChanged="OnParentChanged" />
-                                </StackPanel>
-                            </Grid>
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Icon_Color}" Margin="0,4,0,6" />
-                            <c:IconColorPicker x:Name="ColorBox" SelectionChanged="OnColorChanged" />
-                        </StackPanel>
-                    </Border>
+                    <c:FormSection Title="{l:T Card_Platform}" />
+                    <c:FormRow Label="{l:T Folder_PlatformLabel}" Hint="{l:T Folder_Optional}" ToolTip="{l:T Si_Elle_Est_Renseignee_Les_Entrees}">
+                        <ComboBox x:Name="PlatformBox" DisplayMemberPath="Label" />
+                    </c:FormRow>
 
-                    <Border Style="{StaticResource Card}">
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,12" Text="{l:T Card_Platform}" />
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Plateforme_Cyberark_Du_Dossier_Facultatif}" />
-                            <ComboBox x:Name="PlatformBox" DisplayMemberPath="Label" />
-                            <TextBlock Style="{StaticResource Hint}" Margin="0" Text="{l:T Si_Elle_Est_Renseignee_Les_Entrees}" />
-                        </StackPanel>
-                    </Border>
+                    <c:FormSection Title="{l:T Folder_AdvancedSummary}" />
+                    <c:FormRow Label="{l:T Champs_Personnalises}">
+                        <TextBlock x:Name="SummaryFields" TextTrimming="CharacterEllipsis" />
+                    </c:FormRow>
+                    <c:FormRow Label="{l:T Cred_Title}">
+                        <TextBlock x:Name="SummaryCredentials" TextTrimming="CharacterEllipsis" />
+                    </c:FormRow>
+                    <c:FormRow Label="{l:T Folder_RdpSummaryLabel}">
+                        <TextBlock x:Name="SummaryRdp" TextTrimming="CharacterEllipsis" />
+                    </c:FormRow>
                 </StackPanel>
             </TabItem>
+
+            <TabItem x:Name="AppearanceTab">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE790;" Margin="0,0,10,0" />
+                        <TextBlock Text="{l:T Apparence}" />
+                    </StackPanel>
+                </TabItem.Header>
+                <local:AppearancePanel x:Name="AppearanceView" />
+            </TabItem>
+
+            <TabItem Style="{StaticResource SideTabGroup}" Header="{l:T Side_Advanced}" />
 
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE8FD;" Margin="0,0,10,0" />
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE943;" Margin="0,0,10,0" />
                         <TextBlock Text="{l:T Champs_Personnalises}" />
                     </StackPanel>
                 </TabItem.Header>
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,4" Text="{l:T Champs_Personnalises}" />
-                        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8"
-                                   Text="{l:T Les_Entrees_Et_Sous_Dossiers_De}" />
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10" Text="{l:T Folder_FieldsHint}" />
+                        <!-- Like RDM: #n, name, value; hover = variable name and delete; "Ajouter un champ" up to 5 -->
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="34" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="1.6*" />
+                                <ColumnDefinition Width="40" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="1" Text="{l:T Nom}" FontSize="12" Foreground="{DynamicResource TextMuted}" />
+                            <TextBlock Grid.Column="3" Text="{l:T Valeur}" FontSize="12" Foreground="{DynamicResource TextMuted}" />
+                        </Grid>
                         <ItemsControl x:Name="FieldList">
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Setter Property="Visibility" Value="{Binding RowVisibility}" />
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Margin="0,0,0,10">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="200" />
-                                            <ColumnDefinition Width="12" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding TitleLabel}" />
-                                        <TextBlock Grid.Column="2" Style="{StaticResource FieldLabel}" Text="{l:T Valeur}" />
-                                        <TextBox Grid.Row="1" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" />
-                                        <TextBox Grid.Row="1" Grid.Column="2" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" />
-                                        <TextBlock Grid.Row="2" Grid.Column="2" Style="{StaticResource Hint}" Text="{Binding Usage}" FontFamily="Consolas" />
-                                    </Grid>
+                                    <Border x:Name="Row" CornerRadius="6" Padding="0,4" Margin="0,0,0,4" Background="Transparent" ToolTip="{Binding Usage}"
+                                            ToolTipService.Placement="Left" ToolTipService.InitialShowDelay="200">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="34" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="10" />
+                                                <ColumnDefinition Width="1.6*" />
+                                                <ColumnDefinition Width="40" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding NumberLabel}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,8,0" />
+                                            <TextBox Grid.Column="1" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" />
+                                            <TextBox Grid.Column="3" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" />
+                                            <Button x:Name="DeleteButton" Grid.Column="4" Style="{StaticResource SubtleButton}" Content="&#xE74D;" FontFamily="{StaticResource IconFont}"
+                                                    FontSize="13" Padding="6" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Hidden"
+                                                    ToolTip="{l:T Folder_FieldDelete}" Click="OnDeleteField" />
+                                        </Grid>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource HoverBg}" />
+                                            <Setter TargetName="DeleteButton" Property="Visibility" Value="Visible" />
+                                        </Trigger>
+                                    </DataTemplate.Triggers>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                        <Button x:Name="AddFieldButton" Margin="34,4,40,0" Height="30" Click="OnAddField" Cursor="Hand">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="Bd" CornerRadius="6" Background="Transparent">
+                                        <Grid>
+                                            <Rectangle RadiusX="6" RadiusY="6" StrokeDashArray="4 3" StrokeThickness="1" Stroke="{DynamicResource Accent}" Opacity="0.6" />
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="12" Foreground="{DynamicResource AccentText}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="{l:T Folder_FieldAdd}" Foreground="{DynamicResource AccentText}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBg}" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
                     </StackPanel>
                 </Border>
             </TabItem>
@@ -181,7 +227,7 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE8A5;" Margin="0,0,10,0" />
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE700;" Margin="0,0,10,0" />
                         <TextBlock Text="{l:T Description}" />
                     </StackPanel>
                 </TabItem.Header>

@@ -12,11 +12,18 @@ public partial class ConnectionDialog : Window
     public ConnectionDialog(ConnectionEditViewModel editor)
     {
         InitializeComponent();
+        WindowBar.UseAsHeader(this, TitleHeader);
         _editor = editor;
         DataContext = editor;
         Title = string.IsNullOrEmpty(editor.Name) ? Loc.T("Connection_NewTitle") : Loc.F("Connection_EditTitle", editor.Name);
         Loaded += (_, _) => NameBox.Focus();
     }
+
+    /// <summary>"Modifier…" under the command: opens the RDP settings page (after the "Avancé" title).</summary>
+    private void OnEditRdp(object sender, RoutedEventArgs e) => Tabs.SelectedItem = RdpTab;
+
+    /// <summary>Click on the header icon: opens the "Apparence" page.</summary>
+    private void OnOpenAppearance(object? sender, EventArgs e) => Tabs.SelectedItem = AppearanceTab;
 
     private void OnShowVariables(object sender, RoutedEventArgs e) =>
         new VariablesBrowserDialog(_editor.Workspace, _editor.FolderId, withFolderContext: true) { Owner = this }.ShowDialog();

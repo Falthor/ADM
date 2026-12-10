@@ -1,0 +1,268 @@
+using System.IO;
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using Adm.App.ViewModels;
+using Adm.Core.Localization;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.Wpf;
+
+namespace Adm.App.Views;
+
+/// <summary>
+/// Built-in browser of an HTML5 gateway session: posts PSMGWRequest to PSMGWURL once, like the
+/// PVWA web page, and shows the session. Kept alive while the tab is open (tab contents are hidden,
+/// not destroyed), so switching tabs does not reload the single-use request.
+/// </summary>
+public sealed class GatewayBrowser : Grid
+{
+    private readonly WebView2 _browser = new();
+    private readonly Border _undockedCard = new() { Visibility = Visibility.Collapsed };
+    private GatewayTabViewModel? _tab;
+    private GatewayWindow? _window;
+    private bool _started;
+
+    public GatewayBrowser()
+    {
+        Children.Add(_browser);
+        Children.Add(_undockedCard);
+        BuildUndockedCard();
+        Loaded += OnLoaded;
+        Unloaded += OnUnloaded;
+    }
+
+    /// <summary>"Cette session est ouverte dans sa propre fenêtre", with Rattacher and Afficher la fenêtre.</summary>
+    private void BuildUndockedCard()
+    {
+        var text = new TextBlock { Text = Loc.T("Session_Undocked"), FontSize = 14, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 12) };
+        text.SetResourceReference(TextBlock.ForegroundProperty, "TextSoft");
+        var dock = new Button { Content = Loc.T("Menu_Dock"), Margin = new Thickness(0, 0, 8, 0) };
+        dock.SetResourceReference(StyleProperty, "PrimaryButton");
+        dock.Click += (_, _) => Dock(fromWindow: false);
+        var show = new Button { Content = Loc.T("Session_ShowWindow") };
+        show.SetResourceReference(StyleProperty, "DialogButton");
+        show.Click += (_, _) => ShowWindow();
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+        buttons.Children.Add(dock);
+        buttons.Children.Add(show);
+        var panel = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        panel.Children.Add(text);
+        panel.Children.Add(buttons);
+        _undockedCard.Child = panel;
+    }
+
+    /// <summary>
+    /// Moves the browser (the running session, not a new one) into its own window, same size as the
+    /// tab so the remote screen keeps its size. "Rattacher" or closing the window puts it back.
+    /// </summary>
+    private void Undock()
+    {
+        if (_window is not null || _tab is null || _tab.IsClosed)
+        {
+            return;
+        }
+
+        var source = PresentationSource.FromVisual(this);
+        var scale = source?.CompositionTarget?.TransformFromDevice ?? System.Windows.Media.Matrix.Identity;
+        var topLeft = scale.Transform(PointToScreen(new Point(0, 0)));
+        var width = Math.Max(640, ActualWidth);
+        var height = Math.Max(420, ActualHeight);
+        Children.Remove(_browser);
+        var window = new GatewayWindow(_tab, _browser)
+        {
+            Left = topLeft.X + 40,
+            Top = topLeft.Y,
+            Width = width + GatewayWindow.Chrome.Width,
+            Height = height + GatewayWindow.Chrome.Height,
+        };
+        window.DockClicked += (_, _) => Dock(fromWindow: false);
+        window.Closing += (_, _) => Dock(fromWindow: true);
+        if (Window.GetWindow(this) is { } main)
+        {
+            // ADM closes: the detached window goes with it.
+            EventHandler onMainClosed = (_, _) => window.Close();
+            main.Closed += onMainClosed;
+            window.Closed += (_, _) => main.Closed -= onMainClosed;
+        }
+
+        _window = window;
+        _tab.IsUndocked = true;
+        _undockedCard.Visibility = Visibility.Visible;
+        window.Show();
+    }
+
+    private void ShowWindow()
+    {
+        if (_window is not { } window)
+        {
+            return;
+        }
+
+        if (window.WindowState == WindowState.Minimized)
+        {
+            window.WindowState = WindowState.Normal;
+        }
+
+        window.Activate();
+    }
+
+    /// <summary>Puts the browser back into its tab (also when its window is closed).</summary>
+    private void Dock(bool fromWindow)
+    {
+        if (_window is not { } window)
+        {
+            return;
+        }
+
+        _window = null;
+        window.ReleaseBrowser();
+        if (!Children.Contains(_browser))
+        {
+            Children.Insert(0, _browser);
+        }
+
+        if (!fromWindow)
+        {
+            window.Close();
+        }
+
+        _undockedCard.Visibility = Visibility.Collapsed;
+        if (_tab is not null)
+        {
+            _tab.IsUndocked = false;
+            if (!_tab.IsClosed && Window.GetWindow(this)?.DataContext is MainViewModel main)
+            {
+                main.SelectedTab = _tab;
+            }
+        }
+    }
+
+    /// <summary>
+    /// The tab was closed: free the browser once WPF is done with it (never inside one of its own
+    /// events, which brings the whole application down).
+    /// </summary>
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        if (_tab is null || !_tab.IsClosed)
+        {
+            return;
+        }
+
+        // Closed while detached: its window closes, the browser comes back here to be freed.
+        Dock(fromWindow: false);
+
+        // Leave the gateway page first (ends its session cleanly), then free the browser a moment
+        // later, outside any WebView2 or layout event.
+        try
+        {
+            _browser.CoreWebView2?.Stop();
+            _browser.CoreWebView2?.Navigate("about:blank");
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException or ObjectDisposedException)
+        {
+            // Already gone with its process.
+        }
+
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            try
+            {
+                _browser.Dispose();
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException or ObjectDisposedException)
+            {
+                // Already gone with its process.
+            }
+        };
+        timer.Start();
+    }
+
+    private async void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        if (_started || DataContext is not GatewayTabViewModel tab)
+        {
+            return;
+        }
+
+        _started = true;
+        _tab = tab;
+        tab.UndockRequested += (_, _) => Undock();
+        tab.DockRequested += (_, _) => Dock(fromWindow: false);
+        tab.ShowWindowRequested += (_, _) => ShowWindow();
+        try
+        {
+            var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ADM", "WebView2");
+            var environment = await CoreWebView2Environment.CreateAsync(null, folder);
+            await _browser.EnsureCoreWebView2Async(environment);
+            var core = _browser.CoreWebView2;
+            core.Settings.AreDevToolsEnabled = false;
+            core.Settings.IsStatusBarEnabled = false;
+            core.NavigationCompleted += OnNavigationCompleted;
+
+            // The gateway may open a new window (e.g. on reconnect): keep it in this tab.
+            core.NewWindowRequested += (_, args) =>
+            {
+                args.Handled = true;
+                core.Navigate(args.Uri);
+            };
+            // The gateway asks for the clipboard (copy/paste with the remote session): always allowed,
+            // so the browser never shows its "souhaite voir le Presse-papiers" prompt.
+            core.PermissionRequested += (_, args) =>
+            {
+                if (args.PermissionKind == CoreWebView2PermissionKind.ClipboardRead)
+                {
+                    args.State = CoreWebView2PermissionState.Allow;
+                    args.Handled = true;
+                }
+            };
+
+            // Logoff in the remote Windows makes the gateway page close its window. Closing the tab
+            // from there brought ADM down: the session is shown as ended and the tab stays until the
+            // user closes it.
+            core.WindowCloseRequested += (_, _) => Dispatcher.BeginInvoke(() => tab.MarkEnded());
+            core.ProcessFailed += (_, args) => Dispatcher.BeginInvoke(() => ShowError(Loc.F("Gateway_Failed", args.ProcessFailedKind.ToString())));
+
+            var body = "PSMGWRequest=" + Uri.EscapeDataString(tab.Gateway.Request);
+            var stream = new MemoryStream(Encoding.UTF8.GetBytes(body));
+            var request = environment.CreateWebResourceRequest(tab.Gateway.Url, "POST", stream, "Content-Type: application/x-www-form-urlencoded");
+            core.NavigateWithWebResourceRequest(request);
+        }
+        catch (WebView2RuntimeNotFoundException)
+        {
+            ShowError(Loc.T("Pvwa_NoWebView2"));
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.Runtime.InteropServices.COMException)
+        {
+            ShowError(Loc.F("Gateway_Failed", ex.Message));
+        }
+    }
+
+    private void OnNavigationCompleted(object? sender, CoreWebView2NavigationCompletedEventArgs e)
+    {
+        if (_tab is null)
+        {
+            return;
+        }
+
+        if (e.IsSuccess)
+        {
+            _tab.IsError = false;
+            _tab.Status = string.Empty;
+        }
+        else
+        {
+            ShowError(Loc.F("Gateway_Failed", e.WebErrorStatus.ToString()));
+        }
+    }
+
+    private void ShowError(string message)
+    {
+        if (_tab is not null)
+        {
+            _tab.IsError = true;
+            _tab.Status = message;
+        }
+    }
+}

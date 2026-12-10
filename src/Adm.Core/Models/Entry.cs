@@ -24,4 +24,8 @@ public abstract class Entry
 
     /// <summary>Shown in Favorites (connections and folders).</summary>
     public bool IsFavorite { get; set; }
+
+    /// <summary>Place among the favorites, set by drag and drop on the home page (null: after the others, by name).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? FavoriteOrder { get; set; }
 }

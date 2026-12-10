@@ -1,0 +1,34 @@
+<Window x:Class="Adm.App.Views.EmergencyReasonDialog"
+        Style="{StaticResource AdmDialog}"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:Adm.App.Infrastructure"
+        Width="520" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <!-- Reason (INC number) asked before an emergency connection or password: free text, mandatory, sent to the PVWA. -->
+    <StackPanel>
+        <StackPanel Margin="20,18,20,4">
+            <StackPanel Orientation="Horizontal">
+                <Border Width="34" Height="34" CornerRadius="8" Background="{DynamicResource EmergencyBg}" Margin="0,0,10,0">
+                    <TextBlock x:Name="HeaderGlyph" Style="{StaticResource Glyph}" FontSize="17" Foreground="{DynamicResource EmergencyFg}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="HeaderText" Style="{StaticResource PageTitle}" FontSize="16" />
+                    <TextBlock x:Name="SubText" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" />
+                </StackPanel>
+            </StackPanel>
+            <TextBlock Style="{StaticResource FieldLabel}" Margin="0,18,0,6">
+                <Run Text="{l:T Emergency_ReasonLabel}" /> <Run Text="*" Foreground="{DynamicResource Danger}" />
+            </TextBlock>
+            <TextBox x:Name="ReasonBox" Height="70" TextWrapping="Wrap" AcceptsReturn="False" VerticalContentAlignment="Top" MaxLength="500"
+                     TextChanged="OnReasonChanged" />
+            <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="{l:T Emergency_ReasonHint}" />
+        </StackPanel>
+        <Border Style="{StaticResource DialogFooter}" Margin="0,14,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="OkButton" IsDefault="True" Click="OnOk" Style="{StaticResource EmergencyButton}" IsEnabled="False" />
+                <Button Content="{l:T Annuler}" IsCancel="True" Style="{StaticResource DialogButton}" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</Window>

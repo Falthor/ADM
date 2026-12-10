@@ -13,11 +13,15 @@ public partial class RdpDialog : Window
     public RdpDialog(RdpEditViewModel editor)
     {
         InitializeComponent();
+        WindowBar.UseAsHeader(this, TitleHeader);
         _editor = editor;
         DataContext = editor;
         Title = string.IsNullOrEmpty(editor.Name) ? Loc.T("Rdp_NewTitle") : Loc.F("Rdp_EditTitle", editor.Name);
         Loaded += (_, _) => NameBox.Focus();
     }
+
+    /// <summary>Click on the header icon: opens the "Apparence" page.</summary>
+    private void OnOpenAppearance(object? sender, EventArgs e) => Tabs.SelectedItem = AppearanceTab;
 
     private void OnShowVariables(object sender, RoutedEventArgs e) =>
         new VariablesBrowserDialog(_editor.Workspace, _editor.Entry.ParentId, withFolderContext: true) { Owner = this }.ShowDialog();

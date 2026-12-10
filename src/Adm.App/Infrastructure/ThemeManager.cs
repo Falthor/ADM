@@ -73,11 +73,48 @@ public static class ThemeManager
         ["DangerPillBg"] = ("#F9D6D9", "#4A3436"),
         ["ManualBandBg"] = ("#EEF5FC", "#263038"),
         ["ManualPillBg"] = ("#D6E8F8", "#2C4250"),
+        // Emergency (PVWA) accounts: orange, like the Emergency entry type.
+        ["EmergencyFg"] = ("#CA5010", "#F0A35E"),
+        ["EmergencyBg"] = ("#FBE9DD", "#3A2A1C"),
+        ["EmergencyOn"] = ("#FFFFFF", "#141414"),
+        ["EmergencyHover"] = ("#B04408", "#F5B57B"),
         ["KbdBorder"] = ("#D1D1D1", "#4A4A4A"),
         ["AvatarBg"] = ("#C7E0F4", "#0C3B5E"),
         ["AvatarFg"] = ("#0C3B5E", "#C7E0F4"),
         ["ScrollThumb"] = ("#C2C2C2", "#5A5A5A"),
         ["ScrollThumbHover"] = ("#9E9E9E", "#7A7A7A"),
+    };
+
+    /// <summary>Blue theme: the dark palette with navy surfaces (not too light).</summary>
+    private static readonly Dictionary<string, string> BluePalette = new()
+    {
+        ["WindowBg"] = "#16233A",
+        ["PanelBg"] = "#1C2B45",
+        ["PanelBorder"] = "#2A3D5E",
+        ["ContentBg"] = "#20314E",
+        ["CardBg"] = "#20314E",
+        ["CardBorder"] = "#30466B",
+        ["RowLine"] = "#2A3D5E",
+        ["InputBg"] = "#1F3150",
+        ["InputBorder"] = "#34496E",
+        ["InputBottom"] = "#8FA3C2",
+        ["TextSoft"] = "#D5DFEE",
+        ["TextMuted"] = "#98AAC6",
+        ["TextFaint"] = "#7F93B3",
+        ["HoverBg"] = "#273A5A",
+        ["SelectedBg"] = "#2F4770",
+        ["RailSelectedBg"] = "#24375A",
+        ["BadgeBg"] = "#2F4468",
+        ["BadgeFg"] = "#C2D0E6",
+        ["ButtonBg"] = "#2D4266",
+        ["ButtonBorder"] = "#3D5480",
+        ["ButtonHover"] = "#354C74",
+        ["ButtonPressed"] = "#3E5781",
+        ["InfoCardBg"] = "#1E3456",
+        ["InfoCardBorder"] = "#33557F",
+        ["KbdBorder"] = "#3D5480",
+        ["ScrollThumb"] = "#47608A",
+        ["ScrollThumbHover"] = "#6680AA",
     };
 
     /// <summary>Old resource names still used by some views.</summary>
@@ -94,6 +131,38 @@ public static class ThemeManager
     public static bool IsDark { get; private set; } = true;
 
     public static string Accent { get; private set; } = DefaultAccent;
+
+    /// <summary>Blue theme in use (dark: <see cref="IsDark"/> is true too).</summary>
+    public static bool IsBlue { get; private set; }
+
+    /// <summary>ADM logo in the accent color, used as the icon of every window (taskbar).</summary>
+    public static ImageSource? AppIcon { get; private set; }
+
+    /// <summary>Draws the logo (rounded square, gradient, monitor glyph) as a 64 px image.</summary>
+    private static ImageSource BuildIcon(string top, string bottom, string fg)
+    {
+        const double size = 64;
+        var visual = new DrawingVisual();
+        using (var dc = visual.RenderOpen())
+        {
+            var bg = new LinearGradientBrush(Color(top), Color(bottom), 45);
+            dc.DrawRoundedRectangle(bg, null, new Rect(0, 0, size, size), 16, 16);
+            var text = new FormattedText(
+                "\uE7F4",
+                System.Globalization.CultureInfo.InvariantCulture,
+                FlowDirection.LeftToRight,
+                new Typeface(new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal),
+                36,
+                Brush(fg),
+                1.0);
+            dc.DrawText(text, new Point((size - text.Width) / 2, (size - text.Height) / 2));
+        }
+
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)size, (int)size, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(visual);
+        bitmap.Freeze();
+        return bitmap;
+    }
 
     /// <summary>Raised after the palette changed (views with computed colors refresh).</summary>
     public static event EventHandler? Changed;
@@ -114,9 +183,10 @@ public static class ThemeManager
         Accent = choice.Light;
 
         var resources = Application.Current.Resources;
+        IsBlue = string.Equals(theme, Themes.Blue, StringComparison.OrdinalIgnoreCase);
         foreach (var (key, (light, dark)) in Palette)
         {
-            resources[key] = Brush(IsDark ? dark : light);
+            resources[key] = Brush(IsBlue && BluePalette.TryGetValue(key, out var blue) ? blue : IsDark ? dark : light);
         }
 
         foreach (var (alias, key) in Aliases)
@@ -129,16 +199,24 @@ public static class ThemeManager
         resources["AccentHover"] = Brush(Mix(accentColor, IsDark ? "#000000" : "#FFFFFF", 0.12));
         resources["AccentFg"] = Brush(IsDark ? "#141414" : "#FFFFFF");
         resources["AccentText"] = Brush(IsDark ? choice.Dark : choice.Light);
-        resources["SessionBg"] = IsDark
+        resources["SessionBg"] = IsBlue
+            ? new RadialGradientBrush(Color("#28456E"), Color("#121D31")) { Center = new Point(0.5, 0.4), GradientOrigin = new Point(0.5, 0.4), RadiusX = 0.7, RadiusY = 0.7 }
+            : IsDark
             ? new RadialGradientBrush(Color("#1F2A36"), Color("#161616")) { Center = new Point(0.5, 0.4), GradientOrigin = new Point(0.5, 0.4), RadiusX = 0.7, RadiusY = 0.7 }
             : Brush("#F3F3F3");
-        resources["LogoBg"] = new LinearGradientBrush(Color(IsDark ? "#60CDFF" : "#2B88D8"), Color(IsDark ? "#2B88D8" : "#0F6CBD"), 45);
-        resources["LogoFg"] = Brush(IsDark ? "#0B1B2B" : "#FFFFFF");
+        // The ADM logo (top bar, window and taskbar icon) follows the accent color.
+        var logoTop = IsDark ? choice.Dark : Mix(choice.Light, "#FFFFFF", 0.2);
+        var logoBottom = IsDark ? Mix(choice.Dark, choice.Light, 0.6) : choice.Light;
+        var logoFg = IsDark ? Mix(choice.Light, "#000000", 0.75) : "#FFFFFF";
+        resources["LogoBg"] = new LinearGradientBrush(Color(logoTop), Color(logoBottom), 45);
+        resources["LogoFg"] = Brush(logoFg);
+        AppIcon = BuildIcon(logoTop, logoBottom, logoFg);
 
         HookWindows();
         foreach (Window window in Application.Current.Windows)
         {
             ApplyTitleBar(window);
+            window.Icon = AppIcon;
         }
 
         Changed?.Invoke(null, EventArgs.Empty);
@@ -210,6 +288,7 @@ public static class ThemeManager
             if (s is Window w)
             {
                 ApplyTitleBar(w);
+                w.Icon = AppIcon;
             }
         }));
     }
@@ -227,7 +306,7 @@ public static class ThemeManager
             // Windows 10 1809+ / Server 2019+: dark caption. Windows 11: caption color = window color.
             var dark = IsDark ? 1 : 0;
             DwmSetWindowAttribute(handle, 20, ref dark, sizeof(int));
-            var bg = Color(IsDark ? "#202020" : "#F3F3F3");
+            var bg = Color(IsBlue ? BluePalette["WindowBg"] : IsDark ? "#202020" : "#F3F3F3");
             var colorRef = bg.R | (bg.G << 8) | (bg.B << 16);
             DwmSetWindowAttribute(handle, 35, ref colorRef, sizeof(int));
         }

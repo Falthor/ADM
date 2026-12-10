@@ -18,21 +18,82 @@ public sealed class ConnectionEditViewModel : ObservableObject
     private List<PlatformChoice> _platformChoices = new();
     private List<AccountChoice> _accountChoices = new();
 
-    public ConnectionEditViewModel(ConnectionEntry entry, Workspace workspace, string? templateName)
+    private readonly IKeePassAccess _keePass;
+    private System.ComponentModel.ICollectionView _psmLoginChoices = null!;
+    private List<KeePassCredentialChoice> _psmLoginList = new();
+
+    public ConnectionEditViewModel(ConnectionEntry entry, Workspace workspace, IKeePassAccess keePass, string? templateName)
     {
         Entry = entry;
         _workspace = workspace;
+        _keePass = keePass;
+        ManagePsmLoginCommand = new RelayCommand(_ => ManagePsmLogin());
+        LoadPsmLoginChoices();
         TemplateName = templateName;
+        PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(Preview) or nameof(Name))
+            {
+                OnPropertyChanged(nameof(AccountHint));
+                OnPropertyChanged(nameof(AddressHint));
+            }
+        };
         AccountChoices = workspace.Variables
             .Where(v => v.Name != "USER")
             .Select(v => new AccountChoice(v.Token, v.Value))
             .ToList();
         Folders = ChoiceLists.Folders(workspace);
         RdpSettings = new RdpSettingsViewModel(entry.Options, () => ChoiceLists.InheritedRdp(_workspace, Entry.ParentId), o => Entry.Options = o);
+        Appearance = new AppearanceViewModel(EntryIcons.Psm, entry.IconColor, () => EntryIcons.AutoColor(Entry), () => EntryIcons.AutoKey(Entry), c => Entry.IconColor = c);
         RefreshFolderDependent();
     }
 
     public ConnectionEntry Entry { get; }
+
+    /// <summary>
+    /// "Login PSM": the platform's (default) or KeePass Identifiants for this entry only
+    /// (RDM entries that had their own KeePass credential).
+    /// </summary>
+    public System.ComponentModel.ICollectionView PsmLoginChoices
+    {
+        get => _psmLoginChoices;
+        private set => Set(ref _psmLoginChoices, value);
+    }
+
+    public KeePassCredentialChoice? SelectedPsmLogin
+    {
+        get => _psmLoginList.FirstOrDefault(c => c.Id == Entry.PsmCredentialId) ?? _psmLoginList[0];
+        set
+        {
+            if (value is not null && value.Id != Entry.PsmCredentialId)
+            {
+                Entry.PsmCredentialId = value.Id;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(PsmLoginHint));
+            }
+        }
+    }
+
+    public string PsmLoginHint => Entry.PsmCredentialId is null
+        ? Loc.T("Connection_PsmLoginPlatformHint")
+        : _keePass.NameOf(Entry.PsmCredentialId) is null ? Loc.T("KpCred_NotFound") : Loc.T("Connection_PsmLoginOwnHint");
+
+    public RelayCommand ManagePsmLoginCommand { get; }
+
+    private void LoadPsmLoginChoices()
+    {
+        _psmLoginList = new List<KeePassCredentialChoice> { new(null, Loc.T("Connection_PsmLoginPlatform"), string.Empty, string.Empty) };
+        _psmLoginList.AddRange(_keePass.Choices());
+        PsmLoginChoices = KeePassCredentialChoice.Grouped(_psmLoginList);
+        OnPropertyChanged(nameof(SelectedPsmLogin));
+        OnPropertyChanged(nameof(PsmLoginHint));
+    }
+
+    private void ManagePsmLogin()
+    {
+        _keePass.Manage(Entry.PsmCredentialId);
+        LoadPsmLoginChoices();
+    }
 
     public Workspace Workspace => _workspace;
 
@@ -64,15 +125,15 @@ public sealed class ConnectionEditViewModel : ObservableObject
         set { Entry.Name = value; OnPropertyChanged(); }
     }
 
-    /// <summary>Icon color; "" = default color of the type.</summary>
-    public string IconColor
+    /// <summary>Star of the title bar: the entry is in the favorites.</summary>
+    public bool IsFavorite
     {
-        get => Entry.IconColor;
-        set { Entry.IconColor = value ?? string.Empty; OnPropertyChanged(); OnPropertyChanged(nameof(IconBrush)); }
+        get => Entry.IsFavorite;
+        set { Entry.IsFavorite = value; OnPropertyChanged(); }
     }
 
-    /// <summary>Color the header icon is drawn with.</summary>
-    public string IconBrush => ThemeManager.Adapt(Entry.IconColor is { Length: > 0 } c ? c : EntryIcons.DefaultColor(IconKind));
+    /// <summary>"Apparence" page: icon color, "" = Automatique (color of the login method).</summary>
+    public AppearanceViewModel Appearance { get; }
 
     public string IconKind => EntryIcons.Psm;
 
@@ -84,6 +145,7 @@ public sealed class ConnectionEditViewModel : ObservableObject
             Entry.ParentId = value;
             OnPropertyChanged();
             RefreshFolderDependent();
+            Appearance.Refresh();
         }
     }
 
@@ -102,10 +164,13 @@ public sealed class ConnectionEditViewModel : ObservableObject
     public string? PlatformId
     {
         get => Entry.PlatformId;
-        set { Entry.PlatformId = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsPlatformInherited)); OnPropertyChanged(nameof(Preview)); }
+        set { Entry.PlatformId = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsPlatformInherited)); OnPropertyChanged(nameof(Preview)); Appearance?.Refresh(); }
     }
 
     public bool IsPlatformInherited => Entry.PlatformId is null;
+
+    /// <summary>Location shown in the title bar ("Développement › corp.intraxa").</summary>
+    public string FolderPath => Entry.ParentId is null ? Loc.T("Common_Root") : Workspace.FolderPath(Entry.ParentId).Replace("\\", " › ", StringComparison.Ordinal);
 
     /// <summary>Combo binding: choices with a null id (root, inherit) cannot be matched by SelectedValue.</summary>
     public FolderChoice? SelectedFolder
@@ -117,6 +182,7 @@ public sealed class ConnectionEditViewModel : ObservableObject
             {
                 FolderId = value.Id;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(FolderPath));
             }
         }
     }
@@ -148,10 +214,42 @@ public sealed class ConnectionEditViewModel : ObservableObject
 
     public RdpSettingsViewModel RdpSettings { get; }
 
+    /// <summary>"PVWA (SSO)": support account remembered at a previous connection.</summary>
+    public bool HasRememberedPvwa => !string.IsNullOrEmpty(Entry.PvwaAccountId);
+
+    public string RememberedPvwaText => Loc.F("Connection_PvwaRemembered", Entry.PvwaAccountLabel ?? string.Empty);
+
+    /// <summary>"Changer…": forgets the account, the next connection searches again (list if several).</summary>
+    public RelayCommand ForgetPvwaCommand => _forgetPvwa ??= new RelayCommand(_ =>
+    {
+        Entry.PvwaAccountId = null;
+        Entry.PvwaAccountLabel = null;
+        Entry.PvwaAccountKey = null;
+        OnPropertyChanged(nameof(HasRememberedPvwa));
+    });
+
+    private RelayCommand? _forgetPvwa;
+
     public string Description
     {
         get => Entry.Description;
         set => Entry.Description = value;
+    }
+
+    /// <summary>Resolved value shown on the right of the field ("→ adm-amaury"), when the text holds a variable.</summary>
+    public string AccountHint => HintOf(Entry.Account);
+
+    public string AddressHint => HintOf(Entry.TargetAddress);
+
+    private string HintOf(string? text)
+    {
+        if (string.IsNullOrEmpty(text) || !text.Contains('$'))
+        {
+            return string.Empty;
+        }
+
+        var value = _workspace.Expand(text, Entry.ParentId, out var missing, Entry.Name);
+        return missing.Count > 0 ? "→ ?" : $"→ {value}";
     }
 
     /// <summary>What will be sent, or why it cannot connect yet.</summary>

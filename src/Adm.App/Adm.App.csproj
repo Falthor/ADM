@@ -3,7 +3,7 @@
   <PropertyGroup>
     <SatelliteResourceLanguages>fr;en</SatelliteResourceLanguages>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>$(AdmNet)-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
@@ -30,6 +30,11 @@
   <ItemGroup>
     <!-- Example for the IT team; the real file is adm-config.json next to ADM.exe. -->
     <None Include="..\..\deploy\adm-config.example.json" Link="adm-config.example.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Built-in browser for the PVWA sign-in (PingID SAML). Uses the Edge WebView2 runtime of Windows. -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
   </ItemGroup>
 
   <ItemGroup>

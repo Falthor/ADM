@@ -40,6 +40,63 @@ public sealed class KeePassTree
         return string.Join("\\", names);
     }
 
+    /// <summary>Paths of every group under the databases ("Groupe\Sous-groupe"), sorted.</summary>
+    public IReadOnlyList<string> GroupPaths()
+    {
+        var byId = Groups.ToDictionary(g => g.Id, StringComparer.Ordinal);
+        return Groups.Where(g => g.ParentId.Length > 0).Select(g => GroupPath(g, byId)).Distinct(StringComparer.CurrentCultureIgnoreCase)
+            .OrderBy(p => p, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+
+    private static string GroupPath(KeePassGroupInfo group, Dictionary<string, KeePassGroupInfo> byId)
+    {
+        var names = new List<string>();
+        for (var g = group; g is not null && g.ParentId.Length > 0; g = byId.GetValueOrDefault(g.ParentId))
+        {
+            names.Insert(0, g.Name);
+        }
+
+        return string.Join("\\", names);
+    }
+
+    /// <summary>
+    /// Only the group at <paramref name="groupPath"/> (and below), shown as the root; the whole tree
+    /// when empty or not found.
+    /// </summary>
+    public KeePassTree Subtree(string? groupPath)
+    {
+        if (string.IsNullOrWhiteSpace(groupPath))
+        {
+            return this;
+        }
+
+        var byId = Groups.ToDictionary(g => g.Id, StringComparer.Ordinal);
+        var wanted = groupPath.Trim().Replace('/', '\\').Trim('\\');
+        var root = Groups.FirstOrDefault(g => g.ParentId.Length > 0 && string.Equals(GroupPath(g, byId), wanted, StringComparison.CurrentCultureIgnoreCase));
+        if (root is null)
+        {
+            return this;
+        }
+
+        var keep = new HashSet<string>(StringComparer.Ordinal) { root.Id };
+        bool added;
+        do
+        {
+            added = false;
+            foreach (var g in Groups.Where(g => !keep.Contains(g.Id) && keep.Contains(g.ParentId)))
+            {
+                keep.Add(g.Id);
+                added = true;
+            }
+        }
+        while (added);
+
+        var groups = Groups.Where(g => keep.Contains(g.Id))
+            .Select(g => g.Id == root.Id ? g with { ParentId = string.Empty, Name = wanted } : g)
+            .ToList();
+        return new KeePassTree(groups, Entries.Where(e => keep.Contains(e.GroupId)).ToList());
+    }
+
     public static KeePassTree FromRecords(IEnumerable<string[]> records)
     {
         var groups = new List<KeePassGroupInfo>();

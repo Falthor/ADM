@@ -1,5 +1,5 @@
 <Window x:Class="Adm.App.Views.TemplatesDialog"
-        Style="{StaticResource AdmWindow}"
+        Style="{StaticResource AdmDialog}"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:Adm.App.Infrastructure"

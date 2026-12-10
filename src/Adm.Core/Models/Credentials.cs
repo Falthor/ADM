@@ -27,14 +27,21 @@ public sealed class CredentialSettings
     /// <summary>Password encrypted with DPAPI for the current Windows user ("dpapi:..."); empty = none.</summary>
     public string ProtectedPassword { get; set; } = string.Empty;
 
-    /// <summary>KeePass entry when <see cref="Mode"/> is <see cref="CredentialMode.KeePass"/>.</summary>
+    /// <summary>Identifiants (Paramètres &gt; KeePass) when <see cref="Mode"/> is <see cref="CredentialMode.KeePass"/>.</summary>
+    public string? KeePassCredentialId { get; set; }
+
+    /// <summary>Earlier builds: KeePass entry of the single base; moved into Identifiants at start-up.</summary>
     public KeePassEntryRef? KeePassEntry { get; set; }
+
+    /// <summary>KeePass mode with Identifiants chosen (or an entry not yet moved).</summary>
+    public bool HasKeePassChoice => KeePassCredentialId is not null || KeePassEntry is not null;
 
     public CredentialSettings Clone() => new()
     {
         Mode = Mode,
         UserName = UserName,
         ProtectedPassword = ProtectedPassword,
+        KeePassCredentialId = KeePassCredentialId,
         KeePassEntry = KeePassEntry,
     };
 }

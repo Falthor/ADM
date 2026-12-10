@@ -62,6 +62,67 @@ public sealed class HomeTabViewModel : TabViewModel
 
     public bool HasRecents => Recents.Count > 0;
 
+    private int _recentFilter;
+
+    /// <summary>"Dernières connexions" filter: 0 today, 1 last 7 days, 2 all. Set by the view, which refreshes the page.</summary>
+    public int RecentFilter
+    {
+        get => _recentFilter;
+        set
+        {
+            if (Set(ref _recentFilter, value))
+            {
+                OnPropertyChanged(nameof(FilterToday));
+                OnPropertyChanged(nameof(FilterWeek));
+                OnPropertyChanged(nameof(FilterAll));
+                Main.RefreshHomePage();
+            }
+        }
+    }
+
+    public bool FilterToday
+    {
+        get => RecentFilter == 0;
+        set
+        {
+            if (value)
+            {
+                RecentFilter = 0;
+            }
+        }
+    }
+
+    public bool FilterWeek
+    {
+        get => RecentFilter == 1;
+        set
+        {
+            if (value)
+            {
+                RecentFilter = 1;
+            }
+        }
+    }
+
+    public bool FilterAll
+    {
+        get => RecentFilter == 2;
+        set
+        {
+            if (value)
+            {
+                RecentFilter = 2;
+            }
+        }
+    }
+
+    private static DateTimeOffset? SinceOf(int filter) => filter switch
+    {
+        0 => new DateTimeOffset(DateTime.Today),
+        1 => new DateTimeOffset(DateTime.Today.AddDays(-6)),
+        _ => null,
+    };
+
     public IReadOnlyList<PlatformRow> Platforms
     {
         get => _platforms;
@@ -103,15 +164,13 @@ public sealed class HomeTabViewModel : TabViewModel
     {
         var connections = workspace.Data.Entries.OfType<SessionEntry>().ToList();
         var open = sessions.ToList();
-        Favorites = workspace.Data.Entries.Where(e => e.IsFavorite)
-            .OrderBy(e => e is FolderEntry ? 0 : 1)
-            .ThenBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase)
+        Favorites = workspace.Data.OrderedFavorites()
             .Select(c => EntryRow.From(workspace, c))
             .ToList();
         Summary = Loc.F("Home_Summary", open.Count, Favorites.Count, connections.Count);
 
         var openHistory = open.Select(s => s.History).Where(h => h is not null).ToHashSet();
-        Recents = workspace.Data.History.Take(6).Select(h => RecentRow.From(workspace, h, openHistory.Contains(h))).ToList();
+        Recents = workspace.Data.LatestHistory(SinceOf(RecentFilter)).Take(10).Select(h => RecentRow.From(workspace, h, openHistory.Contains(h))).ToList();
 
         Platforms = workspace.Platforms
             .Select(p => new PlatformRow(p.Name, settings.LoginModeOf(p.Id)))
@@ -141,6 +200,7 @@ public sealed class HomeTabViewModel : TabViewModel
             PsmLoginMode.KeePass => Loc.T("Home_PlatformLinked"),
             PsmLoginMode.KeePassList => Loc.T("Home_PlatformList"),
             PsmLoginMode.Manual => Loc.T("Home_PlatformManual"),
+            PsmLoginMode.Pvwa => Loc.T("Home_PlatformPvwa"),
             _ => Loc.T("Home_PlatformToConfigure"),
         };
 
@@ -148,6 +208,7 @@ public sealed class HomeTabViewModel : TabViewModel
         {
             PsmLoginMode.KeePass or PsmLoginMode.KeePassList => ThemeManager.IsDark ? "#6CCB5F" : "#107C10",
             PsmLoginMode.Manual => ThemeManager.IsDark ? "#60CDFF" : "#0F6CBD",
+            PsmLoginMode.Pvwa => ThemeManager.IsDark ? "#C69CFF" : "#7A3EC8",
             _ => ThemeManager.IsDark ? "#FCB34B" : "#B4530A",
         };
     }
@@ -198,10 +259,32 @@ public sealed record EntryRow(Entry Entry, string Name, string Address, string P
 /// <summary>One line of "last connections".</summary>
 public sealed record RecentRow(HistoryItem Item, SessionEntry? Entry, string Name, string Account, string When, string Duration, string Glyph, string GlyphColor)
 {
+    /// <summary>Result dot: green ended normally, red failed, blue still open.</summary>
+    public string ResultColor { get; init; } = "#6CCB5F";
+
+    public string ResultTip { get; init; } = string.Empty;
+
     public static RecentRow From(Workspace workspace, HistoryItem item, bool isOpen)
     {
         var entry = workspace.Find(item.EntryId) as SessionEntry;
-        var duration = isOpen ? Loc.T("Home_InProgress") : item.Duration is { } d ? Format(d) : string.Empty;
+        var duration = isOpen ? Loc.T("Home_InProgress") : item.Failed ? "—" : item.Duration is { } d ? Format(d) : string.Empty;
+        string color, tip;
+        if (isOpen)
+        {
+            color = ThemeManager.IsDark ? "#60CDFF" : "#0F6CBD";
+            tip = Loc.T("History_Open");
+        }
+        else if (item.Failed)
+        {
+            color = ThemeManager.IsDark ? "#FF6B6B" : "#C42B1C";
+            tip = Loc.T("History_Failed");
+        }
+        else
+        {
+            color = ThemeManager.IsDark ? "#6CCB5F" : "#107C10";
+            tip = Loc.T("History_Ok");
+        }
+
         return new RecentRow(
             item,
             entry,
@@ -210,7 +293,11 @@ public sealed record RecentRow(HistoryItem Item, SessionEntry? Entry, string Nam
             FormatWhen(item.Started.ToLocalTime()),
             duration,
             entry is null ? "" : EntryVisuals.Glyph(entry),
-            entry is null ? "#8A8A8A" : EntryVisuals.ConnectionColor(entry, true));
+            entry is null ? "#8A8A8A" : EntryVisuals.ConnectionColor(entry, true))
+        {
+            ResultColor = color,
+            ResultTip = tip,
+        };
     }
 
     private static string FormatWhen(DateTimeOffset time)

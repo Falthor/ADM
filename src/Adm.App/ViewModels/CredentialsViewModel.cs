@@ -6,14 +6,20 @@ using Adm.Core.Localization;
 
 namespace Adm.App.ViewModels;
 
-/// <summary>KeePass through the plugin, for the credential editors.</summary>
+/// <summary>KeePass "Identifiants" (Paramètres &gt; KeePass), for the credential editors.</summary>
 public interface IKeePassAccess
 {
-    /// <summary>Lets the user choose a KeePass entry in ADM's list (tree read from the plugin, no passwords).</summary>
-    Task<KeePassEntryRef?> PickAsync(string? currentUuid = null);
+    /// <summary>The user's Identifiants, grouped by base.</summary>
+    IReadOnlyList<KeePassCredentialChoice> Choices();
 
-    /// <summary>Reads an entry (login and password), to show it on demand.</summary>
-    Task<BridgeEntry?> ReadAsync(KeePassEntryRef entry);
+    /// <summary>"Gérer…": opens Paramètres &gt; KeePass on these Identifiants (or the page when null).</summary>
+    void Manage(string? credentialId);
+
+    /// <summary>Reads the login and password of Identifiants (asks which entry when needed).</summary>
+    Task<BridgeEntry?> ReadAsync(string credentialId, string forName);
+
+    /// <summary>Name of Identifiants, null when they no longer exist.</summary>
+    string? NameOf(string? credentialId);
 }
 
 /// <summary>
@@ -28,7 +34,9 @@ public sealed class CredentialsViewModel : ObservableObject
     private CredentialMode _mode;
     private string _userName;
     private string _password;
-    private KeePassEntryRef? _keePassEntry;
+    private string? _keePassCredentialId;
+    private IReadOnlyList<KeePassCredentialChoice> _keePassChoices;
+    private System.ComponentModel.ICollectionView _keePassChoicesView;
     private string _revealedUser = string.Empty;
     private string _revealedPassword = string.Empty;
     private bool _isRevealed;
@@ -46,8 +54,10 @@ public sealed class CredentialsViewModel : ObservableObject
         var password = Secrets.Unprotect(source.ProtectedPassword);
         PasswordUnreadable = password is null;
         _password = password ?? string.Empty;
-        _keePassEntry = source.KeePassEntry;
-        PickKeePassCommand = new RelayCommand(async _ => await PickKeePassAsync(), _ => !_busy);
+        _keePassCredentialId = source.KeePassCredentialId;
+        _keePassChoices = keePass.Choices();
+        _keePassChoicesView = KeePassCredentialChoice.Grouped(_keePassChoices);
+        ManageKeePassCommand = new RelayCommand(_ => ManageKeePass());
         RevealCommand = new RelayCommand(async _ => await RevealAsync(), _ => !_busy);
     }
 
@@ -123,19 +133,47 @@ public sealed class CredentialsViewModel : ObservableObject
         ? Loc.T("Cred_PersonalNotSet")
         : Loc.F("Cred_PersonalIs", _personal.UserName);
 
-    public KeePassEntryRef? KeePassEntry
+    /// <summary>Identifiants of the dropdown, grouped by base (see the view's CollectionViewSource).</summary>
+    public IReadOnlyList<KeePassCredentialChoice> KeePassChoices
     {
-        get => _keePassEntry;
+        get => _keePassChoices;
         private set
         {
-            Set(ref _keePassEntry, value);
-            OnPropertyChanged(nameof(KeePassText));
+            _keePassChoices = value;
+            KeePassChoicesView = KeePassCredentialChoice.Grouped(value);
+            OnPropertyChanged();
         }
     }
 
-    public string KeePassText => KeePassEntry is null ? Loc.T("Cred_KeePassNone") : Loc.F("Cred_KeePassLinked", KeePassEntry.Path);
+    public System.ComponentModel.ICollectionView KeePassChoicesView
+    {
+        get => _keePassChoicesView;
+        private set => Set(ref _keePassChoicesView, value);
+    }
 
-    public RelayCommand PickKeePassCommand { get; }
+    public KeePassCredentialChoice? SelectedKeePass
+    {
+        get => _keePassChoices.FirstOrDefault(c => c.Id == _keePassCredentialId);
+        set
+        {
+            if (value is not null && value.Id != _keePassCredentialId)
+            {
+                _keePassCredentialId = value.Id;
+                IsRevealed = false;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(KeePassText));
+            }
+        }
+    }
+
+    public bool HasKeePassChoices => _keePassChoices.Count > 0;
+
+    public string KeePassText => _keePassCredentialId is null
+        ? (_keePassChoices.Count == 0 ? Loc.T("KpCred_NoneYet") : Loc.T("Cred_KeePassNone"))
+        : _keePass.NameOf(_keePassCredentialId) is null ? Loc.T("KpCred_NotFound") : string.Empty;
+
+    /// <summary>"Gérer…": Paramètres &gt; KeePass, then the list is read again.</summary>
+    public RelayCommand ManageKeePassCommand { get; }
 
     /// <summary>"Afficher" for personal or KeePass credentials.</summary>
     public RelayCommand RevealCommand { get; }
@@ -162,7 +200,7 @@ public sealed class CredentialsViewModel : ObservableObject
     public string? Validate() => Mode switch
     {
         CredentialMode.LoginPassword when string.IsNullOrWhiteSpace(UserName) => Loc.T("Problem_EmptyLogin"),
-        CredentialMode.KeePass when KeePassEntry is null => Loc.T("Problem_NoKeePassEntry"),
+        CredentialMode.KeePass when SelectedKeePass is null => Loc.T("Problem_NoKeePassEntry"),
         _ => null,
     };
 
@@ -172,33 +210,27 @@ public sealed class CredentialsViewModel : ObservableObject
         Mode = Mode,
         UserName = Mode == CredentialMode.LoginPassword ? UserName.Trim() : string.Empty,
         ProtectedPassword = Mode == CredentialMode.LoginPassword ? Secrets.Protect(Password) : string.Empty,
-        KeePassEntry = Mode == CredentialMode.KeePass ? KeePassEntry : null,
+        KeePassCredentialId = Mode == CredentialMode.KeePass ? _keePassCredentialId : null,
     };
 
     public void RefreshInherited() => OnPropertyChanged(nameof(InheritedText));
 
-    private static string Describe(CredentialSettings credentials) => credentials.Mode switch
+    private string Describe(CredentialSettings credentials) => credentials.Mode switch
     {
         CredentialMode.LoginPassword => credentials.UserName,
         CredentialMode.Personal => Loc.T("Cred_Personal"),
-        CredentialMode.KeePass => credentials.KeePassEntry?.Path ?? Loc.T("Cred_KeePass"),
+        CredentialMode.KeePass => _keePass.NameOf(credentials.KeePassCredentialId) ?? Loc.T("Cred_KeePass"),
         _ => string.Empty,
     };
 
-    private async Task PickKeePassAsync()
+    private void ManageKeePass()
     {
-        _busy = true;
-        try
-        {
-            if (await _keePass.PickAsync(KeePassEntry?.Uuid) is { } picked)
-            {
-                KeePassEntry = picked;
-            }
-        }
-        finally
-        {
-            _busy = false;
-        }
+        _keePass.Manage(_keePassCredentialId);
+        KeePassChoices = _keePass.Choices();
+        OnPropertyChanged(nameof(SelectedKeePass));
+        OnPropertyChanged(nameof(HasKeePassChoices));
+        OnPropertyChanged(nameof(KeePassText));
+        RefreshInherited();
     }
 
     private async Task RevealAsync()
@@ -217,12 +249,12 @@ public sealed class CredentialsViewModel : ObservableObject
             return;
         }
 
-        if (Mode == CredentialMode.KeePass && KeePassEntry is { } entry)
+        if (Mode == CredentialMode.KeePass && _keePassCredentialId is { } id)
         {
             _busy = true;
             try
             {
-                if (await _keePass.ReadAsync(entry) is { } read)
+                if (await _keePass.ReadAsync(id, Loc.T("Cred_KeePass")) is { } read)
                 {
                     RevealedUser = read.Credential.UserName;
                     RevealedPassword = read.Credential.Password;

@@ -22,6 +22,24 @@ public sealed class ConnectionEntry : SessionEntry
     /// <summary>Target FQDN (the /a of the PSM command); may contain $VARIABLES$.</summary>
     public string TargetAddress { get; set; } = string.Empty;
 
+    /// <summary>
+    /// "PVWA (SSO)": support account chosen at a previous connection (PVWA account id), reused
+    /// while the account and machine of the entry give the same search (<see cref="PvwaAccountKey"/>).
+    /// </summary>
+    public string? PvwaAccountId { get; set; }
+
+    /// <summary>Shown in the entry: "ZZAGOP001 @ dom3.corp · safe".</summary>
+    public string? PvwaAccountLabel { get; set; }
+
+    /// <summary>Search the remembered account answers ("account|domain", lower case).</summary>
+    public string? PvwaAccountKey { get; set; }
+
+    /// <summary>
+    /// PSM login of this entry only: KeePass Identifiants used instead of the platform's method
+    /// (RDM entries that had their own KeePass credential). Null = the platform's login.
+    /// </summary>
+    public string? PsmCredentialId { get; set; }
+
     /// <summary>Template the entry was created from, for information.</summary>
     public Guid? TemplateId { get; set; }
 

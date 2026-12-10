@@ -162,7 +162,7 @@ public class WorkspaceTests
         Assert.Null(catalog.Single(v => v.Name == "SITE_NAME").Value);
         Assert.Equal("Windows", catalog.Single(v => v.Name == "PARENT_NAME").Value);
         Assert.All(catalog.Where(v => v.Category != "Mes variables (Paramètres)"), v => Assert.True(Workspace.IsBuiltInName(v.Name), v.Name));
-        Assert.Equal(2 + 1 + 1 + 5 + 5 * 6, catalog.Count);
+        Assert.Equal(2 + 2 + 1 + 5 + 5 * 6, catalog.Count);
     }
 
     [Fact]
@@ -352,4 +352,36 @@ public class TemplateFileTests
             File.Delete(path);
         }
     }
+}
+
+public class HistoryTests
+{
+    [Fact]
+    public void LatestHistoryKeepsOnlyTheMostRecentConnectionOfEachEntry()
+    {
+        var data = new DataFile();
+        var a = new ConnectionEntry { Name = "SRV-A" };
+        var b = new ConnectionEntry { Name = "SRV-B" };
+        var start = DateTimeOffset.Now;
+        data.AddHistory(a, "x", start);
+        data.AddHistory(b, "x", start.AddMinutes(1));
+        var latestA = data.AddHistory(a, "x", start.AddMinutes(2));
+
+        var latest = data.LatestHistory().ToList();
+
+        Assert.Equal(2, latest.Count);
+        Assert.Same(latestA, latest[0]);
+        Assert.Equal(b.Id, latest[1].EntryId);
+        Assert.Equal(3, data.History.Count);
+    }
+}
+
+public class KeePassCommandLineTests
+{
+    [Theory]
+    [InlineData("\"C:\\Tools\\KeePass\\KeePass.exe\" \"%1\"", "C:\\Tools\\KeePass\\KeePass.exe")]
+    [InlineData("C:\\Portable\\KeePass.exe %1", "C:\\Portable\\KeePass.exe")]
+    [InlineData("nothing", null)]
+    public void ExeOf_ReadsTheProgramOfACommandLine(string line, string? expected) =>
+        Assert.Equal(expected, Adm.Core.KeePass.KeePassLocator.ExeOf(line));
 }

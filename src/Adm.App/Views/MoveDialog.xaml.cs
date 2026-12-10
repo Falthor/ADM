@@ -10,15 +10,15 @@ namespace Adm.App.Views;
 /// <summary>"Déplacer…": folder tree with "Racine" first; the entry's own folder is preselected, a folder cannot go inside itself.</summary>
 public partial class MoveDialog : Window
 {
-    public MoveDialog(Workspace workspace, Entry entry)
+    public MoveDialog(Workspace workspace, IReadOnlyList<Entry> entries)
     {
         InitializeComponent();
         Title = Loc.T("Move_Title");
-        HeaderText.Text = Loc.F("Move_Header", entry.Name);
+        HeaderText.Text = entries.Count == 1 ? Loc.F("Move_Header", entries[0].Name) : Loc.F("Move_HeaderMany", entries.Count);
         var rows = new List<Row> { new(null, Loc.T("Common_Root"), EntryIcons.Folder, ThemeManager.Adapt(EntryIcons.DefaultColor(EntryIcons.Folder)), new Thickness(4, 0, 0, 0)) };
-        Add(workspace, null, 1, entry, rows);
+        Add(workspace, null, 1, entries.Select(e => e.Id).ToHashSet(), rows);
         FolderList.ItemsSource = rows;
-        FolderList.SelectedItem = rows.FirstOrDefault(r => r.Id == entry.ParentId) ?? rows[0];
+        FolderList.SelectedItem = rows.FirstOrDefault(r => r.Id == entries[0].ParentId) ?? rows[0];
         Loaded += (_, _) =>
         {
             FolderList.ScrollIntoView(FolderList.SelectedItem);
@@ -29,11 +29,11 @@ public partial class MoveDialog : Window
     /// <summary>Chosen folder; null = root.</summary>
     public Guid? FolderId { get; private set; }
 
-    private static void Add(Workspace workspace, Guid? parentId, int depth, Entry moved, List<Row> rows)
+    private static void Add(Workspace workspace, Guid? parentId, int depth, ISet<Guid> moved, List<Row> rows)
     {
         foreach (var folder in workspace.Children(parentId).OfType<FolderEntry>())
         {
-            if (folder.Id == moved.Id)
+            if (moved.Contains(folder.Id))
             {
                 continue; // a folder is never moved into itself or below
             }

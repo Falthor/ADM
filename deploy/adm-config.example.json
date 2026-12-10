@@ -1,4 +1,7 @@
 {
+  "emergencyPvwaUrl": "https://pvwa.example.local/PasswordVault",
+  "emergencySamlStartUrl": "",
+  "emergencySafeSuffix": "WIN_SRVADM_EMG",
   "platforms": [
     {
       "id": "psm-paris",
@@ -15,6 +18,14 @@
       "psmHost": "entreprise.privilegecloud.cyberark.cloud",
       "rdpPort": 3389,
       "pvwaUrl": "https://entreprise.privilegecloud.cyberark.cloud/PasswordVault"
+    },
+    {
+      "id": "pvwa-sso",
+      "name": "CyberArk PVWA (SSO)",
+      "kind": "onPrem",
+      "pvwaUrl": "https://pvwa.corp.local/PasswordVault",
+      "defaultMethod": "pvwa",
+      "accountSafeFilter": ""
     }
   ]
 }

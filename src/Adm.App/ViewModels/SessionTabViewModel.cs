@@ -37,8 +37,10 @@ public sealed class SessionTabViewModel : TabViewModel
         KeePassStep.State = StepState.Active;
 
         ReconnectCommand = new RelayCommand(_ => Reconnect(), _ => CanReconnect);
-        FullScreenCommand = new RelayCommand(_ => FullScreenRequested?.Invoke(this, EventArgs.Empty), _ => State == SessionState.Connected);
+        FullScreenCommand = new RelayCommand(_ => FullScreenRequested?.Invoke(this, EventArgs.Empty), _ => IsUndocked || State == SessionState.Connected);
         DisconnectCommand = new RelayCommand(_ => RequestClose());
+        ShowWindowCommand = new RelayCommand(_ => ShowWindowRequested?.Invoke(this, EventArgs.Empty), _ => IsUndocked);
+        UndockCommand = new RelayCommand(_ => (IsUndocked ? DockRequested : UndockRequested)?.Invoke(this, EventArgs.Empty), _ => State == SessionState.Connected);
     }
 
     /// <summary>CyberArk PSM session: KeePass, then the PSM, then the session on the target.</summary>
@@ -58,6 +60,20 @@ public sealed class SessionTabViewModel : TabViewModel
                 PsmCommandBuilder.BuildStartProgram(connection.Account, connection.TargetAddress, connection.Entry.ConnectionComponent)));
     }
 
+    /// <summary>
+    /// "PVWA (SSO)" session: the support account found in the vault, then the PSM given by the PVWA,
+    /// then the target machine (sent to the PVWA as PSMRemoteMachine).
+    /// </summary>
+    public static SessionTabViewModel ForPvwa(ResolvedConnection connection, string accountLabel, string path, string? stripeColor) =>
+        new(
+            connection.Entry,
+            $"{accountLabel} · {connection.TargetAddress} · {Loc.T("Session_ViaPvwa")} · {connection.Entry.ConnectionComponent}",
+            path,
+            stripeColor,
+            new SessionStep(Loc.T("Session_StepPvwaAccount"), connection.Platform?.Name ?? string.Empty),
+            new SessionStep(Loc.T("Session_StepPsm"), string.Empty),
+            new SessionStep(Loc.T("Session_StepOpen"), connection.TargetAddress));
+
     /// <summary>Direct RDP session: credentials, then the server, then the Windows session.</summary>
     public static SessionTabViewModel ForRdp(ResolvedRdp connection, string userName, string credentialsSource, string path, string? stripeColor) =>
         new(
@@ -71,12 +87,63 @@ public sealed class SessionTabViewModel : TabViewModel
 
     private readonly string? _stripe;
 
+    /// <summary>Emergency session (PVWA): orange icon, no reconnect (the PSM ticket works once).</summary>
+    public bool IsEmergency { get; private init; }
+
+    /// <summary>
+    /// Emergency account opened through the PVWA (PSMConnect): the PVWA already checked the
+    /// user, so the first step is done; the entry is not saved and has no history line.
+    /// </summary>
+    public static SessionTabViewModel ForEmergency(Adm.Core.Pvwa.PvwaAccount account, string stripeColor)
+    {
+        var entry = new ConnectionEntry
+        {
+            Name = account.Address.Length > 0 ? $"{account.UserName} @ {account.Address}" : account.UserName,
+            Account = account.UserName,
+            TargetAddress = account.Address,
+            IconColor = EntryIcons.MethodColor(AutoColors.Emergency),
+        };
+        return new SessionTabViewModel(
+            entry,
+            $"{account.UserName} @ {account.Address} · {Loc.T("Emergency")} · {ConnectionComponents.Rdp}",
+            Loc.T("Emergency"),
+            stripeColor,
+            new SessionStep(Loc.T("Session_StepPvwa"), account.SafeName),
+            new SessionStep(Loc.T("Session_StepPsm"), string.Empty),
+            new SessionStep(Loc.T("Session_StepOpen"), $"{account.UserName} @ {account.Address}"))
+        {
+            IsEmergency = true,
+        };
+    }
+
     /// <summary>Asked by the view: the user closed the session from the remote side, or clicked Disconnect.</summary>
     public event EventHandler? CloseRequested;
 
     public event EventHandler? ReconnectRequested;
 
     public event EventHandler? FullScreenRequested;
+
+    /// <summary>Moves the session to its own window (right-click on the tab, "Détacher").</summary>
+    public event EventHandler? UndockRequested;
+
+    /// <summary>Puts a detached session back into its tab.</summary>
+    public event EventHandler? DockRequested;
+
+    private bool _undocked;
+
+    /// <summary>Set by the session view while the session is in its own window.</summary>
+    public bool IsUndocked
+    {
+        get => _undocked;
+        set => Set(ref _undocked, value);
+    }
+
+    public RelayCommand UndockCommand { get; }
+
+    /// <summary>Brings the window of a detached tab to the front.</summary>
+    public event EventHandler? ShowWindowRequested;
+
+    public RelayCommand ShowWindowCommand { get; }
 
     /// <summary>The server refused the login or password (wrong, expired, unknown user).</summary>
     public event EventHandler? CredentialsRejected;
@@ -96,7 +163,7 @@ public sealed class SessionTabViewModel : TabViewModel
 
     public override string Title => Entry.Name;
 
-    public override string Glyph => EntryVisuals.Glyph(Entry);
+    public override string Glyph => IsEmergency ? EntryIcons.Emergency : EntryVisuals.Glyph(Entry);
 
     public override string GlyphColor => EntryVisuals.ConnectionColor(Entry, true);
 
@@ -114,7 +181,9 @@ public sealed class SessionTabViewModel : TabViewModel
     /// <summary>"account @ fqdn · platform · component", for the session bar.</summary>
     public string Details { get; }
 
-    public string ConnectingTitle => Loc.F("Session_ConnectingTo", Title);
+    public string ConnectingTitle => Loc.F(_reconnecting ? "Session_ReconnectingTo" : "Session_ConnectingTo", Title);
+
+    private bool _reconnecting;
 
     public ObservableCollection<SessionStep> Steps { get; }
 
@@ -155,7 +224,8 @@ public sealed class SessionTabViewModel : TabViewModel
 
     public bool IsFailed => State == SessionState.Failed;
 
-    public bool CanReconnect => State == SessionState.Failed && _settings is not null;
+    /// <summary>Reconnect closes the session and opens it again in the same tab: once it is open, or after a failure.</summary>
+    public bool CanReconnect => !IsEmergency && _settings is not null && State is SessionState.Failed or SessionState.Connected;
 
     public string Error
     {
@@ -200,9 +270,19 @@ public sealed class SessionTabViewModel : TabViewModel
 
     public void OnSessionOpen()
     {
+        if (_reconnecting)
+        {
+            _reconnecting = false;
+            OnPropertyChanged(nameof(ConnectingTitle));
+        }
+
         PsmStep.State = StepState.Done;
         OpenStep.State = StepState.Done;
         State = SessionState.Connected;
+        if (History is { } history)
+        {
+            history.Failed = false;
+        }
     }
 
     public void OnFailed(string message)
@@ -214,6 +294,10 @@ public sealed class SessionTabViewModel : TabViewModel
 
         Error = message;
         State = SessionState.Failed;
+        if (History is { } history)
+        {
+            history.Failed = true;
+        }
     }
 
     /// <summary>
@@ -221,6 +305,12 @@ public sealed class SessionTabViewModel : TabViewModel
     /// Returns null when the user cancels.
     /// </summary>
     public Func<(RdpSessionSettings Settings, string Detail)?>? AskNewCredentials { get; set; }
+
+    /// <summary>
+    /// Sessions whose PSM ticket works once (PVWA (SSO)): Reconnect asks a new one first. Null when
+    /// the PVWA gave none (cancelled sign-in, error shown in the tab).
+    /// </summary>
+    public Func<Task<(RdpSessionSettings Settings, string Detail)?>>? RenewTicket { get; set; }
 
     private bool _credentialsRejected;
 
@@ -230,8 +320,22 @@ public sealed class SessionTabViewModel : TabViewModel
         CredentialsRejected?.Invoke(this, EventArgs.Empty);
     }
 
-    private void Reconnect()
+    /// <summary>Closes the session and opens it again in this tab, with the same credentials.</summary>
+    public void Reconnect()
     {
+        if (!CanReconnect)
+        {
+            return;
+        }
+
+        _reconnecting = true;
+        OnPropertyChanged(nameof(ConnectingTitle));
+        if (RenewTicket is not null)
+        {
+            _ = ReconnectWithNewTicketAsync();
+            return;
+        }
+
         if (_credentialsRejected && AskNewCredentials is not null)
         {
             if (AskNewCredentials() is not { } fresh)
@@ -245,6 +349,19 @@ public sealed class SessionTabViewModel : TabViewModel
         }
 
         ReconnectRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private async Task ReconnectWithNewTicketAsync()
+    {
+        OnConnecting();
+        if (await RenewTicket!() is { } fresh)
+        {
+            Start(fresh.Settings, fresh.Detail);
+        }
+        else if (State != SessionState.Failed)
+        {
+            OnFailed(Loc.T("Session_TicketNotRenewed"));
+        }
     }
 
     public void RequestClose() => CloseRequested?.Invoke(this, EventArgs.Empty);

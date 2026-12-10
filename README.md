@@ -1,6 +1,6 @@
 # ADM
 
-Gestionnaire de connexions Windows (C# WPF, .NET 8) pour ouvrir des sessions **RDP et SSH via CyberArk PSM**, dans des onglets, à la manière de Remote Desktop Manager. Pensé pour tourner dans Citrix sans droits administrateur.
+Gestionnaire de connexions Windows (C# WPF, .NET 10) pour ouvrir des sessions **RDP et SSH via CyberArk PSM**, dans des onglets, à la manière de Remote Desktop Manager. Pensé pour tourner dans Citrix sans droits administrateur.
 
 ## Principe
 

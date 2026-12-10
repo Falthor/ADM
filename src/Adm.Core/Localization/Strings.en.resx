@@ -31,7 +31,7 @@
   <data name="Catalog_User" xml:space="preserve"><value>Your PSM login</value></data>
   <data name="Champs_Personnalises" xml:space="preserve"><value>Custom fields</value></data>
   <data name="Choisir_Dans_Keepass" xml:space="preserve"><value>Pick in KeePass…</value></data>
-  <data name="Choisis_Dans_Keepass_L_Entree_Qui" xml:space="preserve"><value>For each platform: Keepass, or Manual (login saved, password typed when connecting).</value></data>
+  <data name="Choisis_Dans_Keepass_L_Entree_Qui" xml:space="preserve"><value>One line per platform: the method used and its state. "Configure…" opens the method choice.</value></data>
   <data name="Choisis_Une_De_Tes_Variables_Parametres" xml:space="preserve"><value>Pick one of your variables (Settings &gt; Variables), or type an account or a folder variable ($CUSTOM_FIELD1$, $DOMAIN_NAME$…).</value></data>
   <data name="Common_CopyName" xml:space="preserve"><value>{0} - Copy</value></data>
   <data name="Common_No" xml:space="preserve"><value>no</value></data>
@@ -117,7 +117,7 @@
   <data name="Main_DeleteEntry" xml:space="preserve"><value>Delete "{0}"?</value></data>
   <data name="Main_DeleteFolder" xml:space="preserve"><value>Delete the folder "{0}" and everything in it?</value></data>
   <data name="Main_NoKdbx" xml:space="preserve"><value>First set your KeePass file (.kdbx) in the settings.</value></data>
-  <data name="Main_NoKeePassEntry" xml:space="preserve"><value>First configure the KeePass entry of "{0}" in Settings &gt; PSM connection.</value></data>
+  <data name="Main_NoKeePassEntry" xml:space="preserve"><value>First choose the KeePass credentials of "{0}" in Settings &gt; PSM connection.</value></data>
   <data name="Main_NoPlatform" xml:space="preserve"><value>No CyberArk platform configured: file {0} is missing or empty. Contact the IT team.</value></data>
   <data name="Main_PickInKeePass" xml:space="preserve"><value>Pick the entry in the KeePass window…</value></data>
   <data name="Main_SaveBlocked" xml:space="preserve"><value>The file {0} could not be read: nothing is saved so it is not overwritten. Choose another file in the settings.</value></data>
@@ -445,9 +445,7 @@
   <data name="Problem_NoInheritedCredentials" xml:space="preserve">
     <value>No inherited credentials: no parent folder defines any.</value>
   </data>
-  <data name="Problem_NoKeePassEntry" xml:space="preserve">
-    <value>No KeePass entry linked.</value>
-  </data>
+  <data name="Problem_NoKeePassEntry" xml:space="preserve"><value>No KeePass credentials chosen.</value></data>
   <data name="Rdp_DirectChip" xml:space="preserve">
     <value>Direct · 3389</value>
   </data>
@@ -602,7 +600,7 @@
     <value>Rename</value>
   </data>
   <data name="Color_Default" xml:space="preserve">
-    <value>Default</value>
+    <value>Automatic</value>
   </data>
   <data name="Color_Blue" xml:space="preserve">
     <value>Blue</value>
@@ -689,7 +687,7 @@
   <data name="Psm_ModeManual" xml:space="preserve"><value>Manual</value></data>
   <data name="Psm_ManualHint" xml:space="preserve"><value>The password is never saved: it is asked at the first connection.</value></data>
   <data name="Psm_ConfiguredCount" xml:space="preserve"><value>{0} of {1} platforms set up.</value></data>
-  <data name="Home_PlatformManual" xml:space="preserve"><value>● Manual</value></data>
+  <data name="Home_PlatformManual" xml:space="preserve"><value>● Manual entry</value></data>
   <data name="Session_StepPsmPassword" xml:space="preserve"><value>PSM password</value></data>
   <data name="Psm_Method" xml:space="preserve"><value>Method</value></data>
   <data name="Psm_Configure" xml:space="preserve"><value>Configure…</value></data>
@@ -723,4 +721,460 @@ The login typed in Manual will be removed.</value></data>
   <data name="KpPick_NoPassword" xml:space="preserve"><value>Login shown, never the password</value></data>
   <data name="KpPick_Choose" xml:space="preserve"><value>Choose</value></data>
   <data name="KpPick_Empty" xml:space="preserve"><value>No entry. Check that your KeePass database is open, then click Refresh.</value></data>
+  <data name="Catalog_EntryName" xml:space="preserve"><value>Name of the entry itself (as in RDM)</value></data>
+  <data name="Import_RdmUnreadable" xml:space="preserve"><value>This .rdm file cannot be read. In RDM, export without encryption (unprotected .rdm), then try again.</value></data>
+  <data name="Import_RdmEmpty" xml:space="preserve"><value>No entry found in this .rdm file.</value></data>
+  <data name="Import_NoComponent" xml:space="preserve"><value>No PSM component given</value></data>
+  <data name="Import_UnsupportedComponent" xml:space="preserve"><value>Component {0} not supported (only PSM-RDP and PSM-SSH)</value></data>
+  <data name="Import_UnsupportedType" xml:space="preserve"><value>Type {0} not supported</value></data>
+  <data name="Import_JsonUnreadable" xml:space="preserve"><value>This file is not an ADM export.</value></data>
+  <data name="Import_CsvEmpty" xml:space="preserve"><value>The CSV file is empty: it needs a header line and at least one line.</value></data>
+  <data name="Import_CsvColumns" xml:space="preserve"><value>Columns not found: at least "Name" and "Host" are needed (or Nom and Hôte).</value></data>
+  <data name="Import_CopyName" xml:space="preserve"><value>{0} (imported)</value></data>
+  <data name="Menu_GoToSession" xml:space="preserve"><value>Go to session</value></data>
+  <data name="Menu_Reconnect" xml:space="preserve"><value>Reconnect</value></data>
+  <data name="Menu_Disconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="Menu_ShowInTree" xml:space="preserve"><value>Show in tree</value></data>
+  <data name="Menu_CloseTab" xml:space="preserve"><value>Close tab</value></data>
+  <data name="Menu_CloseOtherTabs" xml:space="preserve"><value>Close other tabs</value></data>
+  <data name="Menu_ImportHere" xml:space="preserve"><value>Import into this folder…</value></data>
+  <data name="Menu_ExportFolder" xml:space="preserve"><value>Export this folder…</value></data>
+  <data name="Menu_ExportEntry" xml:space="preserve"><value>Export this entry…</value></data>
+  <data name="Rail_Import" xml:space="preserve"><value>Import</value></data>
+  <data name="Rail_Export" xml:space="preserve"><value>Export</value></data>
+  <data name="Session_ReconnectingTo" xml:space="preserve"><value>Reconnecting to {0}…</value></data>
+  <data name="Shortcut_Reconnect" xml:space="preserve"><value>Reconnect session</value></data>
+  <data name="Transfer_RdmTitle" xml:space="preserve"><value>Remote Desktop Manager</value></data>
+  <data name="Transfer_RdpTitle" xml:space="preserve"><value>Microsoft RDP file</value></data>
+  <data name="Transfer_RdpTitleExport" xml:space="preserve"><value>RDP files</value></data>
+  <data name="Transfer_JsonTitle" xml:space="preserve"><value>ADM file</value></data>
+  <data name="Transfer_CsvTitle" xml:space="preserve"><value>CSV spreadsheet</value></data>
+  <data name="Import_RdmHint" xml:space="preserve"><value>RDM .rdm export. Folders, CyberArk PSM sessions and PSM servers.</value></data>
+  <data name="Import_RdpHint" xml:space="preserve"><value>One or more .rdp files (mstsc). Creates classic RDP entries.</value></data>
+  <data name="Import_JsonHint" xml:space="preserve"><value>A colleague's ADM export or a backup. Restores everything as is.</value></data>
+  <data name="Import_CsvHint" xml:space="preserve"><value>A list from Excel: one row per server.</value></data>
+  <data name="Export_RdmHint" xml:space="preserve"><value>To open these connections again in RDM.</value></data>
+  <data name="Export_RdpHint" xml:space="preserve"><value>One .rdp per session (PSM included), in a .zip.</value></data>
+  <data name="Export_JsonHint" xml:space="preserve"><value>Complete and re-importable: backup, or sharing with an ADM colleague.</value></data>
+  <data name="Export_CsvHint" xml:space="preserve"><value>Inventory for Excel: name, folder, host, platform, account.</value></data>
+  <data name="Import_Root" xml:space="preserve"><value>Root</value></data>
+  <data name="Import_Title" xml:space="preserve"><value>Import</value></data>
+  <data name="Import_Subtitle" xml:space="preserve"><value>Adds connections from another tool or a file</value></data>
+  <data name="Import_Step1" xml:space="preserve"><value>Format and file</value></data>
+  <data name="Import_Step2" xml:space="preserve"><value>Preview and options</value></data>
+  <data name="Import_Step3" xml:space="preserve"><value>Done</value></data>
+  <data name="Import_DropHint" xml:space="preserve"><value>Drop your {0} file here, or</value></data>
+  <data name="Import_FilesCount" xml:space="preserve"><value>{0} files</value></data>
+  <data name="Import_AllFiles" xml:space="preserve"><value>All files</value></data>
+  <data name="Import_NothingFound" xml:space="preserve"><value>No connection found in this file.</value></data>
+  <data name="Import_ChoosePlatform" xml:space="preserve"><value>Choose a platform…</value></data>
+  <data name="Import_Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Import_Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Import_ShowInTree" xml:space="preserve"><value>Show in tree</value></data>
+  <data name="Import_Again" xml:space="preserve"><value>Import another file</value></data>
+  <data name="Import_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Import_ChooseFormat" xml:space="preserve"><value>File format</value></data>
+  <data name="Import_Browse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="Import_NothingBeforePreview" xml:space="preserve"><value>Nothing is imported before the "Preview" step.</value></data>
+  <data name="Import_Into" xml:space="preserve"><value>Import into</value></data>
+  <data name="Import_IntoHint" xml:space="preserve"><value>The file's folders are recreated inside.</value></data>
+  <data name="Import_CsvTemplateHint" xml:space="preserve"><value>Expected columns: Name, Folder, Host, Platform, Account…</value></data>
+  <data name="Import_CsvTemplate" xml:space="preserve"><value>Save a .csv template</value></data>
+  <data name="Import_TemplateFileName" xml:space="preserve"><value>ADM_import_template.csv</value></data>
+  <data name="Import_SourceLabel" xml:space="preserve"><value>{0}: {1} entries in {2} folders</value></data>
+  <data name="Import_Counts" xml:space="preserve"><value>{0} new · {1} already exist · {2} unknown platform · {3} not supported</value></data>
+  <data name="Import_ButtonOne" xml:space="preserve"><value>Import 1 entry</value></data>
+  <data name="Import_ButtonMany" xml:space="preserve"><value>Import {0} entries</value></data>
+  <data name="Import_Summary" xml:space="preserve"><value>{0} entries will be imported into {1}</value></data>
+  <data name="Import_TypeFolder" xml:space="preserve"><value>Folder</value></data>
+  <data name="Import_StateExists" xml:space="preserve"><value>Already exists</value></data>
+  <data name="Import_StateUnknown" xml:space="preserve"><value>Unknown platform</value></data>
+  <data name="Import_StateUnsupported" xml:space="preserve"><value>Not supported</value></data>
+  <data name="Import_StateNew" xml:space="preserve"><value>New</value></data>
+  <data name="Import_CheckAll" xml:space="preserve"><value>Check all</value></data>
+  <data name="Import_ColType" xml:space="preserve"><value>Type</value></data>
+  <data name="Import_ColHost" xml:space="preserve"><value>Host</value></data>
+  <data name="Import_ColPlatform" xml:space="preserve"><value>Platform</value></data>
+  <data name="Import_ColState" xml:space="preserve"><value>State</value></data>
+  <data name="Import_VariableUsedOnce" xml:space="preserve"><value>Used by 1 entry</value></data>
+  <data name="Import_VariableUsedMany" xml:space="preserve"><value>Used by {0} entries</value></data>
+  <data name="Import_VariablesTitle" xml:space="preserve"><value>Personal variables to fill ({0})</value></data>
+  <data name="Import_VariablesHint" xml:space="preserve"><value>These entries use your variables. Give their value here: they will be added in Settings &gt; My variables.</value></data>
+  <data name="Import_VariablesEmptyHint" xml:space="preserve"><value>Left empty, the variable is still created and the entries are flagged "to complete".</value></data>
+  <data name="Import_ServersTitle" xml:space="preserve"><value>PSM servers in the file</value></data>
+  <data name="Import_ServersHint" xml:space="preserve"><value>In ADM, the PSM server is a platform. The server credentials are not imported.</value></data>
+  <data name="Import_Auto" xml:space="preserve"><value>auto</value></data>
+  <data name="Import_ExportPasswordTitle" xml:space="preserve"><value>Export password</value></data>
+  <data name="Import_ExportPasswordHint" xml:space="preserve"><value>This file contains protected passwords. Without the export password, entries are imported without them.</value></data>
+  <data name="Import_DuplicatesTitle" xml:space="preserve"><value>Duplicates</value></data>
+  <data name="Import_DupIgnore" xml:space="preserve"><value>Skip</value></data>
+  <data name="Import_DupIgnoreHint" xml:space="preserve"><value>Keeps the existing entry</value></data>
+  <data name="Import_DupReplace" xml:space="preserve"><value>Replace</value></data>
+  <data name="Import_DupReplaceHint" xml:space="preserve"><value>Overwrites with the file version</value></data>
+  <data name="Import_DupKeepBoth" xml:space="preserve"><value>Keep both</value></data>
+  <data name="Import_DupKeepBothHint" xml:space="preserve"><value>Adds " - Copy" to the name</value></data>
+  <data name="Import_PasswordsHint" xml:space="preserve"><value>PSM server and KeePass passwords are never imported.</value></data>
+  <data name="Import_WrongExportPassword" xml:space="preserve"><value>Wrong export password.</value></data>
+  <data name="Import_Result" xml:space="preserve"><value>{0} added, {1} replaced, {2} skipped, in {3}.</value></data>
+  <data name="Import_ResultEmptyVariables" xml:space="preserve"><value>Variables still empty: {0}. Entries using them need completing.</value></data>
+  <data name="Import_DoneTitle" xml:space="preserve"><value>Import complete</value></data>
+  <data name="Import_OpenVariables" xml:space="preserve"><value>Open My variables</value></data>
+  <data name="Export_Title" xml:space="preserve"><value>Export</value></data>
+  <data name="Export_Subtitle" xml:space="preserve"><value>Saves connections to a file</value></data>
+  <data name="Export_Format" xml:space="preserve"><value>Format</value></data>
+  <data name="Export_What" xml:space="preserve"><value>What to export</value></data>
+  <data name="Export_ScopeAll" xml:space="preserve"><value>All connections</value></data>
+  <data name="Export_ScopeFolder" xml:space="preserve"><value>A folder</value></data>
+  <data name="Export_ScopeEntry" xml:space="preserve"><value>The selected entry</value></data>
+  <data name="Export_SubFolders" xml:space="preserve"><value>Include subfolders</value></data>
+  <data name="Export_AllCount" xml:space="preserve"><value>{0} entries</value></data>
+  <data name="Export_Count" xml:space="preserve"><value>{0} entries in {1} folders</value></data>
+  <data name="Export_PasswordsTitle" xml:space="preserve"><value>Passwords of classic RDP entries</value></data>
+  <data name="Export_NoPasswords" xml:space="preserve"><value>Do not export</value></data>
+  <data name="Export_NoPasswordsHint" xml:space="preserve"><value>Recommended. Credentials stay empty in the file.</value></data>
+  <data name="Export_WithPasswords" xml:space="preserve"><value>Export, protected by an export password</value></data>
+  <data name="Export_WithPasswordsHint" xml:space="preserve"><value>Asked at import. 8 characters minimum.</value></data>
+  <data name="Export_PasswordLabel" xml:space="preserve"><value>Password</value></data>
+  <data name="Export_PasswordConfirmLabel" xml:space="preserve"><value>Confirm</value></data>
+  <data name="Export_PasswordsOnlyJson" xml:space="preserve"><value>Never exported in this format. Only the ADM .json format can hold them, protected.</value></data>
+  <data name="Export_VariablesTitle" xml:space="preserve"><value>My personal variables</value></data>
+  <data name="Export_WithVariables" xml:space="preserve"><value>Include my personal variables (with their values)</value></data>
+  <data name="Export_WithVariablesHint" xml:space="preserve"><value>Unchecked: only names are exported, your colleague fills in values at import.</value></data>
+  <data name="Export_NeverExported" xml:space="preserve"><value>Never exported: your settings, your personal credentials, your PSM logins, your KeePass passwords.</value></data>
+  <data name="Export_File" xml:space="preserve"><value>File</value></data>
+  <data name="Export_SaveAs" xml:space="preserve"><value>Save as…</value></data>
+  <data name="Export_Button" xml:space="preserve"><value>Export</value></data>
+  <data name="Export_PasswordTooShort" xml:space="preserve"><value>The export password must be at least 8 characters.</value></data>
+  <data name="Export_PasswordMismatch" xml:space="preserve"><value>The two passwords do not match.</value></data>
+  <data name="Export_ZipTitle" xml:space="preserve"><value>ZIP archive</value></data>
+  <data name="Export_WriteError" xml:space="preserve"><value>Cannot write the file: {0}</value></data>
+  <data name="Export_Done" xml:space="preserve"><value>{0} entries exported to {1}</value></data>
+  <data name="Folder_Picker" xml:space="preserve"><value>Folder</value></data>
+  <data name="Folder_PlatformLabel" xml:space="preserve"><value>CyberArk platform</value></data>
+  <data name="Folder_Optional" xml:space="preserve"><value>optional</value></data>
+  <data name="Folder_AdvancedSummary" xml:space="preserve"><value>Advanced summary</value></data>
+  <data name="Folder_RdpSummaryLabel" xml:space="preserve"><value>Default RDP</value></data>
+  <data name="Side_Advanced" xml:space="preserve"><value>ADVANCED</value></data>
+  <data name="Folder_ContentInfo" xml:space="preserve"><value>{0} entries · {1} subfolders</value></data>
+  <data name="Folder_FieldsNone" xml:space="preserve"><value>None filled out of {0}</value></data>
+  <data name="Folder_FieldsSummary" xml:space="preserve"><value>{0} filled out of {1} ({2})</value></data>
+  <data name="Folder_RdpNothing" xml:space="preserve"><value>Everything off</value></data>
+  <data name="Icon_ClickForColor" xml:space="preserve"><value>Click to change the color</value></data>
+  <data name="Composant" xml:space="preserve"><value>Component</value></data>
+  <data name="Compte_De_Support" xml:space="preserve"><value>Support account</value></data>
+  <data name="Serveur_Fqdn" xml:space="preserve"><value>Server (FQDN)</value></data>
+  <data name="Connection_CommandTitle" xml:space="preserve"><value>Command sent to the PSM</value></data>
+  <data name="Rdp_OwnSettings" xml:space="preserve"><value>RDP settings specific to this entry.</value></data>
+  <data name="Modifier_Link" xml:space="preserve"><value>Edit…</value></data>
+  <data name="Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Menu_Undock" xml:space="preserve"><value>Undock</value></data>
+  <data name="Menu_Dock" xml:space="preserve"><value>Dock back</value></data>
+  <data name="Session_Undocked" xml:space="preserve"><value>This session is open in its own window.</value></data>
+  <data name="Session_ShowWindow" xml:space="preserve"><value>Show window</value></data>
+  <data name="Import_NoServer" xml:space="preserve"><value>No PSM server given</value></data>
+  <data name="Import_MissingServer" xml:space="preserve"><value>PSM server not in the file ({0})</value></data>
+  <data name="Pvwa_NoToken" xml:space="preserve"><value>The PVWA returned no session.</value></data>
+  <data name="Pvwa_NotRdp" xml:space="preserve"><value>The PVWA returned no RDP file for this connection.</value></data>
+  <data name="Pvwa_SessionExpired" xml:space="preserve"><value>The PVWA session expired: sign in again.</value></data>
+  <data name="Pvwa_Error" xml:space="preserve"><value>PVWA error ({0}): {1}</value></data>
+  <data name="Emergency_Account" xml:space="preserve"><value>Account</value></data>
+  <data name="Emergency_Address" xml:space="preserve"><value>Address</value></data>
+  <data name="Emergency_Platform" xml:space="preserve"><value>Platform</value></data>
+  <data name="Emergency_Safe" xml:space="preserve"><value>Safe</value></data>
+  <data name="Emergency_Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="Emergency_ShowPassword" xml:space="preserve"><value>Show password</value></data>
+  <data name="Emergency_ConnectTitle" xml:space="preserve"><value>Emergency connection</value></data>
+  <data name="Emergency_PasswordTitle" xml:space="preserve"><value>Emergency password</value></data>
+  <data name="Emergency_ConnectSub" xml:space="preserve"><value>{0} on {1} · {2}</value></data>
+  <data name="Emergency_PasswordSub" xml:space="preserve"><value>{0} on {1} · show the password</value></data>
+  <data name="Emergency_Connecting" xml:space="preserve"><value>Opening the PSM session of {0} on {1}…</value></data>
+  <data name="Emergency_CopiedClears" xml:space="preserve"><value>Copied. The clipboard will be cleared in {0} s.</value></data>
+  <data name="Emergency_CopiedCleared" xml:space="preserve"><value>Clipboard cleared.</value></data>
+  <data name="Emergency_Expires" xml:space="preserve"><value>· expires in {0} min</value></data>
+  <data name="Emergency_NoResult" xml:space="preserve"><value>No emergency account for the computer "{0}".</value></data>
+  <data name="Emergency_OneResult" xml:space="preserve"><value>1 account found. Both actions first ask for a reason (INC number), sent to the PVWA.</value></data>
+  <data name="Emergency_Results" xml:space="preserve"><value>{0} accounts found. Both actions first ask for a reason (INC number), sent to the PVWA.</value></data>
+  <data name="Emergency_PasswordHint" xml:space="preserve"><value>Never saved to disk. Closing the window clears it from memory; it closes by itself after 2 minutes.</value></data>
+  <data name="Emergency_RailTip" xml:space="preserve"><value>PVWA emergency accounts (Ctrl+Shift+E on an entry)</value></data>
+  <data name="Emergency_ReasonHint" xml:space="preserve"><value>Free text, mandatory. Sent to the PVWA with the request: it shows in the CyberArk audit.</value></data>
+  <data name="Emergency_ReasonLabel" xml:space="preserve"><value>Reason (INC number)</value></data>
+  <data name="Emergency_ReasonSent" xml:space="preserve"><value>Reason sent: {0}</value></data>
+  <data name="Emergency_Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Emergency_SearchHint" xml:space="preserve"><value>Computer name or FQDN.</value></data>
+  <data name="Emergency_SearchHintFrom" xml:space="preserve"><value>Computer name or FQDN. Filled in from the entry {0}.</value></data>
+  <data name="Emergency_Searching" xml:space="preserve"><value>Searching the emergency safes…</value></data>
+  <data name="Emergency_SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Emergency_SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Emergency_SignedIn" xml:space="preserve"><value>PVWA: signed in ({0})</value></data>
+  <data name="Emergency_SignedOut" xml:space="preserve"><value>PVWA: signed out</value></data>
+  <data name="Emergency_StepDetail" xml:space="preserve"><value>Granted by the PVWA ({0})</value></data>
+  <data name="Emergency_Subtitle" xml:space="preserve"><value>PVWA emergency accounts: PSM connection or password, with a reason</value></data>
+  <data name="Menu_Emergency" xml:space="preserve"><value>Emergency connection…</value></data>
+  <data name="Shortcut_Emergency" xml:space="preserve"><value>Emergency connection on the entry</value></data>
+  <data name="Session_StepPvwa" xml:space="preserve"><value>PVWA authorization</value></data>
+  <data name="Pvwa_BrowserError" xml:space="preserve"><value>The built-in browser does not start: {0}</value></data>
+  <data name="Pvwa_HintIdp" xml:space="preserve"><value>your 2FA provider page</value></data>
+  <data name="Pvwa_HintPvwa" xml:space="preserve"><value>PVWA</value></data>
+  <data name="Pvwa_LoginFooter" xml:space="preserve"><value>The page is PingID then the PVWA: ADM never sees your password.</value></data>
+  <data name="Pvwa_LoginTitle" xml:space="preserve"><value>PVWA sign-in</value></data>
+  <data name="Pvwa_NoUrl" xml:space="preserve"><value>PVWA address not set: add "emergencyPvwaUrl" in {0}.</value></data>
+  <data name="Pvwa_NoWebView2" xml:space="preserve"><value>The Microsoft Edge WebView2 runtime is not installed on this computer: it is needed for the PingID sign-in. Ask the IT team to install it.</value></data>
+  <data name="Pvwa_OpeningSession" xml:space="preserve"><value>Opening the PVWA session…</value></data>
+  <data name="Pvwa_PageError" xml:space="preserve"><value>The page does not load ({0}). Check the PVWA address in the configuration.</value></data>
+  <data name="Pvwa_Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="Pvwa_SignedIn" xml:space="preserve"><value>Signed in</value></data>
+  <data name="Pvwa_StepDone" xml:space="preserve"><value>Signed in</value></data>
+  <data name="Pvwa_StepIdp" xml:space="preserve"><value>PingID</value></data>
+  <data name="Pvwa_StepPvwa" xml:space="preserve"><value>PVWA</value></data>
+  <data name="Pvwa_Unreachable" xml:space="preserve"><value>PVWA unreachable: {0}</value></data>
+  <data name="Pvwa_NotDetected" xml:space="preserve"><value>ADM does not detect the PVWA session. API calls seen: {0} (statuses {1}). Headers: {2}. Check from ADM: {3}.</value></data>
+  <data name="Pvwa_NotRdpDetail" xml:space="preserve"><value>The PVWA did not return an RDP file for this connection (type {0}, {1} bytes, content: {2}).</value></data>
+  <data name="Emergency_NoSafe" xml:space="preserve"><value>No emergency safe ({0}) is available to your PVWA account: emergency search is for the teams that have access to it.</value></data>
+  <data name="PsmM_Title" xml:space="preserve"><value>PSM sign-in method</value></data>
+  <data name="PsmM_StepMethod" xml:space="preserve"><value>Method</value></data>
+  <data name="PsmM_StepSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="PsmM_StepSettingsOf" xml:space="preserve"><value>{0} settings</value></data>
+  <data name="PsmM_Question" xml:space="preserve"><value>How does ADM get the PSM login?</value></data>
+  <data name="PsmM_QuestionHint" xml:space="preserve"><value>Choose a method for this platform.</value></data>
+  <data name="PsmM_DoubleClickHint" xml:space="preserve"><value>Double-click a tile = Next</value></data>
+  <data name="PsmM_Next" xml:space="preserve"><value>Next</value></data>
+  <data name="PsmM_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="PsmM_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="PsmM_Current" xml:space="preserve"><value>Current</value></data>
+  <data name="PsmM_Manual" xml:space="preserve"><value>Manual entry</value></data>
+  <data name="PsmM_KeePassText" xml:space="preserve"><value>Login and password read from your KeePass database.</value></data>
+  <data name="PsmM_KeeperText" xml:space="preserve"><value>Login and password read from your Keeper vault (SSO).</value></data>
+  <data name="PsmM_ManualText" xml:space="preserve"><value>Login saved, password typed when connecting.</value></data>
+  <data name="PsmM_KeePassMissing" xml:space="preserve"><value>KeePass not found on this computer</value></data>
+  <data name="PsmM_KeeperSoon" xml:space="preserve"><value>Coming soon in ADM</value></data>
+  <data name="PsmM_ManualState" xml:space="preserve"><value>Always available</value></data>
+  <data name="PsmM_Rescan" xml:space="preserve"><value>Search again</value></data>
+  <data name="PsmM_More" xml:space="preserve"><value>New methods will be added here, without changing this screen.</value></data>
+  <data name="PsmM_SwitchConfirm" xml:space="preserve"><value>Switch from {0} to {1}?
+
+The {0} settings of {2} will be removed when you save. Other platforms do not change.</value></data>
+  <data name="PsmM_SettingsTitle" xml:space="preserve"><value>{0} settings</value></data>
+  <data name="PsmM_ForPlatform" xml:space="preserve"><value>For {0}</value></data>
+  <data name="PsmM_Login" xml:space="preserve"><value>PSM login</value></data>
+  <data name="PsmM_ManualHint" xml:space="preserve"><value>The password is never saved: it is asked at the first connection, and kept in memory until ADM closes if you choose so.</value></data>
+  <data name="PsmM_Ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="PsmM_NoMethod" xml:space="preserve"><value>No method</value></data>
+  <data name="PsmM_ListDetail" xml:space="preserve"><value>Entry list at each connection</value></data>
+  <data name="PsmM_ManualDetail" xml:space="preserve"><value>Login {0} · password asked</value></data>
+  <data name="PsmM_NoneDetail" xml:space="preserve"><value>Choose a method before the first connection</value></data>
+  <data name="Msg_Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Msg_No" xml:space="preserve"><value>No</value></data>
+  <data name="Menu_ConnectAll" xml:space="preserve"><value>Connect to the {0} sessions</value></data>
+  <data name="Move_HeaderMany" xml:space="preserve"><value>Move the {0} selected items to:</value></data>
+  <data name="Move_ConfirmFolder" xml:space="preserve"><value>Move the folder "{0}" and its contents?
+{1} item(s) will go with it into "{2}".</value></data>
+  <data name="Move_ConfirmMany" xml:space="preserve"><value>Move the {0} selected items?
+The folders take their contents ({1} item(s)) into "{2}".</value></data>
+  <data name="Move_Done" xml:space="preserve"><value>"{0}" moved to "{1}".</value></data>
+  <data name="Move_DoneMany" xml:space="preserve"><value>{0} items moved to "{1}".</value></data>
+  <data name="Main_DeleteMany" xml:space="preserve"><value>Delete the {0} selected items?
+Folders are deleted with everything in them.</value></data>
+  <data name="Clipboard_EntriesCopied" xml:space="preserve"><value>{0} items copied: Ctrl+V to paste them.</value></data>
+  <data name="Folder_PlatformNoneInherit" xml:space="preserve"><value>Inherit from {0} ({1})</value></data>
+  <data name="Folder_PlatformNone" xml:space="preserve"><value>None</value></data>
+  <data name="Entry_TypeDirect" xml:space="preserve"><value>Classic RDP · Direct</value></data>
+  <data name="Gateway_Opening" xml:space="preserve"><value>Opening the PVWA HTML5 session…</value></data>
+  <data name="Gateway_Failed" xml:space="preserve"><value>The HTML5 session could not open ({0}).</value></data>
+  <data name="Gateway_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="PsmM_PvwaText" xml:space="preserve"><value>SSO sign-in to the PVWA, then a support account of the vault. No password.</value></data>
+  <data name="PsmM_PvwaNoUrl" xml:space="preserve"><value>No PVWA URL for this platform in the configuration</value></data>
+  <data name="PsmM_PvwaNoStep2" xml:space="preserve"><value>PVWA (SSO) has no step 2: everything is automatic.</value></data>
+  <data name="PsmM_PvwaNoSettings" xml:space="preserve"><value>No settings for PVWA</value></data>
+  <data name="PsmM_PvwaDetail" xml:space="preserve"><value>Automatic: account + machine · remembered per entry</value></data>
+  <data name="Home_PlatformPvwa" xml:space="preserve"><value>PVWA (SSO)</value></data>
+  <data name="PvwaAcc_Title" xml:space="preserve"><value>Choose the support account</value></data>
+  <data name="PvwaAcc_Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="PvwaAcc_ColAccount" xml:space="preserve"><value>ACCOUNT</value></data>
+  <data name="PvwaAcc_ColDomain" xml:space="preserve"><value>DOMAIN (ADDRESS)</value></data>
+  <data name="PvwaAcc_ColLockedBy" xml:space="preserve"><value>LOCKED BY (ID)</value></data>
+  <data name="PvwaAcc_Remember" xml:space="preserve"><value>Remember this account for {0}</value></data>
+  <data name="PvwaAcc_FilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="PvwaAcc_FilterFree" xml:space="preserve"><value>Free only</value></data>
+  <data name="PvwaAcc_Count" xml:space="preserve"><value>{0} accounts</value></data>
+  <data name="PvwaAcc_CountFree" xml:space="preserve"><value>{0} accounts · {1} free</value></data>
+  <data name="PvwaAcc_Since" xml:space="preserve"><value>since {0}</value></data>
+  <data name="PvwaAcc_Free" xml:space="preserve"><value>Free</value></data>
+  <data name="PvwaAcc_LockedByMe" xml:space="preserve"><value>{0} (you)</value></data>
+  <data name="PvwaAcc_InfoMany" xml:space="preserve"><value>"{0}" on {1}: {2} accounts in {3}.</value></data>
+  <data name="PvwaAcc_InfoManyLocked" xml:space="preserve"><value>"{0}" on {1}: {2} accounts in {3}, {4} locked.</value></data>
+  <data name="PvwaAcc_InfoNoDomain" xml:space="preserve"><value>No domain found for "{0}" (short name, folder without domain): {1} "{2}" accounts.</value></data>
+  <data name="PvwaAcc_NoneTitle" xml:space="preserve"><value>No {0} account in {1}</value></data>
+  <data name="PvwaAcc_NoneText" xml:space="preserve"><value>The PVWA gives you no account of this name for this domain. Check the "Support account" field of the entry, or search all domains.</value></data>
+  <data name="PvwaAcc_SearchAll" xml:space="preserve"><value>Search everywhere</value></data>
+  <data name="PvwaAcc_NoneAnywhere" xml:space="preserve"><value>No "{0}" account is available in the PVWA.</value></data>
+  <data name="Pvwa_Searching" xml:space="preserve"><value>Looking for account {0} in the PVWA…</value></data>
+  <data name="Session_StepPvwaAccount" xml:space="preserve"><value>PVWA account</value></data>
+  <data name="Session_ViaPvwa" xml:space="preserve"><value>via PVWA</value></data>
+  <data name="Session_TicketNotRenewed" xml:space="preserve"><value>The PVWA gave no new connection.</value></data>
+  <data name="Connection_PvwaRemembered" xml:space="preserve"><value>Remembered PVWA account: {0}</value></data>
+  <data name="Connection_PvwaChange" xml:space="preserve"><value>Change…</value></data>
+  <data name="Connection_PvwaChangeTip" xml:space="preserve"><value>Forgets this account: the next connection searches again (list if there are several).</value></data>
+  <data name="Window_Minimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="Window_Maximize" xml:space="preserve"><value>Maximize</value></data>
+  <data name="Window_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Search_Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="Search_ShowInTree" xml:space="preserve"><value>Show in tree</value></data>
+  <data name="Tab_Window" xml:space="preserve"><value>(window)</value></data>
+  <data name="Home_FavoritesHint" xml:space="preserve"><value>click = connect, drag to reorder</value></data>
+  <data name="History_Today" xml:space="preserve"><value>Today</value></data>
+  <data name="History_Week" xml:space="preserve"><value>7 days</value></data>
+  <data name="History_All" xml:space="preserve"><value>All</value></data>
+  <data name="History_Ok" xml:space="preserve"><value>Session ended normally</value></data>
+  <data name="History_Failed" xml:space="preserve"><value>Failed: password refused or server unreachable</value></data>
+  <data name="History_Open" xml:space="preserve"><value>Session open</value></data>
+  <data name="History_Favorite" xml:space="preserve"><value>Add to favorites</value></data>
+  <data name="History_Unfavorite" xml:space="preserve"><value>Remove from favorites</value></data>
+  <data name="History_Remove" xml:space="preserve"><value>Remove from history</value></data>
+  <data name="History_Clear" xml:space="preserve"><value>Clear history</value></data>
+  <data name="History_ClearConfirm" xml:space="preserve"><value>Clear the whole connection history? Open sessions are kept.</value></data>
+  <data name="Theme_Blue" xml:space="preserve"><value>Blue</value></data>
+  <data name="History_Title" xml:space="preserve"><value>History</value></data>
+  <data name="History_Search" xml:space="preserve"><value>Search a name or an account</value></data>
+  <data name="History_Count" xml:space="preserve"><value>{0} connection(s)</value></data>
+  <data name="Folder_FieldsHint" xml:space="preserve"><value>Entries and subfolders of this folder can use these values (5 fields at most). Hover a field to see its variable name.</value></data>
+  <data name="Folder_FieldAdd" xml:space="preserve"><value>Add field</value></data>
+  <data name="Folder_FieldDelete" xml:space="preserve"><value>Delete this field</value></data>
+  <data name="Parcourir" xml:space="preserve"><value>Browse…</value></data>
+  <data name="Kdbx_Title" xml:space="preserve"><value>KeePass database</value></data>
+  <data name="Kdbx_Heading" xml:space="preserve"><value>Which KeePass database?</value></data>
+  <data name="Kdbx_Text" xml:space="preserve"><value>No KeePass database is set yet. Choose your .kdbx file: it is saved in Settings &gt; KeePass.</value></data>
+  <data name="Kdbx_Use" xml:space="preserve"><value>Use this database</value></data>
+  <data name="Kdbx_NotFound" xml:space="preserve"><value>File not found. Check the path.</value></data>
+  <data name="Appearance_Mode" xml:space="preserve"><value>Mode</value></data>
+  <data name="Appearance_Choose" xml:space="preserve"><value>Or pick</value></data>
+  <data name="Appearance_AutoMethod" xml:space="preserve"><value>Automatic · {0} → {1}</value></data>
+  <data name="Appearance_AutoType" xml:space="preserve"><value>Automatic · folder type color → {0}</value></data>
+  <data name="Appearance_Manual" xml:space="preserve"><value>Picked by hand: {0}</value></data>
+  <data name="Appearance_Reset" xml:space="preserve"><value>Back to Automatic</value></data>
+  <data name="Appearance_EntryHint" xml:space="preserve"><value>Picking a swatch fixes this entry's color. "Automatic" follows the connection method: if the platform changes method, the icon follows. Colors per method are set in Settings &gt; Appearance.</value></data>
+  <data name="Appearance_FolderHint" xml:space="preserve"><value>Picking a swatch fixes this folder's color. "Automatic" keeps the folder type's color.</value></data>
+  <data name="Icon_ClickForAppearance" xml:space="preserve"><value>Click to open the Appearance page</value></data>
+  <data name="AutoColor_keepass" xml:space="preserve"><value>PSM · KeePass</value></data>
+  <data name="AutoColor_keeper" xml:space="preserve"><value>PSM · Keeper</value></data>
+  <data name="AutoColor_manual" xml:space="preserve"><value>PSM · Manual</value></data>
+  <data name="AutoColor_pvwa" xml:space="preserve"><value>PSM · PVWA (SSO)</value></data>
+  <data name="AutoColor_rdp" xml:space="preserve"><value>Classic RDP</value></data>
+  <data name="AutoColor_emergency" xml:space="preserve"><value>Emergency</value></data>
+  <data name="AutoColors_Title" xml:space="preserve"><value>Automatic entry colors</value></data>
+  <data name="AutoColors_Hint" xml:space="preserve"><value>Used by every entry left on "Automatic".</value></data>
+  <data name="AutoColors_Reset" xml:space="preserve"><value>Restore default colors</value></data>
+  <data name="Color_Sky" xml:space="preserve"><value>Sky</value></data>
+  <data name="Gateway_Ended" xml:space="preserve"><value>Session ended (signed out on the server). You can close the tab.</value></data>
+  <data name="Sso_Connected" xml:space="preserve"><value>PVWA SSO signed in</value></data>
+  <data name="Sso_Disconnected" xml:space="preserve"><value>PVWA SSO signed out</value></data>
+  <data name="Sso_ConnectedTip" xml:space="preserve"><value>Signed in to {0}. Expires in {1} min without activity.</value></data>
+  <data name="Sso_DisconnectedTip" xml:space="preserve"><value>No PVWA session. Click to sign in (PingID).</value></data>
+  <data name="Import_NewFolder" xml:space="preserve"><value>New folder…</value></data>
+  <data name="Import_NewFolderTitle" xml:space="preserve"><value>New folder for the import</value></data>
+  <data name="Import_NewFolderDefault" xml:space="preserve"><value>Import</value></data>
+  <data name="Import_DragToResize" xml:space="preserve"><value>Drag to widen the right panel</value></data>
+  <data name="KpBase_DefaultName" xml:space="preserve"><value>My database</value></data>
+  <data name="KpCred_PsmName" xml:space="preserve"><value>PSM – {0}</value></data>
+  <data name="KpCred_ListName" xml:space="preserve"><value>{0} – list</value></data>
+  <data name="Connection_PsmLogin" xml:space="preserve"><value>PSM login</value></data>
+  <data name="Connection_PsmLoginPlatform" xml:space="preserve"><value>The platform's one</value></data>
+  <data name="Connection_PsmLoginPlatformHint" xml:space="preserve"><value>The PSM login set for the platform (Settings &gt; PSM connection).</value></data>
+  <data name="Connection_PsmLoginOwnHint" xml:space="preserve"><value>These KeePass credentials replace the platform's PSM login, for this entry only.</value></data>
+  <data name="Import_BaseBrowse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="Import_BaseKnown" xml:space="preserve"><value>already known</value></data>
+  <data name="Import_BaseMissing" xml:space="preserve"><value>not found on this PC</value></data>
+  <data name="Import_BaseNew" xml:space="preserve"><value>new</value></data>
+  <data name="Import_BaseOneUse" xml:space="preserve"><value>1 credential</value></data>
+  <data name="Import_BaseUses" xml:space="preserve"><value>{0} credentials</value></data>
+  <data name="Import_BasesHint" xml:space="preserve"><value>Added to Settings &gt; KeePass. Path not found: use "Browse…" to point to your own .kdbx file (otherwise the path is kept and can be fixed later).</value></data>
+  <data name="Import_BasesTitle" xml:space="preserve"><value>KeePass databases found ({0})</value></data>
+  <data name="Import_CredentialSkipped" xml:space="preserve"><value>credentials not imported</value></data>
+  <data name="Import_DetailCredential" xml:space="preserve"><value>→ Credentials · database {0} · entry {1}</value></data>
+  <data name="Import_DetailLegacy" xml:space="preserve"><value>→ PSM entry (old shell to {0})</value></data>
+  <data name="Import_DetailNoUuid" xml:space="preserve"><value>no UUID: KeePass list at each connection</value></data>
+  <data name="Import_DetailPsmLogin" xml:space="preserve"><value>PSM login: {0}</value></data>
+  <data name="Import_DetailRdpCredential" xml:space="preserve"><value>→ RDP · credentials: {0}</value></data>
+  <data name="Import_FilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="Import_KindCredential" xml:space="preserve"><value>Credentials</value></data>
+  <data name="Import_KindLegacyPsm" xml:space="preserve"><value>PSM old shell</value></data>
+  <data name="Import_KindRdpDirect" xml:space="preserve"><value>Direct RDP</value></data>
+  <data name="Import_KindUnsupported" xml:space="preserve"><value>Not supported</value></data>
+  <data name="Import_OpenKeePass" xml:space="preserve"><value>Open Settings &gt; KeePass</value></data>
+  <data name="Import_ResultKeePass" xml:space="preserve"><value>{0} credentials and {1} KeePass databases added to Settings &gt; KeePass.</value></data>
+  <data name="Import_TypeCredential" xml:space="preserve"><value>KeePass credentials</value></data>
+  <data name="Import_UnsupportedCredential" xml:space="preserve"><value>{0} credentials (only KeePass credentials are imported)</value></data>
+  <data name="KpAcc_Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="KpAcc_Hint" xml:space="preserve"><value>Double-click = connect. The password is never shown.</value></data>
+  <data name="KpAcc_LastUsed" xml:space="preserve"><value>last used</value></data>
+  <data name="KpAcc_Login" xml:space="preserve"><value>login {0}</value></data>
+  <data name="KpAcc_Subtitle" xml:space="preserve"><value>Credentials "{0}" · database {1}</value></data>
+  <data name="KpAcc_Title" xml:space="preserve"><value>Choose the account</value></data>
+  <data name="KpAcc_TitleFor" xml:space="preserve"><value>Choose the account – {0}</value></data>
+  <data name="KpBase_Credentials" xml:space="preserve"><value>{0} credentials</value></data>
+  <data name="KpBase_DeleteConfirm" xml:space="preserve"><value>Delete the database "{0}"? The .kdbx file is not touched.</value></data>
+  <data name="KpBase_DeleteWithCredentials" xml:space="preserve"><value>Delete the database "{0}" and its {1} credentials? They are used {2} times: those connections and platforms will need new credentials. The .kdbx file is not touched.</value></data>
+  <data name="KpBase_Found" xml:space="preserve"><value>File found on this PC</value></data>
+  <data name="KpBase_Missing" xml:space="preserve"><value>The KeePass database "{0}" cannot be found: {1}. Fix the path in Settings &gt; KeePass.</value></data>
+  <data name="KpBase_NameRequired" xml:space="preserve"><value>Give the database a name.</value></data>
+  <data name="KpBase_NameTaken" xml:space="preserve"><value>Another database is already named "{0}".</value></data>
+  <data name="KpBase_NoCredential" xml:space="preserve"><value>No credentials</value></data>
+  <data name="KpBase_NoPath" xml:space="preserve"><value>No file chosen</value></data>
+  <data name="KpBase_NotFound" xml:space="preserve"><value>File not found on this PC</value></data>
+  <data name="KpBase_OneCredential" xml:space="preserve"><value>1 credential</value></data>
+  <data name="KpCred_DeleteConfirm" xml:space="preserve"><value>Delete the credentials "{0}"?</value></data>
+  <data name="KpCred_DeleteUsed" xml:space="preserve"><value>Delete the credentials "{0}"? They are used {1} times: those connections and platforms will need new credentials.</value></data>
+  <data name="KpCred_Empty" xml:space="preserve"><value>The credentials "{0}" have no KeePass entry. Choose it in Settings &gt; KeePass.</value></data>
+  <data name="KpCred_Incomplete" xml:space="preserve"><value>Credentials "{0}": choose at least one KeePass entry.</value></data>
+  <data name="KpCred_Label" xml:space="preserve"><value>KeePass credentials</value></data>
+  <data name="KpCred_Manage" xml:space="preserve"><value>Manage…</value></data>
+  <data name="KpCred_NameRequired" xml:space="preserve"><value>Give the credentials a name.</value></data>
+  <data name="KpCred_NewName" xml:space="preserve"><value>{0} credentials</value></data>
+  <data name="KpCred_NoBase" xml:space="preserve"><value>The database of the credentials "{0}" was deleted.</value></data>
+  <data name="KpCred_NoneYet" xml:space="preserve"><value>No KeePass credentials yet: create them with "Manage…" (Settings &gt; KeePass).</value></data>
+  <data name="KpCred_NotFound" xml:space="preserve"><value>These KeePass credentials no longer exist: choose others.</value></data>
+  <data name="KpCred_OneUse" xml:space="preserve"><value>1 connection</value></data>
+  <data name="KpCred_PickHint" xml:space="preserve"><value>Credentials are grouped by KeePass database; "Manage…" opens Settings &gt; KeePass.</value></data>
+  <data name="KpCred_Platforms" xml:space="preserve"><value>platform {0}</value></data>
+  <data name="KpCred_Unused" xml:space="preserve"><value>Not used</value></data>
+  <data name="KpCred_Uses" xml:space="preserve"><value>{0} connections</value></data>
+  <data name="KpMode_Entry" xml:space="preserve"><value>Specific entry</value></data>
+  <data name="KpMode_EntryHint" xml:space="preserve"><value>One entry, direct connection without asking (only KeePass asks for its master password).</value></data>
+  <data name="KpMode_EntryNone" xml:space="preserve"><value>No entry chosen</value></data>
+  <data name="KpMode_EntryShort" xml:space="preserve"><value>specific</value></data>
+  <data name="KpMode_EntrySummary" xml:space="preserve"><value>Entry {0}</value></data>
+  <data name="KpMode_List" xml:space="preserve"><value>Whole list</value></data>
+  <data name="KpMode_ListGroupSummary" xml:space="preserve"><value>List of group {0}</value></data>
+  <data name="KpMode_ListHint" xml:space="preserve"><value>At each connection, the KeePass list of the database (or of this group) opens and you choose the entry. The password is never shown.</value></data>
+  <data name="KpMode_ListShort" xml:space="preserve"><value>list</value></data>
+  <data name="KpMode_ListSummary" xml:space="preserve"><value>Whole list of the database</value></data>
+  <data name="KpMode_Selection" xml:space="preserve"><value>Selection</value></data>
+  <data name="KpMode_SelectionHint" xml:space="preserve"><value>At connection time, ADM only offers these entries, the last used first.</value></data>
+  <data name="KpMode_SelectionShort" xml:space="preserve"><value>selection ({0})</value></data>
+  <data name="KpMode_SelectionSummary" xml:space="preserve"><value>Selection ({0}): {1}</value></data>
+  <data name="KpSet_AddBase" xml:space="preserve"><value>+ Add a database…</value></data>
+  <data name="KpSet_AddCredential" xml:space="preserve"><value>+ New credentials</value></data>
+  <data name="KpSet_AddCredentialShort" xml:space="preserve"><value>+ Credentials</value></data>
+  <data name="KpSet_AddEntries" xml:space="preserve"><value>+ Add entries…</value></data>
+  <data name="KpSet_Base" xml:space="preserve"><value>Database</value></data>
+  <data name="KpSet_BaseHint" xml:space="preserve"><value>The path is yours (it may differ for a colleague). The master password is always typed in KeePass.</value></data>
+  <data name="KpSet_BaseName" xml:space="preserve"><value>Short name</value></data>
+  <data name="KpSet_BaseTitle" xml:space="preserve"><value>KeePass database</value></data>
+  <data name="KpSet_Browse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="KpSet_CredentialName" xml:space="preserve"><value>Name</value></data>
+  <data name="KpSet_CredentialTitle" xml:space="preserve"><value>Selected credentials</value></data>
+  <data name="KpSet_DeleteBase" xml:space="preserve"><value>Delete the database</value></data>
+  <data name="KpSet_DeleteCredential" xml:space="preserve"><value>Delete these credentials</value></data>
+  <data name="KpSet_Empty" xml:space="preserve"><value>No KeePass database. Add your .kdbx file with "Add a database…".</value></data>
+  <data name="KpSet_Entries" xml:space="preserve"><value>KeePass entries</value></data>
+  <data name="KpSet_Entry" xml:space="preserve"><value>KeePass entry</value></data>
+  <data name="KpSet_Group" xml:space="preserve"><value>Limit to group (optional)</value></data>
+  <data name="KpSet_Hint" xml:space="preserve"><value>RDP connections, folders and PSM platforms choose these credentials. Databases and credentials are personal: they are never exported.</value></data>
+  <data name="KpSet_LoadGroups" xml:space="preserve"><value>Read groups</value></data>
+  <data name="KpSet_Mode" xml:space="preserve"><value>Mode</value></data>
+  <data name="KpSet_RemoveEntry" xml:space="preserve"><value>Remove</value></data>
+  <data name="KpSet_SelectHint" xml:space="preserve"><value>Choose a database or credentials on the left.</value></data>
+  <data name="KpSet_UsedBy" xml:space="preserve"><value>Used by</value></data>
+  <data name="PsmM_CredentialDetail" xml:space="preserve"><value>Credentials "{0}"</value></data>
+  <data name="PsmM_CredentialHint" xml:space="preserve"><value>Specific entry: direct connection. Selection: you choose among a few accounts. Whole list: the KeePass list opens at each connection.</value></data>
+  <data name="PsmM_NoCredential" xml:space="preserve"><value>No KeePass credentials yet: "Manage…" to create them in Settings &gt; KeePass.</value></data>
 </root>

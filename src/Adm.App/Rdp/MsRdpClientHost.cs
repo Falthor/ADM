@@ -32,6 +32,11 @@ public sealed class MsRdpClientHost : AxHost
 
     public event EventHandler<int>? FatalError;
 
+    /// <summary>The control went full screen (its own window on the monitor) or came back into the tab.</summary>
+    public event EventHandler<bool>? FullScreenChanged;
+
+    public bool IsFullScreen { get; private set; }
+
     private dynamic Rdp => GetOcx() ?? throw new InvalidOperationException(Loc.T("Session_RdpNotReady"));
 
     /// <summary>0 = disconnected, 1 = connected, 2 = connecting.</summary>
@@ -50,7 +55,7 @@ public sealed class MsRdpClientHost : AxHost
         advanced.RDPPort = settings.Port;
         advanced.ClearTextPassword = settings.Password;
         advanced.EnableCredSspSupport = settings.UseNla;
-        advanced.AuthenticationLevel = 2;          // warn if the PSM certificate cannot be verified
+        advanced.AuthenticationLevel = 0;          // user decision (2026-12-09): accept the server certificate without asking
         advanced.SmartSizing = false;
         advanced.RedirectClipboard = settings.Options.RedirectClipboard;
         advanced.RedirectDrives = settings.Options.RedirectDrives;
@@ -86,6 +91,18 @@ public sealed class MsRdpClientHost : AxHost
         }
     }
 
+    /// <summary>Gives the remote desktop the size of the monitor the session is on.</summary>
+    public void FitToScreen()
+    {
+        if (!IsHandleCreated)
+        {
+            return;
+        }
+
+        var bounds = Screen.FromHandle(Handle).Bounds;
+        UpdateRemoteSize(bounds.Width, bounds.Height);
+    }
+
     public void EnterFullScreen()
     {
         if (ConnectionState == 1)
@@ -119,8 +136,14 @@ public sealed class MsRdpClientHost : AxHost
     {
         try
         {
+            if (GetOcx() is not { } ocx)
+            {
+                // ActiveX not created (yet): no events to listen to.
+                return;
+            }
+
             _sink = new RdpEventSink(this);
-            _events = new ConnectionPointCookie(GetOcx(), _sink, typeof(IMsTscAxEvents));
+            _events = new ConnectionPointCookie(ocx, _sink, typeof(IMsTscAxEvents));
         }
         catch (Exception)
         {
@@ -141,6 +164,12 @@ public sealed class MsRdpClientHost : AxHost
     internal void RaiseDisconnected(int reason) => Disconnected?.Invoke(this, new RdpDisconnectedEventArgs(reason, DescribeDisconnect(reason)));
 
     internal void RaiseFatalError(int code) => FatalError?.Invoke(this, code);
+
+    internal void RaiseFullScreen(bool on)
+    {
+        IsFullScreen = on;
+        FullScreenChanged?.Invoke(this, on);
+    }
 }
 
 public sealed class RdpDisconnectedEventArgs : EventArgs
@@ -180,6 +209,12 @@ public interface IMsTscAxEvents
     [DispId(4)]
     void OnDisconnected(int discReason);
 
+    [DispId(5)]
+    void OnEnterFullScreenMode();
+
+    [DispId(6)]
+    void OnLeaveFullScreenMode();
+
     [DispId(10)]
     void OnFatalError(int errorCode);
 }
@@ -200,6 +235,10 @@ public sealed class RdpEventSink : IMsTscAxEvents
     public void OnLoginComplete() => _host.RaiseLoginComplete();
 
     public void OnDisconnected(int discReason) => _host.RaiseDisconnected(discReason);
+
+    public void OnEnterFullScreenMode() => _host.RaiseFullScreen(true);
+
+    public void OnLeaveFullScreenMode() => _host.RaiseFullScreen(false);
 
     public void OnFatalError(int errorCode) => _host.RaiseFatalError(errorCode);
 }
