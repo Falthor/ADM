@@ -21,6 +21,14 @@ public sealed class Platform
 
     public int RdpPort { get; set; } = 3389;
 
+    /// <summary>
+    /// SSH proxy of the PSM (PSMP). Set: PSM-SSH entries open an SSH session in ADM through it
+    /// ("login@compte#adresse@serveur" on this host, MFA caching key). Empty: PSM-SSH goes through the PSM in RDP.
+    /// </summary>
+    public string PsmpHost { get; set; } = string.Empty;
+
+    public int SshPort { get; set; } = 22;
+
     /// <summary>Web portal (PVWA) URL, used for emergency accounts and the "PVWA (SSO)" method.</summary>
     public string PvwaUrl { get; set; } = string.Empty;
 

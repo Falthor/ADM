@@ -47,24 +47,6 @@
                     </StackPanel>
                 </TabItem.Header>
                 <StackPanel Margin="0,0,8,0">
-                    <Border Background="{DynamicResource InfoCardBg}" BorderBrush="{DynamicResource InfoCardBorder}" BorderThickness="1" CornerRadius="6"
-                            Padding="10,6" Margin="0,0,0,4">
-                        <Border.Style>
-                            <Style TargetType="Border">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding HasTemplate}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Border.Style>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE8A5;" Margin="0,0,8,0" Foreground="{DynamicResource Muted}" />
-                            <TextBlock Text="{Binding TemplateBanner}" FontSize="12" />
-                        </StackPanel>
-                    </Border>
-
                     <c:FormSection Title="{l:T Card_Identity}" Margin="0,0,0,6" />
                     <c:FormRow Label="{l:T Nom}">
                         <TextBox x:Name="NameBox" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
@@ -91,17 +73,12 @@
                             </ComboBox.Style>
                         </ComboBox>
                     </c:FormRow>
-                    <c:FormRow Label="{l:T Connection_PsmLogin}" Hint="{Binding PsmLoginHint}">
-                        <DockPanel>
-                            <Button DockPanel.Dock="Right" Style="{StaticResource SmallButton}" Content="{l:T KpCred_Manage}" Command="{Binding ManagePsmLoginCommand}" Margin="8,0,0,0" />
-                            <ComboBox ItemsSource="{Binding PsmLoginChoices}" SelectedItem="{Binding SelectedPsmLogin}" ItemTemplate="{StaticResource KeePassChoiceTemplate}">
-                                <ComboBox.GroupStyle>
-                                    <GroupStyle HeaderTemplate="{StaticResource KeePassGroupHeader}" />
-                                </ComboBox.GroupStyle>
-                            </ComboBox>
-                        </DockPanel>
+                    <!-- No "Login PSM" here: the PSM login belongs to the platform (Paramètres > Connexion PSM). -->
+                    <!-- Linux (PSM-SSH): "compte # adresse" of the vault account, CyberArk search; empty = the folder's. -->
+                    <c:FormRow Label="{l:T Ssh_AccountLabel}" Hint="{Binding AccountHint}" Visibility="{Binding IsSsh, Converter={StaticResource Visible}}">
+                        <c:AccountSearchBox Text="{Binding Account, UpdateSourceTrigger=PropertyChanged}" Placeholder="{Binding AccountPlaceholder}" />
                     </c:FormRow>
-                    <c:FormRow Label="{l:T Compte_De_Support}" Hint="{Binding AccountHint}">
+                    <c:FormRow Label="{l:T Compte_De_Support}" Hint="{Binding AccountHint}" Visibility="{Binding IsRdp, Converter={StaticResource Visible}}">
                         <ComboBox IsEditable="True" ItemsSource="{Binding AccountChoices}" TextSearch.TextPath="Token" ToolTip="{l:T Choisis_Une_De_Tes_Variables_Parametres}"
                                   Text="{Binding Account, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource MonoFont}">
                             <ComboBox.ItemTemplate>

@@ -36,7 +36,7 @@
             </DockPanel>
         </Border>
 
-        <TabControl x:Name="Tabs" Style="{StaticResource SideTabs}" SelectionChanged="OnTabChanged" Margin="0,8,0,0">
+        <TabControl x:Name="Tabs" Style="{StaticResource SideTabs}" Margin="0,8,0,0">
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
@@ -77,22 +77,28 @@
                             </Popup>
                         </Grid>
                     </c:FormRow>
-                    <TextBlock x:Name="TypeHint" Style="{StaticResource Hint}" Margin="150,0,0,4" />
-
-                    <c:FormSection Title="{l:T Card_Platform}" />
-                    <c:FormRow Label="{l:T Folder_PlatformLabel}" Hint="{l:T Folder_Optional}" ToolTip="{l:T Si_Elle_Est_Renseignee_Les_Entrees}">
+                    <c:FormRow Label="{l:T Folder_PlatformLabel}" Margin="0,8,0,0" ToolTip="{l:T Si_Elle_Est_Renseignee_Les_Entrees}">
                         <ComboBox x:Name="PlatformBox" DisplayMemberPath="Label" />
                     </c:FormRow>
 
-                    <c:FormSection Title="{l:T Folder_AdvancedSummary}" />
-                    <c:FormRow Label="{l:T Champs_Personnalises}">
-                        <TextBlock x:Name="SummaryFields" TextTrimming="CharacterEllipsis" />
+                    <!-- Given to the entries below that leave theirs empty: PSM-RDP takes the Windows one, PSM-SSH the Linux one. -->
+                    <c:FormSection Title="Windows" />
+                    <c:FormRow Label="{l:T Compte_De_Support}" ToolTip="{l:T Folder_SupportAccountTip}">
+                        <ComboBox x:Name="SupportAccountBox" IsEditable="True" TextSearch.TextPath="Token" FontFamily="{StaticResource MonoFont}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Token}" FontFamily="{StaticResource MonoFont}" />
+                                        <TextBlock Text="{Binding Value, StringFormat=→ {0}}" Margin="10,0,0,0" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
                     </c:FormRow>
-                    <c:FormRow Label="{l:T Cred_Title}">
-                        <TextBlock x:Name="SummaryCredentials" TextTrimming="CharacterEllipsis" />
-                    </c:FormRow>
-                    <c:FormRow Label="{l:T Folder_RdpSummaryLabel}">
-                        <TextBlock x:Name="SummaryRdp" TextTrimming="CharacterEllipsis" />
+
+                    <c:FormSection Title="Linux" />
+                    <c:FormRow Label="{l:T Ssh_AccountLabel}" ToolTip="{l:T Folder_SshAccountTip}">
+                        <c:AccountSearchBox x:Name="SshAccountBox" Placeholder="{l:T Folder_SshAccountPlaceholder}" />
                     </c:FormRow>
                 </StackPanel>
             </TabItem>

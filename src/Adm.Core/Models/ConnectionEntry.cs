@@ -16,7 +16,10 @@ public sealed class ConnectionEntry : SessionEntry
     /// <summary>Platform from the IT list; null = inherit from the closest folder that sets one.</summary>
     public string? PlatformId { get; set; }
 
-    /// <summary>CyberArk support account (the /u of the PSM command); may contain $VARIABLES$.</summary>
+    /// <summary>
+    /// CyberArk support account (the /u of the PSM command); may contain $VARIABLES$. For PSM-SSH:
+    /// "compte#adresse" of the vault account ("lin_ops#012345_P"). Empty: the closest folder's.
+    /// </summary>
     public string Account { get; set; } = string.Empty;
 
     /// <summary>Target FQDN (the /a of the PSM command); may contain $VARIABLES$.</summary>
@@ -35,8 +38,8 @@ public sealed class ConnectionEntry : SessionEntry
     public string? PvwaAccountKey { get; set; }
 
     /// <summary>
-    /// PSM login of this entry only: KeePass Identifiants used instead of the platform's method
-    /// (RDM entries that had their own KeePass credential). Null = the platform's login.
+    /// PSM login of this entry only, from earlier test builds. No longer used: the PSM login
+    /// belongs to the platform. Kept so older files load.
     /// </summary>
     public string? PsmCredentialId { get; set; }
 

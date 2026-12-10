@@ -11,7 +11,7 @@ public sealed class UserSettings
     /// <summary>"Identifiants": a way to take a login in one base (entry, selection or list).</summary>
     public List<KeePassCredential> KeePassCredentials { get; set; } = new();
 
-    /// <summary>Platforms set to KeePass: platform id → id of the Identifiants giving the PSM login.</summary>
+    /// <summary>Platforms set to KeePass or Keeper: platform id → id of the Identifiants giving the PSM login.</summary>
     public Dictionary<string, string> PlatformKeePassCredentials
     {
         get => _platformKeePassCredentials;
@@ -27,6 +27,47 @@ public sealed class UserSettings
         id is null ? null : KeePassDatabases.FirstOrDefault(d => d.Id == id);
 
     public KeePassDatabase? DatabaseOf(KeePassCredential credential) => FindDatabase(credential.DatabaseId);
+
+    /// <summary>
+    /// "Base" id of the Keeper Identifiants: Keeper is one vault per user, so its Identifiants
+    /// (same three modes as KeePass) all point to it.
+    /// </summary>
+    public const string KeeperVaultId = "keeper";
+
+    /// <summary>Default Keeper data center: Europe (keepersecurity.eu).</summary>
+    public const string DefaultKeeperServer = "keepersecurity.eu";
+
+    /// <summary>E-mail of the user's Keeper account (Paramètres &gt; Keeper); SSO then opens the vault.</summary>
+    public string KeeperEmail { get; set; } = string.Empty;
+
+    /// <summary>Keeper data center ("keepersecurity.eu", "keepersecurity.com"...).</summary>
+    public string KeeperServer { get; set; } = DefaultKeeperServer;
+
+    /// <summary>
+    /// Identifiants read in the Keeper vault (Paramètres &gt; Keeper). Same model as KeePass: the
+    /// entries are Keeper records (UID and "Dossier\Titre"), the group is a Keeper folder path.
+    /// </summary>
+    public List<KeePassCredential> KeeperCredentials { get; set; } = new();
+
+    public KeePassCredential? FindKeeperCredential(string? id) =>
+        id is null ? null : KeeperCredentials.FirstOrDefault(c => c.Id == id);
+
+    /// <summary>KeePass or Keeper Identifiants.</summary>
+    public KeePassCredential? FindAnyCredential(string? id) => FindCredential(id) ?? FindKeeperCredential(id);
+
+    public bool IsKeeperCredential(string? id) => FindKeeperCredential(id) is not null;
+
+    /// <summary>Platforms whose Identifiants (KeePass or Keeper) were deleted go back to "to configure".</summary>
+    public void UnlinkMissingCredentials()
+    {
+        foreach (var (platform, id) in PlatformKeePassCredentials.ToList())
+        {
+            if (FindAnyCredential(id) is null)
+            {
+                PlatformKeePassCredentials.Remove(platform);
+            }
+        }
+    }
 
     /// <summary>The base of that path (same file), added with a name from the file when missing.</summary>
     public KeePassDatabase EnsureDatabase(string path, string? name = null)
@@ -113,14 +154,36 @@ public sealed class UserSettings
     /// <summary>Accent color chosen in Settings &gt; Appearance ("#0F6CBD"); empty = default blue.</summary>
     public string AccentColor { get; set; } = string.Empty;
 
-    /// <summary>"Automatique" icon color per connection method (<see cref="AutoColors"/> key → "#RRGGBB"); missing = built-in.</summary>
-    public Dictionary<string, string> AutoColors
+    /// <summary>Paramètres &gt; Accessibilité: text size per part of ADM, overall size, row height, font.</summary>
+    public AccessibilitySettings Accessibility { get; set; } = new();
+
+    /// <summary>SSH proxies (PSMP) already met: host → SHA256 fingerprint of its key. A changed key is refused.</summary>
+    public Dictionary<string, string> SshHostKeys
     {
-        get => _autoColors;
-        set => _autoColors = new Dictionary<string, string>(value ?? new(), StringComparer.OrdinalIgnoreCase);
+        get => _sshHostKeys;
+        set => _sshHostKeys = new Dictionary<string, string>(value ?? new(), StringComparer.OrdinalIgnoreCase);
     }
 
-    private Dictionary<string, string> _autoColors = new(StringComparer.OrdinalIgnoreCase);
+    private Dictionary<string, string> _sshHostKeys = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Last "compte # adresse" used for Linux servers, newest first (suggestions of the account field).</summary>
+    public List<string> RecentSshAccounts { get; set; } = new();
+
+    /// <summary>Remembers <paramref name="account"/> first among the recent ones (10 kept).</summary>
+    public void RememberSshAccount(string account)
+    {
+        if (string.IsNullOrWhiteSpace(account))
+        {
+            return;
+        }
+
+        RecentSshAccounts.RemoveAll(a => string.Equals(a, account.Trim(), StringComparison.OrdinalIgnoreCase));
+        RecentSshAccounts.Insert(0, account.Trim());
+        if (RecentSshAccounts.Count > 10)
+        {
+            RecentSshAccounts.RemoveRange(10, RecentSshAccounts.Count - 10);
+        }
+    }
 
     /// <summary>Login used by RDP entries set to "Mes identifiants".</summary>
     public PersonalCredentials PersonalCredentials { get; set; } = new();
@@ -174,7 +237,8 @@ public sealed class UserSettings
     public PsmLoginMode LoginModeOf(string platformId) =>
         PlatformPvwa.Contains(platformId, StringComparer.OrdinalIgnoreCase) ? PsmLoginMode.Pvwa
         : PlatformManualLogins.ContainsKey(platformId) ? PsmLoginMode.Manual
-        : PlatformKeePassCredentials.ContainsKey(platformId) ? PsmLoginMode.KeePass
+        : PlatformKeePassCredentials.TryGetValue(platformId, out var credentialId)
+            ? IsKeeperCredential(credentialId) ? PsmLoginMode.Keeper : PsmLoginMode.KeePass
         : PsmLoginMode.None;
 
     /// <summary>Sets how the PSM login of a platform is obtained, removing what the other methods had saved.</summary>
@@ -195,7 +259,8 @@ public sealed class UserSettings
             case PsmLoginMode.Pvwa:
                 PlatformPvwa.Add(platformId);
                 break;
-            case PsmLoginMode.KeePass when credentialId is not null:
+            case PsmLoginMode.KeePass or PsmLoginMode.Keeper when credentialId is not null:
+                // Keeper Identifiants are kept in the same map: their id tells them apart.
                 PlatformKeePassCredentials[platformId] = credentialId;
                 break;
             case PsmLoginMode.Manual:
@@ -211,13 +276,18 @@ public sealed class UserSettings
         KeePassCredentials = KeePassCredentials.Select(c => c.Clone()).ToList(),
         PlatformKeePassCredentials = new Dictionary<string, string>(PlatformKeePassCredentials, StringComparer.OrdinalIgnoreCase),
         KeePassExePath = KeePassExePath,
+        KeeperEmail = KeeperEmail,
+        KeeperServer = KeeperServer,
+        KeeperCredentials = KeeperCredentials.Select(c => c.Clone()).ToList(),
         EntriesPath = EntriesPath,
         Language = Language,
         Theme = Theme,
         PersonalCredentials = PersonalCredentials.Clone(),
         RecentEntryTypes = new List<string>(RecentEntryTypes),
         AccentColor = AccentColor,
-        AutoColors = new Dictionary<string, string>(AutoColors, StringComparer.OrdinalIgnoreCase),
+        SshHostKeys = new Dictionary<string, string>(SshHostKeys, StringComparer.OrdinalIgnoreCase),
+        RecentSshAccounts = new List<string>(RecentSshAccounts),
+        Accessibility = (Accessibility ?? new()).Clone(),
         Shortcuts = new Dictionary<string, string>(Shortcuts, StringComparer.OrdinalIgnoreCase),
         PlatformCredentials = new Dictionary<string, KeePassEntryRef>(PlatformCredentials, StringComparer.OrdinalIgnoreCase),
         PlatformManualLogins = new Dictionary<string, string>(PlatformManualLogins, StringComparer.OrdinalIgnoreCase),
@@ -264,6 +334,9 @@ public enum PsmLoginMode
 
     /// <summary>"PVWA (SSO)": no PSM login; SSO on the PVWA and support account from the vault (PSMConnect).</summary>
     Pvwa,
+
+    /// <summary>Keeper "Identifiants" (a record, a selection, or the list of the vault), vault opened by SSO.</summary>
+    Keeper,
 }
 
 /// <summary>A KeePass entry picked in KeePass: its UUID, and its path for display.</summary>

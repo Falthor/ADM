@@ -39,13 +39,18 @@ public partial class PsmMethodDialog : Window
     private readonly string _keePassExePath;
     private readonly IReadOnlyList<KeePassCredentialChoice> _choices;
     private readonly Dictionary<PsmMethod, Border> _tiles = new();
+    private readonly string _keeperEmail;
+    private readonly string? _keeperOpenAs;
+    private string? _credentialId;
     private PsmMethod? _selected;
     private bool _onSettings;
 
-    /// <param name="choices">Identifiants of Paramètres &gt; KeePass (as being edited), grouped by base.</param>
+    /// <param name="choices">Identifiants of Paramètres &gt; KeePass and Keeper (as being edited), grouped by base.</param>
+    /// <param name="keeperEmail">Keeper account of Paramètres &gt; Keeper (shown on the tile).</param>
     public PsmMethodDialog(Platform platform, PsmLoginMode mode, string? credentialId, string manualLogin, bool hasConfiguration,
-        string keePassExePath, IReadOnlyList<KeePassCredentialChoice> choices)
+        string keePassExePath, IReadOnlyList<KeePassCredentialChoice> choices, string keeperEmail = "", string? keeperOpenAs = null)
     {
+        _keeperOpenAs = keeperOpenAs;
         InitializeComponent();
         _platformName = platform.Name;
         _pvwaUrl = platform.PvwaUrl.Trim();
@@ -55,11 +60,10 @@ public partial class PsmMethodDialog : Window
         _currentHasConfiguration = hasConfiguration;
         _keePassExePath = keePassExePath;
         _choices = choices;
+        _keeperEmail = keeperEmail.Trim();
+        _credentialId = credentialId;
         _selected = _current;
         ManualLoginBox.Text = mode == PsmLoginMode.Manual ? manualLogin : string.Empty;
-        CredentialBox.ItemsSource = KeePassCredentialChoice.Grouped(choices);
-        CredentialBox.SelectedItem = choices.FirstOrDefault(c => c.Id == credentialId);
-        NoCredentialText.Visibility = choices.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
         BuildTiles();
         ShowPage(settings: false);
@@ -71,8 +75,12 @@ public partial class PsmMethodDialog : Window
         PsmMethod.Manual => PsmLoginMode.Manual,
         PsmMethod.Pvwa => PsmLoginMode.Pvwa,
         PsmMethod.KeePass when SelectedCredentialId is not null => PsmLoginMode.KeePass,
+        PsmMethod.Keeper when SelectedCredentialId is not null => PsmLoginMode.Keeper,
         _ => PsmLoginMode.None,
     };
+
+    /// <summary>"Gérer…" was clicked on Keeper Identifiants: Paramètres &gt; Keeper is wanted.</summary>
+    public bool ManageKeeper => ManageRequested && _selected == PsmMethod.Keeper;
 
     /// <summary>Identifiants chosen (also given back with "Gérer…").</summary>
     public string? CredentialId => SelectedCredentialId;
@@ -87,6 +95,7 @@ public partial class PsmMethodDialog : Window
     public static PsmMethod? MethodOf(PsmLoginMode mode) => mode switch
     {
         PsmLoginMode.KeePass => PsmMethod.KeePass,
+        PsmLoginMode.Keeper => PsmMethod.Keeper,
         PsmLoginMode.Manual => PsmMethod.Manual,
         PsmLoginMode.Pvwa => PsmMethod.Pvwa,
         _ => null,
@@ -148,7 +157,8 @@ public partial class PsmMethodDialog : Window
             : (keePass.Version.Length > 0 ? Loc.F("KeePass_Detected", keePass.Version) : Loc.T("KeePass_DetectedNoVersion"), "Success", true);
         AddTile(PsmMethod.KeePass, Loc.T("PsmM_KeePassText"), keePassState.Item1, keePassState.Item2, keePassState.Item3,
             keePass is null ? Loc.T("PsmM_Rescan") : null);
-        AddTile(PsmMethod.Keeper, Loc.T("PsmM_KeeperText"), Loc.T("PsmM_KeeperSoon"), "TextMuted", false, null);
+        AddTile(PsmMethod.Keeper, Loc.T("PsmM_KeeperText"),
+            _keeperEmail.Length > 0 ? _keeperEmail : Loc.T("PsmM_KeeperNoEmail"), _keeperEmail.Length > 0 ? "Success" : "TextMuted", true, null);
         AddTile(PsmMethod.Manual, Loc.T("PsmM_ManualText"), Loc.T("PsmM_ManualState"), "TextMuted", true, null);
         if (Uri.TryCreate(_pvwaUrl, UriKind.Absolute, out var pvwa))
         {
@@ -460,7 +470,37 @@ public partial class PsmMethodDialog : Window
         SettingsGlyph.Foreground = fg;
         SettingsTitle.Text = Loc.F("PsmM_SettingsTitle", NameOf(method));
         SettingsSubtitle.Text = Loc.F("PsmM_ForPlatform", _platformName);
-        KeePassSettings.Visibility = method == PsmMethod.KeePass ? Visibility.Visible : Visibility.Collapsed;
+        var keeper = method == PsmMethod.Keeper;
+        KeePassSettings.Visibility = method is PsmMethod.KeePass or PsmMethod.Keeper ? Visibility.Visible : Visibility.Collapsed;
+        if (KeePassSettings.Visibility == Visibility.Visible)
+        {
+            // Same Identifiants field: the KeePass bases, or the Keeper vault.
+            var choices = _choices.Where(c => c.IsKeeper == keeper).ToList();
+            var keep = (CredentialBox.SelectedItem as KeePassCredentialChoice)?.Id ?? _credentialId;
+            CredentialBox.ItemsSource = KeePassCredentialChoice.Grouped(choices);
+            CredentialBox.SelectedItem = choices.FirstOrDefault(c => c.Id == keep);
+            CredentialLabel.Text = Loc.T(keeper ? "Keeper_CredLabel" : "KpCred_Label");
+            NoCredentialText.Text = Loc.T(keeper ? "Keeper_NoCredential" : "PsmM_NoCredential");
+            NoCredentialText.Visibility = choices.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            CredentialHint.Text = Loc.T(keeper ? "Keeper_CredentialHint" : "PsmM_CredentialHint");
+        }
+
+        KeeperStateBand.Visibility = keeper ? Visibility.Visible : Visibility.Collapsed;
+        if (keeper)
+        {
+            // Connected (green) or not yet (vault opened by SSO at the first connection); then pick Identifiants below.
+            var open = _keeperOpenAs is not null;
+            var hasChoices = _choices.Any(c => c.IsKeeper);
+            var brush = open ? "Success" : "Accent";
+            var band = open ? "SuccessBandBg" : "ManualBandBg";
+            KeeperStateBand.SetResourceReference(Border.BorderBrushProperty, brush);
+            KeeperStateBand.SetResourceReference(Border.BackgroundProperty, band);
+            KeeperStateGlyph.SetResourceReference(TextBlock.ForegroundProperty, brush);
+            KeeperStateGlyph.Text = open ? "\uE73E" : "\uE946";
+            KeeperStateTitle.Text = open ? Loc.F("Keeper_Step2Open", _keeperOpenAs) : Loc.T("Keeper_Step2Closed");
+            KeeperStateText.Text = Loc.T(hasChoices ? "Keeper_Step2Pick" : "Keeper_Step2Create");
+        }
+
         ManualSettings.Visibility = method == PsmMethod.Manual ? Visibility.Visible : Visibility.Collapsed;
         RefreshSettings();
         if (method == PsmMethod.Manual)
@@ -469,7 +509,15 @@ public partial class PsmMethodDialog : Window
         }
     }
 
-    private void OnCredentialChanged(object sender, SelectionChangedEventArgs e) => RefreshSettings();
+    private void OnCredentialChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (CredentialBox.SelectedItem is KeePassCredentialChoice choice)
+        {
+            _credentialId = choice.Id;
+        }
+
+        RefreshSettings();
+    }
 
     private void OnManualLoginChanged(object sender, TextChangedEventArgs e) => RefreshSettings();
 
@@ -482,7 +530,7 @@ public partial class PsmMethodDialog : Window
 
         SaveButton.IsEnabled = _selected switch
         {
-            PsmMethod.KeePass => SelectedCredentialId is not null,
+            PsmMethod.KeePass or PsmMethod.Keeper => SelectedCredentialId is not null,
             PsmMethod.Manual => ManualLoginBox.Text.Trim().Length > 0,
             _ => false,
         };

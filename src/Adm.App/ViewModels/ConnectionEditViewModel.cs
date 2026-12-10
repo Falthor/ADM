@@ -18,18 +18,11 @@ public sealed class ConnectionEditViewModel : ObservableObject
     private List<PlatformChoice> _platformChoices = new();
     private List<AccountChoice> _accountChoices = new();
 
-    private readonly IKeePassAccess _keePass;
-    private System.ComponentModel.ICollectionView _psmLoginChoices = null!;
-    private List<KeePassCredentialChoice> _psmLoginList = new();
 
-    public ConnectionEditViewModel(ConnectionEntry entry, Workspace workspace, IKeePassAccess keePass, string? templateName)
+    public ConnectionEditViewModel(ConnectionEntry entry, Workspace workspace, IKeePassAccess keePass)
     {
         Entry = entry;
         _workspace = workspace;
-        _keePass = keePass;
-        ManagePsmLoginCommand = new RelayCommand(_ => ManagePsmLogin());
-        LoadPsmLoginChoices();
-        TemplateName = templateName;
         PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(Preview) or nameof(Name))
@@ -38,70 +31,21 @@ public sealed class ConnectionEditViewModel : ObservableObject
                 OnPropertyChanged(nameof(AddressHint));
             }
         };
-        AccountChoices = workspace.Variables
-            .Where(v => v.Name != "USER")
+        AccountChoices = workspace.AccountVariables(VariableSystem.Windows)
             .Select(v => new AccountChoice(v.Token, v.Value))
             .ToList();
         Folders = ChoiceLists.Folders(workspace);
         RdpSettings = new RdpSettingsViewModel(entry.Options, () => ChoiceLists.InheritedRdp(_workspace, Entry.ParentId), o => Entry.Options = o);
-        Appearance = new AppearanceViewModel(EntryIcons.Psm, entry.IconColor, () => EntryIcons.AutoColor(Entry), () => EntryIcons.AutoKey(Entry), c => Entry.IconColor = c);
+        Appearance = new AppearanceViewModel(EntryIcons.Kind(entry), entry.IconColor, () => EntryIcons.AutoColor(Entry), c => Entry.IconColor = c)
+        {
+            Colors = new EntryColorsViewModel(entry, workspace),
+        };
         RefreshFolderDependent();
     }
 
     public ConnectionEntry Entry { get; }
 
-    /// <summary>
-    /// "Login PSM": the platform's (default) or KeePass Identifiants for this entry only
-    /// (RDM entries that had their own KeePass credential).
-    /// </summary>
-    public System.ComponentModel.ICollectionView PsmLoginChoices
-    {
-        get => _psmLoginChoices;
-        private set => Set(ref _psmLoginChoices, value);
-    }
-
-    public KeePassCredentialChoice? SelectedPsmLogin
-    {
-        get => _psmLoginList.FirstOrDefault(c => c.Id == Entry.PsmCredentialId) ?? _psmLoginList[0];
-        set
-        {
-            if (value is not null && value.Id != Entry.PsmCredentialId)
-            {
-                Entry.PsmCredentialId = value.Id;
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(PsmLoginHint));
-            }
-        }
-    }
-
-    public string PsmLoginHint => Entry.PsmCredentialId is null
-        ? Loc.T("Connection_PsmLoginPlatformHint")
-        : _keePass.NameOf(Entry.PsmCredentialId) is null ? Loc.T("KpCred_NotFound") : Loc.T("Connection_PsmLoginOwnHint");
-
-    public RelayCommand ManagePsmLoginCommand { get; }
-
-    private void LoadPsmLoginChoices()
-    {
-        _psmLoginList = new List<KeePassCredentialChoice> { new(null, Loc.T("Connection_PsmLoginPlatform"), string.Empty, string.Empty) };
-        _psmLoginList.AddRange(_keePass.Choices());
-        PsmLoginChoices = KeePassCredentialChoice.Grouped(_psmLoginList);
-        OnPropertyChanged(nameof(SelectedPsmLogin));
-        OnPropertyChanged(nameof(PsmLoginHint));
-    }
-
-    private void ManagePsmLogin()
-    {
-        _keePass.Manage(Entry.PsmCredentialId);
-        LoadPsmLoginChoices();
-    }
-
     public Workspace Workspace => _workspace;
-
-    public string? TemplateName { get; }
-
-    public bool HasTemplate => !string.IsNullOrEmpty(TemplateName);
-
-    public string TemplateBanner => Loc.F("Connection_FromTemplate", TemplateName);
 
     public IReadOnlyList<FolderChoice> Folders { get; }
 
@@ -135,7 +79,24 @@ public sealed class ConnectionEditViewModel : ObservableObject
     /// <summary>"Apparence" page: icon color, "" = Automatique (color of the login method).</summary>
     public AppearanceViewModel Appearance { get; }
 
-    public string IconKind => EntryIcons.Psm;
+    public string IconKind => EntryIcons.Kind(Entry);
+
+    /// <summary>PSM-SSH: a Linux server, field "Compte # adresse" with the CyberArk search.</summary>
+    public bool IsSsh => Entry.Protocol == ConnectionProtocol.Ssh;
+
+    public bool IsRdp => !IsSsh;
+
+    /// <summary>Grey text of an empty account field: the folder's account it inherits ("Hérité de Lyon : lin_ops#067890_D").</summary>
+    public string AccountPlaceholder
+    {
+        get
+        {
+            var (account, from) = _workspace.InheritedAccount(Entry.ParentId, Entry.Protocol);
+            return from is null
+                ? (IsSsh ? Loc.T("Ssh_AccountPlaceholder") : string.Empty)
+                : Loc.F("Connection_InheritedAccount", from.Name, account);
+        }
+    }
 
     public Guid? FolderId
     {
@@ -145,6 +106,7 @@ public sealed class ConnectionEditViewModel : ObservableObject
             Entry.ParentId = value;
             OnPropertyChanged();
             RefreshFolderDependent();
+            OnPropertyChanged(nameof(AccountPlaceholder));
             Appearance.Refresh();
         }
     }
@@ -157,7 +119,12 @@ public sealed class ConnectionEditViewModel : ObservableObject
         {
             Entry.Protocol = ConnectionComponents.ProtocolOf(value);
             OnPropertyChanged();
+            OnPropertyChanged(nameof(IsSsh));
+            OnPropertyChanged(nameof(IsRdp));
+            OnPropertyChanged(nameof(IconKind));
+            OnPropertyChanged(nameof(AccountPlaceholder));
             OnPropertyChanged(nameof(Preview));
+            Appearance.Refresh();
         }
     }
 
@@ -258,6 +225,12 @@ public sealed class ConnectionEditViewModel : ObservableObject
         get
         {
             var resolved = _workspace.Resolve(Entry);
+            if (resolved.IsValid && resolved.UsesPsmp)
+            {
+                return $"{Loc.T("Ssh_PreviewLogin")}@{resolved.Account}@{resolved.TargetAddress}@{resolved.Platform!.PsmpHost}{Environment.NewLine}"
+                    + Loc.F("Ssh_PreviewVia", resolved.Platform.Name);
+            }
+
             return resolved.IsValid
                 ? $"psm /u {resolved.Account} /a {resolved.TargetAddress} /c {Entry.ConnectionComponent}{Environment.NewLine}via {resolved.Platform!.Name} ({resolved.Platform.PsmHost})"
                 : string.Join(Environment.NewLine, resolved.Problems);
@@ -279,9 +252,13 @@ public sealed class ConnectionEditViewModel : ObservableObject
             errors.Add(Loc.T("Error_FqdnRequired"));
         }
 
-        if (string.IsNullOrWhiteSpace(Entry.Account))
+        if (string.IsNullOrWhiteSpace(Entry.Account) && _workspace.InheritedAccount(Entry.ParentId, Entry.Protocol).From is null)
         {
-            errors.Add(Loc.T("Error_AccountRequired"));
+            errors.Add(Loc.T(IsSsh ? "Problem_EmptySshAccount" : "Error_AccountRequired"));
+        }
+        else if (IsSsh && Entry.Account.Trim().Length > 0 && !Entry.Account.Contains('$') && !Adm.Core.Ssh.PsmpTarget.IsValidAccount(Entry.Account))
+        {
+            errors.Add(Loc.F("Problem_BadSshAccount", Entry.Account.Trim()));
         }
 
         return errors;
@@ -295,6 +272,7 @@ public sealed class ConnectionEditViewModel : ObservableObject
         OnPropertyChanged(nameof(PlatformId));
         OnPropertyChanged(nameof(SelectedPlatform));
         RdpSettings?.Refresh();
+        Appearance?.Colors?.Refresh();
         OnPropertyChanged(nameof(Preview));
     }
 }

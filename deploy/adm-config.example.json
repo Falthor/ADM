@@ -9,6 +9,8 @@
       "kind": "onPrem",
       "psmHost": "psm-paris.corp.local",
       "rdpPort": 3389,
+      "psmpHost": "psmp-paris.corp.local",
+      "sshPort": 22,
       "pvwaUrl": "https://pvwa.corp.local/PasswordVault"
     },
     {

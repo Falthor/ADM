@@ -60,6 +60,24 @@ public sealed partial class Workspace
         return (null, null);
     }
 
+    /// <summary>
+    /// Account the folder chain gives to entries that leave theirs empty: the support account for
+    /// PSM-RDP, "compte # adresse" for PSM-SSH. Empty when no folder sets one.
+    /// </summary>
+    public (string Account, FolderEntry? From) InheritedAccount(Guid? parentId, ConnectionProtocol protocol)
+    {
+        foreach (var folder in Ancestors(parentId))
+        {
+            var value = protocol == ConnectionProtocol.Ssh ? folder.SshAccount : folder.SupportAccount;
+            if (!string.IsNullOrWhiteSpace(value))
+            {
+                return (value.Trim(), folder);
+            }
+        }
+
+        return (string.Empty, null);
+    }
+
     public Platform? EffectivePlatform(ConnectionEntry entry) =>
         entry.PlatformId is not null ? FindPlatform(entry.PlatformId) : InheritedPlatform(entry.ParentId).Platform;
 
@@ -84,10 +102,45 @@ public sealed partial class Workspace
         Data.Variables
             .Where(v => !string.IsNullOrWhiteSpace(v.Name) && !IsBuiltInName(v.Name))
             .GroupBy(v => v.Name, StringComparer.OrdinalIgnoreCase)
-            .Select(g => new VariableValue(g.First().Name, g.First().Value))
+            .Select(g => new VariableValue(g.First().Name, g.First().Value, g.First().System))
             .OrderBy(v => v.Name, StringComparer.OrdinalIgnoreCase)
             .Append(new VariableValue("USER", UserName))
             .ToList();
+
+    /// <summary>Text color of the entry's name; null = ADM's automatic colors.</summary>
+    public string? EffectiveTextColor(Entry entry) => EffectiveColor(entry, e => (e.TextColorMode, e.TextColor));
+
+    /// <summary>Color of the entry's session tab and frame; null = none.</summary>
+    public string? EffectiveTabColor(Entry entry) => EffectiveColor(entry, e => (e.TabColorMode, e.TabColor));
+
+    /// <summary>Custom = its color, Automatic = null, Inherited = the folder just above (root: null).</summary>
+    private string? EffectiveColor(Entry entry, Func<Entry, (ColorMode Mode, string Color)> setting)
+    {
+        Entry? current = entry;
+        for (var depth = 0; current is not null && depth < 64; depth++)
+        {
+            var (mode, color) = setting(current);
+            switch (mode)
+            {
+                case ColorMode.Custom:
+                    return IsColor(color) ? color.Trim() : null;
+                case ColorMode.Automatic:
+                    return null;
+            }
+
+            current = current.ParentId is { } parent ? Find(parent) as FolderEntry : null;
+        }
+
+        return null;
+    }
+
+    /// <summary>"#RRGGBB".</summary>
+    public static bool IsColor(string? color) =>
+        color is not null && System.Text.RegularExpressions.Regex.IsMatch(color.Trim(), "^#[0-9A-Fa-f]{6}$");
+
+    /// <summary>The user's variables of one system, for the account fields (Windows support account, Linux "compte#adresse").</summary>
+    public IReadOnlyList<VariableValue> AccountVariables(VariableSystem system) =>
+        Variables.Where(v => v.Name != "USER" && v.System == system).ToList();
 
     /// <summary>French label of each folder type.</summary>
     public static string TypeLabel(FolderType type) => type switch
@@ -218,7 +271,14 @@ public sealed partial class Workspace
                 : Loc.F("Problem_UnknownPlatform", entry.PlatformId));
         }
 
-        var account = Expand(entry.Account, entry.ParentId, out var missingAccount, entry.Name);
+        var accountFrom = (FolderEntry?)null;
+        var accountText = entry.Account;
+        if (string.IsNullOrWhiteSpace(accountText))
+        {
+            (accountText, accountFrom) = InheritedAccount(entry.ParentId, entry.Protocol);
+        }
+
+        var account = Expand(accountText, entry.ParentId, out var missingAccount, entry.Name);
         var address = Expand(entry.TargetAddress, entry.ParentId, out var missingAddress, entry.Name);
         foreach (var name in missingAccount.Concat(missingAddress).Distinct(StringComparer.OrdinalIgnoreCase))
         {
@@ -229,7 +289,11 @@ public sealed partial class Workspace
 
         if (string.IsNullOrWhiteSpace(account))
         {
-            problems.Add(Loc.T("Problem_EmptyAccount"));
+            problems.Add(Loc.T(entry.Protocol == ConnectionProtocol.Ssh ? "Problem_EmptySshAccount" : "Problem_EmptyAccount"));
+        }
+        else if (entry.Protocol == ConnectionProtocol.Ssh && !string.IsNullOrWhiteSpace(platform?.PsmpHost) && !Adm.Core.Ssh.PsmpTarget.IsValidAccount(account))
+        {
+            problems.Add(Loc.F("Problem_BadSshAccount", account.Trim()));
         }
 
         if (string.IsNullOrWhiteSpace(address))
@@ -237,7 +301,7 @@ public sealed partial class Workspace
             problems.Add(Loc.T("Problem_EmptyFqdn"));
         }
 
-        return new ResolvedConnection(entry, platform, account, address, EffectiveOptions(entry).Clone(), problems);
+        return new ResolvedConnection(entry, platform, account, address, EffectiveOptions(entry).Clone(), problems) { AccountFrom = accountFrom };
     }
 
     /// <summary>Credentials an RDP entry uses, and the folder they come from when inherited.</summary>
@@ -423,7 +487,7 @@ public sealed partial class Workspace
     private static partial Regex BuiltInPattern();
 }
 
-public sealed record VariableValue(string Name, string Value)
+public sealed record VariableValue(string Name, string Value, VariableSystem System = VariableSystem.Windows)
 {
 
     public string Token => $"${Name}$";
@@ -444,6 +508,15 @@ public sealed record ResolvedConnection(
     IReadOnlyList<string> Problems)
 {
     public bool IsValid => Problems.Count == 0;
+
+    /// <summary>Folder the account comes from when the entry leaves it empty; null = the entry's own.</summary>
+    public FolderEntry? AccountFrom { get; init; }
+
+    /// <summary>PSM-SSH on a platform that has an SSH proxy (PSMP): SSH session in ADM, not RDP to the PSM.</summary>
+    public bool UsesPsmp => Entry.Protocol == ConnectionProtocol.Ssh && !string.IsNullOrWhiteSpace(Platform?.PsmpHost);
+
+    /// <summary>"compte#adresse" split: the address part ("012345_P"), empty when there is no "#".</summary>
+    public string AccountAddress => Entry.Protocol == ConnectionProtocol.Ssh && Account.IndexOf('#') is var i and >= 0 ? Account[(i + 1)..].Trim() : string.Empty;
 }
 
 /// <summary>A direct RDP entry ready to open (the password is read when connecting).</summary>

@@ -76,8 +76,9 @@ public class RdmKeePassImportTests
         Assert.Equal("0123456789ABCDEF0123456789ABCDEF", admin.Entries[0].Uuid);
         Assert.Equal(KeePassCredentialMode.List, settings.KeePassCredentials.Single(c => c.Name == "NPS – local").Mode);
 
+        // The PSM login is never put on the entry (no platform here to receive it).
         var psm = data.Entries.OfType<ConnectionEntry>().Single();
-        Assert.Equal(admin.Id, psm.PsmCredentialId);
+        Assert.Null(psm.PsmCredentialId);
         var rdp = data.Entries.OfType<RdpEntry>().Single();
         Assert.Equal(CredentialMode.KeePass, rdp.Credentials.Mode);
         Assert.NotNull(settings.FindCredential(rdp.Credentials.KeePassCredentialId));
@@ -85,6 +86,46 @@ public class RdmKeePassImportTests
 
         // Same file again: the Identifiants exist, nothing is duplicated.
         Assert.Equal(ImportState.Exists, ImportPlanner.Preview(data, package, options, Array.Empty<Platform>())[package.Items.First(i => i.Credential?.Key == "c-admin").Entry.Id]);
+    }
+
+    [Fact]
+    public void Apply_PsmCredentialBecomesLoginOfTheOnlyPlatform()
+    {
+        var package = RdmFormat.Read(Xml, "x.rdm");
+        var settings = new UserSettings();
+        var data = new DataFile();
+        var platform = new Platform { Id = "psm-unique", Name = "PSM", PsmHost = "psm-autre.corp.example" };
+        var options = new ImportOptions { Settings = settings };
+        foreach (var server in package.PsmServers)
+        {
+            // Unknown PSM host: still the only platform.
+            options.ServerPlatforms[server.Key] = ImportPlanner.MatchPlatform(server, new[] { platform });
+        }
+
+        var result = ImportPlanner.Apply(data, package, options, new[] { platform });
+
+        var admin = settings.KeePassCredentials.Single(c => c.Name == "AD – admin");
+        Assert.Equal(1, result.PlatformLoginsSet);
+        Assert.Equal(PsmLoginMode.KeePass, settings.LoginModeOf("psm-unique"));
+        Assert.Equal(admin.Id, settings.PlatformKeePassCredentials["psm-unique"]);
+        var psm = data.Entries.OfType<ConnectionEntry>().Single();
+        Assert.Equal("psm-unique", psm.PlatformId);
+        Assert.Null(psm.PsmCredentialId);
+    }
+
+    [Fact]
+    public void Apply_KeepsTheLoginAlreadySetOnThePlatform()
+    {
+        var package = RdmFormat.Read(Xml, "x.rdm");
+        var settings = new UserSettings();
+        settings.SetLoginMode("psm-unique", PsmLoginMode.Manual, manualLogin: "jdupont");
+        var platform = new Platform { Id = "psm-unique", Name = "PSM" };
+        var options = new ImportOptions { Settings = settings };
+
+        var result = ImportPlanner.Apply(new DataFile(), package, options, new[] { platform });
+
+        Assert.Equal(0, result.PlatformLoginsSet);
+        Assert.Equal(PsmLoginMode.Manual, settings.LoginModeOf("psm-unique"));
     }
 
     [Theory]

@@ -20,6 +20,19 @@ public partial class MainWindow : Window
         var viewModel = new MainViewModel(new DialogService(this));
         DataContext = viewModel;
         viewModel.ShortcutsChanged += (_, _) => ApplyShortcuts();
+        // Journal: what closed the main window (and so ADM), to understand an unexpected close.
+        Closing += (_, args) =>
+        {
+            // A web page (HTML5 session at logoff) must never close ADM.
+            if (GatewayBrowser.IsPageClosing())
+            {
+                args.Cancel = true;
+                App.Log("Fermeture de la fenêtre principale demandée par une page web (logoff HTML5) : refusée.");
+                return;
+            }
+
+            App.Log($"Fenêtre principale en fermeture. Appelée par :{Environment.NewLine}{new System.Diagnostics.StackTrace(1, false)}");
+        };
         Closed += (_, _) =>
         {
             viewModel.ForgetPsmPasswords();
@@ -340,6 +353,15 @@ public partial class MainWindow : Window
         }
 
         menu.Items.Add(new MenuItem { Header = Loc.T("PsmPwd_Forget"), Command = ViewModel.ForgetPsmPasswordsCommand });
+        menu.IsOpen = true;
+    }
+
+    /// <summary>Pill "Clé SSH valide jusqu'à…": Renouveler / Oublier.</summary>
+    private void OnSshKeyClick(object sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu { PlacementTarget = (UIElement)sender, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        menu.Items.Add(new MenuItem { Header = Loc.T("Ssh_KeyRenew"), Command = ViewModel.RenewSshKeyCommand });
+        menu.Items.Add(new MenuItem { Header = Loc.T("Ssh_KeyForget"), Command = ViewModel.ForgetSshKeyCommand });
         menu.IsOpen = true;
     }
 

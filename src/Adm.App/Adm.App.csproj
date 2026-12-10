@@ -38,6 +38,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Terminal of the SSH tabs (xterm.js), embedded: see Terminal/README.md. -->
+    <EmbeddedResource Include="Terminal\xterm.js" LogicalName="Terminal.xterm.js" />
+    <EmbeddedResource Include="Terminal\xterm.css" LogicalName="Terminal.xterm.css" />
+    <EmbeddedResource Include="Terminal\addon-fit.js" LogicalName="Terminal.addon-fit.js" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Adm.Core\Adm.Core.csproj" />
   </ItemGroup>
 

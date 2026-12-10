@@ -15,7 +15,10 @@ public sealed class RdpEditViewModel : ObservableObject
         Folders = ChoiceLists.Folders(workspace);
         Credentials = new CredentialsViewModel(entry.Credentials, isFolder: false, () => workspace.InheritedCredentials(Entry.ParentId), personal, keePass);
         RdpSettings = new RdpSettingsViewModel(entry.Options, () => ChoiceLists.InheritedRdp(Workspace, Entry.ParentId), o => Entry.Options = o);
-        Appearance = new AppearanceViewModel(EntryIcons.Rdp, entry.IconColor, () => EntryIcons.AutoColor(Entry), () => EntryIcons.AutoKey(Entry), c => Entry.IconColor = c);
+        Appearance = new AppearanceViewModel(EntryIcons.Rdp, entry.IconColor, () => EntryIcons.AutoColor(Entry), c => Entry.IconColor = c)
+        {
+            Colors = new EntryColorsViewModel(entry, workspace),
+        };
     }
 
     public RdpEntry Entry { get; }
@@ -71,6 +74,7 @@ public sealed class RdpEditViewModel : ObservableObject
                 OnPropertyChanged(nameof(Preview));
                 Credentials.RefreshInherited();
                 RdpSettings.Refresh();
+                Appearance.Colors?.Refresh();
             }
         }
     }

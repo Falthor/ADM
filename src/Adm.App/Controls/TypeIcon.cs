@@ -28,6 +28,7 @@ public sealed class TypeIcon : FrameworkElement
     private static readonly Geometry CompanyLines = Parse("M8.5,17.5 V10.5 H12.5 V17.5 M12.5,17.5 V12.5 H15.5 V17.5 M9.8,12.3 H11.2 M9.8,14.5 H11.2");
     private static readonly Geometry RdpArrow = Parse("M8.5,10.5 H14.5 M12.5,8 L15,10.5 L12.5,13");
     private static readonly Geometry RdpStand = Parse("M8,21 H16 M12,17 V21");
+    private static readonly Geometry Prompt = Parse("M7,9 L10,12 L7,15 M12,15.5 H16.5");
     private static readonly Geometry Check = Parse("M8.5,12 L11,14.5 L15.5,9.5");
     private static readonly Geometry Bang = Parse("M12,7 V13.5 M12,16.5 V17");
 
@@ -73,6 +74,11 @@ public sealed class TypeIcon : FrameworkElement
             case EntryIcons.Psm:
                 dc.DrawGeometry(brush, null, ShieldShape);
                 dc.DrawGeometry(null, Thick(white, 2), Check);
+                break;
+            case EntryIcons.Ssh:
+                // Linux / SSH: a terminal "&gt;_".
+                dc.DrawRoundedRectangle(brush, null, new Rect(2.5, 4, 19, 16), 3, 3);
+                dc.DrawGeometry(null, Thick(white, 1.8), Prompt);
                 break;
             case EntryIcons.Emergency:
                 dc.DrawRoundedRectangle(brush, null, new Rect(3, 3, 18, 18), 5, 5);

@@ -48,6 +48,25 @@ public static class Secrets
             return null;
         }
     }
+
+    private static readonly byte[] KeeperEntropy = Encoding.UTF8.GetBytes("ADM.Keeper.v1");
+
+    /// <summary>Keeper device key file: encrypted for the current Windows user.</summary>
+    public static byte[] ProtectBytes(byte[] data) =>
+        ProtectedData.Protect(data, KeeperEntropy, DataProtectionScope.CurrentUser);
+
+    /// <summary>Null when it cannot be decrypted (another user or profile): the device is approved again.</summary>
+    public static byte[]? UnprotectBytes(byte[] data)
+    {
+        try
+        {
+            return ProtectedData.Unprotect(data, KeeperEntropy, DataProtectionScope.CurrentUser);
+        }
+        catch (CryptographicException)
+        {
+            return null;
+        }
+    }
 }
 
 /// <summary>Copies a secret and clears the clipboard 30 seconds later if it still holds it.</summary>

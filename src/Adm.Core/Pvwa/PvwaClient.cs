@@ -386,6 +386,52 @@ public sealed class PvwaClient : IDisposable
         }
     }
 
+    /// <summary>
+    /// "MFA caching" SSH key of the signed-in user (PVWA 12.6+): the key the Linux teams download from
+    /// the PVWA web page for PuTTY, here kept in memory. No key password: it never touches the disk.
+    /// </summary>
+    public async Task<Adm.Core.Ssh.MfaSshKey> GenerateMfaSshKeyAsync(CancellationToken cancel = default)
+    {
+        var payload = JsonSerializer.Serialize(new Dictionary<string, object> { ["formats"] = Adm.Core.Ssh.MfaSshKey.Formats });
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"{_base}/API/Users/Secret/SSHKeys/Cache/")
+        {
+            Content = new StringContent(payload, Encoding.UTF8, "application/json"),
+        };
+        using var response = await _http.SendAsync(request, cancel).ConfigureAwait(false);
+        var body = await response.Content.ReadAsStringAsync(cancel).ConfigureAwait(false);
+        Check(response, body);
+        return Adm.Core.Ssh.MfaSshKey.Parse(body);
+    }
+
+    /// <summary>CyberArk user name of the session (the "login" of the PSMP string); empty when the PVWA does not say.</summary>
+    public async Task<string> CurrentUserNameAsync(CancellationToken cancel = default)
+    {
+        foreach (var path in new[] { "/WebServices/PIMServices.svc/User", "/API/Users/Self" })
+        {
+            try
+            {
+                using var response = await _http.GetAsync(_base + path, cancel).ConfigureAwait(false);
+                if (!response.IsSuccessStatusCode)
+                {
+                    continue;
+                }
+
+                var body = await response.Content.ReadAsStringAsync(cancel).ConfigureAwait(false);
+                using var json = JsonDocument.Parse(body);
+                if (json.RootElement.ValueKind == JsonValueKind.Object && Str(json.RootElement, "UserName") is { Length: > 0 } name)
+                {
+                    return name;
+                }
+            }
+            catch (JsonException)
+            {
+                // Not this one.
+            }
+        }
+
+        return string.Empty;
+    }
+
     /// <summary>HTML5 gateway request of a PSMConnect answer, or null when it is not one.</summary>
     public static PsmGateway? GatewayOf(string body)
     {

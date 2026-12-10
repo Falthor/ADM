@@ -112,7 +112,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="TreeViewItem">
                         <StackPanel>
-                            <Border x:Name="Bd" Height="30" CornerRadius="5" Background="Transparent" Margin="0,0,0,1" ToolTip="{Binding ToolTip}"
+                            <Border x:Name="Bd" Height="{DynamicResource Density.Row}" CornerRadius="5" Background="Transparent" Margin="0,0,0,1" ToolTip="{Binding ToolTip}"
                                     BorderThickness="1.5" BorderBrush="Transparent">
                                 <Grid>
                                     <Border x:Name="Bar" Width="3" Height="16" HorizontalAlignment="Left" CornerRadius="2"
@@ -156,7 +156,7 @@
 
         <!-- One connection in the Favorites list, the quick connect results and the Recent list -->
         <DataTemplate x:Key="EntryRowTemplate" DataType="{x:Type vm:EntryRow}">
-            <DockPanel Height="30" Margin="4,0" ToolTip="{Binding Address}">
+            <DockPanel Height="{DynamicResource Density.Row}" Margin="4,0" ToolTip="{Binding Address}">
                 <Border DockPanel.Dock="Left" Width="4" Margin="0,5,8,5" CornerRadius="2" Background="{Binding StripeColor}" />
                 <c:TypeIcon DockPanel.Dock="Left" Margin="0,0,8,0" Kind="{Binding Glyph}" Color="{Binding GlyphColor}" Size="17" VerticalAlignment="Center" />
                 <TextBlock DockPanel.Dock="Right" Text="{Binding Path}" FontSize="11" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"
@@ -207,6 +207,12 @@
                                 <Setter TargetName="Title" Property="FontWeight" Value="SemiBold" />
                                 <Setter Property="Foreground" Value="{DynamicResource Text}" />
                             </Trigger>
+                            <!-- Tab color of the entry (Appearance › Tab): the whole tab, selected or not. -->
+                            <DataTrigger Binding="{Binding HasTabColor, FallbackValue=False}" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{Binding TabColor}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{Binding TabColor}" />
+                                <Setter TargetName="Title" Property="Foreground" Value="{Binding TabTextColor}" />
+                            </DataTrigger>
                             <DataTrigger Binding="{Binding IsUndocked, FallbackValue=False}" Value="True">
                                 <Setter TargetName="TabIcon" Property="Visibility" Value="Collapsed" />
                                 <Setter TargetName="WindowGlyph" Property="Visibility" Value="Visible" />
@@ -330,19 +336,19 @@
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:HomeTabViewModel}">
-            <v:HomeView />
+            <v:HomeView l:Zoom.Zone="home" />
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:ImportTabViewModel}">
-            <v:ImportView />
+            <v:ImportView l:Zoom.Zone="lists" />
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:HistoryTabViewModel}">
-            <v:HistoryView />
+            <v:HistoryView l:Zoom.Zone="lists" />
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:ExportTabViewModel}">
-            <v:ExportView />
+            <v:ExportView l:Zoom.Zone="lists" />
         </DataTemplate>
 
         <!-- HTML5 gateway session of the PVWA (emergency, PVWA set to open sessions in the browser) -->
@@ -382,14 +388,50 @@
             </DockPanel>
         </DataTemplate>
 
+        <!-- Linux server in SSH through the PSMP: terminal (xterm.js) in the tab -->
+        <DataTemplate DataType="{x:Type vm:SshTabViewModel}">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Height="40" Padding="12,0" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource ToolbarButton}" Content="{l:T Gateway_Close}" Command="{Binding CloseCommand}" VerticalAlignment="Center" />
+                        <Button DockPanel.Dock="Right" Style="{StaticResource ToolbarButton}" Content="{l:T Menu_Reconnect}" Command="{Binding ReconnectCommand}" VerticalAlignment="Center"
+                                Margin="0,0,6,0" Visibility="{Binding CanReconnect, Converter={StaticResource Visible}}" />
+                        <TextBlock DockPanel.Dock="Right" Margin="12,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="520" Text="{Binding Status}" ToolTip="{Binding Status}"
+                                   Visibility="{Binding HasStatus, Converter={StaticResource Visible}}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsError}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource Danger}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <c:TypeIcon Margin="0,0,8,0" Kind="{Binding Glyph}" Color="{Binding GlyphColor}" Size="17" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <Border Background="{DynamicResource SshPillBg}" CornerRadius="9" Padding="8,1" Margin="0,0,8,0" VerticalAlignment="Center">
+                                <TextBlock Text="Linux · SSH" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SshPillFg}" />
+                            </Border>
+                            <TextBlock Text="{Binding Details}" Style="{StaticResource Mono}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <v:SshTerminal />
+            </DockPanel>
+        </DataTemplate>
+
         <DataTemplate DataType="{x:Type vm:EmergencyTabViewModel}">
-            <v:EmergencyView />
+            <v:EmergencyView l:Zoom.Zone="forms" />
         </DataTemplate>
     </Window.Resources>
 
     <DockPanel>
         <!-- Top bar: logo, quick connect, KeePass and PVWA SSO states -->
-        <Grid DockPanel.Dock="Top" Height="48" Margin="14,0,0,0">
+        <Grid DockPanel.Dock="Top" Height="48" Margin="14,0,0,0" l:Zoom.Zone="tabs">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" MinWidth="200" />
                 <ColumnDefinition Width="560" />
@@ -435,6 +477,10 @@
                                      MouseDoubleClick="OnQuickListDoubleClick" PreviewMouseRightButtonUp="OnQuickListRightClick" />
                             <TextBlock Text="{l:T QuickConnect_NoMatch}" Foreground="{DynamicResource TextMuted}" Margin="10,8"
                                        Visibility="{Binding QuickNoMatch, Converter={StaticResource Visible}}" />
+                            <Border BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,1,0,0" Margin="0,4,0,0" Padding="10,6,10,4">
+                                <Button Style="{StaticResource LinkButton}" Content="{l:T QuickSsh_Link}" HorizontalAlignment="Left"
+                                        Command="{Binding QuickServerCommand}" CommandParameter="{Binding QuickText}" />
+                            </Border>
                         </StackPanel>
                     </Border>
                 </Popup>
@@ -453,6 +499,21 @@
                                     <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource AccentText}"
                                                VerticalAlignment="Center" Margin="0,0,6,0" />
                                     <TextBlock Text="{Binding PsmPasswordsLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentText}" />
+                                </StackPanel>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+                <!-- SSH key (MFA caching) of the Linux sessions, kept in memory: click = renew or forget. -->
+                <Button Click="OnSshKeyClick" Cursor="Hand" Margin="0,0,14,0" VerticalAlignment="Center" ToolTip="{l:T Ssh_KeyTip}"
+                        Visibility="{Binding HasSshKey, Converter={StaticResource Visible}}">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border CornerRadius="12" Padding="10,3" Background="{DynamicResource SshPillBg}" BorderBrush="{DynamicResource SshPillFg}" BorderThickness="1">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE8D7;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource SshPillFg}"
+                                               VerticalAlignment="Center" Margin="0,0,6,0" />
+                                    <TextBlock Text="{Binding SshKeyLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SshPillFg}" />
                                 </StackPanel>
                             </Border>
                         </ControlTemplate>
@@ -514,7 +575,8 @@
             </DockPanel>
 
             <!-- Connections / favorites / recent -->
-            <Border Grid.Column="1" Margin="0,0,0,8" CornerRadius="8" Background="{DynamicResource PanelBg}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1">
+            <Border Grid.Column="1" Margin="0,0,0,8" CornerRadius="8" Background="{DynamicResource PanelBg}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1"
+                    l:Zoom.Zone="tree">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="12,12,12,8">
                         <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE8A5;" Margin="6,0,0,0"
@@ -536,6 +598,12 @@
                                             <TextBlock Text="&#xE8F4;" />
                                         </MenuItem.Icon>
                                     </MenuItem>
+                                    <Separator />
+                                    <MenuItem Header="{l:T QuickSsh_Link}" Command="{Binding QuickServerCommand}">
+                                        <MenuItem.Icon>
+                                            <TextBlock Text="&#xE756;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
                                 </ContextMenu>
                             </Button.ContextMenu>
                         </Button>
@@ -553,6 +621,16 @@
                             </Grid>
                         </DockPanel>
                     </Border>
+
+                    <!-- Tous / Windows / Linux: only once there are Linux servers. -->
+                    <UniformGrid DockPanel.Dock="Top" Rows="1" Margin="12,0,12,8" Visibility="{Binding HasLinuxEntries, Converter={StaticResource Visible}}">
+                        <RadioButton Style="{StaticResource Segment}" Content="{l:T Tree_SystemAll}" GroupName="TreeSystem" IsChecked="True"
+                                     Command="{Binding TreeSystemCommand}" CommandParameter="All" />
+                        <RadioButton Style="{StaticResource Segment}" Content="Windows" GroupName="TreeSystem"
+                                     Command="{Binding TreeSystemCommand}" CommandParameter="Windows" />
+                        <RadioButton Style="{StaticResource Segment}" Content="Linux" GroupName="TreeSystem"
+                                     Command="{Binding TreeSystemCommand}" CommandParameter="Linux" />
+                    </UniformGrid>
 
                     <Grid>
                         <TreeView x:Name="EntriesTree" ItemsSource="{Binding Tree}" BorderThickness="0" Background="Transparent" Padding="6,0"
@@ -582,6 +660,8 @@
                                         <MenuItem Style="{StaticResource MenuSection}" Header="{l:T Menu_SectionNew}" />
                                         <MenuItem Header="{l:T Menu_Session}" Command="{Binding NewSessionCommand}" InputGestureText="{Binding Gestures[NewEntry]}"><MenuItem.Icon><TextBlock Text="&#xE7F4;" /></MenuItem.Icon></MenuItem>
                                         <MenuItem Header="{l:T Menu_Folder}" Command="{Binding NewFolderCommand}" InputGestureText="{Binding Gestures[NewFolder]}"><MenuItem.Icon><TextBlock Text="&#xE8B7;" /></MenuItem.Icon></MenuItem>
+                                        <Separator />
+                                        <MenuItem Header="{l:T QuickSsh_Link}" Command="{Binding QuickServerCommand}"><MenuItem.Icon><TextBlock Text="&#xE756;" /></MenuItem.Icon></MenuItem>
                                     </MenuItem>
                                     <MenuItem Header="{l:T Menu_Edit}"><MenuItem.Icon><TextBlock Text="&#xE70F;" /></MenuItem.Icon>
                                         <MenuItem Style="{StaticResource MenuSection}" Header="{l:T Menu_SectionEntry}" />
@@ -625,8 +705,38 @@
                                         </Border>
                                         <TextBlock DockPanel.Dock="Right" Style="{StaticResource Glyph}" Text="&#xE7BA;" FontSize="13" Foreground="{DynamicResource WarningText}"
                                                    Visibility="{Binding HasProblem, Converter={StaticResource Visible}}" />
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Tag}" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="6,0,0,0"
+                                                   FontFamily="{StaticResource MonoFont}" VerticalAlignment="Center" Visibility="{Binding HasTag, Converter={StaticResource Visible}}" />
+                                        <Border DockPanel.Dock="Right" CornerRadius="3" Padding="5,0" Margin="6,0,0,0" VerticalAlignment="Center"
+                                                Visibility="{Binding HasSystemBadge, Converter={StaticResource Visible}}">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="{DynamicResource ManualPillBg}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsLinuxBadge}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource SshPillBg}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding SystemBadge}" FontSize="10" FontWeight="SemiBold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsLinuxBadge}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource SshPillFg}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
                                         <TextBlock DockPanel.Dock="Right" Style="{StaticResource Glyph}" Text="&#xE735;" FontSize="11" Foreground="{DynamicResource Warning}"
                                                    Margin="6,0,0,0" Visibility="{Binding IsFavorite, Converter={StaticResource Visible}}" />
+                                        <!-- Tab color of the entry (Appearance › Tab). -->
+                                        <Border DockPanel.Dock="Right" Width="10" Height="10" CornerRadius="2" Margin="6,0,0,0" VerticalAlignment="Center"
+                                                Background="{Binding TabColor, TargetNullValue=Transparent}" Visibility="{Binding HasTabColor, Converter={StaticResource Visible}}" />
                                         <c:TypeIcon DockPanel.Dock="Left" Margin="2,0,8,0" Kind="{Binding Glyph}" Color="{Binding GlyphColor}" Size="17" VerticalAlignment="Center" />
                                         <TextBlock x:Name="ItemName" DockPanel.Dock="Left" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                         <!-- F2 / Renommer: the name is edited here. Enter or leaving saves, Escape cancels. -->
@@ -643,6 +753,10 @@
                                         <!-- An open session: bold (after the selection trigger, so it wins). -->
                                         <DataTrigger Binding="{Binding HasSession}" Value="True">
                                             <Setter TargetName="ItemName" Property="FontWeight" Value="Bold" />
+                                        </DataTrigger>
+                                        <!-- Text color (Appearance › Left panel); Automatique = none. -->
+                                        <DataTrigger Binding="{Binding HasTextColor}" Value="True">
+                                            <Setter TargetName="ItemName" Property="Foreground" Value="{Binding TextColor}" />
                                         </DataTrigger>
                                         <DataTrigger Binding="{Binding IsRenaming}" Value="True">
                                             <Setter TargetName="ItemName" Property="Visibility" Value="Collapsed" />
@@ -674,7 +788,7 @@
             <!-- Tabs and their content -->
             <GridSplitter Grid.Column="2" Width="8" HorizontalAlignment="Stretch" Background="Transparent" />
             <DockPanel Grid.Column="3" Margin="0,0,8,8">
-                <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1" Padding="4,0,0,0">
+                <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1" Padding="4,0,0,0" l:Zoom.Zone="tabs">
                     <ListBox x:Name="TabStrip" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" PreviewMouseRightButtonUp="OnTabRightClick" BorderThickness="0" Background="Transparent"
                              ItemContainerStyle="{StaticResource DocTab}" ScrollViewer.HorizontalScrollBarVisibility="Hidden"
                              ScrollViewer.VerticalScrollBarVisibility="Disabled" Margin="0,0,0,-1" Padding="0">
@@ -689,8 +803,20 @@
                   Tab contents live in this ItemsControl and are hidden, not destroyed, when another
                   tab is selected: destroying the RDP control would drop the session.
                 -->
-                <Border Background="{DynamicResource ContentBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1,0,1,1" CornerRadius="0,0,8,8"
-                        ClipToBounds="True">
+                <!-- Frame of the session: the tab color of the selected entry, 3 px (like RDM). -->
+                <Border Background="{DynamicResource ContentBg}" CornerRadius="0,0,8,8" ClipToBounds="True">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+                            <Setter Property="BorderThickness" Value="1,0,1,1" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedTab.HasTabColor, FallbackValue=False}" Value="True">
+                                    <Setter Property="BorderBrush" Value="{Binding SelectedTab.TabColor}" />
+                                    <Setter Property="BorderThickness" Value="3" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
                     <ItemsControl ItemsSource="{Binding Tabs}" Focusable="False">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>

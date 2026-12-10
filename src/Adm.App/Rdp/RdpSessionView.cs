@@ -210,14 +210,17 @@ public sealed class RdpSessionView : Grid
             return;
         }
 
+        _revealTimer.Stop();
+        App.Log($"RDP déconnecté : {e.Reason} ({e.Description}) – {_session.Title}");
         if (e.IsNormal)
         {
-            // Logoff or disconnect from inside the session: close the tab, like RDM.
-            _session.RequestClose();
+            // Logoff or disconnect from inside the session: the tab stays and says so (like the
+            // HTML5 sessions). Closing it from here freed the RDP control while it was still
+            // ending its session; the user closes it, or reconnects.
+            _session.OnEnded(Loc.T("Session_Ended"));
             return;
         }
 
-        _revealTimer.Stop();
         if (e.IsCredentialError)
         {
             _session.OnCredentialsRejected();
@@ -374,7 +377,7 @@ public sealed class RdpSessionView : Grid
             }
         }
 
-        // Our own disconnect must not be taken for a logoff (which closes the tab).
+        // Our own disconnect is not a logoff to show.
         _rdp.Disconnected -= OnDisconnected;
         try
         {

@@ -45,7 +45,8 @@ public sealed class SessionTabViewModel : TabViewModel
 
     /// <summary>CyberArk PSM session: KeePass, then the PSM, then the session on the target.</summary>
     /// <param name="manualPassword">True when the PSM password is typed by hand (first step "Mot de passe PSM").</param>
-    public static SessionTabViewModel ForPsm(ResolvedConnection connection, string path, string? stripeColor, bool manualPassword = false)
+    /// <param name="firstStep">Text key of the first step when not KeePass ("Session_StepKeeper").</param>
+    public static SessionTabViewModel ForPsm(ResolvedConnection connection, string path, string? stripeColor, bool manualPassword = false, string? firstStep = null)
     {
         var platform = connection.Platform;
         return new SessionTabViewModel(
@@ -53,7 +54,7 @@ public sealed class SessionTabViewModel : TabViewModel
             $"{connection.Account} @ {connection.TargetAddress} · {platform?.Name} · {connection.Entry.ConnectionComponent}",
             path,
             stripeColor,
-            new SessionStep(Loc.T(manualPassword ? "Session_StepPsmPassword" : "Session_StepKeePass"), platform?.Name ?? string.Empty),
+            new SessionStep(Loc.T(firstStep ?? (manualPassword ? "Session_StepPsmPassword" : "Session_StepKeePass")), platform?.Name ?? string.Empty),
             new SessionStep(Loc.T("Session_StepPsm"), platform is null ? string.Empty : $"{platform.PsmHost}:{platform.RdpPort}"),
             new SessionStep(
                 Loc.T("Session_StepOpen"),
@@ -283,6 +284,16 @@ public sealed class SessionTabViewModel : TabViewModel
         {
             history.Failed = false;
         }
+    }
+
+    /// <summary>
+    /// The user ended the remote session (Windows logoff or disconnect): not an error, the tab
+    /// stays with Reconnecter, and the user closes it.
+    /// </summary>
+    public void OnEnded(string message)
+    {
+        Error = message;
+        State = SessionState.Failed;
     }
 
     public void OnFailed(string message)

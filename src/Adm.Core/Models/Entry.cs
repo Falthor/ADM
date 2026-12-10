@@ -28,4 +28,28 @@ public abstract class Entry
     /// <summary>Place among the favorites, set by drag and drop on the home page (null: after the others, by name).</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? FavoriteOrder { get; set; }
+
+    /// <summary>Appearance › Left panel › Text color: color of the name in the tree.</summary>
+    public ColorMode TextColorMode { get; set; } = ColorMode.Automatic;
+
+    /// <summary>"#RRGGBB" used when <see cref="TextColorMode"/> is Custom.</summary>
+    public string TextColor { get; set; } = string.Empty;
+
+    /// <summary>Appearance › Tab › Tab color: color of the session tab and of the frame around the session.</summary>
+    public ColorMode TabColorMode { get; set; } = ColorMode.Automatic;
+
+    /// <summary>"#RRGGBB" used when <see cref="TabColorMode"/> is Custom.</summary>
+    public string TabColor { get; set; } = string.Empty;
+}
+
+/// <summary>Text color / Tab color of an entry or folder.</summary>
+public enum ColorMode
+{
+    /// <summary>ADM's own colors (text) or nothing (tab); the color can't be changed.</summary>
+    Automatic,
+
+    Custom,
+
+    /// <summary>The setting of the folder just above (at the root: Automatic).</summary>
+    Inherited,
 }

@@ -76,7 +76,16 @@ public sealed class GatewayBrowser : Grid
             Height = height + GatewayWindow.Chrome.Height,
         };
         window.DockClicked += (_, _) => Dock(fromWindow: false);
-        window.Closing += (_, _) => Dock(fromWindow: true);
+        window.Closing += (_, args) =>
+        {
+            if (IsPageClosing())
+            {
+                args.Cancel = true;
+                return;
+            }
+
+            Dock(fromWindow: true);
+        };
         if (Window.GetWindow(this) is { } main)
         {
             // ADM closes: the detached window goes with it.
@@ -197,6 +206,7 @@ public sealed class GatewayBrowser : Grid
             var environment = await CoreWebView2Environment.CreateAsync(null, folder);
             await _browser.EnsureCoreWebView2Async(environment);
             var core = _browser.CoreWebView2;
+            DetachWindowCloseHandler(core);
             core.Settings.AreDevToolsEnabled = false;
             core.Settings.IsStatusBarEnabled = false;
             core.NavigationCompleted += OnNavigationCompleted;
@@ -218,11 +228,18 @@ public sealed class GatewayBrowser : Grid
                 }
             };
 
-            // Logoff in the remote Windows makes the gateway page close its window. Closing the tab
-            // from there brought ADM down: the session is shown as ended and the tab stays until the
-            // user closes it.
-            core.WindowCloseRequested += (_, _) => Dispatcher.BeginInvoke(() => tab.MarkEnded());
-            core.ProcessFailed += (_, args) => Dispatcher.BeginInvoke(() => ShowError(Loc.F("Gateway_Failed", args.ProcessFailedKind.ToString())));
+            // Logoff in the remote Windows makes the gateway page close its window (window.close()):
+            // the session is shown as ended and the tab stays until the user closes it.
+            core.WindowCloseRequested += (_, _) =>
+            {
+                App.Log($"Session HTML5 terminée par la page (logoff) – {tab.Title}");
+                Dispatcher.BeginInvoke(() => tab.MarkEnded());
+            };
+            core.ProcessFailed += (_, args) =>
+            {
+                App.Log($"Navigateur de la session HTML5 en échec : {args.ProcessFailedKind} ({args.Reason}, code {args.ExitCode}) – {tab.Title}");
+                Dispatcher.BeginInvoke(() => ShowError(Loc.F("Gateway_Failed", args.ProcessFailedKind.ToString())));
+            };
 
             var body = "PSMGWRequest=" + Uri.EscapeDataString(tab.Gateway.Request);
             var stream = new MemoryStream(Encoding.UTF8.GetBytes(body));
@@ -256,6 +273,47 @@ public sealed class GatewayBrowser : Grid
             ShowError(Loc.F("Gateway_Failed", e.WebErrorStatus.ToString()));
         }
     }
+
+    /// <summary>
+    /// The WPF WebView2 control closes the window that holds it when the page calls
+    /// window.close(), which the gateway does at Windows logoff: that window was ADM's main
+    /// window, so ADM ended (crash.log, 2026-12-10). Its own handler is taken off; the tab shows
+    /// the end of the session instead (see <see cref="IsPageClosing"/> for the safety net).
+    /// </summary>
+    private void DetachWindowCloseHandler(CoreWebView2 core)
+    {
+        for (var type = _browser.GetType(); type is not null; type = type.BaseType)
+        {
+            var method = type.GetMethod(PageCloseHandler, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic
+                | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.DeclaredOnly);
+            if (method is null)
+            {
+                continue;
+            }
+
+            try
+            {
+                core.WindowCloseRequested -= (EventHandler<object>)Delegate.CreateDelegate(typeof(EventHandler<object>), _browser, method);
+                return;
+            }
+            catch (ArgumentException)
+            {
+                break;
+            }
+        }
+
+        App.Log("WebView2 : gestionnaire de fermeture du contrôle introuvable, la fermeture de fenêtre sera annulée à la place.");
+    }
+
+    /// <summary>Name of the WebView2 control's own handler that closes its window.</summary>
+    private const string PageCloseHandler = "CoreWebView2_WindowCloseRequested";
+
+    /// <summary>
+    /// True while a window is being closed by a page (window.close() through the WebView2
+    /// control): ADM's windows refuse that close.
+    /// </summary>
+    internal static bool IsPageClosing() =>
+        new System.Diagnostics.StackTrace(false).GetFrames().Any(f => f.GetMethod()?.Name == PageCloseHandler);
 
     private void ShowError(string message)
     {

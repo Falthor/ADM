@@ -32,8 +32,8 @@ public sealed class DialogService : IDialogService
         return chooser.ShowDialog() == true ? chooser.Choice : null;
     }
 
-    public ConnectionEntry? EditConnection(ConnectionEntry entry, Workspace workspace, IKeePassAccess keePass, string? templateName = null) =>
-        new ConnectionDialog(new ConnectionEditViewModel(entry, workspace, keePass, templateName)) { Owner = Owner }.ShowDialog() == true ? entry : null;
+    public ConnectionEntry? EditConnection(ConnectionEntry entry, Workspace workspace, IKeePassAccess keePass) =>
+        new ConnectionDialog(new ConnectionEditViewModel(entry, workspace, keePass)) { Owner = Owner }.ShowDialog() == true ? entry : null;
 
     /// <summary>New PSM entry: always the full form, filled from the template when one was chosen.</summary>
     public ConnectionEntry? CreateConnection(Workspace workspace, IKeePassAccess keePass, Guid? folderId, EntryTemplate? template)
@@ -50,7 +50,7 @@ public sealed class DialogService : IDialogService
             entry.TargetAddress = template.AddressPattern;
         }
 
-        return EditConnection(entry, workspace, keePass, template.Name);
+        return EditConnection(entry, workspace, keePass);
     }
 
     public bool ManageTemplates(Workspace workspace) => ManageTemplates(workspace, ownerOverride: null);
@@ -58,18 +58,26 @@ public sealed class DialogService : IDialogService
     private bool ManageTemplates(Workspace workspace, Window? ownerOverride) =>
         new TemplatesDialog(workspace) { Owner = ownerOverride ?? Owner }.ShowDialog() == true;
 
-    public UserSettings? EditSettings(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<KeePassDatabase, Task<KeePassTree?>> listKeePass, string? page = null)
+    public UserSettings? EditSettings(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<KeePassDatabase, Task<KeePassTree?>> listKeePass, IKeeperSession keeper, string? page = null)
     {
         // Opened from an entry's form too ("Gérer…" next to the Identifiants): above that form.
-        var dialog = new SettingsDialog(settings, variables, workspace, listKeePass) { Owner = TopWindow.Find() ?? Owner };
+        var dialog = new SettingsDialog(settings, variables, workspace, listKeePass, keeper) { Owner = TopWindow.Find() ?? Owner };
         if (page is not null)
         {
-            // "KeePass:<id>" = the KeePass page on those Identifiants.
+            // "KeePass:<id>" = the KeePass page on those Identifiants ("Keeper:<id>" on Keeper's).
             var cut = page.IndexOf(':');
-            dialog.ShowPage(cut < 0 ? page : page[..cut]);
+            var name = cut < 0 ? page : page[..cut];
+            dialog.ShowPage(name);
             if (cut > 0)
             {
-                dialog.SelectKeePassItem(page[(cut + 1)..]);
+                if (name == "Keeper")
+                {
+                    dialog.SelectKeeperItem(page[(cut + 1)..]);
+                }
+                else
+                {
+                    dialog.SelectKeePassItem(page[(cut + 1)..]);
+                }
             }
         }
 
@@ -109,6 +117,12 @@ public sealed class DialogService : IDialogService
     public void ShowEmergencyPassword(string userName, string address, string password, string reason) =>
         new EmergencyPasswordDialog(userName, address, password, reason) { Owner = Owner }.ShowDialog();
 
+    public (ConnectionEntry Entry, bool Save)? QuickServer(Workspace workspace, Guid? folderId, string server, bool linux)
+    {
+        var dialog = new QuickConnectDialog(workspace, folderId, server, linux) { Owner = Owner };
+        return dialog.ShowDialog() == true && dialog.Entry is { } entry ? (entry, dialog.Save) : null;
+    }
+
     public string? AskText(string title, string label, string initial)
     {
         var dialog = new TextPromptDialog(title, label, initial) { Owner = Owner };
@@ -124,10 +138,16 @@ public sealed class DialogService : IDialogService
     public void ShowPassword(string entryName, string userName, string password) =>
         new PasswordViewDialog(entryName, userName, password) { Owner = Owner }.ShowDialog();
 
-    public KeePassEntryRef? PickKeePassEntry(KeePassTree tree, string forName, string kdbxPath, Func<Task<KeePassTree?>> reload, string? selectedUuid)
+    public KeePassEntryRef? PickKeePassEntry(KeePassTree tree, string forName, string kdbxPath, Func<Task<KeePassTree?>> reload, string? selectedUuid, bool keeper = false)
     {
-        var dialog = new KeePassPickerDialog(tree, forName, kdbxPath, reload, selectedUuid) { Owner = Owner };
+        var dialog = new KeePassPickerDialog(tree, forName, kdbxPath, reload, selectedUuid, keeper) { Owner = TopWindow.Find() ?? Owner };
         return dialog.ShowDialog() == true ? dialog.Selected : null;
+    }
+
+    public bool SignInKeeper(Adm.Core.Keeper.KeeperClient client, string email)
+    {
+        var window = new KeeperLoginWindow(client, email) { Owner = TopWindow.Find() ?? Owner };
+        return window.ShowDialog() == true;
     }
 
     public KeePassEntryRef? ChooseKeePassAccount(KeePassCredential credential, string databaseName, string forName)

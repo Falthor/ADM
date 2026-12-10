@@ -29,6 +29,10 @@ public sealed class IconColorPicker : ListBox
     public static readonly DependencyProperty PastilleSizeProperty = DependencyProperty.Register(
         nameof(PastilleSize), typeof(double), typeof(IconColorPicker), new PropertyMetadata(24d));
 
+    /// <summary>False for Text color / Tab color: no "Automatique" pastille, nothing selected when the color is empty.</summary>
+    public static readonly DependencyProperty ShowAutoProperty = DependencyProperty.Register(
+        nameof(ShowAuto), typeof(bool), typeof(IconColorPicker), new PropertyMetadata(true, (d, _) => ((IconColorPicker)d).Rebuild()));
+
     private bool _syncing;
 
     public IconColorPicker()
@@ -53,6 +57,14 @@ public sealed class IconColorPicker : ListBox
             }
         };
         Rebuild();
+        // Not changeable (Automatique / Hérité): the pastilles are greyed.
+        IsEnabledChanged += (_, _) => Opacity = IsEnabled ? 1 : 0.4;
+    }
+
+    public bool ShowAuto
+    {
+        get => (bool)GetValue(ShowAutoProperty);
+        set => SetValue(ShowAutoProperty, value);
     }
 
     /// <summary>Small pastilles (18 px) for the one-line rows of the compact forms.</summary>
@@ -97,6 +109,7 @@ public sealed class IconColorPicker : ListBox
     {
         _syncing = true;
         ItemsSource = EntryIcons.Colors
+            .Where(c => ShowAuto || c.Key.Length > 0)
             .Select(c => new ColorChoice(c.Key, Loc.T($"Color_{c.Name}"), ThemeManager.Adapt(c.Key.Length > 0 ? c.Key : AutoColor is { Length: > 0 } auto ? auto : EntryIcons.DefaultColor(Kind))))
             .ToList();
         _syncing = false;
@@ -112,7 +125,7 @@ public sealed class IconColorPicker : ListBox
 
         _syncing = true;
         var list = choices.ToList();
-        SelectedItem = list.FirstOrDefault(c => string.Equals(c.Key, SelectedColor ?? string.Empty, StringComparison.OrdinalIgnoreCase)) ?? list[0];
+        SelectedItem = list.FirstOrDefault(c => string.Equals(c.Key, SelectedColor ?? string.Empty, StringComparison.OrdinalIgnoreCase)) ?? (ShowAuto ? list[0] : null);
         _syncing = false;
     }
 

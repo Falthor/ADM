@@ -14,13 +14,12 @@ public sealed class FormatTile : ObservableObject
 {
     private bool _isSelected;
 
-    public FormatTile(TransferFormat format, string extension, string color, string title, string description)
+    public FormatTile(TransferFormat format, string extension, string color, string title)
     {
         Format = format;
         Extension = extension;
         Color = color;
         Title = title;
-        Description = description;
     }
 
     public TransferFormat Format { get; }
@@ -30,8 +29,6 @@ public sealed class FormatTile : ObservableObject
     public string Color { get; }
 
     public string Title { get; }
-
-    public string Description { get; }
 
     public bool IsSelected
     {
@@ -69,13 +66,18 @@ public sealed record TransferFolder(Guid? Id, string Label)
 
 public static class FormatTiles
 {
-    public static List<FormatTile> Create(bool export) => new()
+    /// <summary>Badge colors follow the theme: light value on a light theme, dark value on a dark one.</summary>
+    public static List<FormatTile> Create(bool export)
     {
-        new(TransferFormat.Rdm, ".rdm", "#E8743B", Loc.T("Transfer_RdmTitle"), Loc.T(export ? "Export_RdmHint" : "Import_RdmHint")),
-        new(TransferFormat.Rdp, ".rdp", "#4FC1C4", Loc.T(export ? "Transfer_RdpTitleExport" : "Transfer_RdpTitle"), Loc.T(export ? "Export_RdpHint" : "Import_RdpHint")),
-        new(TransferFormat.Json, ".json", "#60CDFF", Loc.T("Transfer_JsonTitle"), Loc.T(export ? "Export_JsonHint" : "Import_JsonHint")),
-        new(TransferFormat.Csv, ".csv", "#6CCB5F", Loc.T("Transfer_CsvTitle"), Loc.T(export ? "Export_CsvHint" : "Import_CsvHint")),
-    };
+        static string Pick(string light, string dark) => ThemeManager.IsDark ? dark : light;
+        return new()
+        {
+            new(TransferFormat.Rdm, ".rdm", Pick("#CA5010", "#F7A26B"), Loc.T("Transfer_RdmTitle")),
+            new(TransferFormat.Rdp, ".rdp", Pick("#038387", "#4CC2C4"), Loc.T(export ? "Transfer_RdpTitleExport" : "Transfer_RdpTitle")),
+            new(TransferFormat.Json, ".json", Pick("#0F6CBD", "#60CDFF"), Loc.T("Transfer_JsonTitle")),
+            new(TransferFormat.Csv, ".csv", Pick("#107C10", "#6CCB5F"), Loc.T("Transfer_CsvTitle")),
+        };
+    }
 }
 
 /// <summary>One line of the import preview.</summary>

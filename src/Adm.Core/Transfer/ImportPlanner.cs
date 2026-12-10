@@ -44,12 +44,19 @@ public sealed record ImportResult(int Added, int Replaced, int Skipped, int Vari
 
     /// <summary>Bases added to Paramètres &gt; KeePass.</summary>
     public int DatabasesAdded { get; init; }
+
+    /// <summary>Platforms that had no PSM login and now use the KeePass credential of the file.</summary>
+    public int PlatformLoginsSet { get; init; }
 }
 
 /// <summary>Turns a package into entries of the user's file: folders merged by name, duplicates handled, platforms mapped.</summary>
 public static class ImportPlanner
 {
-    /// <summary>The ADM platform that matches a PSM server of the file: same id, name or PSM host (or same short host name).</summary>
+    /// <summary>
+    /// The ADM platform that matches a PSM server of the file: same id, name or PSM host (or same
+    /// short host name). When the IT list holds a single platform, every PSM server of the file is
+    /// that one (RDM entries whose CyberArkJumpConnectionID is not found are still PSM connections).
+    /// </summary>
     public static string? MatchPlatform(PsmServerRef server, IReadOnlyList<Platform> platforms)
     {
         static string Short(string host) => host.Split('.')[0];
@@ -57,7 +64,8 @@ public static class ImportPlanner
         return platforms.FirstOrDefault(p => id is not null && string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase))?.Id
             ?? platforms.FirstOrDefault(p => server.Host.Length > 0 && string.Equals(p.PsmHost, server.Host, StringComparison.OrdinalIgnoreCase))?.Id
             ?? platforms.FirstOrDefault(p => string.Equals(p.Name, server.Name, StringComparison.OrdinalIgnoreCase) || string.Equals(p.Id, server.Name, StringComparison.OrdinalIgnoreCase))?.Id
-            ?? platforms.FirstOrDefault(p => server.Host.Length > 0 && p.PsmHost.Length > 0 && string.Equals(Short(p.PsmHost), Short(server.Host), StringComparison.OrdinalIgnoreCase))?.Id;
+            ?? platforms.FirstOrDefault(p => server.Host.Length > 0 && p.PsmHost.Length > 0 && string.Equals(Short(p.PsmHost), Short(server.Host), StringComparison.OrdinalIgnoreCase))?.Id
+            ?? (platforms.Count == 1 ? platforms[0].Id : null);
     }
 
     /// <summary>State of each line for the preview.</summary>
@@ -93,7 +101,7 @@ public static class ImportPlanner
         var plan = Plan(data, package, options.DestinationId);
         var key = package.Protection is { } protection && !string.IsNullOrEmpty(options.ExportPassword) ? protection.Open(options.ExportPassword) : null;
         var map = new Dictionary<Guid, Guid>();
-        int added = 0, replaced = 0, skipped = 0;
+        int added = 0, replaced = 0, skipped = 0, platformLogins = 0;
         Guid? first = null;
         var needed = NeededFolders(package, options);
         var (credentialIds, credentialsAdded, databasesAdded) = ImportCredentials(package, options);
@@ -140,7 +148,18 @@ public static class ImportPlanner
                         rdp.Credentials = new CredentialSettings { Mode = CredentialMode.KeePass, KeePassCredentialId = credentialId };
                         break;
                     case ConnectionEntry connection:
-                        connection.PsmCredentialId = credentialId;
+                        // The PSM login belongs to the platform (one CyberArk account per user), never
+                        // to an entry: the KeePass credential of the file becomes the login of the
+                        // platform when it has none yet.
+                        var platformId = connection.PlatformId ?? PlatformFor(item, options, platforms)
+                            ?? (platforms.Count == 1 ? platforms[0].Id : null);
+                        if (credentialId is not null && platformId is not null && options.Settings is { } settings
+                            && settings.LoginModeOf(platformId) == PsmLoginMode.None)
+                        {
+                            settings.SetLoginMode(platformId, PsmLoginMode.KeePass, credentialId);
+                            platformLogins++;
+                        }
+
                         break;
                 }
             }
@@ -203,6 +222,7 @@ public static class ImportPlanner
         {
             CredentialsAdded = credentialsAdded,
             DatabasesAdded = databasesAdded,
+            PlatformLoginsSet = platformLogins,
         };
     }
 

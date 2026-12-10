@@ -5,16 +5,58 @@
         xmlns:l="clr-namespace:Adm.App.Infrastructure"
         xmlns:local="clr-namespace:Adm.App.Views"
         xmlns:c="clr-namespace:Adm.App.Controls"
-        Title="{l:T Parametres}" Width="1000" Height="620" MinWidth="700" MinHeight="420"
-        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+        Title="{l:T Parametres}" Width="1080" Height="620" MinWidth="700" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" PreviewKeyDown="OnPreviewKey">
     <Window.Resources>
         <l:VisibleWhen x:Key="Visible" />
-        <!-- A color of "Couleur automatique des entrées": session icon in that color, then its name. -->
-        <DataTemplate x:Key="AutoColorTemplate">
-            <StackPanel Orientation="Horizontal">
-                <c:TypeIcon Kind="psm" Color="{Binding Fill}" Size="16" VerticalAlignment="Center" Margin="0,0,8,0" />
-                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-            </StackPanel>
+        <!-- KeePass / Keeper lists: no padding, the row template sets the height (Accessibilité > Hauteur des lignes) -->
+        <Style x:Key="CompactItem" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+            <Setter Property="Padding" Value="6,0" />
+        </Style>
+        <!-- A base (chevron, name, count, "+") or Identifiants (name, mode, use) on one line -->
+        <DataTemplate x:Key="CredentialRowTemplate">
+            <Grid>
+                <DockPanel x:Name="BaseRow" Height="{DynamicResource Density.ListRow}" ToolTip="{Binding Path}">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="{l:T KpSet_AddCredentialShort}" FontSize="12"
+                            Command="{Binding DataContext.AddCredentialCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                            CommandParameter="{Binding}" VerticalAlignment="Center" Margin="6,0,0,0" ToolTip="{l:T KpSet_AddCredential}" />
+                    <Button x:Name="Chevron" DockPanel.Dock="Left" Style="{StaticResource LinkButton}" FontFamily="Segoe MDL2 Assets" FontSize="9" Content="&#xE70D;"
+                            Foreground="{DynamicResource TextMuted}" Width="16" VerticalAlignment="Center" Margin="0,0,4,0"
+                            Command="{Binding DataContext.ToggleBaseCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}" />
+                    <TextBlock DockPanel.Dock="Left" Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource Success}"
+                               VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding CountLabel}" FontSize="11" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </DockPanel>
+                <DockPanel x:Name="CredentialRow" Height="{DynamicResource Density.ListRow}" Margin="20,0,0,0" Visibility="Collapsed" ToolTip="{Binding UseLabel}">
+                    <TextBlock x:Name="CredGlyph" DockPanel.Dock="Left" Text="&#xE8D7;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource TextMuted}"
+                               VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock x:Name="UseText" DockPanel.Dock="Right" Text="{Binding UseShort}" FontSize="11" Foreground="{DynamicResource TextMuted}"
+                               Width="96" TextAlignment="Right" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding ModeLabel}" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </DockPanel>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsBase}" Value="False">
+                    <Setter TargetName="BaseRow" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="CredentialRow" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsExpanded}" Value="False">
+                    <Setter TargetName="Chevron" Property="Content" Value="&#xE76C;" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding DataContext.IsKeeper, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="True">
+                    <Setter TargetName="CredentialRow" Property="Margin" Value="0" />
+                    <Setter TargetName="CredGlyph" Property="Foreground" Value="#F2C94C" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsUnused}" Value="True">
+                    <Setter TargetName="UseText" Property="Foreground" Value="{DynamicResource WarningText}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsIncomplete}" Value="True">
+                    <Setter TargetName="CredGlyph" Property="Text" Value="&#xE7BA;" />
+                    <Setter TargetName="CredGlyph" Property="Foreground" Value="{DynamicResource Warning}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
         <!-- Theme pastille (Chrome-like): a big round swatch with its label below -->
         <Style x:Key="ThemeSwatch" TargetType="RadioButton">
@@ -99,6 +141,12 @@
                         <TextBlock Text="{l:T Apparence}" />
                     </StackPanel>
                 </ListBoxItem>
+                <ListBoxItem Tag="AccessibilityPage">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE776;" Margin="0,0,10,0" />
+                        <TextBlock Text="{l:T Access_Title}" />
+                    </StackPanel>
+                </ListBoxItem>
                 <ListBoxItem Tag="GeneralPage">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource Glyph}" Text="&#xE774;" Margin="0,0,10,0" />
@@ -109,6 +157,12 @@
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource Glyph}" Text="&#xE72E;" Margin="0,0,10,0" />
                         <TextBlock Text="KeePass" />
+                    </StackPanel>
+                </ListBoxItem>
+                <ListBoxItem Tag="KeeperPage">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE8D7;" Margin="0,0,10,0" />
+                        <TextBlock Text="Keeper" />
                     </StackPanel>
                 </ListBoxItem>
                 <ListBoxItem Tag="PersonalPage">
@@ -159,14 +213,76 @@
                     </StackPanel>
                 </Border>
                 <TextBlock Style="{StaticResource Hint}" Margin="2,0,0,12" Text="{l:T Appearance_Hint}" />
+            </StackPanel>
+            </ScrollViewer>
+
+            <!-- Accessibilité: overall size, rows, font, and the text size of each part (DataContext: AccessibilityViewModel) -->
+            <ScrollViewer x:Name="AccessibilityPage" Grid.Column="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="10,16,22,16">
+                <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,4" Text="{l:T Access_Title}" />
+                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12" TextWrapping="Wrap" Text="{l:T Access_Hint}" />
+                <Border Style="{StaticResource Card}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" MinWidth="190" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,10">
+                            <TextBlock Text="{l:T Access_Scale}" />
+                            <TextBlock Style="{StaticResource Hint}" Margin="0" Text="{l:T Access_ScaleHint}" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Scales}" SelectedItem="{Binding Scale}" DisplayMemberPath="Label"
+                                  Width="140" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,0,10" />
+                        <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,0,16,10">
+                            <TextBlock Text="{l:T Access_Density}" />
+                            <TextBlock Style="{StaticResource Hint}" Margin="0" Text="{l:T Access_DensityHint}" />
+                        </StackPanel>
+                        <ListBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Densities}" SelectedItem="{Binding Density}" Style="{StaticResource SegmentList}"
+                                 HorizontalAlignment="Left" Margin="0,0,0,10" />
+                        <TextBlock Grid.Row="2" Text="{l:T Access_Font}" VerticalAlignment="Center" Margin="0,0,16,0" />
+                        <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding Fonts}" SelectedItem="{Binding Font}" DisplayMemberPath="Label"
+                                  Width="260" HorizontalAlignment="Left" />
+                    </Grid>
+                </Border>
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,4" Text="{l:T AutoColors_Title}" />
-                        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10" Text="{l:T AutoColors_Hint}" />
-                        <StackPanel x:Name="AutoColorsPanel" />
-                        <Button Content="{l:T AutoColors_Reset}" Click="OnResetAutoColors" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                        <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8" Text="{l:T Access_Zones}" />
+                        <ItemsControl ItemsSource="{Binding Zones}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource RowLine}" Padding="0,6">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <ComboBox x:Name="SizeBox" ItemsSource="{Binding Sizes}" SelectedItem="{Binding SelectedSize}" DisplayMemberPath="Label"
+                                                          Width="150" MaxDropDownHeight="420" />
+                                                <Button Content="{l:T Access_Default}" Command="{Binding DefaultCommand}" Style="{StaticResource LinkButton}"
+                                                        Margin="12,0,0,0" Width="80" VerticalAlignment="Center" x:Name="DefaultLink" Visibility="Hidden" />
+                                            </StackPanel>
+                                            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                                <TextBlock x:Name="ZoneName" Text="{Binding Label}" />
+                                                <TextBlock Text="{Binding Hint}" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsChanged}" Value="True">
+                                            <Setter TargetName="SizeBox" Property="FontWeight" Value="SemiBold" />
+                                            <Setter TargetName="ZoneName" Property="FontWeight" Value="SemiBold" />
+                                            <Setter TargetName="DefaultLink" Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,10,0,0" TextWrapping="Wrap" Text="{l:T Access_ShortcutsHint}" />
                     </StackPanel>
                 </Border>
+                <Button Content="{l:T Access_Reset}" Command="{Binding ResetCommand}" Style="{StaticResource SmallButton}" HorizontalAlignment="Left" />
             </StackPanel>
             </ScrollViewer>
 
@@ -182,6 +298,15 @@
             <DockPanel x:Name="KeePassPage" Grid.Column="1" Margin="10,16,22,16" Visibility="Collapsed">
                 <StackPanel DockPanel.Dock="Top">
                     <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,12" Text="KeePass" />
+                    <!-- Opened with "Gérer…" from Connexion PSM > Configurer…: link the chosen Identifiants to that platform -->
+                    <Border x:Name="KeePassLinkBand" CornerRadius="6" BorderThickness="3,0,0,0" Padding="14,10" Margin="0,0,0,12" Visibility="Collapsed"
+                            Background="{DynamicResource ManualBandBg}" BorderBrush="{DynamicResource Accent}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="{l:T Annuler}" Click="OnCancelLink" Style="{StaticResource SmallButton}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            <Button x:Name="KeePassLinkButton" DockPanel.Dock="Right" Click="OnUseForPlatform" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            <TextBlock x:Name="KeePassLinkText" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
                     <!-- KeePass is found by ADM itself (KeePassLocator): green when found, red when missing. -->
                     <Border x:Name="KeePassStatus" CornerRadius="6" BorderThickness="3,0,0,0" Padding="14,10" Margin="0,0,0,12">
                         <DockPanel>
@@ -202,66 +327,50 @@
 
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="300" />
+                        <ColumnDefinition Width="390" />
                         <ColumnDefinition Width="14" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
-                    <!-- Left: bases, Identifiants indented below their base -->
+                    <!-- Left: search, then bases with their Identifiants below (one compact line each, groups fold) -->
+                    <DockPanel>
+                        <!-- Search and filter (Ctrl+F) -->
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}" DisplayMemberPath="Label"
+                                      Width="140" Margin="6,0,0,0" />
+                            <Border Height="32" CornerRadius="5" Padding="10,0" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource InputBorder}" BorderThickness="1">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource Glyph}" Text="&#xE721;" FontSize="12" Foreground="{DynamicResource TextMuted}"
+                                               VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <Grid>
+                                        <TextBlock Text="{l:T KpSet_Search}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" IsHitTestVisible="False"
+                                                   Visibility="{Binding Text, ElementName=KeePassSearch, Converter={StaticResource Visible}, ConverterParameter=Invert}" />
+                                        <TextBox x:Name="KeePassSearch" Style="{StaticResource BareTextBox}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=150}"
+                                                 VerticalAlignment="Center" />
+                                    </Grid>
+                                </DockPanel>
+                            </Border>
+                        </DockPanel>
                     <Border CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource CardBorder}" Background="{DynamicResource CardBg}">
                         <DockPanel>
                             <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource CardBorder}" Padding="8,6">
-                                <Button Style="{StaticResource LinkButton}" Content="{l:T KpSet_AddBase}" Command="{Binding AddBaseCommand}" HorizontalAlignment="Left" />
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding TotalLabel}" FontSize="12" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+                                    <Button Style="{StaticResource LinkButton}" Content="{l:T KpSet_AddBase}" Command="{Binding AddBaseCommand}" HorizontalAlignment="Left" />
+                                </DockPanel>
                             </Border>
                             <Grid>
                                 <TextBlock Text="{l:T KpSet_Empty}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="12"
                                            Visibility="{Binding IsEmpty, Converter={StaticResource Visible}}" />
-                                <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" BorderThickness="0" Background="Transparent"
-                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                                    <ListBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <Grid>
-                                                <!-- A base -->
-                                                <DockPanel x:Name="BaseRow" Margin="2,5">
-                                                    <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="{l:T KpSet_AddCredentialShort}" FontSize="12"
-                                                            Command="{Binding DataContext.AddCredentialCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
-                                                            CommandParameter="{Binding}" VerticalAlignment="Center" Margin="6,0,0,0" ToolTip="{l:T KpSet_AddCredential}" />
-                                                    <TextBlock DockPanel.Dock="Left" Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="{DynamicResource Success}"
-                                                               VerticalAlignment="Center" Margin="0,0,8,0" />
-                                                    <StackPanel>
-                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                                        <TextBlock Text="{Binding Path}" FontSize="11" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis" />
-                                                    </StackPanel>
-                                                </DockPanel>
-                                                <!-- Identifiants of the base above -->
-                                                <DockPanel x:Name="CredentialRow" Margin="22,4,2,4" Visibility="Collapsed">
-                                                    <TextBlock x:Name="CredGlyph" DockPanel.Dock="Left" Text="&#xE8D7;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource TextMuted}"
-                                                               VerticalAlignment="Top" Margin="0,2,8,0" />
-                                                    <StackPanel>
-                                                        <DockPanel>
-                                                            <TextBlock DockPanel.Dock="Right" Text="{Binding ModeLabel}" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="6,0,0,0" />
-                                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                                        </DockPanel>
-                                                        <TextBlock Text="{Binding UseLabel}" FontSize="11" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis" />
-                                                    </StackPanel>
-                                                </DockPanel>
-                                            </Grid>
-                                            <DataTemplate.Triggers>
-                                                <DataTrigger Binding="{Binding IsBase}" Value="False">
-                                                    <Setter TargetName="BaseRow" Property="Visibility" Value="Collapsed" />
-                                                    <Setter TargetName="CredentialRow" Property="Visibility" Value="Visible" />
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding IsIncomplete}" Value="True">
-                                                    <Setter TargetName="CredGlyph" Property="Text" Value="&#xE7BA;" />
-                                                    <Setter TargetName="CredGlyph" Property="Foreground" Value="{DynamicResource Warning}" />
-                                                </DataTrigger>
-                                            </DataTemplate.Triggers>
-                                        </DataTemplate>
-                                    </ListBox.ItemTemplate>
-                                </ListBox>
+                                <TextBlock Text="{l:T KpSet_NoMatch}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="12"
+                                           Visibility="{Binding HasNoMatch, Converter={StaticResource Visible}}" />
+                                <ListBox x:Name="KeePassList" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" BorderThickness="0" Background="Transparent"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemContainerStyle="{StaticResource CompactItem}"
+                                         ItemTemplate="{StaticResource CredentialRowTemplate}" l:Zoom.Zone="formlists" />
                             </Grid>
                         </DockPanel>
                     </Border>
+                    </DockPanel>
 
                     <!-- Right: the selected base or Identifiants -->
                     <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
@@ -385,6 +494,186 @@
                 </Grid>
             </DockPanel>
 
+            <!-- Keeper: the account (SSO, data center, this device) and its Identifiants (DataContext: KeePassSettingsViewModel, Keeper mode) -->
+            <DockPanel x:Name="KeeperPage" Grid.Column="1" Margin="10,16,22,16" Visibility="Collapsed">
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,12" Text="Keeper" />
+                    <!-- Opened with "Gérer…" from Connexion PSM > Configurer…: link the chosen Identifiants to that platform -->
+                    <Border x:Name="KeeperLinkBand" CornerRadius="6" BorderThickness="3,0,0,0" Padding="14,10" Margin="0,0,0,12" Visibility="Collapsed"
+                            Background="{DynamicResource ManualBandBg}" BorderBrush="{DynamicResource Accent}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="{l:T Annuler}" Click="OnCancelLink" Style="{StaticResource SmallButton}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            <Button x:Name="KeeperLinkButton" DockPanel.Dock="Right" Click="OnUseForPlatform" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            <TextBlock x:Name="KeeperLinkText" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
+                    <!-- Vault open (green) or closed (grey) -->
+                    <Border x:Name="KeeperStatus" CornerRadius="6" BorderThickness="3,0,0,0" Padding="14,10" Margin="0,0,0,10">
+                        <DockPanel>
+                            <Border x:Name="KeeperStatusBadge" DockPanel.Dock="Left" Width="28" Height="28" CornerRadius="14" Margin="0,0,12,0" VerticalAlignment="Top">
+                                <TextBlock x:Name="KeeperStatusGlyph" FontFamily="Segoe MDL2 Assets" FontSize="12" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Button x:Name="KeeperSignOutButton" DockPanel.Dock="Right" Content="{l:T Keeper_SignOut}" Click="OnKeeperSignOut"
+                                    Style="{StaticResource SmallButton}" Margin="12,0,0,0" VerticalAlignment="Top" />
+                            <Button x:Name="KeeperSignInButton" DockPanel.Dock="Right" Content="{l:T Keeper_SignIn}" Click="OnKeeperSignIn"
+                                    Style="{StaticResource SmallButton}" Margin="12,0,0,0" VerticalAlignment="Top" />
+                            <StackPanel>
+                                <TextBlock x:Name="KeeperStatusTitle" FontWeight="SemiBold" />
+                                <TextBlock x:Name="KeeperStatusText" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextMuted}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="*" MaxWidth="360" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{l:T Keeper_Email}" VerticalAlignment="Center" Foreground="{DynamicResource TextSoft}" />
+                        <TextBox x:Name="KeeperEmailBox" Grid.Column="1" Margin="0,0,0,6" />
+                        <TextBlock Grid.Row="1" Text="{l:T Keeper_Region}" VerticalAlignment="Center" Foreground="{DynamicResource TextSoft}" />
+                        <ComboBox x:Name="KeeperRegionBox" Grid.Row="1" Grid.Column="1" Margin="0,0,0,6" DisplayMemberPath="Label" />
+                        <TextBlock Grid.Row="2" Text="{l:T Keeper_Device}" VerticalAlignment="Center" Foreground="{DynamicResource TextSoft}" />
+                        <TextBlock x:Name="KeeperDeviceText" Grid.Row="2" Grid.Column="1" VerticalAlignment="Center" FontSize="12" />
+                        <Button x:Name="KeeperForgetButton" Grid.Row="2" Grid.Column="2" Content="{l:T Keeper_ForgetDevice}" Click="OnKeeperForgetDevice"
+                                Style="{StaticResource SmallButton}" Margin="10,0,0,0" />
+                    </Grid>
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="0,8,0,0" TextWrapping="Wrap" Text="{l:T Keeper_SetHint}" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="390" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left: search, then the Keeper Identifiants (one compact line each) -->
+                    <DockPanel>
+                        <!-- Search and filter (Ctrl+F) -->
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}" DisplayMemberPath="Label"
+                                      Width="140" Margin="6,0,0,0" />
+                            <Border Height="32" CornerRadius="5" Padding="10,0" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource InputBorder}" BorderThickness="1">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource Glyph}" Text="&#xE721;" FontSize="12" Foreground="{DynamicResource TextMuted}"
+                                               VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <Grid>
+                                        <TextBlock Text="{l:T KpSet_Search}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" IsHitTestVisible="False"
+                                                   Visibility="{Binding Text, ElementName=KeeperSearch, Converter={StaticResource Visible}, ConverterParameter=Invert}" />
+                                        <TextBox x:Name="KeeperSearch" Style="{StaticResource BareTextBox}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=150}"
+                                                 VerticalAlignment="Center" />
+                                    </Grid>
+                                </DockPanel>
+                            </Border>
+                        </DockPanel>
+                    <Border CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource CardBorder}" Background="{DynamicResource CardBg}">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource CardBorder}" Padding="8,6">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding TotalLabel}" FontSize="12" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+                                    <Button Style="{StaticResource LinkButton}" Content="{l:T KpSet_AddCredential}" Command="{Binding AddCredentialCommand}" HorizontalAlignment="Left" />
+                                </DockPanel>
+                            </Border>
+                            <Grid>
+                                <TextBlock Text="{l:T Keeper_SetEmpty}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="12"
+                                           Visibility="{Binding IsEmpty, Converter={StaticResource Visible}}" />
+                                <TextBlock Text="{l:T KpSet_NoMatch}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="12"
+                                           Visibility="{Binding HasNoMatch, Converter={StaticResource Visible}}" />
+                                <ListBox x:Name="KeeperList" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" BorderThickness="0" Background="Transparent"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemContainerStyle="{StaticResource CompactItem}"
+                                         ItemTemplate="{StaticResource CredentialRowTemplate}" l:Zoom.Zone="formlists" />
+                            </Grid>
+                        </DockPanel>
+                    </Border>
+                    </DockPanel>
+
+                    <!-- Right: the selected Identifiants -->
+                    <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                        <Grid>
+                            <TextBlock Text="{l:T Keeper_SelectHint}" Style="{StaticResource Hint}" TextWrapping="Wrap"
+                                       Visibility="{Binding HasNothingSelected, Converter={StaticResource Visible}}" />
+                            <StackPanel DataContext="{Binding SelectedCredential}" Visibility="{Binding DataContext.HasCredentialSelected, RelativeSource={RelativeSource AncestorType=ScrollViewer}, Converter={StaticResource Visible}}">
+                                <TextBlock Text="{l:T KpSet_CredentialTitle}" FontWeight="SemiBold" Margin="0,0,0,8" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T KpSet_CredentialName}" />
+                                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T KpSet_Mode}" />
+                                <Border CornerRadius="7" Padding="3" Margin="0,0,0,10" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource InputBorder}" BorderThickness="1">
+                                    <UniformGrid Rows="1">
+                                        <RadioButton Style="{StaticResource Segment}" GroupName="kprcredmode" Content="{l:T Keeper_ModeRecord}" IsChecked="{Binding IsEntry}" />
+                                        <RadioButton Style="{StaticResource Segment}" GroupName="kprcredmode" Content="{l:T KpMode_Selection}" IsChecked="{Binding IsSelection}" />
+                                        <RadioButton Style="{StaticResource Segment}" GroupName="kprcredmode" Content="{l:T KpMode_List}" IsChecked="{Binding IsList}" />
+                                    </UniformGrid>
+                                </Border>
+
+                                <!-- Enregistrement précis -->
+                                <StackPanel Visibility="{Binding IsEntry, Converter={StaticResource Visible}}">
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Keeper_Record}" />
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="{l:T KpCfg_Browse}" Style="{StaticResource SmallButton}" Margin="6,0,0,0"
+                                                Command="{Binding DataContext.PickEntryCommand, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" />
+                                        <Border CornerRadius="5" BorderThickness="1" BorderBrush="{DynamicResource InputBorder}" Background="{DynamicResource InputBg}" Padding="8,4" MinHeight="30">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding EntryPath}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding EntryLogin}" FontSize="11" Foreground="{DynamicResource TextMuted}"
+                                                           Visibility="{Binding EntryLogin, Converter={StaticResource Visible}}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DockPanel>
+                                    <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Text="{l:T Keeper_ModeRecordHint}" />
+                                </StackPanel>
+
+                                <!-- Sélection -->
+                                <StackPanel Visibility="{Binding IsSelection, Converter={StaticResource Visible}}">
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Keeper_Records}" />
+                                    <ItemsControl ItemsSource="{Binding Entries}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border CornerRadius="5" BorderThickness="1" BorderBrush="{DynamicResource InputBorder}" Background="{DynamicResource InputBg}" Padding="8,4" Margin="0,0,0,4">
+                                                    <DockPanel>
+                                                        <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="✕" ToolTip="{l:T KpSet_RemoveEntry}"
+                                                                Command="{Binding DataContext.RemoveEntryCommand, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" CommandParameter="{Binding}" />
+                                                        <StackPanel>
+                                                            <TextBlock Text="{Binding Path}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Text="{Binding UserName}" FontSize="11" Foreground="{DynamicResource TextMuted}" />
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Button Content="{l:T Keeper_AddRecords}" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,2,0,0"
+                                            Command="{Binding DataContext.AddEntriesCommand, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" />
+                                    <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Text="{l:T KpMode_SelectionHint}" />
+                                </StackPanel>
+
+                                <!-- Toute la liste -->
+                                <StackPanel Visibility="{Binding IsList, Converter={StaticResource Visible}}">
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Keeper_Folder}" />
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="{l:T Keeper_LoadFolders}" Style="{StaticResource SmallButton}" Margin="6,0,0,0"
+                                                Command="{Binding DataContext.LoadGroupsCommand, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" />
+                                        <ComboBox IsEditable="True" ItemsSource="{Binding GroupChoices}" Text="{Binding GroupPath, UpdateSourceTrigger=PropertyChanged}" />
+                                    </DockPanel>
+                                    <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Text="{l:T Keeper_ModeListHint}" />
+                                </StackPanel>
+
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T KpSet_UsedBy}" Margin="0,12,0,2" />
+                                <TextBlock Text="{Binding UseLabel}" Foreground="{DynamicResource TextSoft}" TextWrapping="Wrap" />
+                                <Button Content="{l:T KpSet_DeleteCredential}" Style="{StaticResource SmallButton}" HorizontalAlignment="Left" Margin="0,14,0,0"
+                                        Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" />
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                </Grid>
+            </DockPanel>
+
             <!-- Mes identifiants -->
             <StackPanel x:Name="PersonalPage" Grid.Column="1" Margin="10,16,22,16" Visibility="Collapsed">
                 <Border Style="{StaticResource Card}">
@@ -492,6 +781,21 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="{l:T Nom}" Binding="{Binding Token}" Width="260" FontFamily="Consolas" />
                         <DataGridTextColumn Header="{l:T Valeur}" Binding="{Binding Value}" Width="*" />
+                        <DataGridTemplateColumn Header="{l:T Variable_System}" Width="110">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border x:Name="Badge" CornerRadius="3" Padding="7,1" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource SelectedBg}">
+                                        <TextBlock x:Name="BadgeText" Text="{Binding System}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentText}" />
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding System}" Value="Linux">
+                                            <Setter TargetName="Badge" Property="Background" Value="{DynamicResource SshPillBg}" />
+                                            <Setter TargetName="BadgeText" Property="Foreground" Value="{DynamicResource SshPillFg}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
             </DockPanel>

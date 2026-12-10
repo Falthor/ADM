@@ -51,6 +51,11 @@ public sealed partial class MainViewModel
     /// </summary>
     internal async Task<BridgeEntry?> ReadCredentialAsync(string? credentialId, string forName)
     {
+        if (_settings.FindKeeperCredential(credentialId) is { } keeper)
+        {
+            return await ReadKeeperCredentialAsync(keeper, forName);
+        }
+
         var credential = _settings.FindCredential(credentialId);
         if (credential is null)
         {
@@ -211,12 +216,12 @@ public sealed partial class MainViewModel
 
         public Task<BridgeEntry?> ReadAsync(string credentialId, string forName) => _main.ReadCredentialAsync(credentialId, forName);
 
-        public string? NameOf(string? credentialId) => _main._settings.FindCredential(credentialId)?.Name;
+        public string? NameOf(string? credentialId) => _main._settings.FindAnyCredential(credentialId)?.Name;
     }
 }
 
 /// <summary>An Identifiants line of a dropdown: name, base (group header) and mode.</summary>
-public sealed record KeePassCredentialChoice(string? Id, string Name, string DatabaseName, string ModeLabel)
+public sealed record KeePassCredentialChoice(string? Id, string Name, string DatabaseName, string ModeLabel, bool IsKeeper = false)
 {
     public override string ToString() => Name;
 

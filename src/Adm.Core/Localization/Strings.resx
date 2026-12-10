@@ -46,7 +46,6 @@
   <data name="Compte_Local_Emergency_Via_Cyberark_Prochaine" xml:space="preserve"><value>Compte local emergency via CyberArk : prochaine version</value></data>
   <data name="Configuration_It" xml:space="preserve"><value>Configuration IT</value></data>
   <data name="Connection_EditTitle" xml:space="preserve"><value>Connexion PSM – {0}</value></data>
-  <data name="Connection_FromTemplate" xml:space="preserve"><value>Créée à partir du modèle « {0} »</value></data>
   <data name="Connection_NewTitle" xml:space="preserve"><value>Nouvelle connexion PSM</value></data>
   <data name="Connection_SaveAnyway" xml:space="preserve"><value>Enregistrer quand même ?</value></data>
   <data name="Connexion_Psm" xml:space="preserve"><value>Connexion PSM</value></data>
@@ -749,14 +748,6 @@ Le login saisi en Manual sera supprimé.</value></data>
   <data name="Transfer_RdpTitleExport" xml:space="preserve"><value>Fichiers RDP</value></data>
   <data name="Transfer_JsonTitle" xml:space="preserve"><value>Fichier ADM</value></data>
   <data name="Transfer_CsvTitle" xml:space="preserve"><value>Tableur CSV</value></data>
-  <data name="Import_RdmHint" xml:space="preserve"><value>Export .rdm de RDM. Dossiers, sessions CyberArk PSM et serveurs PSM.</value></data>
-  <data name="Import_RdpHint" xml:space="preserve"><value>Un ou plusieurs fichiers .rdp (mstsc). Crée des entrées RDP classiques.</value></data>
-  <data name="Import_JsonHint" xml:space="preserve"><value>Export ADM d'un collègue ou sauvegarde. Restitue tout tel quel.</value></data>
-  <data name="Import_CsvHint" xml:space="preserve"><value>Liste venant d'Excel : une ligne par serveur.</value></data>
-  <data name="Export_RdmHint" xml:space="preserve"><value>Pour réouvrir ces connexions dans RDM.</value></data>
-  <data name="Export_RdpHint" xml:space="preserve"><value>Un .rdp par session (PSM compris), dans un .zip.</value></data>
-  <data name="Export_JsonHint" xml:space="preserve"><value>Complet et réimportable : sauvegarde, ou partage avec un collègue ADM.</value></data>
-  <data name="Export_CsvHint" xml:space="preserve"><value>Inventaire pour Excel : nom, dossier, hôte, plateforme, compte.</value></data>
   <data name="Import_Root" xml:space="preserve"><value>Racine</value></data>
   <data name="Import_Title" xml:space="preserve"><value>Importer</value></data>
   <data name="Import_Subtitle" xml:space="preserve"><value>Ajoute des connexions venant d'un autre outil ou d'un fichier</value></data>
@@ -851,14 +842,8 @@ Le login saisi en Manual sera supprimé.</value></data>
   <data name="Export_Done" xml:space="preserve"><value>{0} entrées exportées dans {1}</value></data>
   <data name="Folder_Picker" xml:space="preserve"><value>Folder</value></data>
   <data name="Folder_PlatformLabel" xml:space="preserve"><value>Plateforme CyberArk</value></data>
-  <data name="Folder_Optional" xml:space="preserve"><value>facultatif</value></data>
-  <data name="Folder_AdvancedSummary" xml:space="preserve"><value>Résumé de l'avancé</value></data>
-  <data name="Folder_RdpSummaryLabel" xml:space="preserve"><value>RDP par défaut</value></data>
   <data name="Side_Advanced" xml:space="preserve"><value>AVANCÉ</value></data>
   <data name="Folder_ContentInfo" xml:space="preserve"><value>{0} entrées · {1} sous-dossiers</value></data>
-  <data name="Folder_FieldsNone" xml:space="preserve"><value>Aucun rempli sur {0}</value></data>
-  <data name="Folder_FieldsSummary" xml:space="preserve"><value>{0} rempli(s) sur {1} ({2})</value></data>
-  <data name="Folder_RdpNothing" xml:space="preserve"><value>Tout désactivé</value></data>
   <data name="Icon_ClickForColor" xml:space="preserve"><value>Cliquer pour changer la couleur</value></data>
   <data name="Composant" xml:space="preserve"><value>Composant</value></data>
   <data name="Compte_De_Support" xml:space="preserve"><value>Compte de support</value></data>
@@ -1045,25 +1030,7 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="Kdbx_Text" xml:space="preserve"><value>Aucune base KeePass n'est encore indiquée. Choisis ton fichier .kdbx : il sera enregistré dans Paramètres &gt; KeePass.</value></data>
   <data name="Kdbx_Use" xml:space="preserve"><value>Utiliser cette base</value></data>
   <data name="Kdbx_NotFound" xml:space="preserve"><value>Fichier introuvable. Vérifie le chemin.</value></data>
-  <data name="Appearance_Mode" xml:space="preserve"><value>Mode</value></data>
-  <data name="Appearance_Choose" xml:space="preserve"><value>Ou choisir</value></data>
-  <data name="Appearance_AutoMethod" xml:space="preserve"><value>Automatique · {0} → {1}</value></data>
-  <data name="Appearance_AutoType" xml:space="preserve"><value>Automatique · couleur du type → {0}</value></data>
-  <data name="Appearance_Manual" xml:space="preserve"><value>Choisie à la main : {0}</value></data>
-  <data name="Appearance_Reset" xml:space="preserve"><value>Revenir à Automatique</value></data>
-  <data name="Appearance_EntryHint" xml:space="preserve"><value>Choisir une pastille fixe la couleur de cette entrée. « Automatique » suit la méthode de connexion : si la plateforme change de méthode, l'icône change d'elle-même. Les couleurs par méthode se règlent dans Paramètres &gt; Apparence.</value></data>
-  <data name="Appearance_FolderHint" xml:space="preserve"><value>Choisir une pastille fixe la couleur de ce dossier. « Automatique » garde la couleur du type de dossier.</value></data>
   <data name="Icon_ClickForAppearance" xml:space="preserve"><value>Cliquer pour ouvrir la page Apparence</value></data>
-  <data name="AutoColor_keepass" xml:space="preserve"><value>PSM · KeePass</value></data>
-  <data name="AutoColor_keeper" xml:space="preserve"><value>PSM · Keeper</value></data>
-  <data name="AutoColor_manual" xml:space="preserve"><value>PSM · Manuel</value></data>
-  <data name="AutoColor_pvwa" xml:space="preserve"><value>PSM · PVWA (SSO)</value></data>
-  <data name="AutoColor_rdp" xml:space="preserve"><value>RDP classique</value></data>
-  <data name="AutoColor_emergency" xml:space="preserve"><value>Emergency</value></data>
-  <data name="AutoColors_Title" xml:space="preserve"><value>Couleur automatique des entrées</value></data>
-  <data name="AutoColors_Hint" xml:space="preserve"><value>Utilisée par toute entrée restée sur « Automatique ».</value></data>
-  <data name="AutoColors_Reset" xml:space="preserve"><value>Rétablir les couleurs par défaut</value></data>
-  <data name="Color_Sky" xml:space="preserve"><value>Ciel</value></data>
   <data name="Gateway_Ended" xml:space="preserve"><value>Session terminée (déconnexion côté serveur). Tu peux fermer l'onglet.</value></data>
   <data name="Sso_Connected" xml:space="preserve"><value>SSO PVWA connecté</value></data>
   <data name="Sso_Disconnected" xml:space="preserve"><value>SSO PVWA non connecté</value></data>
@@ -1076,10 +1043,6 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="KpBase_DefaultName" xml:space="preserve"><value>Ma base</value></data>
   <data name="KpCred_PsmName" xml:space="preserve"><value>PSM – {0}</value></data>
   <data name="KpCred_ListName" xml:space="preserve"><value>{0} – liste</value></data>
-  <data name="Connection_PsmLogin" xml:space="preserve"><value>Login PSM</value></data>
-  <data name="Connection_PsmLoginPlatform" xml:space="preserve"><value>Celui de la plateforme</value></data>
-  <data name="Connection_PsmLoginPlatformHint" xml:space="preserve"><value>Le login PSM configuré pour la plateforme (Paramètres &gt; Connexion PSM).</value></data>
-  <data name="Connection_PsmLoginOwnHint" xml:space="preserve"><value>Ces identifiants KeePass remplacent le login PSM de la plateforme, pour cette entrée seulement.</value></data>
   <data name="Import_BaseBrowse" xml:space="preserve"><value>Parcourir…</value></data>
   <data name="Import_BaseKnown" xml:space="preserve"><value>déjà connue</value></data>
   <data name="Import_BaseMissing" xml:space="preserve"><value>introuvable sur ce PC</value></data>
@@ -1177,4 +1140,180 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="PsmM_CredentialDetail" xml:space="preserve"><value>Identifiants « {0} »</value></data>
   <data name="PsmM_CredentialHint" xml:space="preserve"><value>Entrée précise : connexion directe. Sélection : tu choisis parmi quelques comptes. Toute la liste : la liste KeePass s'ouvre à chaque connexion.</value></data>
   <data name="PsmM_NoCredential" xml:space="preserve"><value>Aucun identifiant KeePass encore : « Gérer… » pour les créer dans Paramètres &gt; KeePass.</value></data>
+  <data name="Keeper_MyVault" xml:space="preserve"><value>Mon coffre</value></data>
+  <data name="Keeper_NoEmail" xml:space="preserve"><value>Renseigne ton e-mail Keeper dans Paramètres &gt; Keeper : le SSO ouvre ensuite ton coffre.</value></data>
+  <data name="Keeper_OpenAs" xml:space="preserve"><value>Coffre Keeper ouvert ({0})</value></data>
+  <data name="Keeper_Closed" xml:space="preserve"><value>Coffre Keeper fermé</value></data>
+  <data name="Keeper_Reading" xml:space="preserve"><value>Lecture du coffre Keeper…</value></data>
+  <data name="Keeper_Error" xml:space="preserve"><value>Keeper : {0}</value></data>
+  <data name="Keeper_CredEmpty" xml:space="preserve"><value>Les identifiants « {0} » n'ont pas d'enregistrement Keeper. Choisis-le dans Paramètres &gt; Keeper.</value></data>
+  <data name="Keeper_RecordMissing" xml:space="preserve"><value>L'enregistrement Keeper des identifiants « {0} » n'est plus dans ton coffre (supprimé ou plus partagé).</value></data>
+  <data name="Keeper_CredIncomplete" xml:space="preserve"><value>Identifiants « {0} » : choisis au moins un enregistrement Keeper.</value></data>
+  <data name="Cred_Keeper" xml:space="preserve"><value>Keeper</value></data>
+  <data name="Session_StepKeeper" xml:space="preserve"><value>Identifiants lus dans Keeper</value></data>
+  <data name="Keeper_PickTitle" xml:space="preserve"><value>Enregistrements Keeper</value></data>
+  <data name="Keeper_PickHeader" xml:space="preserve"><value>Choisis l'enregistrement Keeper</value></data>
+  <data name="Keeper_PickEmpty" xml:space="preserve"><value>Aucun enregistrement. Vérifie le partage dans Keeper, puis clique sur Actualiser.</value></data>
+  <data name="Keeper_PickSearch" xml:space="preserve"><value>Rechercher un enregistrement, un dossier ou un login…</value></data>
+  <data name="Keeper_LoginTitle" xml:space="preserve"><value>Connexion à Keeper</value></data>
+  <data name="Keeper_LoginFooter" xml:space="preserve"><value>La page est celle de ton SSO : ADM ne voit jamais ton mot de passe.</value></data>
+  <data name="Keeper_HintSso" xml:space="preserve"><value>page de ton SSO</value></data>
+  <data name="Keeper_PasteHeader" xml:space="preserve"><value>La page reste bloquée ? Colle le jeton de connexion</value></data>
+  <data name="Keeper_PasteHint" xml:space="preserve"><value>Si la dernière page Keeper affiche un bouton « Copier », clique dessus puis colle le jeton ici.</value></data>
+  <data name="Keeper_PasteOk" xml:space="preserve"><value>Valider</value></data>
+  <data name="Keeper_ApprovalTitle" xml:space="preserve"><value>Nouvel appareil pour Keeper</value></data>
+  <data name="Keeper_ApprovalText" xml:space="preserve"><value>Première connexion depuis ADM sur ce poste : Keeper demande de l'approuver, une seule fois.</value></data>
+  <data name="Keeper_ApprovalPush" xml:space="preserve"><value>Envoyer</value></data>
+  <data name="Keeper_ApprovalPushTitle" xml:space="preserve"><value>Notification Keeper</value></data>
+  <data name="Keeper_ApprovalPushText" xml:space="preserve"><value>Approuve depuis Keeper déjà connecté ailleurs (coffre web ou application).</value></data>
+  <data name="Keeper_ApprovalAdmin" xml:space="preserve"><value>Demander</value></data>
+  <data name="Keeper_ApprovalAdminTitle" xml:space="preserve"><value>Approbation par l'administrateur (Keeper Automator)</value></data>
+  <data name="Keeper_ApprovalAdminText" xml:space="preserve"><value>Demande envoyée automatiquement : avec Keeper Automator, l'approbation est immédiate.</value></data>
+  <data name="Keeper_ApprovalWaiting" xml:space="preserve"><value>En attente de l'approbation…</value></data>
+  <data name="Keeper_ApprovalPushSent" xml:space="preserve"><value>Notification envoyée : approuve-la dans Keeper. ADM attend…</value></data>
+  <data name="Keeper_ApprovalAdminSent" xml:space="preserve"><value>Demande envoyée aux administrateurs Keeper. ADM attend…</value></data>
+  <data name="Keeper_Starting" xml:space="preserve"><value>Connexion à Keeper…</value></data>
+  <data name="Keeper_CheckingToken" xml:space="preserve"><value>Vérification de la connexion SSO…</value></data>
+  <data name="Keeper_ReadingVault" xml:space="preserve"><value>Ouverture du coffre…</value></data>
+  <data name="Keeper_NeedsPassword" xml:space="preserve"><value>Keeper demande un mot de passe maître : ce compte n'utilise pas le SSO. ADM ne prend en charge que la connexion SSO.</value></data>
+  <data name="Keeper_NeedsTwoFactor" xml:space="preserve"><value>Keeper demande une double authentification propre à Keeper : ADM ne prend en charge que la connexion SSO.</value></data>
+  <data name="Keeper_Restricted" xml:space="preserve"><value>Connexion Keeper restreinte (compte à finaliser dans le coffre web Keeper).</value></data>
+  <data name="Keeper_StepSso" xml:space="preserve"><value>SSO</value></data>
+  <data name="Keeper_StepApproval" xml:space="preserve"><value>Approbation de l'appareil</value></data>
+  <data name="Keeper_StepOpen" xml:space="preserve"><value>Coffre ouvert</value></data>
+  <data name="PsmM_KeeperNoEmail" xml:space="preserve"><value>E-mail à renseigner dans Paramètres &gt; Keeper</value></data>
+  <data name="Keeper_CredLabel" xml:space="preserve"><value>Identifiants Keeper</value></data>
+  <data name="Keeper_NoCredential" xml:space="preserve"><value>Aucun identifiant Keeper encore : « Gérer… » pour les créer dans Paramètres &gt; Keeper.</value></data>
+  <data name="Keeper_CredentialHint" xml:space="preserve"><value>Enregistrement précis : connexion directe. Sélection : tu choisis parmi quelques comptes. Toute la liste : la liste du coffre Keeper s'ouvre à chaque connexion.</value></data>
+  <data name="Keeper_SignIn" xml:space="preserve"><value>Se connecter</value></data>
+  <data name="Keeper_SignOut" xml:space="preserve"><value>Se déconnecter</value></data>
+  <data name="Keeper_Email" xml:space="preserve"><value>E-mail Keeper</value></data>
+  <data name="Keeper_Region" xml:space="preserve"><value>Région</value></data>
+  <data name="Keeper_Device" xml:space="preserve"><value>Cet appareil</value></data>
+  <data name="Keeper_ForgetDevice" xml:space="preserve"><value>Oublier cet appareil</value></data>
+  <data name="Keeper_ForgetConfirm" xml:space="preserve"><value>Oublier cet appareil ? Keeper demandera de l'approuver à nouveau à la prochaine connexion.</value></data>
+  <data name="Keeper_DeviceApproved" xml:space="preserve"><value>Déjà approuvé par Keeper</value></data>
+  <data name="Keeper_DeviceNew" xml:space="preserve"><value>Pas encore approuvé (demandé à la première connexion)</value></data>
+  <data name="Keeper_StatusOpen" xml:space="preserve"><value>Coffre Keeper ouvert</value></data>
+  <data name="Keeper_StatusClosed" xml:space="preserve"><value>Coffre Keeper fermé</value></data>
+  <data name="Keeper_StatusOpenText" xml:space="preserve"><value>{0} · SSO · {1}. Le coffre reste en mémoire jusqu'à la fermeture d'ADM.</value></data>
+  <data name="Keeper_StatusClosedText" xml:space="preserve"><value>Pas de mot de passe maître : le SSO ouvre le coffre au premier besoin. ADM ne garde que la clé de cet appareil, chiffrée pour ta session Windows.</value></data>
+  <data name="Keeper_SetHint" xml:space="preserve"><value>Les plateformes PSM et les connexions PSM choisissent ces identifiants. Ils sont personnels : jamais exportés.</value></data>
+  <data name="Keeper_SetEmpty" xml:space="preserve"><value>Aucun identifiant Keeper. Crée-les avec « Nouveaux identifiants ».</value></data>
+  <data name="Keeper_SelectHint" xml:space="preserve"><value>Choisis des identifiants à gauche.</value></data>
+  <data name="Keeper_ModeRecord" xml:space="preserve"><value>Enregistrement précis</value></data>
+  <data name="Keeper_ModeRecordHint" xml:space="preserve"><value>Un enregistrement, connexion directe sans rien demander.</value></data>
+  <data name="Keeper_Record" xml:space="preserve"><value>Enregistrement Keeper</value></data>
+  <data name="Keeper_Records" xml:space="preserve"><value>Enregistrements Keeper</value></data>
+  <data name="Keeper_AddRecords" xml:space="preserve"><value>+ Ajouter des enregistrements…</value></data>
+  <data name="Keeper_Folder" xml:space="preserve"><value>Limiter au dossier (facultatif)</value></data>
+  <data name="Keeper_LoadFolders" xml:space="preserve"><value>Lire les dossiers</value></data>
+  <data name="Keeper_ModeListHint" xml:space="preserve"><value>À chaque connexion, la liste du coffre (ou de ce dossier) s'ouvre et tu choisis l'enregistrement. Le mot de passe n'est jamais affiché.</value></data>
+  <data name="Keeper_RegionEu" xml:space="preserve"><value>Europe (keepersecurity.eu)</value></data>
+  <data name="Keeper_RegionUs" xml:space="preserve"><value>États-Unis (keepersecurity.com)</value></data>
+  <data name="Keeper_RegionCa" xml:space="preserve"><value>Canada (keepersecurity.ca)</value></data>
+  <data name="Keeper_RegionAu" xml:space="preserve"><value>Australie (keepersecurity.com.au)</value></data>
+  <data name="Keeper_RegionJp" xml:space="preserve"><value>Japon (keepersecurity.jp)</value></data>
+  <data name="Keeper_RegionGov" xml:space="preserve"><value>US GovCloud</value></data>
+  <data name="Home_PlatformKeeper" xml:space="preserve"><value>Keeper</value></data>
+  <data name="Psm_LinkBandText" xml:space="preserve"><value>Choisis ou crée les identifiants pour la plateforme {0}, puis clique sur le bouton.</value></data>
+  <data name="Psm_LinkUse" xml:space="preserve"><value>Utiliser pour {0}</value></data>
+  <data name="Psm_LinkPickFirst" xml:space="preserve"><value>Choisis d'abord des identifiants dans la liste de gauche.</value></data>
+  <data name="Keeper_Step2Open" xml:space="preserve"><value>Connecté à Keeper ({0})</value></data>
+  <data name="Keeper_Step2Closed" xml:space="preserve"><value>Pas encore connecté à Keeper : le SSO s'ouvrira à la première connexion</value></data>
+  <data name="Keeper_Step2Pick" xml:space="preserve"><value>Choisis maintenant dans la liste ci-dessous les identifiants Keeper à utiliser pour cette plateforme, puis Enregistrer.</value></data>
+  <data name="Keeper_Step2Create" xml:space="preserve"><value>Aucun identifiant Keeper : « Gérer… » pour les créer (Paramètres &gt; Keeper), puis reviens ici les choisir.</value></data>
+  <data name="Access_Title" xml:space="preserve"><value>Accessibilité</value></data>
+  <data name="Access_Hint" xml:space="preserve"><value>Taille du texte de chaque partie d’ADM, réglée séparément. Les changements s’appliquent tout de suite ; Annuler revient aux tailles enregistrées. Les sessions RDP et les pages web ne changent pas.</value></data>
+  <data name="Access_Scale" xml:space="preserve"><value>Taille globale</value></data>
+  <data name="Access_ScaleHint" xml:space="preserve"><value>Multiplie toutes les parties</value></data>
+  <data name="Access_Density" xml:space="preserve"><value>Hauteur des lignes</value></data>
+  <data name="Access_DensityHint" xml:space="preserve"><value>Listes et arborescence</value></data>
+  <data name="Access_Compact" xml:space="preserve"><value>Compacte</value></data>
+  <data name="Access_Normal" xml:space="preserve"><value>Normale</value></data>
+  <data name="Access_Comfortable" xml:space="preserve"><value>Aérée</value></data>
+  <data name="Access_Font" xml:space="preserve"><value>Police</value></data>
+  <data name="Access_FontDefault" xml:space="preserve"><value>Segoe UI (par défaut)</value></data>
+  <data name="Access_Zones" xml:space="preserve"><value>Taille du texte par partie</value></data>
+  <data name="Access_Zone_forms" xml:space="preserve"><value>Paramètres et formulaires</value></data>
+  <data name="Access_ZoneHint_forms" xml:space="preserve"><value>Paramètres, propriétés des entrées et dossiers, toutes les fenêtres</value></data>
+  <data name="Access_Zone_tree" xml:space="preserve"><value>Arborescence des connexions</value></data>
+  <data name="Access_ZoneHint_tree" xml:space="preserve"><value>Arbre, favoris, filtre</value></data>
+  <data name="Access_Zone_lists" xml:space="preserve"><value>Listes</value></data>
+  <data name="Access_ZoneHint_lists" xml:space="preserve"><value>Identifiants KeePass et Keeper, import, export, historique</value></data>
+  <data name="Access_Zone_home" xml:space="preserve"><value>Accueil</value></data>
+  <data name="Access_ZoneHint_home" xml:space="preserve"><value>Favoris, dernières connexions, plateformes</value></data>
+  <data name="Access_Zone_tabs" xml:space="preserve"><value>Onglets et barre du haut</value></data>
+  <data name="Access_ZoneHint_tabs" xml:space="preserve"><value>Titres des onglets, recherche rapide, états KeePass et SSO</value></data>
+  <data name="Access_Zone_menus" xml:space="preserve"><value>Menus</value></data>
+  <data name="Access_ZoneHint_menus" xml:space="preserve"><value>Menus du clic droit et info-bulles</value></data>
+  <data name="Access_Default" xml:space="preserve"><value>Par défaut</value></data>
+  <data name="Access_ShortcutsHint" xml:space="preserve"><value>Raccourcis : Ctrl + molette, ou Ctrl + « + » / « − », sur une partie change sa taille ; Ctrl + 0 la remet par défaut.</value></data>
+  <data name="Access_Reset" xml:space="preserve"><value>Tout réinitialiser</value></data>
+  <data name="KpSet_Search" xml:space="preserve"><value>Rechercher… (Ctrl+F)</value></data>
+  <data name="KpSet_FilterAll" xml:space="preserve"><value>Tous</value></data>
+  <data name="KpSet_FilterUnused" xml:space="preserve"><value>Non utilisés</value></data>
+  <data name="KpSet_NoMatch" xml:space="preserve"><value>Aucun identifiant ne correspond.</value></data>
+  <data name="KpSet_Total" xml:space="preserve"><value>{0} identifiants</value></data>
+  <data name="KpSet_TotalFiltered" xml:space="preserve"><value>{0} sur {1} identifiants</value></data>
+  <data name="Access_SizeDefault" xml:space="preserve"><value>{0} (par défaut)</value></data>
+  <data name="Session_Ended" xml:space="preserve"><value>Session terminée (fermeture de session ou déconnexion dans Windows). Reconnecter, ou ferme l’onglet.</value></data>
+  <data name="Problem_EmptySshAccount" xml:space="preserve"><value>Le compte # adresse est vide (ex. lin_ops#012345_P), ni sur l’entrée ni sur un dossier parent.</value></data>
+  <data name="Ssh_KeyMissing" xml:space="preserve"><value>Le PVWA n’a pas renvoyé de clé SSH (MFA caching). Vérifie que la fonction est activée sur votre CyberArk.</value></data>
+  <data name="Ssh_KeyRefused" xml:space="preserve"><value>Le PSMP a refusé la clé SSH : {0}</value></data>
+  <data name="Ssh_KeyUnreadable" xml:space="preserve"><value>Clé SSH illisible : {0}</value></data>
+  <data name="Connection_InheritedAccount" xml:space="preserve"><value>Hérité de « {0} » : {1}</value></data>
+  <data name="Folder_SshAccountPlaceholder" xml:space="preserve"><value>ex. lin_ops#012345_P (facultatif)</value></data>
+  <data name="Folder_SshAccountTip" xml:space="preserve"><value>Compte Linux et adresse CyberArk (appID) des serveurs PSM-SSH de ce dossier.</value></data>
+  <data name="Folder_SupportAccountTip" xml:space="preserve"><value>Compte de support Windows des serveurs PSM-RDP de ce dossier.</value></data>
+  <data name="QuickSsh_Connect" xml:space="preserve"><value>Connecter</value></data>
+  <data name="QuickSsh_Link" xml:space="preserve"><value>Connexion rapide à un serveur…</value></data>
+  <data name="QuickSsh_Linux" xml:space="preserve"><value>Linux (SSH)</value></data>
+  <data name="QuickSsh_Save" xml:space="preserve"><value>Enregistrer comme entrée dans {0}</value></data>
+  <data name="QuickSsh_Server" xml:space="preserve"><value>Serveur</value></data>
+  <data name="QuickSsh_Title" xml:space="preserve"><value>Connexion rapide à un serveur</value></data>
+  <data name="QuickSsh_Windows" xml:space="preserve"><value>Windows (RDP)</value></data>
+  <data name="Ssh_AccountLabel" xml:space="preserve"><value>Compte # adresse</value></data>
+  <data name="Ssh_AccountPlaceholder" xml:space="preserve"><value>ex. lin_ops#012345_P — tape pour chercher dans CyberArk</value></data>
+  <data name="Ssh_Cancelled" xml:space="preserve"><value>Connexion annulée.</value></data>
+  <data name="Ssh_Connecting" xml:space="preserve"><value>Connexion…</value></data>
+  <data name="Ssh_Ended" xml:space="preserve"><value>Session terminée.</value></data>
+  <data name="Ssh_GettingKey" xml:space="preserve"><value>Génération de la clé SSH (MFA caching)…</value></data>
+  <data name="Ssh_HostKeyChanged" xml:space="preserve"><value>L’empreinte du serveur SSH {0} a changé.
+
+Connue : {1}
+Reçue : {2}
+
+Si l’équipe CyberArk n’a pas changé le PSMP, ne continue pas. Continuer quand même ?</value></data>
+  <data name="Ssh_KeyActive" xml:space="preserve"><value>Clé SSH active</value></data>
+  <data name="Ssh_KeyFailed" xml:space="preserve"><value>Impossible d’obtenir la clé SSH : {0}</value></data>
+  <data name="Ssh_KeyForget" xml:space="preserve"><value>Oublier la clé</value></data>
+  <data name="Ssh_KeyRenew" xml:space="preserve"><value>Renouveler la clé</value></data>
+  <data name="Ssh_KeyTip" xml:space="preserve"><value>Clé SSH MFA caching gardée en mémoire (jamais sur disque) pour les connexions Linux.</value></data>
+  <data name="Ssh_KeyUntil" xml:space="preserve"><value>Clé SSH jusqu’à {0}</value></data>
+  <data name="Ssh_LoginLabel" xml:space="preserve"><value>Login PSM pour {0} :</value></data>
+  <data name="Ssh_LoginTitle" xml:space="preserve"><value>Login PSM</value></data>
+  <data name="Ssh_Lost" xml:space="preserve"><value>Connexion perdue : {0}</value></data>
+  <data name="Ssh_NoticeConnecting" xml:space="preserve"><value>Connexion à {0}…</value></data>
+  <data name="Ssh_PreviewLogin" xml:space="preserve"><value>login</value></data>
+  <data name="Ssh_PreviewVia" xml:space="preserve"><value>via le PSMP de {0}</value></data>
+  <data name="Ssh_Recent" xml:space="preserve"><value>Récents</value></data>
+  <data name="Ssh_SearchCount" xml:space="preserve"><value>{0} compte(s) dans CyberArk</value></data>
+  <data name="Ssh_SearchHint" xml:space="preserve"><value>Tape au moins 3 caractères pour chercher dans CyberArk.</value></data>
+  <data name="Ssh_SearchNeedsSso" xml:space="preserve"><value>Recherche CyberArk indisponible : tu n’es pas connecté au PVWA {0} (le « SSO PVWA » en haut à droite).</value></data>
+  <data name="Ssh_SearchNone" xml:space="preserve"><value>Aucun compte pour « {0} » (tu peux le taper en entier).</value></data>
+  <data name="Ssh_Searching" xml:space="preserve"><value>Recherche dans CyberArk…</value></data>
+  <data name="Tree_SystemAll" xml:space="preserve"><value>Tous</value></data>
+  <data name="Ssh_AccountFormat" xml:space="preserve"><value>Format attendu : compte#adresse, sans espace (ex. lin_ops#012345_P).</value></data>
+  <data name="Ssh_SearchSignIn" xml:space="preserve"><value>Se connecter au PVWA (PingID)…</value></data>
+  <data name="Problem_BadSshAccount" xml:space="preserve"><value>« {0} » n’est pas au format compte#adresse (ex. lin_ops#012345_P), sans espace.</value></data>
+  <data name="Variable_System" xml:space="preserve"><value>Système</value></data>
+  <data name="EntryColor_Automatic" xml:space="preserve"><value>Automatique</value></data>
+  <data name="EntryColor_Custom" xml:space="preserve"><value>Couleur personnalisée</value></data>
+  <data name="EntryColor_Inherited" xml:space="preserve"><value>Hérité</value></data>
+  <data name="EntryColor_LeftPanel" xml:space="preserve"><value>Panneau de gauche</value></data>
+  <data name="EntryColor_Text" xml:space="preserve"><value>Couleur du texte</value></data>
+  <data name="EntryColor_TabSection" xml:space="preserve"><value>Onglet</value></data>
+  <data name="EntryColor_Tab" xml:space="preserve"><value>Couleur de l’onglet</value></data>
+  <data name="EntryColor_Undefined" xml:space="preserve"><value>Non défini</value></data>
 </root>
