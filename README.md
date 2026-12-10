@@ -1,54 +1,73 @@
 # ADM
 
-Gestionnaire de connexions Windows (C# WPF, .NET 10) pour ouvrir des sessions **RDP et SSH via CyberArk PSM**, dans des onglets, à la manière de Remote Desktop Manager. Pensé pour tourner dans Citrix sans droits administrateur.
+Windows connection manager (C# WPF, .NET 10) that opens **RDP and SSH sessions through CyberArk** (PSM, PSMP, PVWA) in tabs, in the spirit of Remote Desktop Manager. Built to run on Citrix without administrator rights: one self-contained `ADM.exe`, per-user data in the user profile.
 
-## Principe
+## Features
 
-- **Plateformes CyberArk** : la liste (PSM internes, Privilege Cloud…) est fournie par l'équipe IT dans `adm-config.json`, à côté de `ADM.exe` (exemple : `deploy/adm-config.example.json`, ou variable d'environnement `ADM_CONFIG` vers un partage). Les utilisateurs ne saisissent jamais d'adresse de PSM.
-- **Dossiers** : imbriqués, avec couleur et icône. Les **variables** (`$SUPPORT_WIN$`…) se créent dans Paramètres > Variables (nom + valeur, comme RDM) et servent dans toutes les entrées. Comme dans RDM, un dossier a un type (Dossier, Domaine, Site, Société, Client) et 5 champs personnalisés : ses entrées utilisent `$PARENT_NAME$`, `$DOMAIN_NAME$` (nom du dossier Domaine le plus proche), `$CUSTOM_FIELD1$` (champ 1 du dossier le plus proche qui le renseigne) ou `$SITE_CUSTOM_FIELD1$`. Un dossier peut aussi porter une plateforme : ses entrées l'affichent « Hérité de … » et chacune peut la remplacer. `$USER$` vaut ton login PSM.
-- **Connexions** : plateforme (héritée ou choisie), compte de support (une variable ou un compte saisi), FQDN, composant (`PSM-RDP` / `PSM-SSH`), options RDP. ADM ouvre une session RDP vers le PSM avec `psm /u <compte> /a <FQDN> /c <composant>`.
-- **Modèles** : « Nouvelle entrée » propose de partir de zéro ou d'un modèle (il ne reste que le nom, le serveur et, si le modèle le demande, le compte). Chaque utilisateur gère ses propres modèles dans l'appli, exportables pour un collègue.
-- **Identifiants PSM** : restent dans le KeePass de chaque utilisateur. ADM lance KeePass sur le `.kdbx` indiqué dans les paramètres ; **c'est KeePass qui demande le mot de passe maître**, ADM ne le voit jamais. Dans les paramètres, l'utilisateur choisit dans KeePass l'entrée de son login pour chaque plateforme.
+- **CyberArk platforms** come from the IT team in `adm-config.json` (see below). Users never type a PSM address.
+- **Tree of folders and entries**: nested folders with type (Folder, Domain, Site, Company, Customer), icon, colours and up to 5 custom fields. Entries inherit the platform, the support account and the Linux account from their folders (shown greyed "Inherited from …", can be overridden).
+- **Variables** (Settings › Variables): user-defined `$NAME$` values marked **Windows** (support accounts such as `ZZAGOP001`) or **Linux** (`account#address`). Built-ins: `$NAME$`, `$USER$`, `$PARENT_NAME$`, `$DOMAIN_NAME$`, `$CUSTOM_FIELDn$`, `$SITE_CUSTOM_FIELDn$`.
+- **Windows (PSM-RDP)**: integrated RDP client (mstscax ActiveX) in tabs, all RDP options, detach/reattach, reconnect (Ctrl+Shift+R). ADM connects to the PSM and starts `psm /u <account> /a <server> /c PSM-RDP`.
+- **Linux (PSM-SSH)**: integrated SSH terminal tab (SSH.NET + xterm.js in WebView2) through PSMP with `vaultUser@account#address@server@psmpHost`. The key is an MFA caching SSH key generated through the PVWA API, kept encrypted in memory only and regenerated when refused. Host keys are trusted on first use.
+- **PSM login** per platform (Settings › PSM connection), one method each:
+  - **KeePass**: the AdmKeePassBridge plugin answers ADM; the master password is always typed in KeePass itself, never in ADM. Several `.kdbx` files supported; KeePass.exe is detected automatically.
+  - **Keeper**: Keeper SSO sign-in in an embedded window, credentials read from the vault.
+  - **Manual entry**: login saved, password asked at first connection and optionally kept (encrypted, in memory) until ADM closes.
+- **PVWA (SSO)**: sign-in to the PVWA through the SAML identity provider, account list, PSM connection to a typed target, HTML5 gateway sessions in tabs.
+- **Emergency** access to local accounts (safes ending with `emergencySafeSuffix`): connect without seeing the password, or show/copy it, with a justification.
+- **Quick connect**: Windows or Linux server typed on the fly, optionally saved as an entry. Quick search (Ctrl+F) over the tree.
+- **Home**: favourites, last connections with Reconnect, platform status. History tab.
+- **Import / Export**: `.rdm` (Remote Desktop Manager, incl. KeePass credentials and personal variables), `.rdp`, `.json` (ADM, passwords only encrypted with an export password), `.csv`.
+- **Appearance**: icon colour, tree text colour and tab colour per entry or folder (Automatic / Custom / Inherited), light and dark themes, accent colour.
+- **Accessibility**: overall size, text size per part of the window (Ctrl+wheel, Ctrl+0), row height, font.
+- French and English interface.
 
-## Plugin KeePass
+## IT configuration
 
-`src/AdmKeePassBridge` produit `AdmKeePassBridge.dll` (KeePass 2.50 ou plus récent, .NET Framework 4.8), à déposer par l'équipe IT dans le dossier `Plugins` de KeePass.
+`adm-config.json` next to `ADM.exe`, or the path in the `ADM_CONFIG` environment variable (e.g. a share). Example: [`deploy/adm-config.example.json`](deploy/adm-config.example.json).
 
-- Communication par canal nommé `ADM.KeePassBridge.<domaine>.<utilisateur>.<session>`, accessible au seul utilisateur Windows courant, et seul un processus `ADM.exe` obtient une réponse.
-- Dans un serveur PSM, le bouton « Choisir dans KeePass… » ouvre une fenêtre de sélection dans KeePass ; ADM mémorise l'identifiant (UUID) de l'entrée.
-- À la connexion, si la base est verrouillée, KeePass affiche sa propre invite de déverrouillage.
-
-## Fichiers utilisateur
-
-| Fichier | Emplacement |
+| Key | Meaning |
 |---|---|
-| Paramètres (chemin du .kdbx, de KeePass.exe…) | `%APPDATA%\ADM\settings.json` |
-| Entrées et modèles personnels | `%APPDATA%\ADM\entries.json` (modifiable dans les paramètres) |
-| Configuration IT (plateformes PSM) | `adm-config.json` à côté de `ADM.exe`, ou `ADM_CONFIG` |
+| `platforms[].id`, `name` | Platform identifier and display name |
+| `platforms[].kind` | `onPrem` or `privilegeCloud` |
+| `platforms[].psmHost`, `rdpPort` | PSM for RDP |
+| `platforms[].psmpHost`, `sshPort` | PSMP for SSH (enables Linux entries) |
+| `platforms[].pvwaUrl` | PVWA (`…/PasswordVault`), used for SSH keys and PVWA connections |
+| `platforms[].defaultMethod`, `accountSafeFilter` | `pvwa` for a PVWA (SSO) platform, optional safe filter |
+| `emergencyPvwaUrl`, `emergencySamlStartUrl`, `emergencySafeSuffix` | Emergency access |
+| `defaultLanguage` | `fr` or `en` |
 
-## Structure
+## KeePass plugin
 
-- `src/Adm.Core` : modèle d'entrées, stockage JSON, construction des commandes PSM (multiplateforme, testé).
-- `src/Adm.App` : application WPF.
-- `src/AdmKeePassBridge` : plugin KeePass 2.
-- `tests/Adm.Core.Tests` : tests xUnit.
+`src/AdmKeePassBridge` builds `AdmKeePassBridge.dll` (.NET Framework 4.8, KeePass 2.50 or later). The IT team drops it into KeePass's `Plugins` folder; a prebuilt copy is in [`deploy/Plugin KeePass`](deploy/Plugin%20KeePass).
 
-## Compiler et livrer
+- Named pipe `ADM.KeePassBridge.<domain>.<user>.<session>`, reachable only by the current Windows user; only an `ADM.exe` process gets an answer.
+- ADM lists groups, titles and logins (never passwords) to pick an entry, stored by UUID. If the database is locked, KeePass shows its own unlock prompt.
+
+## User files
+
+| File | Location |
+|---|---|
+| Settings | `%APPDATA%\ADM\settings.json` |
+| Entries, folders, templates | `%APPDATA%\ADM\entries.json` (path can be changed in Settings › Storage) |
+| Keeper device | `%APPDATA%\ADM\keeper-device.dat` (DPAPI) |
+| Crash journal | `%LOCALAPPDATA%\ADM\crash.log` |
+
+Passwords are never written to disk by ADM, except RDP passwords of direct entries (DPAPI) and encrypted `.json` exports.
+
+## Repository
+
+- `src/Adm.Core`: models, JSON storage, inheritance and variables, PSM/PSMP commands, PVWA, KeePass and Keeper clients, import/export (cross-platform, unit tested).
+- `src/Adm.App`: WPF application.
+- `src/AdmKeePassBridge`: KeePass 2 plugin.
+- `tests/Adm.Core.Tests`: xUnit tests.
+
+## Build
 
 ```powershell
 dotnet build ADM.sln
 dotnet test tests/Adm.Core.Tests
-dotnet publish src/Adm.App -c Release -o publish   # autonome win-x64, sans runtime .NET à installer
+dotnet publish src/Adm.App -c Release -o publish -p:PublishSingleFile=true   # self-contained win-x64
 ```
 
-Le dossier `publish` peut être déposé tel quel par l'équipe IT. La CI GitHub produit le même dossier en artefact (`ADM-win-x64`).
-
-## Feuille de route
-
-1. Squelette, entrées, arborescence, paramètres *(fait)*
-2. Récupération des identifiants PSM via KeePass et son plugin *(fait)*
-3. Client RDP intégré en onglets (ActiveX mstscax) via PSM, pour PSM-RDP et PSM-SSH *(fait, à tester sur Citrix)*
-4. Interface V1 : dossiers (type, champs personnalisés, paramètres RDP par défaut hérités), variables, plateformes IT, modèles
-5. Compte local emergency : connexion ou affichage du mot de passe, justificatif, via l'API PVWA et le SSO Ping
-6. Import des entrées Remote Desktop Manager
-7. Paquet de livraison
+GitHub Actions (`.github/workflows/build.yml`) builds and tests on every push. Each green build of `ui-v1` is published as the **dev** prerelease (`ADM.exe` + `AdmKeePassBridge.dll`).
