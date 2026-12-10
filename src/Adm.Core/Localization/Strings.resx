@@ -1041,4 +1041,10 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="Folder_FieldsHint" xml:space="preserve"><value>Les entrées et sous-dossiers de ce dossier peuvent utiliser ces valeurs (5 champs au plus). Survole un champ pour voir le nom de sa variable.</value></data>
   <data name="Folder_FieldAdd" xml:space="preserve"><value>Ajouter un champ</value></data>
   <data name="Folder_FieldDelete" xml:space="preserve"><value>Supprimer ce champ</value></data>
+  <data name="Parcourir" xml:space="preserve"><value>Parcourir…</value></data>
+  <data name="Kdbx_Title" xml:space="preserve"><value>Base KeePass</value></data>
+  <data name="Kdbx_Heading" xml:space="preserve"><value>Quelle base KeePass utiliser ?</value></data>
+  <data name="Kdbx_Text" xml:space="preserve"><value>Aucune base KeePass n'est encore indiquée. Choisis ton fichier .kdbx : il sera enregistré dans Paramètres &gt; KeePass.</value></data>
+  <data name="Kdbx_Use" xml:space="preserve"><value>Utiliser cette base</value></data>
+  <data name="Kdbx_NotFound" xml:space="preserve"><value>Fichier introuvable. Vérifie le chemin.</value></data>
 </root>

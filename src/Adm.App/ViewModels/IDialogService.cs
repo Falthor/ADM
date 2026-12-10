@@ -47,6 +47,9 @@ public interface IDialogService
     /// <summary>Reason (INC number) before an emergency connection or password; null = Cancel.</summary>
     string? AskEmergencyReason(bool connect, string subtitle, string initial);
 
+    /// <summary>Asks the .kdbx file when none is set; null = cancelled.</summary>
+    string? AskKdbxPath();
+
     /// <summary>"Choisir le compte de support" (PVWA (SSO)); null when cancelled.</summary>
     (Adm.Core.Pvwa.PvwaSupportAccount Account, bool Remember)? PickPvwaAccount(string entryName, string info, string search, IReadOnlyList<Adm.Core.Pvwa.PvwaSupportAccount> accounts);
 

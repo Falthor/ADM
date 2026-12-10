@@ -1,0 +1,4 @@
+AdmKeePassBridge.dll : plugin KeePass d'ADM, deja compile (contre KeePass.exe officiel 2.50, signe).
+A copier dans le dossier Plugins de KeePass 2 (ou "Plugin KeePass" a cote d'ADM.exe).
+Mis a jour automatiquement par la CI quand le code du plugin change (source.sha = version du code).
+Pour le recompiler soi-meme : lib/KeePass/KeePass.exe officiel requis (voir src/AdmKeePassBridge).

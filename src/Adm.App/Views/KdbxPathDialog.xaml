@@ -1,0 +1,28 @@
+<Window x:Class="Adm.App.Views.KdbxPathDialog"
+        Style="{StaticResource AdmDialog}"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:Adm.App.Infrastructure"
+        Title="{l:T Kdbx_Title}" Width="560" SizeToContent="Height" WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False">
+    <StackPanel Margin="20,16">
+        <DockPanel Margin="0,0,0,12">
+            <Border DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="10" Background="{DynamicResource InfoCardBg}" Margin="0,0,14,0" VerticalAlignment="Top">
+                <TextBlock Style="{StaticResource Glyph}" Text="&#xE8D7;" FontSize="18" Foreground="{DynamicResource AccentText}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel>
+                <TextBlock Text="{l:T Kdbx_Heading}" FontSize="15" FontWeight="SemiBold" />
+                <TextBlock Text="{l:T Kdbx_Text}" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,4,0,0" />
+            </StackPanel>
+        </DockPanel>
+        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Ton_Fichier_Keepass_Kdbx}" />
+        <DockPanel>
+            <Button DockPanel.Dock="Right" Style="{StaticResource DialogButton}" Content="{l:T Parcourir}" Margin="8,0,0,0" Click="OnBrowse" />
+            <TextBox x:Name="PathBox" TextChanged="OnPathChanged" />
+        </DockPanel>
+        <TextBlock x:Name="ErrorText" Foreground="{DynamicResource Danger}" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button x:Name="OkButton" Content="{l:T Kdbx_Use}" IsDefault="True" IsEnabled="False" Click="OnOk" Style="{StaticResource PrimaryButton}" />
+            <Button Content="{l:T Annuler}" IsCancel="True" Style="{StaticResource DialogButton}" />
+        </StackPanel>
+    </StackPanel>
+</Window>

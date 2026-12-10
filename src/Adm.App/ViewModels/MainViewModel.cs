@@ -1101,8 +1101,16 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(settings.KeePassPath))
         {
-            _dialogs.ShowError(Loc.T("Main_NoKdbx"));
-            return null;
+            // No database yet: ask it here and keep it (Settings > KeePass shows it too).
+            if (_dialogs.AskKdbxPath() is not { } kdbx)
+            {
+                return null;
+            }
+
+            settings.KeePassPath = kdbx;
+            _settings.KeePassPath = kdbx;
+            _settingsStore.Save(_settings);
+            OnPropertyChanged(nameof(KeePassToolTip));
         }
 
         var exe = KeePassLocator.FindExe(settings.KeePassExePath);

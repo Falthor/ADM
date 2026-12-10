@@ -288,6 +288,8 @@ public partial class SettingsDialog : Window
         dialog = new PsmMethodDialog(row.Platform, row.Mode, row.Entry, row.ManualLogin, row.HasConfiguration, _settings.KeePassExePath, async uuid =>
         {
             var tree = await _listKeePass(_settings);
+            // The .kdbx may have just been asked (none was set): show it on the KeePass page.
+            KeePassPathBox.Text = _settings.KeePassPath;
             if (tree is null)
             {
                 return null;

@@ -93,6 +93,12 @@ public sealed class DialogService : IDialogService
         return dialog.ShowDialog() == true ? dialog.Reason : null;
     }
 
+    public string? AskKdbxPath()
+    {
+        var dialog = new KdbxPathDialog { Owner = TopWindow.Find() ?? Owner };
+        return dialog.ShowDialog() == true ? dialog.Path : null;
+    }
+
     public void ShowEmergencyPassword(string userName, string address, string password, string reason) =>
         new EmergencyPasswordDialog(userName, address, password, reason) { Owner = Owner }.ShowDialog();
 
