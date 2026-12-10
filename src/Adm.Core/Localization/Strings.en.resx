@@ -1253,4 +1253,7 @@ Folders are deleted with everything in them.</value></data>
   <data name="Keeper_RegionJp" xml:space="preserve"><value>Japan (keepersecurity.jp)</value></data>
   <data name="Keeper_RegionGov" xml:space="preserve"><value>US GovCloud</value></data>
   <data name="Home_PlatformKeeper" xml:space="preserve"><value>Keeper</value></data>
+  <data name="Psm_LinkBandText" xml:space="preserve"><value>Choose or create the credentials for the platform {0}, then click the button.</value></data>
+  <data name="Psm_LinkUse" xml:space="preserve"><value>Use for {0}</value></data>
+  <data name="Psm_LinkPickFirst" xml:space="preserve"><value>First choose credentials in the list on the left.</value></data>
 </root>

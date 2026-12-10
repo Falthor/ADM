@@ -1253,4 +1253,7 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="Keeper_RegionJp" xml:space="preserve"><value>Japon (keepersecurity.jp)</value></data>
   <data name="Keeper_RegionGov" xml:space="preserve"><value>US GovCloud</value></data>
   <data name="Home_PlatformKeeper" xml:space="preserve"><value>Keeper</value></data>
+  <data name="Psm_LinkBandText" xml:space="preserve"><value>Choisis ou crée les identifiants pour la plateforme {0}, puis clique sur le bouton.</value></data>
+  <data name="Psm_LinkUse" xml:space="preserve"><value>Utiliser pour {0}</value></data>
+  <data name="Psm_LinkPickFirst" xml:space="preserve"><value>Choisis d'abord des identifiants dans la liste de gauche.</value></data>
 </root>

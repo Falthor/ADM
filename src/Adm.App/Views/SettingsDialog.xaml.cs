@@ -375,23 +375,32 @@ public partial class SettingsDialog : Window
         {
             row.Configure(dialog.Mode, dialog.CredentialId, dialog.ManualLogin);
         }
-        else if (dialog.ManageKeeper)
-        {
-            // "Gérer…" on Keeper Identifiants: the Keeper page.
-            ShowPage("Keeper");
-            if (dialog.CredentialId is { } keeperId)
-            {
-                _keeperCredentials.Select(keeperId);
-            }
-        }
         else if (dialog.ManageRequested)
         {
-            // "Gérer…": the KeePass page, on the Identifiants chosen (or new ones for this platform).
-            ShowPage("KeePass");
-            if (dialog.CredentialId is { } id)
+            // "Gérer…": the KeePass or Keeper page, on the Identifiants chosen (else new ones for this
+            // platform), with a band to use them for this platform and come back.
+            var keeper = dialog.ManageKeeper;
+            var page = keeper ? _keeperCredentials : _keePass;
+            var pageName = keeper ? "Keeper" : "KeePass";
+            ShowPage(pageName);
+            if (dialog.CredentialId is { } id && page.Choices().Any(c => c.Id == id))
             {
-                _keePass.Select(id);
+                page.Select(id);
             }
+            else if (keeper && page.IsEmpty && page.AddCredentialCommand.CanExecute(null))
+            {
+                page.AddCredentialCommand.Execute(null);
+                if (page.SelectedCredential is { } created)
+                {
+                    created.Name = Loc.F("KpCred_PsmName", row.Platform.Name);
+                }
+            }
+            else if (page.SelectedCredential is null && page.Items.FirstOrDefault(i => !i.IsBase) is { } first)
+            {
+                page.Selected = first;
+            }
+
+            StartLink(row, keeper);
         }
 
         Activate();
@@ -439,6 +448,61 @@ public partial class SettingsDialog : Window
 
 
     private void OnRescanKeePass(object sender, RoutedEventArgs e) => UpdateKeePassStatus();
+
+    // ---- "Gérer…" from a platform: use the chosen Identifiants for it ----
+
+    private PlatformRow? _linkRow;
+    private bool _linkKeeper;
+
+    private void StartLink(PlatformRow row, bool keeper)
+    {
+        _linkRow = row;
+        _linkKeeper = keeper;
+        var (band, text, button) = keeper ? (KeeperLinkBand, KeeperLinkText, KeeperLinkButton) : (KeePassLinkBand, KeePassLinkText, KeePassLinkButton);
+        KeeperLinkBand.Visibility = Visibility.Collapsed;
+        KeePassLinkBand.Visibility = Visibility.Collapsed;
+        text.Text = Loc.F("Psm_LinkBandText", row.Platform.Name);
+        button.Content = Loc.F("Psm_LinkUse", row.Platform.Name);
+        band.Visibility = Visibility.Visible;
+    }
+
+    private void OnCancelLink(object sender, RoutedEventArgs e) => EndLink(backToPsm: false);
+
+    private void OnUseForPlatform(object sender, RoutedEventArgs e)
+    {
+        if (_linkRow is not { } row)
+        {
+            return;
+        }
+
+        var page = _linkKeeper ? _keeperCredentials : _keePass;
+        if (page.SelectedCredential is not { } credential)
+        {
+            TopWindow.Show(Loc.T("Psm_LinkPickFirst"), "ADM", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        if (credential.IsIncomplete)
+        {
+            TopWindow.Show(Loc.F(_linkKeeper ? "Keeper_CredIncomplete" : "KpCred_Incomplete", credential.Name.Trim()), "ADM",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        row.Configure(_linkKeeper ? PsmLoginMode.Keeper : PsmLoginMode.KeePass, credential.Id, string.Empty);
+        EndLink(backToPsm: true);
+    }
+
+    private void EndLink(bool backToPsm)
+    {
+        _linkRow = null;
+        KeeperLinkBand.Visibility = Visibility.Collapsed;
+        KeePassLinkBand.Visibility = Visibility.Collapsed;
+        if (backToPsm)
+        {
+            ShowPage("Psm");
+        }
+    }
 
     // ---- Keeper ----
 

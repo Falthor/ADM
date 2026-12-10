@@ -188,6 +188,15 @@
             <DockPanel x:Name="KeePassPage" Grid.Column="1" Margin="10,16,22,16" Visibility="Collapsed">
                 <StackPanel DockPanel.Dock="Top">
                     <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,12" Text="KeePass" />
+                    <!-- Opened with "Gérer…" from Connexion PSM > Configurer…: link the chosen Identifiants to that platform -->
+                    <Border x:Name="KeePassLinkBand" CornerRadius="6" BorderThickness="3,0,0,0" Padding="14,10" Margin="0,0,0,12" Visibility="Collapsed"
+                            Background="{DynamicResource ManualBandBg}" BorderBrush="{DynamicResource Accent}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="{l:T Annuler}" Click="OnCancelLink" Style="{StaticResource SmallButton}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            <Button x:Name="KeePassLinkButton" DockPanel.Dock="Right" Click="OnUseForPlatform" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            <TextBlock x:Name="KeePassLinkText" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
                     <!-- KeePass is found by ADM itself (KeePassLocator): green when found, red when missing. -->
                     <Border x:Name="KeePassStatus" CornerRadius="6" BorderThickness="3,0,0,0" Padding="14,10" Margin="0,0,0,12">
                         <DockPanel>
@@ -395,6 +404,15 @@
             <DockPanel x:Name="KeeperPage" Grid.Column="1" Margin="10,16,22,16" Visibility="Collapsed">
                 <StackPanel DockPanel.Dock="Top">
                     <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,12" Text="Keeper" />
+                    <!-- Opened with "Gérer…" from Connexion PSM > Configurer…: link the chosen Identifiants to that platform -->
+                    <Border x:Name="KeeperLinkBand" CornerRadius="6" BorderThickness="3,0,0,0" Padding="14,10" Margin="0,0,0,12" Visibility="Collapsed"
+                            Background="{DynamicResource ManualBandBg}" BorderBrush="{DynamicResource Accent}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="{l:T Annuler}" Click="OnCancelLink" Style="{StaticResource SmallButton}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            <Button x:Name="KeeperLinkButton" DockPanel.Dock="Right" Click="OnUseForPlatform" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            <TextBlock x:Name="KeeperLinkText" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
                     <!-- Vault open (green) or closed (grey) -->
                     <Border x:Name="KeeperStatus" CornerRadius="6" BorderThickness="3,0,0,0" Padding="14,10" Margin="0,0,0,10">
                         <DockPanel>
