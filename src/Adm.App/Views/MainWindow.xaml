@@ -637,7 +637,7 @@
 
                         <Grid x:Name="FavoritesPane" Visibility="Collapsed">
                             <ListBox ItemsSource="{Binding FavoriteRows}" ItemTemplate="{StaticResource EntryRowTemplate}" BorderThickness="0" Padding="6,0"
-                                     MouseDoubleClick="OnRowDoubleClick" KeyDown="OnRowKeyDown" />
+                                     MouseDoubleClick="OnRowDoubleClick" KeyDown="OnRowKeyDown" PreviewMouseRightButtonUp="OnFavoritesPaneRightClick" />
                             <TextBlock Text="{l:T Favorites_Empty}" Style="{StaticResource Hint}" Margin="16,8" TextAlignment="Center"
                                        Visibility="{Binding Home.HasFavorites, Converter={StaticResource Visible}, ConverterParameter=Invert}" x:Name="FavoritesEmpty" />
                         </Grid>

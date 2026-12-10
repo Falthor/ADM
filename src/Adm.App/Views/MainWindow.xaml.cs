@@ -315,6 +315,46 @@ public partial class MainWindow : Window
 
     private void OnTreeMenuOpened(object sender, RoutedEventArgs e) => ViewModel.OnContextMenuOpening();
 
+    /// <summary>Same menu as in the Connections tree, for a favorite (home card or rail "Favoris").</summary>
+    public void OpenEntryMenu(Guid entryId, UIElement target)
+    {
+        if (EntriesTree.ContextMenu is not { } menu || !ViewModel.SelectForMenu(entryId))
+        {
+            return;
+        }
+
+        menu.DataContext = ViewModel;
+        menu.PlacementTarget = target;
+        menu.Placement = PlacementMode.MousePoint;
+
+        // Back to the tree afterwards, so its own right-click works as before.
+        void Restore(object? sender, RoutedEventArgs args)
+        {
+            menu.Closed -= Restore;
+            menu.ClearValue(ContextMenu.PlacementTargetProperty);
+            menu.ClearValue(ContextMenu.PlacementProperty);
+        }
+
+        menu.Closed += Restore;
+        menu.IsOpen = true;
+    }
+
+    private void OnFavoritesPaneRightClick(object sender, MouseButtonEventArgs e)
+    {
+        var d = e.OriginalSource as DependencyObject;
+        while (d is not null && d is not ListBoxItem)
+        {
+            d = VisualTreeHelper.GetParent(d);
+        }
+
+        if (d is ListBoxItem { DataContext: EntryRow row } item)
+        {
+            item.IsSelected = true;
+            OpenEntryMenu(row.Entry.Id, item);
+            e.Handled = true;
+        }
+    }
+
     private void OnTreeSelectionChanged(object sender, RoutedPropertyChangedEventArgs<object> e) =>
         ViewModel.SelectedItem = e.NewValue as TreeItemViewModel;
 

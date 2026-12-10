@@ -57,7 +57,17 @@ public partial class HomeView : UserControl
         e.Handled = true;
     }
 
-    // Last connections: right-click menu.
+    /// <summary>Right-click on a favorite card: the same menu as in the Connections tree.</summary>
+    private void OnFavoriteRightClick(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: EntryRow row } card && Window.GetWindow(this) is MainWindow main)
+        {
+            main.OpenEntryMenu(row.Entry.Id, card);
+            e.Handled = true;
+        }
+    }
+
+        // Last connections: right-click menu.
     private void OnRecentRightClick(object sender, MouseButtonEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: RecentRow row } line || ViewModel is not { } home)

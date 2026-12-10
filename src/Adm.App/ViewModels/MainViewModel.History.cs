@@ -63,4 +63,37 @@ public sealed partial class MainViewModel
         _workspace.Data.MoveFavorite(moved, target);
         SaveAndRefresh(SelectedItem?.Entry.Id);
     }
+
+    /// <summary>
+    /// Right-click on a favorite (home page or rail "Favoris"): the entry becomes the selection,
+    /// without changing the left pane, so the tree menu acts on it.
+    /// </summary>
+    public bool SelectForMenu(Guid id)
+    {
+        if (_workspace.Find(id) is not { } entry)
+        {
+            return false;
+        }
+
+        if (IsFiltering)
+        {
+            _filter = string.Empty;
+            OnPropertyChanged(nameof(Filter));
+            OnPropertyChanged(nameof(IsFiltering));
+        }
+
+        foreach (var folder in _workspace.Ancestors(entry.ParentId))
+        {
+            _expanded.Add(folder.Id);
+        }
+
+        RebuildTree(id);
+        if (Find(Tree, id) is not { } item)
+        {
+            return false;
+        }
+
+        SelectedItem = item;
+        return true;
+    }
 }

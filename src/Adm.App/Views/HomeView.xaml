@@ -46,7 +46,7 @@
                             <Button Margin="0,0,12,12" Padding="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
                                     Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" ToolTip="{Binding Address}"
                                     AllowDrop="True" PreviewMouseLeftButtonDown="OnFavoriteDown" PreviewMouseMove="OnFavoriteMove"
-                                    DragOver="OnFavoriteDragOver" Drop="OnFavoriteDrop"
+                                    DragOver="OnFavoriteDragOver" Drop="OnFavoriteDrop" PreviewMouseRightButtonUp="OnFavoriteRightClick"
                                     Command="{Binding DataContext.Main.ConnectEntryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                     CommandParameter="{Binding}">
                                 <Grid>
