@@ -89,7 +89,7 @@ public sealed class EmergencyTabViewModel : TabViewModel
 
     public override string Glyph => EntryIcons.Emergency;
 
-    public override string GlyphColor => ThemeManager.Adapt(EntryIcons.DefaultColor(EntryIcons.Emergency));
+    public override string GlyphColor => ThemeManager.Adapt(EntryIcons.MethodColor(AutoColors.Emergency));
 
     public override string? StripeColor => ThemeManager.Adapt("#F0A35E");
 

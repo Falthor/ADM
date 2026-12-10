@@ -37,6 +37,7 @@ public sealed class ConnectionEditViewModel : ObservableObject
             .ToList();
         Folders = ChoiceLists.Folders(workspace);
         RdpSettings = new RdpSettingsViewModel(entry.Options, () => ChoiceLists.InheritedRdp(_workspace, Entry.ParentId), o => Entry.Options = o);
+        Appearance = new AppearanceViewModel(EntryIcons.Psm, entry.IconColor, () => EntryIcons.AutoColor(Entry), () => EntryIcons.AutoKey(Entry), c => Entry.IconColor = c);
         RefreshFolderDependent();
     }
 
@@ -79,15 +80,8 @@ public sealed class ConnectionEditViewModel : ObservableObject
         set { Entry.IsFavorite = value; OnPropertyChanged(); }
     }
 
-    /// <summary>Icon color; "" = default color of the type.</summary>
-    public string IconColor
-    {
-        get => Entry.IconColor;
-        set { Entry.IconColor = value ?? string.Empty; OnPropertyChanged(); OnPropertyChanged(nameof(IconBrush)); }
-    }
-
-    /// <summary>Color the header icon is drawn with.</summary>
-    public string IconBrush => ThemeManager.Adapt(Entry.IconColor is { Length: > 0 } c ? c : EntryIcons.DefaultColor(IconKind));
+    /// <summary>"Apparence" page: icon color, "" = Automatique (color of the login method).</summary>
+    public AppearanceViewModel Appearance { get; }
 
     public string IconKind => EntryIcons.Psm;
 
@@ -99,6 +93,7 @@ public sealed class ConnectionEditViewModel : ObservableObject
             Entry.ParentId = value;
             OnPropertyChanged();
             RefreshFolderDependent();
+            Appearance.Refresh();
         }
     }
 
@@ -117,7 +112,7 @@ public sealed class ConnectionEditViewModel : ObservableObject
     public string? PlatformId
     {
         get => Entry.PlatformId;
-        set { Entry.PlatformId = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsPlatformInherited)); OnPropertyChanged(nameof(Preview)); }
+        set { Entry.PlatformId = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsPlatformInherited)); OnPropertyChanged(nameof(Preview)); Appearance?.Refresh(); }
     }
 
     public bool IsPlatformInherited => Entry.PlatformId is null;

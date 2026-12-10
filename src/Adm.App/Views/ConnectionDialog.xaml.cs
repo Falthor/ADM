@@ -20,7 +20,10 @@ public partial class ConnectionDialog : Window
     }
 
     /// <summary>"Modifier…" under the command: opens the RDP settings page (after the "Avancé" title).</summary>
-    private void OnEditRdp(object sender, RoutedEventArgs e) => Tabs.SelectedIndex = 2;
+    private void OnEditRdp(object sender, RoutedEventArgs e) => Tabs.SelectedItem = RdpTab;
+
+    /// <summary>Click on the header icon: opens the "Apparence" page.</summary>
+    private void OnOpenAppearance(object? sender, EventArgs e) => Tabs.SelectedItem = AppearanceTab;
 
     private void OnShowVariables(object sender, RoutedEventArgs e) =>
         new VariablesBrowserDialog(_editor.Workspace, _editor.FolderId, withFolderContext: true) { Owner = this }.ShowDialog();

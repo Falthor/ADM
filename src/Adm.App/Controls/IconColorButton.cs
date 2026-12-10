@@ -21,6 +21,10 @@ public sealed class IconColorButton : ContentControl
         nameof(SelectedColor), typeof(string), typeof(IconColorButton),
         new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, (d, _) => ((IconColorButton)d).Sync()));
 
+    /// <summary>Raw "Automatique" color, drawn while no color is chosen; empty = the type's default color.</summary>
+    public static readonly DependencyProperty AutoColorProperty = DependencyProperty.Register(
+        nameof(AutoColor), typeof(string), typeof(IconColorButton), new PropertyMetadata(string.Empty, (d, _) => ((IconColorButton)d).Sync()));
+
     private readonly TypeIcon _icon = new() { Size = 26, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
     private readonly IconColorPicker _picker = new() { Width = 250 };
     private readonly Popup _popup;
@@ -49,6 +53,23 @@ public sealed class IconColorButton : ContentControl
         };
         toggle.SetBinding(ToggleButton.IsCheckedProperty, new Binding(nameof(Popup.IsOpen)) { Source = _popup, Mode = BindingMode.TwoWay });
         _popup.Closed += (_, _) => toggle.IsChecked = false;
+        Loaded += (_, _) =>
+        {
+            if (PageRequested is not null)
+            {
+                toggle.ToolTip = Loc.T("Icon_ClickForAppearance");
+            }
+        };
+        toggle.Click += (_, _) =>
+        {
+            if (PageRequested is { } handler)
+            {
+                // The window has an "Apparence" page: open it instead of the bubble.
+                _popup.IsOpen = false;
+                toggle.IsChecked = false;
+                handler(this, EventArgs.Empty);
+            }
+        };
 
         _picker.SelectionChanged += (_, _) =>
         {
@@ -68,6 +89,15 @@ public sealed class IconColorButton : ContentControl
         Sync();
     }
 
+    /// <summary>When handled, a click opens the window's "Apparence" page instead of the color bubble.</summary>
+    public event EventHandler? PageRequested;
+
+    public string AutoColor
+    {
+        get => (string)GetValue(AutoColorProperty);
+        set => SetValue(AutoColorProperty, value);
+    }
+
     public string Kind
     {
         get => (string)GetValue(KindProperty);
@@ -85,9 +115,10 @@ public sealed class IconColorButton : ContentControl
         _syncing = true;
         var kind = Kind ?? EntryIcons.Folder;
         _picker.Kind = kind;
+        _picker.AutoColor = AutoColor ?? string.Empty;
         _picker.SelectedColor = SelectedColor ?? string.Empty;
         _icon.Kind = kind;
-        _icon.Color = ThemeManager.Brush(ThemeManager.Adapt(SelectedColor is { Length: > 0 } c ? c : EntryIcons.DefaultColor(kind)));
+        _icon.Color = ThemeManager.Brush(ThemeManager.Adapt(SelectedColor is { Length: > 0 } c ? c : AutoColor is { Length: > 0 } auto ? auto : EntryIcons.DefaultColor(kind)));
         _syncing = false;
     }
 }

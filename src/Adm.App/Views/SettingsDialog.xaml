@@ -4,9 +4,17 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:Adm.App.Infrastructure"
         xmlns:local="clr-namespace:Adm.App.Views"
+        xmlns:c="clr-namespace:Adm.App.Controls"
         Title="{l:T Parametres}" Width="900" Height="580" MinWidth="700" MinHeight="420"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
     <Window.Resources>
+        <!-- A color of "Couleur automatique des entrées": session icon in that color, then its name. -->
+        <DataTemplate x:Key="AutoColorTemplate">
+            <StackPanel Orientation="Horizontal">
+                <c:TypeIcon Kind="psm" Color="{Binding Fill}" Size="16" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+            </StackPanel>
+        </DataTemplate>
         <!-- Theme pastille (Chrome-like): a big round swatch with its label below -->
         <Style x:Key="ThemeSwatch" TargetType="RadioButton">
             <Setter Property="Cursor" Value="Hand" />
@@ -135,7 +143,8 @@
             </ListBox>
 
             <!-- Apparence -->
-            <StackPanel x:Name="AppearancePage" Grid.Column="1" Margin="10,16,22,16" Visibility="Collapsed">
+            <ScrollViewer x:Name="AppearancePage" Grid.Column="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="10,16,22,16">
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,14" Text="{l:T Theme_Title}" />
@@ -148,8 +157,17 @@
                         <WrapPanel x:Name="AccentPanel" />
                     </StackPanel>
                 </Border>
-                <TextBlock Style="{StaticResource Hint}" Margin="2,0,0,0" Text="{l:T Appearance_Hint}" />
+                <TextBlock Style="{StaticResource Hint}" Margin="2,0,0,12" Text="{l:T Appearance_Hint}" />
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,4" Text="{l:T AutoColors_Title}" />
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10" Text="{l:T AutoColors_Hint}" />
+                        <StackPanel x:Name="AutoColorsPanel" />
+                        <Button Content="{l:T AutoColors_Reset}" Click="OnResetAutoColors" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
             </StackPanel>
+            </ScrollViewer>
 
             <!-- Langue -->
             <StackPanel x:Name="GeneralPage" Grid.Column="1" Margin="10,16,22,16" Visibility="Collapsed">

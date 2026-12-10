@@ -602,7 +602,7 @@
     <value>Renommer</value>
   </data>
   <data name="Color_Default" xml:space="preserve">
-    <value>Défaut</value>
+    <value>Automatique</value>
   </data>
   <data name="Color_Blue" xml:space="preserve">
     <value>Bleu</value>
@@ -1047,4 +1047,23 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="Kdbx_Text" xml:space="preserve"><value>Aucune base KeePass n'est encore indiquée. Choisis ton fichier .kdbx : il sera enregistré dans Paramètres &gt; KeePass.</value></data>
   <data name="Kdbx_Use" xml:space="preserve"><value>Utiliser cette base</value></data>
   <data name="Kdbx_NotFound" xml:space="preserve"><value>Fichier introuvable. Vérifie le chemin.</value></data>
+  <data name="Appearance_Mode" xml:space="preserve"><value>Mode</value></data>
+  <data name="Appearance_Choose" xml:space="preserve"><value>Ou choisir</value></data>
+  <data name="Appearance_AutoMethod" xml:space="preserve"><value>Automatique · {0} → {1}</value></data>
+  <data name="Appearance_AutoType" xml:space="preserve"><value>Automatique · couleur du type → {0}</value></data>
+  <data name="Appearance_Manual" xml:space="preserve"><value>Choisie à la main : {0}</value></data>
+  <data name="Appearance_Reset" xml:space="preserve"><value>Revenir à Automatique</value></data>
+  <data name="Appearance_EntryHint" xml:space="preserve"><value>Choisir une pastille fixe la couleur de cette entrée. « Automatique » suit la méthode de connexion : si la plateforme change de méthode, l'icône change d'elle-même. Les couleurs par méthode se règlent dans Paramètres &gt; Apparence.</value></data>
+  <data name="Appearance_FolderHint" xml:space="preserve"><value>Choisir une pastille fixe la couleur de ce dossier. « Automatique » garde la couleur du type de dossier.</value></data>
+  <data name="Icon_ClickForAppearance" xml:space="preserve"><value>Cliquer pour ouvrir la page Apparence</value></data>
+  <data name="AutoColor_keepass" xml:space="preserve"><value>PSM · KeePass</value></data>
+  <data name="AutoColor_keeper" xml:space="preserve"><value>PSM · Keeper</value></data>
+  <data name="AutoColor_manual" xml:space="preserve"><value>PSM · Manuel</value></data>
+  <data name="AutoColor_pvwa" xml:space="preserve"><value>PSM · PVWA (SSO)</value></data>
+  <data name="AutoColor_rdp" xml:space="preserve"><value>RDP classique</value></data>
+  <data name="AutoColor_emergency" xml:space="preserve"><value>Emergency</value></data>
+  <data name="AutoColors_Title" xml:space="preserve"><value>Couleur automatique des entrées</value></data>
+  <data name="AutoColors_Hint" xml:space="preserve"><value>Utilisée par toute entrée restée sur « Automatique ».</value></data>
+  <data name="AutoColors_Reset" xml:space="preserve"><value>Rétablir les couleurs par défaut</value></data>
+  <data name="Color_Sky" xml:space="preserve"><value>Ciel</value></data>
 </root>

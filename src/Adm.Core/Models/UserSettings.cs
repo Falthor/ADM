@@ -20,6 +20,15 @@ public sealed class UserSettings
     /// <summary>Accent color chosen in Settings &gt; Appearance ("#0F6CBD"); empty = default blue.</summary>
     public string AccentColor { get; set; } = string.Empty;
 
+    /// <summary>"Automatique" icon color per connection method (<see cref="AutoColors"/> key → "#RRGGBB"); missing = built-in.</summary>
+    public Dictionary<string, string> AutoColors
+    {
+        get => _autoColors;
+        set => _autoColors = new Dictionary<string, string>(value ?? new(), StringComparer.OrdinalIgnoreCase);
+    }
+
+    private Dictionary<string, string> _autoColors = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>Login used by RDP entries set to "Mes identifiants".</summary>
     public PersonalCredentials PersonalCredentials { get; set; } = new();
 
@@ -115,6 +124,7 @@ public sealed class UserSettings
         PersonalCredentials = PersonalCredentials.Clone(),
         RecentEntryTypes = new List<string>(RecentEntryTypes),
         AccentColor = AccentColor,
+        AutoColors = new Dictionary<string, string>(AutoColors, StringComparer.OrdinalIgnoreCase),
         Shortcuts = new Dictionary<string, string>(Shortcuts, StringComparer.OrdinalIgnoreCase),
         PlatformCredentials = new Dictionary<string, KeePassEntryRef>(PlatformCredentials, StringComparer.OrdinalIgnoreCase),
         PlatformManualLogins = new Dictionary<string, string>(PlatformManualLogins, StringComparer.OrdinalIgnoreCase),

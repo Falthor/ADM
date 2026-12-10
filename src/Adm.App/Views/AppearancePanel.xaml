@@ -1,0 +1,29 @@
+<UserControl x:Class="Adm.App.Views.AppearancePanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Adm.App.Infrastructure"
+             xmlns:c="clr-namespace:Adm.App.Controls">
+    <!-- "Apparence" page of the entry and folder windows; DataContext = AppearanceViewModel. -->
+    <UserControl.Resources>
+        <l:VisibleWhen x:Key="Visible" />
+    </UserControl.Resources>
+    <StackPanel Margin="0,0,8,0">
+        <c:FormSection Title="{l:T Icon_Color}" Margin="0,0,0,6" />
+        <c:FormRow Label="{l:T Appearance_Mode}">
+            <StackPanel Orientation="Horizontal">
+                <Border CornerRadius="14" BorderThickness="1" BorderBrush="{DynamicResource Accent}" Background="{DynamicResource InfoCardBg}" Padding="10,4">
+                    <StackPanel Orientation="Horizontal">
+                        <c:TypeIcon Kind="{Binding Kind}" Color="{Binding Brush}" Size="16" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="{Binding StateText}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+                <Button Content="{l:T Appearance_Reset}" Command="{Binding ResetCommand}" Style="{StaticResource LinkButton}" Margin="12,0,0,0" VerticalAlignment="Center"
+                        Visibility="{Binding IsAuto, Converter={StaticResource Visible}, ConverterParameter=Invert}" />
+            </StackPanel>
+        </c:FormRow>
+        <c:FormRow Label="{l:T Appearance_Choose}">
+            <c:IconColorPicker Kind="{Binding Kind}" SelectedColor="{Binding Color}" AutoColor="{Binding AutoColor}" HorizontalAlignment="Left" />
+        </c:FormRow>
+        <TextBlock Style="{StaticResource Hint}" Text="{Binding Hint}" TextWrapping="Wrap" Margin="150,6,0,0" />
+    </StackPanel>
+</UserControl>

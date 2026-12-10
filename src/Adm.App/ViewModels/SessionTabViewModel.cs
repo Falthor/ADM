@@ -101,7 +101,7 @@ public sealed class SessionTabViewModel : TabViewModel
             Name = account.Address.Length > 0 ? $"{account.UserName} @ {account.Address}" : account.UserName,
             Account = account.UserName,
             TargetAddress = account.Address,
-            IconColor = EntryIcons.DefaultColor(EntryIcons.Emergency),
+            IconColor = EntryIcons.MethodColor(AutoColors.Emergency),
         };
         return new SessionTabViewModel(
             entry,

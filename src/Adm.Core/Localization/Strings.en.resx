@@ -602,7 +602,7 @@
     <value>Rename</value>
   </data>
   <data name="Color_Default" xml:space="preserve">
-    <value>Default</value>
+    <value>Automatic</value>
   </data>
   <data name="Color_Blue" xml:space="preserve">
     <value>Blue</value>
@@ -1047,4 +1047,23 @@ Folders are deleted with everything in them.</value></data>
   <data name="Kdbx_Text" xml:space="preserve"><value>No KeePass database is set yet. Choose your .kdbx file: it is saved in Settings &gt; KeePass.</value></data>
   <data name="Kdbx_Use" xml:space="preserve"><value>Use this database</value></data>
   <data name="Kdbx_NotFound" xml:space="preserve"><value>File not found. Check the path.</value></data>
+  <data name="Appearance_Mode" xml:space="preserve"><value>Mode</value></data>
+  <data name="Appearance_Choose" xml:space="preserve"><value>Or pick</value></data>
+  <data name="Appearance_AutoMethod" xml:space="preserve"><value>Automatic · {0} → {1}</value></data>
+  <data name="Appearance_AutoType" xml:space="preserve"><value>Automatic · folder type color → {0}</value></data>
+  <data name="Appearance_Manual" xml:space="preserve"><value>Picked by hand: {0}</value></data>
+  <data name="Appearance_Reset" xml:space="preserve"><value>Back to Automatic</value></data>
+  <data name="Appearance_EntryHint" xml:space="preserve"><value>Picking a swatch fixes this entry's color. "Automatic" follows the connection method: if the platform changes method, the icon follows. Colors per method are set in Settings &gt; Appearance.</value></data>
+  <data name="Appearance_FolderHint" xml:space="preserve"><value>Picking a swatch fixes this folder's color. "Automatic" keeps the folder type's color.</value></data>
+  <data name="Icon_ClickForAppearance" xml:space="preserve"><value>Click to open the Appearance page</value></data>
+  <data name="AutoColor_keepass" xml:space="preserve"><value>PSM · KeePass</value></data>
+  <data name="AutoColor_keeper" xml:space="preserve"><value>PSM · Keeper</value></data>
+  <data name="AutoColor_manual" xml:space="preserve"><value>PSM · Manual</value></data>
+  <data name="AutoColor_pvwa" xml:space="preserve"><value>PSM · PVWA (SSO)</value></data>
+  <data name="AutoColor_rdp" xml:space="preserve"><value>Classic RDP</value></data>
+  <data name="AutoColor_emergency" xml:space="preserve"><value>Emergency</value></data>
+  <data name="AutoColors_Title" xml:space="preserve"><value>Automatic entry colors</value></data>
+  <data name="AutoColors_Hint" xml:space="preserve"><value>Used by every entry left on "Automatic".</value></data>
+  <data name="AutoColors_Reset" xml:space="preserve"><value>Restore default colors</value></data>
+  <data name="Color_Sky" xml:space="preserve"><value>Sky</value></data>
 </root>

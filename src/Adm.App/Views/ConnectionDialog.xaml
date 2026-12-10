@@ -10,11 +10,12 @@
     <Window.Resources>
         <l:VisibleWhen x:Key="Visible" />
     </Window.Resources>
-    <!-- Title bar: icon (click = color), name, star, then location • type. -->
+    <!-- Title bar: icon (click = Apparence page), name, star, then location • type. -->
     <DockPanel>
         <!-- Moved into the ADM title bar by WindowBar.UseAsHeader. -->
             <DockPanel x:Name="TitleHeader" DockPanel.Dock="Top" Margin="14,8,8,8">
-                <c:IconColorButton Kind="{Binding IconKind}" SelectedColor="{Binding IconColor}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                <c:IconColorButton Kind="{Binding IconKind}" SelectedColor="{Binding Appearance.Color}" AutoColor="{Binding Appearance.AutoColor}"
+                                   PageRequested="OnOpenAppearance" Margin="0,0,12,0" VerticalAlignment="Center" />
                 <StackPanel VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
@@ -70,9 +71,6 @@
                     </c:FormRow>
                     <c:FormRow Label="{l:T Dossier}">
                         <ComboBox ItemsSource="{Binding Folders}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedFolder}" />
-                    </c:FormRow>
-                    <c:FormRow Label="{l:T Couleur}">
-                        <c:IconColorPicker Compact="True" Kind="{Binding IconKind}" SelectedColor="{Binding IconColor}" />
                     </c:FormRow>
 
                     <c:FormSection Title="{l:T Card_Platform}" />
@@ -141,8 +139,18 @@
                 </StackPanel>
             </TabItem>
 
+            <TabItem x:Name="AppearanceTab">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE790;" Margin="0,0,10,0" />
+                        <TextBlock Text="{l:T Apparence}" />
+                    </StackPanel>
+                </TabItem.Header>
+                <local:AppearancePanel DataContext="{Binding Appearance}" />
+            </TabItem>
+
             <TabItem Style="{StaticResource SideTabGroup}" Header="{l:T Side_Advanced}" />
-            <TabItem>
+            <TabItem x:Name="RdpTab">
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource Glyph}" Text="&#xE7F4;" Margin="0,0,10,0" />

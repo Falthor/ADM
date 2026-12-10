@@ -30,7 +30,7 @@ public sealed class GatewayTabViewModel : TabViewModel
             Name = account.Address.Length > 0 ? $"{account.UserName} @ {account.Address}" : account.UserName,
             Account = account.UserName,
             TargetAddress = account.Address,
-            IconColor = EntryIcons.DefaultColor(EntryIcons.Emergency),
+            IconColor = EntryIcons.MethodColor(AutoColors.Emergency),
         };
         _status = Loc.T("Gateway_Opening");
         CloseCommand = new RelayCommand(_ =>

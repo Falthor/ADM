@@ -38,9 +38,9 @@ public static class EntryIcons
     /// <summary>Color used when the entry keeps "Default".</summary>
     public static string DefaultColor(string kind) => kind switch
     {
-        Rdp => "#038387",
-        Psm => "#2B88D8",
-        Emergency => "#CA5010",
+        Rdp => AutoColors.Default(AutoColors.Rdp),
+        Psm => AutoColors.Default(AutoColors.KeePass),
+        Emergency => AutoColors.Default(AutoColors.Emergency),
         _ => "#E8B04B",
     };
 
@@ -52,11 +52,28 @@ public static class EntryIcons
         _ => string.Empty,
     };
 
+    /// <summary>Method of an entry for the "Automatique" color (<see cref="AutoColors"/>); set by the app.</summary>
+    public static Func<Entry, string?>? AutoKeyResolver { get; set; }
+
+    /// <summary>Color of a method (user's choice or built-in); set by the app.</summary>
+    public static Func<string, string>? AutoColorResolver { get; set; }
+
+    /// <summary>Color of a method, as set in Settings &gt; Appearance.</summary>
+    public static string MethodColor(string key) => AutoColorResolver?.Invoke(key) ?? AutoColors.Default(key);
+
+    /// <summary>Method of the entry for the "Automatique" color; null for a folder.</summary>
+    public static string? AutoKey(Entry entry) =>
+        entry is FolderEntry ? null : AutoKeyResolver?.Invoke(entry) ?? (entry is RdpEntry ? AutoColors.Rdp : AutoColors.KeePass);
+
+    /// <summary>"Automatique" color of the entry: its method's color, the type's color for a folder.</summary>
+    public static string AutoColor(Entry entry) =>
+        AutoKey(entry) is { } key ? MethodColor(key) : DefaultColor(Kind(entry));
+
     /// <summary>Color actually drawn (raw value, before theme adaptation).</summary>
     public static string EffectiveColor(Entry entry) =>
-        ColorOf(entry) is { Length: > 0 } color ? color : DefaultColor(Kind(entry));
+        ColorOf(entry) is { Length: > 0 } color ? color : AutoColor(entry);
 
-    /// <summary>The 11 colors of RDM. The empty key is "Default" (the type's own color).</summary>
+    /// <summary>The 11 colors of RDM. The empty key is "Automatique" (the method's or the type's color).</summary>
     public static IReadOnlyList<(string Key, string Name)> Colors { get; } = new[]
     {
         ("", "Default"),
@@ -71,4 +88,12 @@ public static class EntryIcons
         ("#F2C200", "Yellow"),
         ("#111111", "Black"),
     };
+
+    /// <summary>Colors that a method can take in Settings &gt; Appearance: the default blue ("Sky") and the 10 named colors.</summary>
+    public static IReadOnlyList<(string Key, string Name)> MethodPalette { get; } =
+        new[] { ("#2B88D8", "Sky") }.Concat(Colors.Skip(1)).ToList();
+
+    /// <summary>Name key of a color ("Purple"), or null when it is not one of the palette.</summary>
+    public static string? ColorName(string color) =>
+        MethodPalette.FirstOrDefault(c => string.Equals(c.Key, color, StringComparison.OrdinalIgnoreCase)).Name;
 }

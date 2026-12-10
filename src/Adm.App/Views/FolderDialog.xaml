@@ -7,11 +7,11 @@
         xmlns:c="clr-namespace:Adm.App.Controls"
         Title="{l:T Dossier}" Width="900" Height="620" MinHeight="500"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
-    <!-- Title bar: icon (click = color), name, star, then location • type; content on the right. -->
+    <!-- Title bar: icon (click = Apparence page), name, star, then location • type; content on the right. -->
     <DockPanel>
         <!-- Moved into the ADM title bar by WindowBar.UseAsHeader. -->
             <DockPanel x:Name="TitleHeader" DockPanel.Dock="Top" Margin="14,8,8,8">
-                <c:IconColorButton x:Name="HeaderIcon" Kind="{Binding Kind, ElementName=ColorBox}" SelectedColor="{Binding SelectedColor, ElementName=ColorBox, Mode=TwoWay}"
+                <c:IconColorButton x:Name="HeaderIcon" Kind="{Binding Kind}" SelectedColor="{Binding Color}" PageRequested="OnOpenAppearance"
                                    Margin="0,0,12,0" VerticalAlignment="Center" />
                 <TextBlock DockPanel.Dock="Right" x:Name="HeaderInfo" Foreground="{DynamicResource TextMuted}" FontSize="12" VerticalAlignment="Center" Margin="12,0,8,0" />
                 <StackPanel VerticalAlignment="Center">
@@ -72,9 +72,6 @@
                                                 </DataTemplate>
                                             </ListBox.ItemTemplate>
                                         </ListBox>
-                                        <Border Height="1" Background="{DynamicResource CardBorder}" Margin="4,6" />
-                                        <TextBlock Text="{l:T Icon_Color}" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="8,0,0,4" />
-                                        <c:IconColorPicker x:Name="ColorBox" SelectionChanged="OnColorChanged" Margin="4,0,0,4" />
                                     </StackPanel>
                                 </Border>
                             </Popup>
@@ -98,6 +95,16 @@
                         <TextBlock x:Name="SummaryRdp" TextTrimming="CharacterEllipsis" />
                     </c:FormRow>
                 </StackPanel>
+            </TabItem>
+
+            <TabItem x:Name="AppearanceTab">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE790;" Margin="0,0,10,0" />
+                        <TextBlock Text="{l:T Apparence}" />
+                    </StackPanel>
+                </TabItem.Header>
+                <local:AppearancePanel x:Name="AppearanceView" />
             </TabItem>
 
             <TabItem Style="{StaticResource SideTabGroup}" Header="{l:T Side_Advanced}" />

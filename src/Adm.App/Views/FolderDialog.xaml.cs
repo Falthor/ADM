@@ -16,6 +16,7 @@ public partial class FolderDialog : Window
     private readonly List<FieldRow> _fields;
     private readonly Workspace _workspace;
     private readonly RdpSettingsViewModel _rdp;
+    private readonly AppearanceViewModel? _appearance;
     private RdpOptions? _rdpOptions;
 
     public FolderDialog(FolderEntry folder, Workspace workspace, PersonalCredentials personal, IKeePassAccess keePass)
@@ -38,8 +39,10 @@ public partial class FolderDialog : Window
         TypeBox.SelectedItem = _types.First(c => c.Type == folder.FolderType);
         HeaderPath.Text = folder.ParentId is { } parentId ? workspace.FolderPath(parentId).Replace("\\", " › ", StringComparison.Ordinal) : Loc.T("Common_Root");
         FavoriteToggle.IsChecked = folder.IsFavorite;
-        ColorBox.Kind = EntryIcons.Kind(folder.FolderType);
-        ColorBox.SelectedColor = folder.Color;
+        _appearance = new AppearanceViewModel(EntryIcons.Kind(folder.FolderType), folder.Color,
+            () => EntryIcons.DefaultColor(_appearance?.Kind ?? EntryIcons.Folder), () => null, _ => UpdateHeaderIcon(), isFolder: true);
+        HeaderIcon.DataContext = _appearance;
+        AppearanceView.DataContext = _appearance;
         UpdateHeaderIcon();
         HeaderInfo.Text = ContentInfo(workspace, folder.Id);
         FillPlatforms(folder.PlatformId);
@@ -154,7 +157,11 @@ public partial class FolderDialog : Window
             return;
         }
 
-        ColorBox.Kind = EntryIcons.Kind(SelectedType);
+        if (_appearance is not null)
+        {
+            _appearance.Kind = EntryIcons.Kind(SelectedType);
+        }
+
         UpdateHeaderIcon();
         var prefix = Workspace.Prefix(SelectedType);
         var name = NameBox.Text.Trim();
@@ -165,18 +172,19 @@ public partial class FolderDialog : Window
         }
     }
 
-    private void OnColorChanged(object sender, SelectionChangedEventArgs e) => UpdateHeaderIcon();
+    /// <summary>Click on the header icon: opens the "Apparence" page.</summary>
+    private void OnOpenAppearance(object? sender, EventArgs e) => Tabs.SelectedItem = AppearanceTab;
 
     /// <summary>The "Folder" field and the header follow the folder type and the color as they change.</summary>
     private void UpdateHeaderIcon()
     {
-        if (FolderPickerIcon is null || ColorBox is null || _types is null)
+        if (FolderPickerIcon is null || _appearance is null || _types is null)
         {
             return;
         }
 
         var kind = EntryIcons.Kind(SelectedType);
-        var color = ColorBox.SelectedColor is { Length: > 0 } chosen ? chosen : EntryIcons.DefaultColor(kind);
+        var color = _appearance.Color is { Length: > 0 } chosen ? chosen : EntryIcons.DefaultColor(kind);
         FolderPickerIcon.Kind = kind;
         FolderPickerIcon.Color = ThemeManager.Brush(ThemeManager.Adapt(color));
         var typeLabel = (TypeBox.SelectedItem as TypeRow)?.Label ?? string.Empty;
@@ -184,7 +192,7 @@ public partial class FolderDialog : Window
         // The type list shows each type's icon in the chosen color.
         foreach (var row in _types)
         {
-            row.Color = ThemeManager.Adapt(ColorBox.SelectedColor is { Length: > 0 } c ? c : EntryIcons.DefaultColor(row.Kind));
+            row.Color = ThemeManager.Adapt(_appearance.Color is { Length: > 0 } c ? c : EntryIcons.DefaultColor(row.Kind));
         }
     }
 
@@ -211,7 +219,7 @@ public partial class FolderDialog : Window
         _folder.FolderType = SelectedType;
         _folder.Icon = null;
         _folder.IsFavorite = FavoriteToggle.IsChecked == true;
-        _folder.Color = ColorBox.SelectedColor ?? string.Empty;
+        _folder.Color = _appearance?.Color ?? string.Empty;
         _folder.PlatformId = (PlatformBox.SelectedItem as PlatformChoice)?.Id;
         _folder.CustomFields = _fields.Select(f => new CustomField { Title = f.Title.Trim(), Value = f.Value }).ToList();
         _folder.Description = DescriptionBox.Text;

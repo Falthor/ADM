@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Adm.App.Controls;
 using Adm.App.Infrastructure;
 using Adm.Core;
 using Adm.Core.KeePass;
@@ -172,7 +173,54 @@ public partial class SettingsDialog : Window
             };
             AccentPanel.Children.Add(swatch);
         }
+
+        BuildAutoColors();
     }
+
+    /// <summary>"Couleur automatique des entrées": one row per connection method, a color list each.</summary>
+    private void BuildAutoColors()
+    {
+        AutoColorsPanel.Children.Clear();
+        var palette = EntryIcons.MethodPalette
+            .Select(c => new AutoColorChoice(c.Key, Loc.T("Color_" + c.Name), ThemeManager.Adapt(c.Key)))
+            .ToList();
+        foreach (var key in AutoColors.Keys)
+        {
+            var current = AutoColors.ColorOf(key, _settings);
+            var box = new ComboBox
+            {
+                Width = 190,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                ItemsSource = palette,
+                ItemTemplate = (DataTemplate)FindResource("AutoColorTemplate"),
+                SelectedItem = palette.FirstOrDefault(c => string.Equals(c.Key, current, StringComparison.OrdinalIgnoreCase)) ?? palette[0],
+            };
+            box.SelectionChanged += (_, _) =>
+            {
+                if (box.SelectedItem is AutoColorChoice choice)
+                {
+                    if (string.Equals(choice.Key, AutoColors.Default(key), StringComparison.OrdinalIgnoreCase))
+                    {
+                        _settings.AutoColors.Remove(key);
+                    }
+                    else
+                    {
+                        _settings.AutoColors[key] = choice.Key;
+                    }
+                }
+            };
+            AutoColorsPanel.Children.Add(new FormRow { Label = Loc.T("AutoColor_" + key), Field = box });
+        }
+    }
+
+    private void OnResetAutoColors(object sender, RoutedEventArgs e)
+    {
+        _settings.AutoColors.Clear();
+        BuildAutoColors();
+    }
+
+    /// <summary>A color of the "Couleur automatique" lists.</summary>
+    public sealed record AutoColorChoice(string Key, string Label, string Fill);
 
     /// <summary>Opens a page: "Appearance", "General", "KeePass", "Psm", "Variables", "Shortcuts" or "Storage".</summary>
     public void ShowPage(string name)

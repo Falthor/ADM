@@ -44,6 +44,10 @@ public sealed partial class MainViewModel : ObservableObject
             }
         }
 
+        // "Automatique" icon colors follow the connection method of each entry (Settings > Appearance).
+        EntryIcons.AutoKeyResolver = entry => AutoColors.KeyOf(entry, _workspace, _settings);
+        EntryIcons.AutoColorResolver = key => AutoColors.ColorOf(key, _settings);
+
         ConnectCommand = new RelayCommand(async _ => await ConnectSelectionAsync(), _ => CanConnectSelection());
         NewConnectionCommand = new RelayCommand(_ => NewConnection());
         NewFolderCommand = new RelayCommand(_ => NewFolder());
@@ -1207,6 +1211,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         ThemeManager.Apply(_settings);
         OnThemeChanged();
+        RefreshHome();
         OnPropertyChanged(nameof(QuickConnectGesture));
         OnPropertyChanged(nameof(NewEntryGesture));
         OnPropertyChanged(nameof(Gestures));
