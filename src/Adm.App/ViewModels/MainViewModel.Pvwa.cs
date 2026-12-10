@@ -95,32 +95,21 @@ public sealed partial class MainViewModel
     private static string PvwaDetail(PvwaSupportAccount account) =>
         $"{account.Account.UserName} @ {account.Account.Address} · {account.Account.SafeName}";
 
-    /// <summary>Platforms whose PVWA asked for a reason, while ADM runs (asked before connecting next time).</summary>
+    /// <summary>Platforms whose PVWA wants the reason field (while ADM runs): sent at once next time.</summary>
     private readonly HashSet<string> _pvwaReasonRequired = new(StringComparer.OrdinalIgnoreCase);
-
-    /// <summary>Last reason typed (prefilled next time); memory only.</summary>
-    private string _lastPvwaReason = string.Empty;
 
     private static bool IsReasonMissing(PvwaException ex) =>
         ex.Status == System.Net.HttpStatusCode.BadRequest && ex.Message.Contains("Reason", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>Reason sent for the user (CyberArk audit): "ADM – entry → machine".</summary>
+    private static string AutoReason(ResolvedConnection resolved) => $"ADM – {resolved.Entry.Name} → {resolved.TargetAddress}";
+
     /// <summary>PSMConnect for the account on the machine of the entry; null when the sign-in was cancelled or it failed (message shown).</summary>
     private async Task<PsmConnection?> RequestPvwaConnectionAsync(Platform platform, PvwaAccount account, ResolvedConnection resolved, bool showErrors = true)
     {
-        var subtitle = $"{account.UserName} → {resolved.TargetAddress}";
-        var reason = string.Empty;
-        if (_pvwaReasonRequired.Contains(platform.Id))
-        {
-            if (_dialogs.AskConnectionReason(subtitle, _lastPvwaReason) is not { } asked)
-            {
-                return null;
-            }
-
-            reason = _lastPvwaReason = asked;
-        }
-
         IsBusy = true;
         Status = Loc.F("Emergency_Connecting", account.UserName, resolved.TargetAddress);
+        var reason = _pvwaReasonRequired.Contains(platform.Id) ? AutoReason(resolved) : string.Empty;
         try
         {
             try
@@ -131,17 +120,10 @@ public sealed partial class MainViewModel
             }
             catch (PvwaException ex) when (reason.Length == 0 && IsReasonMissing(ex))
             {
-                // The PVWA platform requires a reason ("Missing mandatory parameter - Reason"):
-                // ask it, then ask it directly next time for this platform.
+                // The PVWA wants the "reason" field even when the user is never asked one
+                // ("Missing mandatory parameter - Reason"): ADM fills it by itself, no window.
                 _pvwaReasonRequired.Add(platform.Id);
-                IsBusy = false;
-                if (_dialogs.AskConnectionReason(subtitle, _lastPvwaReason) is not { } asked)
-                {
-                    return null;
-                }
-
-                reason = _lastPvwaReason = asked;
-                IsBusy = true;
+                reason = AutoReason(resolved);
                 return await CallPvwaAsync(
                     c => c.PsmConnectAsync(account.Id, reason, resolved.Entry.ConnectionComponent, remoteMachine: resolved.TargetAddress),
                     platform.PvwaUrl);

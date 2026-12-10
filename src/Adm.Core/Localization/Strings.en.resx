@@ -1041,5 +1041,4 @@ Folders are deleted with everything in them.</value></data>
   <data name="Folder_FieldsHint" xml:space="preserve"><value>Entries and subfolders of this folder can use these values (5 fields at most). Hover a field to see its variable name.</value></data>
   <data name="Folder_FieldAdd" xml:space="preserve"><value>Add field</value></data>
   <data name="Folder_FieldDelete" xml:space="preserve"><value>Delete this field</value></data>
-  <data name="Pvwa_ReasonTitle" xml:space="preserve"><value>Connection reason</value></data>
 </root>
