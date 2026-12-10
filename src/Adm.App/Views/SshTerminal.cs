@@ -47,7 +47,7 @@ public sealed class SshTerminal : Grid
         _started = true;
         _tab = tab;
         tab.Output += bytes => Dispatcher.BeginInvoke(() => Post(new { t = "out", d = Convert.ToBase64String(bytes) }));
-        tab.Notice += text => Dispatcher.BeginInvoke(() => Post(new { t = "text", d = $"\r\n\u001b[33m{text}\u001b[0m\r\n" }));
+        tab.Notice += text => Dispatcher.BeginInvoke(() => Post(new { t = "text", d = $"\r\n\u001b[33m{text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n", "\r\n", StringComparison.Ordinal)}\u001b[0m\r\n" }));
         try
         {
             var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ADM", "WebView2");

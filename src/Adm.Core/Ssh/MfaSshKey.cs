@@ -15,6 +15,19 @@ public sealed record MfaSshKey(IReadOnlyDictionary<string, string> PrivateKeys, 
     /// <summary>Formats asked to the PVWA: the ones the SSH client reads.</summary>
     public static IReadOnlyList<string> Formats { get; } = new[] { "OpenSSH", "PEM" };
 
+    /// <summary>"22:59" today, "demain 22:59" tomorrow, else "12/12 22:59" (local times).</summary>
+    public static string WhenText(DateTimeOffset end, DateTimeOffset now)
+    {
+        var time = end.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+        var days = (end.Date - now.Date).Days;
+        return days switch
+        {
+            0 => time,
+            1 => Loc.F("Ssh_Tomorrow", time),
+            _ => end.ToString("dd/MM", System.Globalization.CultureInfo.InvariantCulture) + " " + time,
+        };
+    }
+
     public bool IsExpired(DateTimeOffset now) => ExpiresAt is { } end && end <= now.AddSeconds(30);
 
     /// <summary>

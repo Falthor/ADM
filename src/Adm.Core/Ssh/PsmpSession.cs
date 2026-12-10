@@ -16,6 +16,14 @@ public sealed class SshKeyRefusedException : Exception
     }
 }
 
+/// <summary>The PSMP accepted the key but stopped the sign-in with its own message (account not found, duplicate…).</summary>
+public sealed class PsmpRefusedException : Exception
+{
+    public PsmpRefusedException(string message, Exception inner) : base(message, inner)
+    {
+    }
+}
+
 /// <summary>
 /// One SSH session to a target through the PSMP: sign-in with the MFA caching key (plus the
 /// server's prompts, if any), an interactive shell ("xterm-256color") whose bytes go to the terminal.
@@ -27,6 +35,7 @@ public sealed class PsmpSession : IDisposable
     private SshClient? _client;
     private ShellStream? _shell;
     private bool _closed;
+    private string? _serverMessage;
 
     public PsmpSession(PsmpTarget target, MfaSshKey key)
     {
@@ -112,6 +121,12 @@ public sealed class PsmpSession : IDisposable
         catch (SshAuthenticationException ex)
         {
             SshLog.Write($"authentication refused: {ex.Message} (server {client.ConnectionInfo.ServerVersion})");
+            if (_serverMessage is { } message)
+            {
+                // The key was accepted: the PSMP explains why it stops (no new key would help).
+                throw new PsmpRefusedException(ExplainServerMessage(message, _target.UserName), ex);
+            }
+
             throw new SshKeyRefusedException(Loc.F("Ssh_KeyRefused", ex.Message), ex);
         }
 
@@ -185,6 +200,13 @@ public sealed class PsmpSession : IDisposable
     private void OnPrompt(object? sender, AuthenticationPromptEventArgs e)
     {
         SshLog.Write($"keyboard-interactive: instruction \"{e.Instruction}\", {e.Prompts.Count} prompt(s): {string.Join(" | ", e.Prompts.Select(p => p.Request))}");
+        if (e.Prompts.Count == 0 && !string.IsNullOrWhiteSpace(e.Instruction))
+        {
+            // No question: a message of the PSMP before it closes (e.g. "Failed to obtain account…").
+            _serverMessage = e.Instruction.Trim();
+            return;
+        }
+
         var prompts = e.Prompts.Select(p => new SshPrompt(p.Request, p.IsEchoed)).ToList();
         var answers = AnswerPrompts?.Invoke(string.IsNullOrWhiteSpace(e.Instruction) ? e.Username : e.Instruction, prompts);
         var i = 0;
@@ -193,6 +215,18 @@ public sealed class PsmpSession : IDisposable
             prompt.Response = answers is not null && i < answers.Count ? answers[i] : string.Empty;
             i++;
         }
+    }
+
+    /// <summary>
+    /// Text shown in the tab for a PSMP message. "Too many password objects matching query" means two
+    /// CyberArk accounts with the same user name and address: only the CyberArk team can fix it.
+    /// </summary>
+    public static string ExplainServerMessage(string message, string userName)
+    {
+        var account = userName.Split('@') is { Length: >= 2 } parts ? parts[1] : userName;
+        return message.Contains("Too many password objects", StringComparison.OrdinalIgnoreCase)
+            ? Loc.F("Ssh_DuplicateAccount", account, message)
+            : Loc.F("Ssh_PsmpMessage", message);
     }
 
     private void End(string? error)

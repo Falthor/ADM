@@ -1316,4 +1316,8 @@ If the CyberArk team did not change the PSMP, do not go on. Continue anyway?</va
   <data name="EntryColor_TabSection" xml:space="preserve"><value>Tab</value></data>
   <data name="EntryColor_Tab" xml:space="preserve"><value>Tab color</value></data>
   <data name="EntryColor_Undefined" xml:space="preserve"><value>Not defined</value></data>
+  <data name="Ssh_DuplicateAccount" xml:space="preserve"><value>The account {0} exists twice in CyberArk (several accounts with this name and address): the PSMP cannot pick one. Ask the CyberArk team to remove one.
+PSMP message: {1}</value></data>
+  <data name="Ssh_PsmpMessage" xml:space="preserve"><value>The PSMP accepted the key but stopped the connection: {0}</value></data>
+  <data name="Ssh_Tomorrow" xml:space="preserve"><value>tomorrow {0}</value></data>
 </root>

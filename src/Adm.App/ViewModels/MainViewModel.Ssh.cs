@@ -30,7 +30,7 @@ public sealed partial class MainViewModel
 
     /// <summary>"Clé SSH valide jusqu'à 02:30" (or "Clé SSH active" when the PVWA gave no end).</summary>
     public string SshKeyLabel => _sshKeyExpires is { } end
-        ? Loc.F("Ssh_KeyUntil", end.ToLocalTime().ToString("HH:mm", System.Globalization.CultureInfo.CurrentCulture))
+        ? Loc.F("Ssh_KeyUntil", MfaSshKey.WhenText(end.ToLocalTime(), DateTimeOffset.Now))
         : Loc.T("Ssh_KeyActive");
 
     /// <summary>Pill menu: get a new key now.</summary>

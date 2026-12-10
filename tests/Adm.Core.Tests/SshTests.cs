@@ -164,4 +164,22 @@ public class SshTests
         entry.TabColorMode = ColorMode.Automatic;
         Assert.Null(workspace.EffectiveTabColor(entry));
     }
+
+    [Fact]
+    public void KeyEnd_ShowsTheDayWhenNotToday()
+    {
+        var now = new DateTimeOffset(2026, 12, 10, 23, 1, 0, TimeSpan.FromHours(1));
+        Assert.Equal("23:30", MfaSshKey.WhenText(now.AddMinutes(29), now));
+        Assert.Contains("23:01", MfaSshKey.WhenText(now.AddDays(1), now));
+        Assert.NotEqual("23:01", MfaSshKey.WhenText(now.AddDays(1), now));
+        Assert.Equal("12/12 23:01", MfaSshKey.WhenText(now.AddDays(2), now));
+    }
+
+    [Fact]
+    public void PsmpDuplicateMessage_NamesTheAccount()
+    {
+        var text = PsmpSession.ExplainServerMessage("Failed to obtain account. Too many password objects matching query were found", "U1-ADM@lin_ops#012345_P@srv.corp.example");
+        Assert.Contains("lin_ops#012345_P", text);
+        Assert.Contains("Too many password objects", text);
+    }
 }
