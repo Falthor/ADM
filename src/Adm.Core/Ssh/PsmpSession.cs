@@ -85,6 +85,8 @@ public sealed class PsmpSession : IDisposable
 
     public async Task ConnectAsync(uint columns, uint rows, CancellationToken cancel = default)
     {
+        SshLog.Initialize();
+        SshLog.Write($"--- connect {_target.UserName}@{_target.Host}:{_target.Port}, key formats [{string.Join(", ", _key.PrivateKeys.Keys)}], expires {_key.ExpiresAt?.ToString("u") ?? "(not given)"}");
         var keys = LoadKeys();
         var methods = new List<AuthenticationMethod> { new PrivateKeyAuthenticationMethod(_target.UserName, keys.ToArray()) };
         var interactive = new KeyboardInteractiveAuthenticationMethod(_target.UserName);
@@ -96,6 +98,7 @@ public sealed class PsmpSession : IDisposable
             Timeout = TimeSpan.FromSeconds(30),
             Encoding = Encoding.UTF8,
         };
+        info.AuthenticationBanner += (_, e) => SshLog.Write("server banner: " + e.BannerMessage.Trim());
         var client = new SshClient(info);
         client.HostKeyReceived += (_, e) => e.CanTrust = TrustHostKey?.Invoke(_target.Host, e.FingerPrintSHA256) ?? true;
         client.ErrorOccurred += (_, e) => End(e.Exception.Message);
@@ -103,9 +106,12 @@ public sealed class PsmpSession : IDisposable
         try
         {
             await client.ConnectAsync(cancel).ConfigureAwait(false);
+            var connection = client.ConnectionInfo;
+            SshLog.Write($"connected: server {connection.ServerVersion}, kex {connection.CurrentKeyExchangeAlgorithm}, host key {connection.CurrentHostKeyAlgorithm}, cipher {connection.CurrentServerEncryption}");
         }
         catch (SshAuthenticationException ex)
         {
+            SshLog.Write($"authentication refused: {ex.Message} (server {client.ConnectionInfo.ServerVersion})");
             throw new SshKeyRefusedException(Loc.F("Ssh_KeyRefused", ex.Message), ex);
         }
 
@@ -153,14 +159,17 @@ public sealed class PsmpSession : IDisposable
     {
         var keys = new List<IPrivateKeySource>();
         Exception? last = null;
-        foreach (var text in _key.PrivateKeys.Values)
+        foreach (var (format, text) in _key.PrivateKeys)
         {
             try
             {
-                keys.Add(new PrivateKeyFile(new MemoryStream(Encoding.UTF8.GetBytes(text))));
+                var file = new PrivateKeyFile(new MemoryStream(Encoding.UTF8.GetBytes(text)));
+                keys.Add(file);
+                SshLog.Write(SshLog.Describe(format, file) + $", header \"{text.TrimStart().Split('\n')[0].Trim()}\"");
             }
             catch (Exception ex) when (ex is SshException or ArgumentException or InvalidOperationException or FormatException)
             {
+                SshLog.Write($"key {format} unreadable: {ex.GetType().Name}: {ex.Message}");
                 last = ex;
             }
         }
@@ -175,6 +184,7 @@ public sealed class PsmpSession : IDisposable
 
     private void OnPrompt(object? sender, AuthenticationPromptEventArgs e)
     {
+        SshLog.Write($"keyboard-interactive: instruction \"{e.Instruction}\", {e.Prompts.Count} prompt(s): {string.Join(" | ", e.Prompts.Select(p => p.Request))}");
         var prompts = e.Prompts.Select(p => new SshPrompt(p.Request, p.IsEchoed)).ToList();
         var answers = AnswerPrompts?.Invoke(string.IsNullOrWhiteSpace(e.Instruction) ? e.Username : e.Instruction, prompts);
         var i = 0;
@@ -194,6 +204,7 @@ public sealed class PsmpSession : IDisposable
 
         _closed = true;
         EndError = error;
+        SshLog.Write("session ended" + (error is null ? string.Empty : ": " + error));
         Closed?.Invoke(error);
     }
 

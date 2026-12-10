@@ -52,6 +52,7 @@ Windows connection manager (C# WPF, .NET 10) that opens **RDP and SSH sessions t
 | Entries, folders, templates | `%APPDATA%\ADM\entries.json` (path can be changed in Settings › Storage) |
 | Keeper device | `%APPDATA%\ADM\keeper-device.dat` (DPAPI) |
 | Crash journal | `%LOCALAPPDATA%\ADM\crash.log` |
+| SSH diagnostic journal (no keys, no passwords) | `%LOCALAPPDATA%\ADM\ssh.log` |
 
 Passwords are never written to disk by ADM, except RDP passwords of direct entries (DPAPI) and encrypted `.json` exports.
 

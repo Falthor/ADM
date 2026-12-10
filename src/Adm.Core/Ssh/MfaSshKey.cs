@@ -102,4 +102,65 @@ public sealed record MfaSshKey(IReadOnlyDictionary<string, string> PrivateKeys, 
             ? date
             : null;
     }
+
+    /// <summary>The PVWA answer for the journal: its structure and values, each private key replaced by its length.</summary>
+    public static string Redacted(string body)
+    {
+        try
+        {
+            using var json = JsonDocument.Parse(body);
+            var text = new System.Text.StringBuilder();
+            Redact(json.RootElement, text);
+            return text.ToString();
+        }
+        catch (JsonException)
+        {
+            return body.Contains("PRIVATE KEY", StringComparison.Ordinal) ? $"<bare key, {body.Length} chars>" : body.Length > 300 ? body[..300] + "…" : body;
+        }
+    }
+
+    private static void Redact(JsonElement element, System.Text.StringBuilder text)
+    {
+        switch (element.ValueKind)
+        {
+            case JsonValueKind.Object:
+                text.Append('{');
+                var first = true;
+                foreach (var property in element.EnumerateObject())
+                {
+                    text.Append(first ? string.Empty : ", ").Append(property.Name).Append(": ");
+                    first = false;
+                    if (property.Value.ValueKind == JsonValueKind.String && (property.Value.GetString() ?? string.Empty).Contains("PRIVATE", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var key = property.Value.GetString()!;
+                        text.Append($"<{key.TrimStart().Split('\n')[0].Trim()} …, {key.Length} chars>");
+                    }
+                    else
+                    {
+                        Redact(property.Value, text);
+                    }
+                }
+
+                text.Append('}');
+                break;
+            case JsonValueKind.Array:
+                text.Append('[');
+                var index = 0;
+                foreach (var item in element.EnumerateArray())
+                {
+                    text.Append(index++ > 0 ? ", " : string.Empty);
+                    Redact(item, text);
+                }
+
+                text.Append(']');
+                break;
+            case JsonValueKind.String:
+                var value = element.GetString() ?? string.Empty;
+                text.Append('"').Append(value.Length > 120 ? value[..120] + "…" : value).Append('"');
+                break;
+            default:
+                text.Append(element.GetRawText());
+                break;
+        }
+    }
 }
