@@ -92,7 +92,11 @@
                         </ComboBox>
                     </c:FormRow>
                     <!-- No "Login PSM" here: the PSM login belongs to the platform (Paramètres > Connexion PSM). -->
-                    <c:FormRow Label="{l:T Compte_De_Support}" Hint="{Binding AccountHint}">
+                    <!-- Linux (PSM-SSH): "compte # adresse" of the vault account, CyberArk search; empty = the folder's. -->
+                    <c:FormRow Label="{l:T Ssh_AccountLabel}" Hint="{Binding AccountHint}" Visibility="{Binding IsSsh, Converter={StaticResource Visible}}">
+                        <c:AccountSearchBox Text="{Binding Account, UpdateSourceTrigger=PropertyChanged}" Placeholder="{Binding AccountPlaceholder}" />
+                    </c:FormRow>
+                    <c:FormRow Label="{l:T Compte_De_Support}" Hint="{Binding AccountHint}" Visibility="{Binding IsRdp, Converter={StaticResource Visible}}">
                         <ComboBox IsEditable="True" ItemsSource="{Binding AccountChoices}" TextSearch.TextPath="Token" ToolTip="{l:T Choisis_Une_De_Tes_Variables_Parametres}"
                                   Text="{Binding Account, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource MonoFont}">
                             <ComboBox.ItemTemplate>

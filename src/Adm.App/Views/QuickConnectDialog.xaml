@@ -1,0 +1,33 @@
+<Window x:Class="Adm.App.Views.QuickConnectDialog"
+        Style="{StaticResource AdmDialog}"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:Adm.App.Infrastructure"
+        xmlns:c="clr-namespace:Adm.App.Controls"
+        Title="{l:T QuickSsh_Title}"
+        Width="560" SizeToContent="Height" WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False">
+    <StackPanel Margin="16,14">
+        <UniformGrid Rows="1" HorizontalAlignment="Left" Margin="0,0,0,10">
+            <RadioButton x:Name="WindowsChoice" Style="{StaticResource Segment}" Content="{l:T QuickSsh_Windows}" GroupName="QuickSystem" Checked="OnSystemChanged" />
+            <RadioButton x:Name="LinuxChoice" Style="{StaticResource Segment}" Content="{l:T QuickSsh_Linux}" GroupName="QuickSystem" Checked="OnSystemChanged" />
+        </UniformGrid>
+        <c:FormRow x:Name="PlatformRow" Label="{l:T Plateforme}">
+            <ComboBox x:Name="PlatformBox" DisplayMemberPath="Name" />
+        </c:FormRow>
+        <c:FormRow x:Name="SshAccountRow" Label="{l:T Ssh_AccountLabel}">
+            <c:AccountSearchBox x:Name="SshAccountBox" Placeholder="{l:T Ssh_AccountPlaceholder}" />
+        </c:FormRow>
+        <c:FormRow x:Name="RdpAccountRow" Label="{l:T Compte_De_Support}">
+            <ComboBox x:Name="RdpAccountBox" IsEditable="True" FontFamily="{StaticResource MonoFont}" />
+        </c:FormRow>
+        <c:FormRow Label="{l:T QuickSsh_Server}">
+            <TextBox x:Name="ServerBox" FontFamily="{StaticResource MonoFont}" />
+        </c:FormRow>
+        <CheckBox x:Name="SaveBox" Margin="150,4,0,0" />
+        <TextBlock x:Name="ErrorText" Foreground="{DynamicResource Danger}" Margin="150,6,0,0" TextWrapping="Wrap" Visibility="Collapsed" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="{l:T QuickSsh_Connect}" IsDefault="True" Click="OnOk" Style="{StaticResource PrimaryButton}" />
+            <Button Content="{l:T Annuler}" IsCancel="True" Style="{StaticResource DialogButton}" />
+        </StackPanel>
+    </StackPanel>
+</Window>

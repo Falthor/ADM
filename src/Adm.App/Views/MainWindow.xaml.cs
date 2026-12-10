@@ -356,6 +356,15 @@ public partial class MainWindow : Window
         menu.IsOpen = true;
     }
 
+    /// <summary>Pill "Clé SSH valide jusqu'à…": Renouveler / Oublier.</summary>
+    private void OnSshKeyClick(object sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu { PlacementTarget = (UIElement)sender, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        menu.Items.Add(new MenuItem { Header = Loc.T("Ssh_KeyRenew"), Command = ViewModel.RenewSshKeyCommand });
+        menu.Items.Add(new MenuItem { Header = Loc.T("Ssh_KeyForget"), Command = ViewModel.ForgetSshKeyCommand });
+        menu.IsOpen = true;
+    }
+
     private void OnTreeMenuOpened(object sender, RoutedEventArgs e) => ViewModel.OnContextMenuOpening();
 
     /// <summary>Same menu as in the Connections tree, for a favorite (home card or rail "Favoris").</summary>

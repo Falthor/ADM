@@ -382,6 +382,42 @@
             </DockPanel>
         </DataTemplate>
 
+        <!-- Linux server in SSH through the PSMP: terminal (xterm.js) in the tab -->
+        <DataTemplate DataType="{x:Type vm:SshTabViewModel}">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Height="40" Padding="12,0" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource ToolbarButton}" Content="{l:T Gateway_Close}" Command="{Binding CloseCommand}" VerticalAlignment="Center" />
+                        <Button DockPanel.Dock="Right" Style="{StaticResource ToolbarButton}" Content="{l:T Menu_Reconnect}" Command="{Binding ReconnectCommand}" VerticalAlignment="Center"
+                                Margin="0,0,6,0" Visibility="{Binding CanReconnect, Converter={StaticResource Visible}}" />
+                        <TextBlock DockPanel.Dock="Right" Margin="12,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="520" Text="{Binding Status}" ToolTip="{Binding Status}"
+                                   Visibility="{Binding HasStatus, Converter={StaticResource Visible}}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsError}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource Danger}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <c:TypeIcon Margin="0,0,8,0" Kind="{Binding Glyph}" Color="{Binding GlyphColor}" Size="17" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <Border Background="{DynamicResource SshPillBg}" CornerRadius="9" Padding="8,1" Margin="0,0,8,0" VerticalAlignment="Center">
+                                <TextBlock Text="Linux · SSH" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SshPillFg}" />
+                            </Border>
+                            <TextBlock Text="{Binding Details}" Style="{StaticResource Mono}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <v:SshTerminal />
+            </DockPanel>
+        </DataTemplate>
+
         <DataTemplate DataType="{x:Type vm:EmergencyTabViewModel}">
             <v:EmergencyView l:Zoom.Zone="forms" />
         </DataTemplate>
@@ -435,6 +471,10 @@
                                      MouseDoubleClick="OnQuickListDoubleClick" PreviewMouseRightButtonUp="OnQuickListRightClick" />
                             <TextBlock Text="{l:T QuickConnect_NoMatch}" Foreground="{DynamicResource TextMuted}" Margin="10,8"
                                        Visibility="{Binding QuickNoMatch, Converter={StaticResource Visible}}" />
+                            <Border BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,1,0,0" Margin="0,4,0,0" Padding="10,6,10,4">
+                                <Button Style="{StaticResource LinkButton}" Content="{l:T QuickSsh_Link}" HorizontalAlignment="Left"
+                                        Command="{Binding QuickServerCommand}" CommandParameter="{Binding QuickText}" />
+                            </Border>
                         </StackPanel>
                     </Border>
                 </Popup>
@@ -453,6 +493,21 @@
                                     <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource AccentText}"
                                                VerticalAlignment="Center" Margin="0,0,6,0" />
                                     <TextBlock Text="{Binding PsmPasswordsLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentText}" />
+                                </StackPanel>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+                <!-- SSH key (MFA caching) of the Linux sessions, kept in memory: click = renew or forget. -->
+                <Button Click="OnSshKeyClick" Cursor="Hand" Margin="0,0,14,0" VerticalAlignment="Center" ToolTip="{l:T Ssh_KeyTip}"
+                        Visibility="{Binding HasSshKey, Converter={StaticResource Visible}}">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border CornerRadius="12" Padding="10,3" Background="{DynamicResource SshPillBg}" BorderBrush="{DynamicResource SshPillFg}" BorderThickness="1">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE8D7;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource SshPillFg}"
+                                               VerticalAlignment="Center" Margin="0,0,6,0" />
+                                    <TextBlock Text="{Binding SshKeyLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SshPillFg}" />
                                 </StackPanel>
                             </Border>
                         </ControlTemplate>
@@ -537,6 +592,12 @@
                                             <TextBlock Text="&#xE8F4;" />
                                         </MenuItem.Icon>
                                     </MenuItem>
+                                    <Separator />
+                                    <MenuItem Header="{l:T QuickSsh_Link}" Command="{Binding QuickServerCommand}">
+                                        <MenuItem.Icon>
+                                            <TextBlock Text="&#xE756;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
                                 </ContextMenu>
                             </Button.ContextMenu>
                         </Button>
@@ -554,6 +615,16 @@
                             </Grid>
                         </DockPanel>
                     </Border>
+
+                    <!-- Tous / Windows / Linux: only once there are Linux servers. -->
+                    <UniformGrid DockPanel.Dock="Top" Rows="1" Margin="12,0,12,8" Visibility="{Binding HasLinuxEntries, Converter={StaticResource Visible}}">
+                        <RadioButton Style="{StaticResource Segment}" Content="{l:T Tree_SystemAll}" GroupName="TreeSystem" IsChecked="True"
+                                     Command="{Binding TreeSystemCommand}" CommandParameter="All" />
+                        <RadioButton Style="{StaticResource Segment}" Content="Windows" GroupName="TreeSystem"
+                                     Command="{Binding TreeSystemCommand}" CommandParameter="Windows" />
+                        <RadioButton Style="{StaticResource Segment}" Content="Linux" GroupName="TreeSystem"
+                                     Command="{Binding TreeSystemCommand}" CommandParameter="Linux" />
+                    </UniformGrid>
 
                     <Grid>
                         <TreeView x:Name="EntriesTree" ItemsSource="{Binding Tree}" BorderThickness="0" Background="Transparent" Padding="6,0"
@@ -583,6 +654,8 @@
                                         <MenuItem Style="{StaticResource MenuSection}" Header="{l:T Menu_SectionNew}" />
                                         <MenuItem Header="{l:T Menu_Session}" Command="{Binding NewSessionCommand}" InputGestureText="{Binding Gestures[NewEntry]}"><MenuItem.Icon><TextBlock Text="&#xE7F4;" /></MenuItem.Icon></MenuItem>
                                         <MenuItem Header="{l:T Menu_Folder}" Command="{Binding NewFolderCommand}" InputGestureText="{Binding Gestures[NewFolder]}"><MenuItem.Icon><TextBlock Text="&#xE8B7;" /></MenuItem.Icon></MenuItem>
+                                        <Separator />
+                                        <MenuItem Header="{l:T QuickSsh_Link}" Command="{Binding QuickServerCommand}"><MenuItem.Icon><TextBlock Text="&#xE756;" /></MenuItem.Icon></MenuItem>
                                     </MenuItem>
                                     <MenuItem Header="{l:T Menu_Edit}"><MenuItem.Icon><TextBlock Text="&#xE70F;" /></MenuItem.Icon>
                                         <MenuItem Style="{StaticResource MenuSection}" Header="{l:T Menu_SectionEntry}" />
@@ -626,6 +699,33 @@
                                         </Border>
                                         <TextBlock DockPanel.Dock="Right" Style="{StaticResource Glyph}" Text="&#xE7BA;" FontSize="13" Foreground="{DynamicResource WarningText}"
                                                    Visibility="{Binding HasProblem, Converter={StaticResource Visible}}" />
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Tag}" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="6,0,0,0"
+                                                   FontFamily="{StaticResource MonoFont}" VerticalAlignment="Center" Visibility="{Binding HasTag, Converter={StaticResource Visible}}" />
+                                        <Border DockPanel.Dock="Right" CornerRadius="3" Padding="5,0" Margin="6,0,0,0" VerticalAlignment="Center"
+                                                Visibility="{Binding HasSystemBadge, Converter={StaticResource Visible}}">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="{DynamicResource ManualPillBg}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsLinuxBadge}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource SshPillBg}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding SystemBadge}" FontSize="10" FontWeight="SemiBold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsLinuxBadge}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource SshPillFg}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
                                         <TextBlock DockPanel.Dock="Right" Style="{StaticResource Glyph}" Text="&#xE735;" FontSize="11" Foreground="{DynamicResource Warning}"
                                                    Margin="6,0,0,0" Visibility="{Binding IsFavorite, Converter={StaticResource Visible}}" />
                                         <c:TypeIcon DockPanel.Dock="Left" Margin="2,0,8,0" Kind="{Binding Glyph}" Color="{Binding GlyphColor}" Size="17" VerticalAlignment="Center" />

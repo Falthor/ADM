@@ -1068,10 +1068,6 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="KpBase_DefaultName" xml:space="preserve"><value>Ma base</value></data>
   <data name="KpCred_PsmName" xml:space="preserve"><value>PSM – {0}</value></data>
   <data name="KpCred_ListName" xml:space="preserve"><value>{0} – liste</value></data>
-  <data name="Connection_PsmLogin" xml:space="preserve"><value>Login PSM</value></data>
-  <data name="Connection_PsmLoginPlatform" xml:space="preserve"><value>Celui de la plateforme</value></data>
-  <data name="Connection_PsmLoginPlatformHint" xml:space="preserve"><value>Le login PSM configuré pour la plateforme (Paramètres &gt; Connexion PSM).</value></data>
-  <data name="Connection_PsmLoginOwnHint" xml:space="preserve"><value>Ces identifiants KeePass remplacent le login PSM de la plateforme, pour cette entrée seulement.</value></data>
   <data name="Import_BaseBrowse" xml:space="preserve"><value>Parcourir…</value></data>
   <data name="Import_BaseKnown" xml:space="preserve"><value>déjà connue</value></data>
   <data name="Import_BaseMissing" xml:space="preserve"><value>introuvable sur ce PC</value></data>
@@ -1287,4 +1283,52 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="KpSet_TotalFiltered" xml:space="preserve"><value>{0} sur {1} identifiants</value></data>
   <data name="Access_SizeDefault" xml:space="preserve"><value>{0} (par défaut)</value></data>
   <data name="Session_Ended" xml:space="preserve"><value>Session terminée (fermeture de session ou déconnexion dans Windows). Reconnecter, ou ferme l’onglet.</value></data>
+  <data name="Problem_EmptySshAccount" xml:space="preserve"><value>Le compte # adresse est vide (ex. lin_ops#012345_P), ni sur l’entrée ni sur un dossier parent.</value></data>
+  <data name="Ssh_KeyMissing" xml:space="preserve"><value>Le PVWA n’a pas renvoyé de clé SSH (MFA caching). Vérifie que la fonction est activée sur votre CyberArk.</value></data>
+  <data name="Ssh_KeyRefused" xml:space="preserve"><value>Le PSMP a refusé la clé SSH : {0}</value></data>
+  <data name="Ssh_KeyUnreadable" xml:space="preserve"><value>Clé SSH illisible : {0}</value></data>
+  <data name="AutoColor_ssh" xml:space="preserve"><value>PSM-SSH · Linux</value></data>
+  <data name="Connection_InheritedAccount" xml:space="preserve"><value>Hérité de « {0} » : {1}</value></data>
+  <data name="Folder_AccountsHint" xml:space="preserve"><value>Ces comptes sont hérités par les entrées du dossier qui n’en ont pas. Le système (Windows ou Linux) vient du composant de la connexion.</value></data>
+  <data name="Folder_SshAccountPlaceholder" xml:space="preserve"><value>ex. lin_ops#012345_P (facultatif)</value></data>
+  <data name="Folder_SshAccountTip" xml:space="preserve"><value>Compte Linux et adresse CyberArk (appID) des serveurs PSM-SSH de ce dossier.</value></data>
+  <data name="Folder_SupportAccountTip" xml:space="preserve"><value>Compte de support Windows des serveurs PSM-RDP de ce dossier.</value></data>
+  <data name="QuickSsh_Connect" xml:space="preserve"><value>Connecter</value></data>
+  <data name="QuickSsh_Link" xml:space="preserve"><value>Connexion rapide à un serveur…</value></data>
+  <data name="QuickSsh_Linux" xml:space="preserve"><value>Linux (SSH)</value></data>
+  <data name="QuickSsh_Save" xml:space="preserve"><value>Enregistrer comme entrée dans {0}</value></data>
+  <data name="QuickSsh_Server" xml:space="preserve"><value>Serveur</value></data>
+  <data name="QuickSsh_Title" xml:space="preserve"><value>Connexion rapide à un serveur</value></data>
+  <data name="QuickSsh_Windows" xml:space="preserve"><value>Windows (RDP)</value></data>
+  <data name="Ssh_AccountLabel" xml:space="preserve"><value>Compte # adresse</value></data>
+  <data name="Ssh_AccountPlaceholder" xml:space="preserve"><value>ex. lin_ops#012345_P — tape pour chercher dans CyberArk</value></data>
+  <data name="Ssh_Cancelled" xml:space="preserve"><value>Connexion annulée.</value></data>
+  <data name="Ssh_Connecting" xml:space="preserve"><value>Connexion…</value></data>
+  <data name="Ssh_Ended" xml:space="preserve"><value>Session terminée.</value></data>
+  <data name="Ssh_GettingKey" xml:space="preserve"><value>Génération de la clé SSH (MFA caching)…</value></data>
+  <data name="Ssh_HostKeyChanged" xml:space="preserve"><value>L’empreinte du serveur SSH {0} a changé.
+
+Connue : {1}
+Reçue : {2}
+
+Si l’équipe CyberArk n’a pas changé le PSMP, ne continue pas. Continuer quand même ?</value></data>
+  <data name="Ssh_KeyActive" xml:space="preserve"><value>Clé SSH active</value></data>
+  <data name="Ssh_KeyFailed" xml:space="preserve"><value>Impossible d’obtenir la clé SSH : {0}</value></data>
+  <data name="Ssh_KeyForget" xml:space="preserve"><value>Oublier la clé</value></data>
+  <data name="Ssh_KeyRenew" xml:space="preserve"><value>Renouveler la clé</value></data>
+  <data name="Ssh_KeyTip" xml:space="preserve"><value>Clé SSH MFA caching gardée en mémoire (jamais sur disque) pour les connexions Linux.</value></data>
+  <data name="Ssh_KeyUntil" xml:space="preserve"><value>Clé SSH jusqu’à {0}</value></data>
+  <data name="Ssh_LoginLabel" xml:space="preserve"><value>Login PSM pour {0} :</value></data>
+  <data name="Ssh_LoginTitle" xml:space="preserve"><value>Login PSM</value></data>
+  <data name="Ssh_Lost" xml:space="preserve"><value>Connexion perdue : {0}</value></data>
+  <data name="Ssh_NoticeConnecting" xml:space="preserve"><value>Connexion à {0}…</value></data>
+  <data name="Ssh_PreviewLogin" xml:space="preserve"><value>login</value></data>
+  <data name="Ssh_PreviewVia" xml:space="preserve"><value>via le PSMP de {0}</value></data>
+  <data name="Ssh_Recent" xml:space="preserve"><value>Récents</value></data>
+  <data name="Ssh_SearchCount" xml:space="preserve"><value>{0} compte(s) dans CyberArk</value></data>
+  <data name="Ssh_SearchHint" xml:space="preserve"><value>Tape au moins 3 caractères pour chercher dans CyberArk.</value></data>
+  <data name="Ssh_SearchNeedsSso" xml:space="preserve"><value>Connecte-toi au PVWA (SSO) pour chercher dans CyberArk.</value></data>
+  <data name="Ssh_SearchNone" xml:space="preserve"><value>Aucun compte pour « {0} » (tu peux le taper en entier).</value></data>
+  <data name="Ssh_Searching" xml:space="preserve"><value>Recherche dans CyberArk…</value></data>
+  <data name="Tree_SystemAll" xml:space="preserve"><value>Tous</value></data>
 </root>

@@ -78,6 +78,9 @@ public static class ThemeManager
         ["EmergencyBg"] = ("#FBE9DD", "#3A2A1C"),
         ["EmergencyOn"] = ("#FFFFFF", "#141414"),
         ["EmergencyHover"] = ("#B04408", "#F5B57B"),
+        // Linux / SSH (PSM-SSH): orange, like the Linux icons. SSH key pill of the top bar.
+        ["SshPillFg"] = ("#CA5010", "#F7A26B"),
+        ["SshPillBg"] = ("#FBE9DD", "#3A2A12"),
         ["KbdBorder"] = ("#D1D1D1", "#4A4A4A"),
         ["AvatarBg"] = ("#C7E0F4", "#0C3B5E"),
         ["AvatarFg"] = ("#0C3B5E", "#C7E0F4"),

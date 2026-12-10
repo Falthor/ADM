@@ -117,6 +117,12 @@ public sealed class DialogService : IDialogService
     public void ShowEmergencyPassword(string userName, string address, string password, string reason) =>
         new EmergencyPasswordDialog(userName, address, password, reason) { Owner = Owner }.ShowDialog();
 
+    public (ConnectionEntry Entry, bool Save)? QuickServer(Workspace workspace, Guid? folderId, string server, bool linux)
+    {
+        var dialog = new QuickConnectDialog(workspace, folderId, server, linux) { Owner = Owner };
+        return dialog.ShowDialog() == true && dialog.Entry is { } entry ? (entry, dialog.Save) : null;
+    }
+
     public string? AskText(string title, string label, string initial)
     {
         var dialog = new TextPromptDialog(title, label, initial) { Owner = Owner };

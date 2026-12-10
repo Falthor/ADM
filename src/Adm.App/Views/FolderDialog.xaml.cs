@@ -46,6 +46,8 @@ public partial class FolderDialog : Window
         UpdateHeaderIcon();
         HeaderInfo.Text = ContentInfo(workspace, folder.Id);
         FillPlatforms(folder.PlatformId);
+        SupportAccountBox.Text = folder.SupportAccount;
+        SshAccountBox.Text = folder.SshAccount;
         DescriptionBox.Text = folder.Description;
         RdpPanel.DataContext = _rdp;
         _credentials = new CredentialsViewModel(folder.Credentials, isFolder: true, () => _workspace.InheritedCredentials(SelectedParentId), personal, keePass);
@@ -221,6 +223,8 @@ public partial class FolderDialog : Window
         _folder.IsFavorite = FavoriteToggle.IsChecked == true;
         _folder.Color = _appearance?.Color ?? string.Empty;
         _folder.PlatformId = (PlatformBox.SelectedItem as PlatformChoice)?.Id;
+        _folder.SupportAccount = SupportAccountBox.Text.Trim();
+        _folder.SshAccount = SshAccountBox.Text.Trim();
         _folder.CustomFields = _fields.Select(f => new CustomField { Title = f.Title.Trim(), Value = f.Value }).ToList();
         _folder.Description = DescriptionBox.Text;
         _folder.DefaultRdpOptions = _rdpOptions;

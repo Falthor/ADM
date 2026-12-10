@@ -59,6 +59,9 @@ public sealed partial class MainViewModel : ObservableObject
 
         // "Automatique" icon colors follow the connection method of each entry (Settings > Appearance).
         EntryIcons.AutoKeyResolver = entry => AutoColors.KeyOf(entry, _workspace, _settings);
+        Controls.AccountSearchBox.Recents = RecentSshAccounts;
+        Controls.AccountSearchBox.Search = SearchSshAccountsAsync;
+        Controls.AccountSearchBox.CanSearch = () => IsPvwaConnected;
         EntryIcons.AutoColorResolver = key => AutoColors.ColorOf(key, _settings);
 
         ConnectCommand = new RelayCommand(async _ => await ConnectSelectionAsync(), _ => CanConnectSelection());
@@ -81,6 +84,7 @@ public sealed partial class MainViewModel : ObservableObject
         ShowPaneCommand = new RelayCommand(p => Pane = p as string ?? PaneConnections);
         AddEntryCommand = new RelayCommand(_ => NewConnection());
         NewSessionCommand = new RelayCommand(_ => NewConnection("session"));
+        QuickServerCommand = new RelayCommand(async p => await QuickServerAsync(p as string), _ => !IsBusy);
         RenameCommand = new RelayCommand(_ => BeginRename(), _ => SelectedEntry is not null);
         MoveCommand = new RelayCommand(_ => MoveSelection(), _ => SelectedEntries.Count > 0);
         PropertiesCommand = new RelayCommand(_ => Edit(), _ => SelectedEntry is not null);
@@ -111,14 +115,16 @@ public sealed partial class MainViewModel : ObservableObject
         CloseCurrentTabCommand = new RelayCommand(_ => CloseTab(SelectedTab), _ => SelectedTab is not null);
         NextTabCommand = new RelayCommand(_ => MoveTab(1), _ => Tabs.Count > 1);
         PreviousTabCommand = new RelayCommand(_ => MoveTab(-1), _ => Tabs.Count > 1);
-        ReconnectCommand = new RelayCommand(p => SessionFor(p)?.Reconnect(), p => SessionFor(p)?.CanReconnect == true);
+        ReconnectCommand = new RelayCommand(
+            p => { if (SshFor(p) is { } ssh) { ssh.Reconnect(); } else { SessionFor(p)?.Reconnect(); } },
+            p => SshFor(p)?.CanReconnect ?? SessionFor(p)?.CanReconnect == true);
         DisconnectCommand = new RelayCommand(p => CloseTab(TabFor(p)), p => TabFor(p) is not null);
         GoToSessionCommand = new RelayCommand(p => SelectedTab = TabFor(p), p => TabFor(p) is not null);
         UndockTabCommand = new RelayCommand(p => UndockOf(p)?.Execute(null), p => UndockOf(p)?.CanExecute(null) == true);
         FullScreenTabCommand = new RelayCommand(p => SessionFor(p)?.FullScreenCommand.Execute(null), p => SessionFor(p)?.FullScreenCommand.CanExecute(null) == true);
         ShowInTreeCommand = new RelayCommand(
-            p => { if ((SessionFor(p)?.Entry.Id ?? GatewayFor(p)?.Entry.Id) is { } id) { SelectInTree(id); } },
-            p => SessionFor(p) is not null || GatewayFor(p) is { IsEmergency: false });
+            p => { if ((SessionFor(p)?.Entry.Id ?? GatewayFor(p)?.Entry.Id ?? SshFor(p)?.Entry.Id) is { } id) { SelectInTree(id); } },
+            p => SessionFor(p) is not null || GatewayFor(p) is { IsEmergency: false } || SshFor(p) is not null);
         CloseOtherTabsCommand = new RelayCommand(p => CloseOtherTabs(p as TabViewModel), p => p is TabViewModel && Tabs.Count > 1);
         ImportCommand = new RelayCommand(_ => OpenImport(null));
         HistoryCommand = new RelayCommand(_ => OpenHistory());
@@ -131,7 +137,11 @@ public sealed partial class MainViewModel : ObservableObject
 
         // SSO state of the top bar follows the PVWA idle timeout.
         var ssoTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
-        ssoTimer.Tick += (_, _) => RaisePvwaState();
+        ssoTimer.Tick += (_, _) =>
+        {
+            RaisePvwaState();
+            RaiseSshKeyState();
+        };
         ssoTimer.Start();
         if (_workspace.Platforms.Count == 0)
         {
@@ -189,6 +199,9 @@ public sealed partial class MainViewModel : ObservableObject
     public RelayCommand ShowHomeCommand { get; }
 
     public RelayCommand QuickConnectCommand { get; }
+
+    /// <summary>"Connexion rapide à un serveur…": parameter = server already typed (quick search text).</summary>
+    public RelayCommand QuickServerCommand { get; }
 
     public RelayCommand ShowPaneCommand { get; }
 
@@ -319,6 +332,29 @@ public sealed partial class MainViewModel : ObservableObject
             QuickText = string.Empty;
             await ConnectEntryAsync(row);
         }
+    }
+
+    private async Task QuickServerAsync(string? typed)
+    {
+        var server = (typed ?? string.Empty).Trim();
+        var linux = TreeSystemFilter == TreeSystem.Linux;
+        if (_dialogs.QuickServer(_workspace, CurrentFolderId, server, linux) is not { } answer)
+        {
+            return;
+        }
+
+        QuickText = string.Empty;
+        if (answer.Save)
+        {
+            if (answer.Entry.ParentId is { } parent)
+            {
+                _expanded.Add(parent);
+            }
+
+            Upsert(answer.Entry);
+        }
+
+        await ConnectPsmAsync(answer.Entry);
     }
 
     private async Task ConnectEntryAsync(object? parameter)
@@ -589,10 +625,22 @@ public sealed partial class MainViewModel : ObservableObject
         _ => SelectedTab as GatewayTabViewModel,
     };
 
-    /// <summary>RDP session or HTML5 gateway session targeted by a menu.</summary>
-    private TabViewModel? TabFor(object? parameter) => parameter is GatewayTabViewModel gateway
-        ? gateway
-        : (TabViewModel?)SessionFor(parameter) ?? GatewayFor(parameter);
+    /// <summary>SSH tab targeted by a menu: the tab itself, the tree selection ("tree"), or the current tab.</summary>
+    private SshTabViewModel? SshFor(object? parameter) => parameter switch
+    {
+        SshTabViewModel tab => tab,
+        "tree" => SelectedEntry is { } entry ? ActiveTabOf(entry.Id) as SshTabViewModel : null,
+        TabViewModel => null,
+        _ => SelectedTab as SshTabViewModel,
+    };
+
+    /// <summary>RDP session, HTML5 gateway session or SSH session targeted by a menu.</summary>
+    private TabViewModel? TabFor(object? parameter) => parameter switch
+    {
+        GatewayTabViewModel gateway => gateway,
+        SshTabViewModel ssh => ssh,
+        _ => (TabViewModel?)SessionFor(parameter) ?? GatewayFor(parameter) ?? SshFor(parameter),
+    };
 
     /// <summary>Détacher / Rattacher of an RDP session or of an HTML5 gateway session.</summary>
     private RelayCommand? UndockOf(object? parameter) => parameter is GatewayTabViewModel gateway
@@ -602,7 +650,8 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Open tab of an entry: RDP/PSM session, or HTML5 gateway session ("PVWA (SSO)").</summary>
     private TabViewModel? ActiveTabOf(Guid entryId) =>
         (TabViewModel?)OpenSessionOf(entryId)
-        ?? Tabs.OfType<GatewayTabViewModel>().FirstOrDefault(t => !t.IsEmergency && !t.IsClosed && t.Entry.Id == entryId);
+        ?? Tabs.OfType<GatewayTabViewModel>().FirstOrDefault(t => !t.IsEmergency && !t.IsClosed && t.Entry.Id == entryId)
+        ?? Tabs.OfType<SshTabViewModel>().FirstOrDefault(t => t.Entry.Id == entryId);
 
     /// <summary>Tree click on an entry with an open session: shows that session's tab. False when it has none.</summary>
     public bool ShowSessionOf(Entry entry)
@@ -620,7 +669,8 @@ public sealed partial class MainViewModel : ObservableObject
     private void RefreshActiveSessions()
     {
         var open = new HashSet<Guid>(Tabs.OfType<SessionTabViewModel>().Select(t => t.Entry.Id)
-            .Concat(Tabs.OfType<GatewayTabViewModel>().Where(t => !t.IsEmergency && !t.IsClosed).Select(t => t.Entry.Id)));
+            .Concat(Tabs.OfType<GatewayTabViewModel>().Where(t => !t.IsEmergency && !t.IsClosed).Select(t => t.Entry.Id))
+            .Concat(Tabs.OfType<SshTabViewModel>().Select(t => t.Entry.Id)));
         void Walk(IEnumerable<TreeItemViewModel> items)
         {
             foreach (var item in items)
@@ -724,6 +774,35 @@ public sealed partial class MainViewModel : ObservableObject
             }
         }
     }
+
+    private TreeSystem _treeSystem = TreeSystem.All;
+
+    /// <summary>Tree filter "Tous / Windows / Linux" (shown when there are Linux servers).</summary>
+    public TreeSystem TreeSystemFilter
+    {
+        get => _treeSystem;
+        set
+        {
+            if (Set(ref _treeSystem, value))
+            {
+                RebuildTree(SelectedItem?.Entry.Id);
+            }
+        }
+    }
+
+    /// <summary>"Tous / Windows / Linux" bound to the segmented choice: "All", "Windows", "Linux".</summary>
+    public RelayCommand TreeSystemCommand => _treeSystemCommand ??= new RelayCommand(p =>
+    {
+        if (Enum.TryParse<TreeSystem>(p as string, out var system))
+        {
+            TreeSystemFilter = system;
+        }
+    });
+
+    private RelayCommand? _treeSystemCommand;
+
+    /// <summary>The filter is shown once a Linux server (PSM-SSH) exists.</summary>
+    public bool HasLinuxEntries => _workspace.Data.Entries.Any(e => TreeItemViewModel.SystemOf(e) == TreeSystem.Linux);
 
     public TreeItemViewModel? SelectedItem
     {
@@ -1075,6 +1154,13 @@ public sealed partial class MainViewModel : ObservableObject
         // The PSM login always comes from the platform (Paramètres > Connexion PSM): one CyberArk
         // account per user. A login once saved on an entry (earlier builds) is no longer used.
         string? credentialId = null;
+        if (resolved.UsesPsmp)
+        {
+            // Linux server: SSH through the PSMP, MFA caching key, terminal in the tab.
+            ConnectPsmp(entry, resolved, platform);
+            return;
+        }
+
         if (credentialId is null && _settings.LoginModeOf(platform.Id) == PsmLoginMode.Pvwa)
         {
             await ConnectPvwaAsync(entry, resolved, platform);
@@ -1199,6 +1285,16 @@ public sealed partial class MainViewModel : ObservableObject
             SaveQuietly();
         }
 
+        if (tab is SshTabViewModel ssh)
+        {
+            ssh.Stop();
+            if (ssh.History is { Ended: null } sshHistory)
+            {
+                sshHistory.Ended = DateTimeOffset.Now;
+                SaveQuietly();
+            }
+        }
+
         Tabs.RemoveAt(index);
         if (Tabs.Count == 0)
         {
@@ -1292,7 +1388,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void RebuildTree(Guid? select = null)
     {
         Tree.Clear();
-        foreach (var item in TreeItemViewModel.Build(_workspace, Filter, _expanded))
+        foreach (var item in TreeItemViewModel.Build(_workspace, Filter, _expanded, TreeSystemFilter))
         {
             Tree.Add(item);
         }
@@ -1304,6 +1400,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         ApplySelectionMarks();
         RefreshActiveSessions();
+        OnPropertyChanged(nameof(HasLinuxEntries));
 
         RefreshHome();
         QuickMatches = FindQuickMatches(QuickText);

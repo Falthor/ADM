@@ -83,6 +83,14 @@
                     <c:FormRow Label="{l:T Folder_PlatformLabel}" Hint="{l:T Folder_Optional}" ToolTip="{l:T Si_Elle_Est_Renseignee_Les_Entrees}">
                         <ComboBox x:Name="PlatformBox" DisplayMemberPath="Label" />
                     </c:FormRow>
+                    <!-- Optional: given to the entries below that leave theirs empty (no Windows / Linux choice on folders). -->
+                    <c:FormRow Label="{l:T Compte_De_Support}" Hint="Windows" ToolTip="{l:T Folder_SupportAccountTip}">
+                        <TextBox x:Name="SupportAccountBox" FontFamily="{StaticResource MonoFont}" />
+                    </c:FormRow>
+                    <c:FormRow Label="{l:T Ssh_AccountLabel}" Hint="Linux" ToolTip="{l:T Folder_SshAccountTip}">
+                        <c:AccountSearchBox x:Name="SshAccountBox" Placeholder="{l:T Folder_SshAccountPlaceholder}" />
+                    </c:FormRow>
+                    <TextBlock Style="{StaticResource Hint}" Margin="150,0,0,4" TextWrapping="Wrap" Text="{l:T Folder_AccountsHint}" />
 
                     <c:FormSection Title="{l:T Folder_AdvancedSummary}" />
                     <c:FormRow Label="{l:T Champs_Personnalises}">

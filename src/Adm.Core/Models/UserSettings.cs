@@ -166,6 +166,34 @@ public sealed class UserSettings
     /// <summary>Paramètres &gt; Accessibilité: text size per part of ADM, overall size, row height, font.</summary>
     public AccessibilitySettings Accessibility { get; set; } = new();
 
+    /// <summary>SSH proxies (PSMP) already met: host → SHA256 fingerprint of its key. A changed key is refused.</summary>
+    public Dictionary<string, string> SshHostKeys
+    {
+        get => _sshHostKeys;
+        set => _sshHostKeys = new Dictionary<string, string>(value ?? new(), StringComparer.OrdinalIgnoreCase);
+    }
+
+    private Dictionary<string, string> _sshHostKeys = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Last "compte # adresse" used for Linux servers, newest first (suggestions of the account field).</summary>
+    public List<string> RecentSshAccounts { get; set; } = new();
+
+    /// <summary>Remembers <paramref name="account"/> first among the recent ones (10 kept).</summary>
+    public void RememberSshAccount(string account)
+    {
+        if (string.IsNullOrWhiteSpace(account))
+        {
+            return;
+        }
+
+        RecentSshAccounts.RemoveAll(a => string.Equals(a, account.Trim(), StringComparison.OrdinalIgnoreCase));
+        RecentSshAccounts.Insert(0, account.Trim());
+        if (RecentSshAccounts.Count > 10)
+        {
+            RecentSshAccounts.RemoveRange(10, RecentSshAccounts.Count - 10);
+        }
+    }
+
     /// <summary>Login used by RDP entries set to "Mes identifiants".</summary>
     public PersonalCredentials PersonalCredentials { get; set; } = new();
 
@@ -267,6 +295,8 @@ public sealed class UserSettings
         RecentEntryTypes = new List<string>(RecentEntryTypes),
         AccentColor = AccentColor,
         AutoColors = new Dictionary<string, string>(AutoColors, StringComparer.OrdinalIgnoreCase),
+        SshHostKeys = new Dictionary<string, string>(SshHostKeys, StringComparer.OrdinalIgnoreCase),
+        RecentSshAccounts = new List<string>(RecentSshAccounts),
         Accessibility = (Accessibility ?? new()).Clone(),
         Shortcuts = new Dictionary<string, string>(Shortcuts, StringComparer.OrdinalIgnoreCase),
         PlatformCredentials = new Dictionary<string, KeePassEntryRef>(PlatformCredentials, StringComparer.OrdinalIgnoreCase),

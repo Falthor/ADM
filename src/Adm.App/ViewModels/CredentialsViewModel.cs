@@ -20,12 +20,6 @@ public interface IKeePassAccess
 
     /// <summary>Name of Identifiants (KeePass or Keeper), null when they no longer exist.</summary>
     string? NameOf(string? credentialId);
-
-    /// <summary>For a PSM login: the KeePass Identifiants, then the Keeper ones (group "Keeper").</summary>
-    IReadOnlyList<KeePassCredentialChoice> PsmChoices();
-
-    /// <summary>"Gérer…" on Keeper Identifiants: opens Paramètres &gt; Keeper.</summary>
-    void ManageKeeper(string? credentialId);
 }
 
 /// <summary>

@@ -62,6 +62,9 @@ public interface IDialogService
     /// <summary>"Mot de passe emergency": shown, copied on demand, never saved.</summary>
     void ShowEmergencyPassword(string userName, string address, string password, string reason);
 
+    /// <summary>"Connexion rapide à un serveur" (Windows or Linux, server typed): entry to open and whether to save it; null = Cancel.</summary>
+    (ConnectionEntry Entry, bool Save)? QuickServer(Workspace workspace, Guid? folderId, string server, bool linux);
+
     string? AskText(string title, string label, string initial);
 
     bool Confirm(string message);

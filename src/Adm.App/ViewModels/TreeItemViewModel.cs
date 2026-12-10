@@ -7,6 +7,14 @@ using Adm.Core.Localization;
 
 namespace Adm.App.ViewModels;
 
+/// <summary>Filter of the tree by system: Windows (RDP, PSM-RDP) or Linux (PSM-SSH).</summary>
+public enum TreeSystem
+{
+    All,
+    Windows,
+    Linux,
+}
+
 /// <summary>Node of the left tree: a folder or a connection.</summary>
 public sealed class TreeItemViewModel : ObservableObject
 {
@@ -55,6 +63,26 @@ public sealed class TreeItemViewModel : ObservableObject
     public bool HasCount => IsFolder && Count > 0;
 
     public bool HasProblem { get; private init; }
+
+    /// <summary>Linux server: its CyberArk address (appID), always shown in grey after the name.</summary>
+    public string Tag { get; private init; } = string.Empty;
+
+    public bool HasTag => Tag.Length > 0;
+
+    /// <summary>Folder holding only Linux (or only Windows) servers: "Linux" / "Windows" badge, computed; null = none.</summary>
+    public string? SystemBadge { get; private set; }
+
+    public bool HasSystemBadge => SystemBadge is not null;
+
+    public bool IsLinuxBadge => SystemBadge == "Linux";
+
+    /// <summary>System of a session entry; null for a folder.</summary>
+    public static TreeSystem? SystemOf(Entry entry) => entry switch
+    {
+        ConnectionEntry { Protocol: ConnectionProtocol.Ssh } => TreeSystem.Linux,
+        SessionEntry => TreeSystem.Windows,
+        _ => null,
+    };
 
     public bool IsFavorite => Entry.IsFavorite;
 
@@ -109,12 +137,15 @@ public sealed class TreeItemViewModel : ObservableObject
     }
 
     /// <summary>Builds the tree. With a filter, keeps matching connections and their folders, expanded.</summary>
-    public static List<TreeItemViewModel> Build(Workspace workspace, string filter, ISet<Guid> expanded)
+    /// <param name="system">Only Windows or only Linux servers (and their folders); All = every entry.</param>
+    public static List<TreeItemViewModel> Build(Workspace workspace, string filter, ISet<Guid> expanded, TreeSystem system = TreeSystem.All)
     {
-        return BuildLevel(workspace, null, 0, filter.Trim(), expanded);
+        // Badges only make sense when both systems are present.
+        var mixed = workspace.Data.Entries.Any(e => SystemOf(e) == TreeSystem.Linux) && workspace.Data.Entries.Any(e => SystemOf(e) == TreeSystem.Windows);
+        return BuildLevel(workspace, null, 0, filter.Trim(), expanded, system, mixed);
     }
 
-    private static List<TreeItemViewModel> BuildLevel(Workspace workspace, Guid? parentId, int depth, string filter, ISet<Guid> expanded)
+    private static List<TreeItemViewModel> BuildLevel(Workspace workspace, Guid? parentId, int depth, string filter, ISet<Guid> expanded, TreeSystem system, bool badges)
     {
         var result = new List<TreeItemViewModel>();
         var children = workspace.Children(parentId)
@@ -125,8 +156,13 @@ public sealed class TreeItemViewModel : ObservableObject
         {
             if (entry is FolderEntry folder)
             {
-                var sub = BuildLevel(workspace, folder.Id, depth + 1, filter, expanded);
+                var sub = BuildLevel(workspace, folder.Id, depth + 1, filter, expanded, system, badges);
                 if (filter.Length > 0 && sub.Count == 0 && !Matches(folder.Name, filter))
+                {
+                    continue;
+                }
+
+                if (system != TreeSystem.All && sub.Count == 0)
                 {
                     continue;
                 }
@@ -142,7 +178,16 @@ public sealed class TreeItemViewModel : ObservableObject
                 };
                 sub.ForEach(node.Children.Add);
                 node.Count = sub.Sum(c => c.IsFolder ? c.Count : 1);
+                if (badges)
+                {
+                    var systems = workspace.Descendants(folder.Id).Select(SystemOf).OfType<TreeSystem>().Distinct().ToList();
+                    node.SystemBadge = systems.Count == 1 ? systems[0].ToString() : null;
+                }
                 result.Add(node);
+            }
+            else if (system != TreeSystem.All && SystemOf(entry) != system)
+            {
+                continue;
             }
             else if (entry is ConnectionEntry connection)
             {
@@ -159,6 +204,7 @@ public sealed class TreeItemViewModel : ObservableObject
                 {
                     Suffix = EntryVisuals.Domain(resolved.TargetAddress),
                     HasProblem = !resolved.IsValid,
+                    Tag = resolved.AccountAddress,
                 });
             }
             else if (entry is RdpEntry rdp)

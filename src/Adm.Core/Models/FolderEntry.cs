@@ -29,6 +29,12 @@ public sealed class FolderEntry : Entry
     /// <summary>Optional platform inherited by connections set to "inherit".</summary>
     public string? PlatformId { get; set; }
 
+    /// <summary>Optional support account given to the PSM-RDP entries below that leave theirs empty.</summary>
+    public string SupportAccount { get; set; } = string.Empty;
+
+    /// <summary>Optional "compte # adresse" given to the PSM-SSH entries below that leave theirs empty ("lin_ops#012345_P").</summary>
+    public string SshAccount { get; set; } = string.Empty;
+
     /// <summary>Default RDP settings for the entries below (mockup tab "Paramètres RDP par défaut"); null = inherit from the parent folder.</summary>
     public RdpOptions? DefaultRdpOptions { get; set; }
 

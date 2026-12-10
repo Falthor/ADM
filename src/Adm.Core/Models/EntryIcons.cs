@@ -13,9 +13,10 @@ public static class EntryIcons
     public const string Customer = "customer";
     public const string Rdp = "rdp";
     public const string Psm = "psm";
+    public const string Ssh = "ssh";
     public const string Emergency = "emergency";
 
-    public static IReadOnlyList<string> All { get; } = new[] { Folder, Domain, Site, Company, Customer, Rdp, Psm, Emergency };
+    public static IReadOnlyList<string> All { get; } = new[] { Folder, Domain, Site, Company, Customer, Rdp, Psm, Ssh, Emergency };
 
     public static bool IsKind(string? key) => key is not null && All.Contains(key);
 
@@ -32,6 +33,7 @@ public static class EntryIcons
     {
         FolderEntry f => Kind(f.FolderType),
         RdpEntry => Rdp,
+        ConnectionEntry { Protocol: ConnectionProtocol.Ssh } => Ssh,
         _ => Psm,
     };
 
@@ -40,6 +42,7 @@ public static class EntryIcons
     {
         Rdp => AutoColors.Default(AutoColors.Rdp),
         Psm => AutoColors.Default(AutoColors.KeePass),
+        Ssh => AutoColors.Default(AutoColors.Ssh),
         Emergency => AutoColors.Default(AutoColors.Emergency),
         _ => "#B8860B",
     };
@@ -63,7 +66,12 @@ public static class EntryIcons
 
     /// <summary>Method of the entry for the "Automatique" color; null for a folder.</summary>
     public static string? AutoKey(Entry entry) =>
-        entry is FolderEntry ? null : AutoKeyResolver?.Invoke(entry) ?? (entry is RdpEntry ? AutoColors.Rdp : AutoColors.KeePass);
+        entry switch
+        {
+            FolderEntry => null,
+            ConnectionEntry { Protocol: ConnectionProtocol.Ssh } => AutoColors.Ssh,
+            _ => AutoKeyResolver?.Invoke(entry) ?? (entry is RdpEntry ? AutoColors.Rdp : AutoColors.KeePass),
+        };
 
     /// <summary>"Automatique" color of the entry: its method's color, the type's color for a folder.</summary>
     public static string AutoColor(Entry entry) =>

@@ -13,8 +13,11 @@ public static class AutoColors
     public const string Rdp = "rdp";
     public const string Emergency = "emergency";
 
+    /// <summary>Linux servers (PSM-SSH): orange, whatever the login method, so Windows and Linux stand apart.</summary>
+    public const string Ssh = "ssh";
+
     /// <summary>Rows of Settings &gt; Appearance, in this order.</summary>
-    public static IReadOnlyList<string> Keys { get; } = new[] { KeePass, Keeper, Manual, Pvwa, Rdp, Emergency };
+    public static IReadOnlyList<string> Keys { get; } = new[] { KeePass, Keeper, Manual, Pvwa, Ssh, Rdp, Emergency };
 
     /// <summary>Built-in color of a method: PVWA purple, classic RDP grey, emergency red, the others blue.</summary>
     public static string Default(string key) => key switch
@@ -22,6 +25,7 @@ public static class AutoColors
         Pvwa => "#C239B3",
         Rdp => "#7A7574",
         Emergency => "#D13438",
+        Ssh => "#F7630C",
         _ => "#2B88D8",
     };
 
@@ -29,6 +33,7 @@ public static class AutoColors
     public static string? KeyOf(Entry entry, Workspace workspace, UserSettings settings) => entry switch
     {
         RdpEntry => Rdp,
+        ConnectionEntry { Protocol: ConnectionProtocol.Ssh } => Ssh,
         ConnectionEntry connection => workspace.EffectivePlatform(connection) is { } platform
             ? settings.LoginModeOf(platform.Id) switch
             {
