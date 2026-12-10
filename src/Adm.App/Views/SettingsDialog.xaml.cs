@@ -200,18 +200,6 @@ public partial class SettingsDialog : Window
         }
     }
 
-    /// <summary>
-    /// The window is resized as soon as an overall size is clicked, so another size slides under the
-    /// mouse still pressed: the list would select it too (drag selection) and jump. Only the click counts.
-    /// </summary>
-    private void OnScaleMouseMove(object sender, System.Windows.Input.MouseEventArgs e)
-    {
-        if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed)
-        {
-            e.Handled = true;
-        }
-    }
-
     /// <summary>Opens a page: "Appearance", "General", "KeePass", "Psm", "Variables", "Shortcuts" or "Storage".</summary>
     /// <summary>Paramètres &gt; KeePass on these Identifiants (or base).</summary>
     public void SelectKeePassItem(string id) => _keePass.Select(id);
