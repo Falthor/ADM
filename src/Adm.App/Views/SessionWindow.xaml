@@ -6,6 +6,9 @@
         Style="{StaticResource AdmDialog}"
         ShowInTaskbar="True" ResizeMode="CanResize" WindowStartupLocation="Manual">
     <Window.Resources>
+    <!-- Sessions and browsers keep their own size: Paramètres > Accessibilité does not apply here. -->
+    <ScaleTransform x:Key="Zoom.forms" ScaleX="1" ScaleY="1" />
+
         <l:VisibleWhen x:Key="Visible" />
     </Window.Resources>
     <DockPanel>

@@ -12,7 +12,7 @@
 
     <!-- Every window: Style="{StaticResource AdmWindow}" -->
     <Style x:Key="AdmWindow" TargetType="Window">
-        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Background" Value="{DynamicResource WindowBg}" />
         <Setter Property="Foreground" Value="{DynamicResource Text}" />
@@ -108,7 +108,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Window">
                     <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1">
-                        <DockPanel>
+                        <!-- Paramètres > Accessibilité: every dialog follows the "forms" size. -->
+                        <DockPanel l:Zoom.Zone="forms">
                             <Border x:Name="AdmTitleBar" DockPanel.Dock="Top" MinHeight="36" Background="{DynamicResource PanelBg}"
                                     BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1">
                                 <DockPanel>
@@ -443,6 +444,53 @@
         </Setter>
     </Style>
 
+    <!-- Segmented choice bound to a list (SelectedItem): Accessibilité sizes, KeePass list filters -->
+    <Style x:Key="SegmentItem" TargetType="ListBoxItem">
+        <Setter Property="Foreground" Value="{DynamicResource TextSoft}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="Bd" CornerRadius="5" Padding="10,5" Margin="1,0" Background="Transparent">
+                        <ContentPresenter HorizontalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBg}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Accent}" />
+                            <Setter Property="Foreground" Value="{DynamicResource AccentFg}" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="SegmentList" TargetType="ListBox">
+        <Setter Property="ItemContainerStyle" Value="{StaticResource SegmentItem}" />
+        <Setter Property="DisplayMemberPath" Value="Label" />
+        <Setter Property="SelectionMode" Value="Single" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBox">
+                    <Border CornerRadius="7" Padding="3" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource InputBorder}" BorderThickness="1">
+                        <ItemsPresenter />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Text box without frame (quick connect, filters drawn by their own border) -->
     <Style x:Key="BareTextBox" TargetType="TextBox">
         <Setter Property="Background" Value="Transparent" />
@@ -632,7 +680,7 @@
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
     </Style>
     <Style TargetType="ListBoxItem">
-        <Setter Property="Padding" Value="8,6" />
+        <Setter Property="Padding" Value="{DynamicResource Density.ItemPadding}" />
         <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -883,13 +931,14 @@
     <!-- Menus -->
     <Style TargetType="ContextMenu">
         <Setter Property="Foreground" Value="{DynamicResource Text}" />
-        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="OverridesDefaultStyle" Value="True" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContextMenu">
-                    <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="4" MinWidth="250">
+                    <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="4" MinWidth="250"
+                            l:Zoom.Zone="menus">
                         <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
                     </Border>
                 </ControlTemplate>
@@ -967,7 +1016,8 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToolTip">
-                    <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="5" Padding="8,5" MaxWidth="480">
+                    <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="5" Padding="8,5" MaxWidth="480"
+                            l:Zoom.Zone="menus">
                         <ContentPresenter TextElement.FontSize="12">
                             <ContentPresenter.Resources>
                                 <Style TargetType="TextBlock">

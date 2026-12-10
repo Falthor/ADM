@@ -45,6 +45,18 @@ public sealed partial class MainViewModel : ObservableObject
             }
         }
 
+        // Paramètres > Accessibilité: sizes changed with Ctrl + wheel / Ctrl + "+" are saved at once
+        // (not while Settings is open on a copy: OK saves it there).
+        _settings.Accessibility ??= new AccessibilitySettings();
+        Zoom.Apply(_settings.Accessibility);
+        Zoom.Save = () =>
+        {
+            if (ReferenceEquals(Zoom.Current, _settings.Accessibility))
+            {
+                SaveSettingsQuietly();
+            }
+        };
+
         // "Automatique" icon colors follow the connection method of each entry (Settings > Appearance).
         EntryIcons.AutoKeyResolver = entry => AutoColors.KeyOf(entry, _workspace, _settings);
         EntryIcons.AutoColorResolver = key => AutoColors.ColorOf(key, _settings);
@@ -428,11 +440,13 @@ public sealed partial class MainViewModel : ObservableObject
     {
         options.Settings = _settings;
         var result = Adm.Core.Transfer.ImportPlanner.Apply(_workspace.Data, package, options, _workspace.Platforms);
-        if (result.CredentialsAdded > 0 || result.DatabasesAdded > 0)
+        if (result.CredentialsAdded > 0 || result.DatabasesAdded > 0 || result.PlatformLoginsSet > 0)
         {
-            // KeePass bases and Identifiants of the file: Paramètres > KeePass.
+            // KeePass bases and Identifiants of the file: Paramètres > KeePass; PSM login of a
+            // platform that had none: Paramètres > Connexion PSM.
             SaveSettingsQuietly();
             OnPropertyChanged(nameof(KeePassToolTip));
+            RefreshHome();
         }
         if (options.DestinationId is { } destination)
         {
@@ -1058,8 +1072,9 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         var platform = resolved.Platform!;
-        // PSM login of this entry only (RDM entry with its own KeePass credential) wins.
-        var credentialId = entry.PsmCredentialId;
+        // The PSM login always comes from the platform (Paramètres > Connexion PSM): one CyberArk
+        // account per user. A login once saved on an entry (earlier builds) is no longer used.
+        string? credentialId = null;
         if (credentialId is null && _settings.LoginModeOf(platform.Id) == PsmLoginMode.Pvwa)
         {
             await ConnectPvwaAsync(entry, resolved, platform);
@@ -1204,6 +1219,8 @@ public sealed partial class MainViewModel : ObservableObject
         var edited = _dialogs.EditSettings(_settings.Clone(), variables, _workspace, ListBaseAsync, new KeeperSession(this), page);
         if (edited is null)
         {
+            // Accessibilité is previewed live: back to the saved sizes.
+            Zoom.Apply(_settings.Accessibility);
             return;
         }
 
@@ -1225,6 +1242,8 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         ThemeManager.Apply(_settings);
+        _settings.Accessibility ??= new AccessibilitySettings();
+        Zoom.Apply(_settings.Accessibility);
         OnThemeChanged();
         RefreshHome();
         OnPropertyChanged(nameof(QuickConnectGesture));

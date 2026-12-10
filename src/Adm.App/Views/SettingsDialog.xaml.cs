@@ -82,6 +82,10 @@ public partial class SettingsDialog : Window
             NoPlatformText.Visibility = Visibility.Visible;
         }
 
+        // Accessibilité: previewed live on the copy being edited; Cancel puts the saved sizes back.
+        settings.Accessibility ??= new AccessibilitySettings();
+        AccessibilityPage.DataContext = new AccessibilityViewModel(settings.Accessibility);
+
         _originalTheme = settings.Theme;
         _originalAccent = settings.AccentColor;
         BuildAppearance();
@@ -99,6 +103,7 @@ public partial class SettingsDialog : Window
         _shortcuts = Enum.GetValues<ShortcutAction>().Select(a => new ShortcutRow(a, Shortcuts.Effective(settings, a))).ToList();
         ShortcutsGrid.ItemsSource = _shortcuts;
         MenuList.SelectedIndex = 0;
+        Loaded += (_, _) => FitCurrentList();
     }
 
     private readonly List<ShortcutRow> _shortcuts;
@@ -278,6 +283,67 @@ public partial class SettingsDialog : Window
             {
                 page.Visibility = pageName == selected ? Visibility.Visible : Visibility.Collapsed;
             }
+        }
+        FitCurrentList();
+    }
+
+    /// <summary>KeePass / Keeper: the window grows so that up to 15 lines show, then the list scrolls.</summary>
+    private void FitCurrentList()
+    {
+        var selected = (MenuList.SelectedItem as ListBoxItem)?.Tag as string;
+        if (selected is "KeePassPage" or "KeeperPage")
+        {
+            var keeper = selected == "KeeperPage";
+            Dispatcher.BeginInvoke(() => FitToList(keeper ? KeeperList : KeePassList, keeper ? _keeperCredentials : _keePass),
+                System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+    }
+
+    /// <summary>Lines shown at most before the list scrolls (Paramètres &gt; KeePass / Keeper).</summary>
+    private const int ListLines = 15;
+
+    /// <summary>
+    /// Makes the window tall enough for up to <see cref="ListLines"/> lines of the list, never
+    /// taller than 90 % of the screen (the list then scrolls). The window never shrinks here.
+    /// </summary>
+    private void FitToList(ListBox list, KeePassSettingsViewModel model)
+    {
+        if (!IsLoaded || WindowState != WindowState.Normal || list.ActualHeight <= 0)
+        {
+            return;
+        }
+
+        var row = list.ItemContainerGenerator.ContainerFromIndex(0) is FrameworkElement first && first.ActualHeight > 0
+            ? first.ActualHeight
+            : (double)FindResource("Density.ListRow") + 1;
+        var lines = Math.Min(ListLines, Math.Max(model.LineCount, 1));
+        var missing = lines * row + 6 - list.ActualHeight;
+        if (missing <= 1)
+        {
+            return;
+        }
+
+        // List units → window units (forms and lists sizes), then back to the size written in XAML.
+        var toWindow = list.TransformToAncestor(this).TransformBounds(new Rect(0, 0, 1, 1)).Height;
+        var forms = Zoom.Current.FactorOf(AccessibilityZones.Forms);
+        Zoom.SetBaseHeight(this, Zoom.BaseHeight(this) + missing * toWindow / forms);
+    }
+
+    /// <summary>Ctrl+F: search box of the KeePass or Keeper page.</summary>
+    private void OnPreviewKey(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key != System.Windows.Input.Key.F || System.Windows.Input.Keyboard.Modifiers != System.Windows.Input.ModifierKeys.Control)
+        {
+            return;
+        }
+
+        var box = KeePassPage.Visibility == Visibility.Visible ? KeePassSearch
+            : KeeperPage.Visibility == Visibility.Visible ? KeeperSearch : null;
+        if (box is not null)
+        {
+            box.Focus();
+            box.SelectAll();
+            e.Handled = true;
         }
     }
 

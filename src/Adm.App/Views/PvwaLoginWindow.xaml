@@ -6,6 +6,10 @@
         xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
         Title="{l:T Pvwa_LoginTitle}"
         Width="1060" Height="880" MinWidth="700" MinHeight="560" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Window.Resources>
+    <!-- Sessions and browsers keep their own size: Paramètres > Accessibilité does not apply here. -->
+    <ScaleTransform x:Key="Zoom.forms" ScaleX="1" ScaleY="1" />
+    </Window.Resources>
     <!-- PVWA sign-in: the identity provider's page (PingID, another URL), then the PVWA. ADM only catches the SAML answer. -->
     <DockPanel>
         <!-- Steps: PingID, PVWA, Connecté -->

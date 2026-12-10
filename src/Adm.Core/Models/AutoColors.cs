@@ -29,7 +29,6 @@ public static class AutoColors
     public static string? KeyOf(Entry entry, Workspace workspace, UserSettings settings) => entry switch
     {
         RdpEntry => Rdp,
-        ConnectionEntry connection when settings.IsKeeperCredential(connection.PsmCredentialId) => Keeper,
         ConnectionEntry connection => workspace.EffectivePlatform(connection) is { } platform
             ? settings.LoginModeOf(platform.Id) switch
             {

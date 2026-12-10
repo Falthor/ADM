@@ -6,6 +6,10 @@
         xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
         Title="{l:T Keeper_LoginTitle}"
         Width="1000" Height="820" MinWidth="680" MinHeight="520" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Window.Resources>
+    <!-- Sessions and browsers keep their own size: Paramètres > Accessibilité does not apply here. -->
+    <ScaleTransform x:Key="Zoom.forms" ScaleX="1" ScaleY="1" />
+    </Window.Resources>
     <!-- Keeper sign-in: the company's SSO page in the built-in browser, then device approval (first time only), then the vault. -->
     <DockPanel>
         <!-- Steps: SSO, Approbation de l'appareil, Coffre ouvert -->

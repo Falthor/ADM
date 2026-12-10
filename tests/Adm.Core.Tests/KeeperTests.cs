@@ -83,14 +83,18 @@ public class KeeperTests
     }
 
     [Fact]
-    public void AutoColor_KeeperPlatformAndOwnKeeperLogin()
+    public void AutoColor_FollowsThePlatform_NotALoginSavedOnTheEntry()
     {
         var settings = new UserSettings();
         var keeper = new KeePassCredential { DatabaseId = UserSettings.KeeperVaultId, Name = "PSM" };
         settings.KeeperCredentials.Add(keeper);
-        var connection = new ConnectionEntry { Name = "SRV", PsmCredentialId = keeper.Id };
-        var workspace = new Workspace(new DataFile { Entries = { connection } }, new ItConfig(), "user");
+        var connection = new ConnectionEntry { Name = "SRV", PlatformId = "psm", PsmCredentialId = keeper.Id };
+        var config = new ItConfig();
+        config.Platforms.Add(new Platform { Id = "psm", Name = "PSM" });
+        var workspace = new Workspace(new DataFile { Entries = { connection } }, config, "user");
 
+        Assert.Equal(AutoColors.KeePass, AutoColors.KeyOf(connection, workspace, settings));
+        settings.SetLoginMode("psm", PsmLoginMode.Keeper, keeper.Id);
         Assert.Equal(AutoColors.Keeper, AutoColors.KeyOf(connection, workspace, settings));
     }
 

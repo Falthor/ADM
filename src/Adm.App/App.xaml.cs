@@ -25,6 +25,7 @@ public partial class App : Application
         ApplyLanguage();
         ApplyTheme();
         WindowBar.Register();
+        Zoom.Register();
         base.OnStartup(e);
     }
 
@@ -64,6 +65,7 @@ public partial class App : Application
         }
 
         ThemeManager.Apply(settings);
+        Zoom.Apply(settings.Accessibility);
     }
 
     /// <summary>Chooses the interface language before the first window is created.</summary>

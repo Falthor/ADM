@@ -1260,4 +1260,39 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="Keeper_Step2Closed" xml:space="preserve"><value>Pas encore connecté à Keeper : le SSO s'ouvrira à la première connexion</value></data>
   <data name="Keeper_Step2Pick" xml:space="preserve"><value>Choisis maintenant dans la liste ci-dessous les identifiants Keeper à utiliser pour cette plateforme, puis Enregistrer.</value></data>
   <data name="Keeper_Step2Create" xml:space="preserve"><value>Aucun identifiant Keeper : « Gérer… » pour les créer (Paramètres &gt; Keeper), puis reviens ici les choisir.</value></data>
+  <data name="Access_Title" xml:space="preserve"><value>Accessibilité</value></data>
+  <data name="Access_Hint" xml:space="preserve"><value>Taille du texte de chaque partie d’ADM, réglée séparément. Les changements s’appliquent tout de suite ; Annuler revient aux tailles enregistrées. Les sessions RDP et les pages web ne changent pas.</value></data>
+  <data name="Access_Scale" xml:space="preserve"><value>Taille globale</value></data>
+  <data name="Access_ScaleHint" xml:space="preserve"><value>Multiplie toutes les parties</value></data>
+  <data name="Access_Density" xml:space="preserve"><value>Hauteur des lignes</value></data>
+  <data name="Access_DensityHint" xml:space="preserve"><value>Listes et arborescence</value></data>
+  <data name="Access_Compact" xml:space="preserve"><value>Compacte</value></data>
+  <data name="Access_Normal" xml:space="preserve"><value>Normale</value></data>
+  <data name="Access_Comfortable" xml:space="preserve"><value>Aérée</value></data>
+  <data name="Access_Font" xml:space="preserve"><value>Police</value></data>
+  <data name="Access_FontDefault" xml:space="preserve"><value>Segoe UI (par défaut)</value></data>
+  <data name="Access_Zones" xml:space="preserve"><value>Taille du texte par partie</value></data>
+  <data name="Access_Zone_forms" xml:space="preserve"><value>Paramètres et formulaires</value></data>
+  <data name="Access_ZoneHint_forms" xml:space="preserve"><value>Paramètres, propriétés des entrées et dossiers, toutes les fenêtres</value></data>
+  <data name="Access_Zone_tree" xml:space="preserve"><value>Arborescence des connexions</value></data>
+  <data name="Access_ZoneHint_tree" xml:space="preserve"><value>Arbre, favoris, filtre</value></data>
+  <data name="Access_Zone_lists" xml:space="preserve"><value>Listes</value></data>
+  <data name="Access_ZoneHint_lists" xml:space="preserve"><value>Identifiants KeePass et Keeper, import, export, historique</value></data>
+  <data name="Access_Zone_home" xml:space="preserve"><value>Accueil</value></data>
+  <data name="Access_ZoneHint_home" xml:space="preserve"><value>Favoris, dernières connexions, plateformes</value></data>
+  <data name="Access_Zone_tabs" xml:space="preserve"><value>Onglets et barre du haut</value></data>
+  <data name="Access_ZoneHint_tabs" xml:space="preserve"><value>Titres des onglets, recherche rapide, états KeePass et SSO</value></data>
+  <data name="Access_Zone_menus" xml:space="preserve"><value>Menus</value></data>
+  <data name="Access_ZoneHint_menus" xml:space="preserve"><value>Menus du clic droit et info-bulles</value></data>
+  <data name="Access_Smaller" xml:space="preserve"><value>Plus petit</value></data>
+  <data name="Access_Larger" xml:space="preserve"><value>Plus grand</value></data>
+  <data name="Access_Default" xml:space="preserve"><value>Par défaut</value></data>
+  <data name="Access_ShortcutsHint" xml:space="preserve"><value>Raccourcis : Ctrl + molette, ou Ctrl + « + » / « − », sur une partie change sa taille ; Ctrl + 0 la remet par défaut.</value></data>
+  <data name="Access_Reset" xml:space="preserve"><value>Tout réinitialiser</value></data>
+  <data name="KpSet_Search" xml:space="preserve"><value>Rechercher… (Ctrl+F)</value></data>
+  <data name="KpSet_FilterAll" xml:space="preserve"><value>Tous</value></data>
+  <data name="KpSet_FilterUnused" xml:space="preserve"><value>Non utilisés</value></data>
+  <data name="KpSet_NoMatch" xml:space="preserve"><value>Aucun identifiant ne correspond.</value></data>
+  <data name="KpSet_Total" xml:space="preserve"><value>{0} identifiants</value></data>
+  <data name="KpSet_TotalFiltered" xml:space="preserve"><value>{0} sur {1} identifiants</value></data>
 </root>

@@ -163,6 +163,9 @@ public sealed class UserSettings
 
     private Dictionary<string, string> _autoColors = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Paramètres &gt; Accessibilité: text size per part of ADM, overall size, row height, font.</summary>
+    public AccessibilitySettings Accessibility { get; set; } = new();
+
     /// <summary>Login used by RDP entries set to "Mes identifiants".</summary>
     public PersonalCredentials PersonalCredentials { get; set; } = new();
 
@@ -264,6 +267,7 @@ public sealed class UserSettings
         RecentEntryTypes = new List<string>(RecentEntryTypes),
         AccentColor = AccentColor,
         AutoColors = new Dictionary<string, string>(AutoColors, StringComparer.OrdinalIgnoreCase),
+        Accessibility = (Accessibility ?? new()).Clone(),
         Shortcuts = new Dictionary<string, string>(Shortcuts, StringComparer.OrdinalIgnoreCase),
         PlatformCredentials = new Dictionary<string, KeePassEntryRef>(PlatformCredentials, StringComparer.OrdinalIgnoreCase),
         PlatformManualLogins = new Dictionary<string, string>(PlatformManualLogins, StringComparer.OrdinalIgnoreCase),

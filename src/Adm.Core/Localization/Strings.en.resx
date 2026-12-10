@@ -1260,4 +1260,39 @@ Folders are deleted with everything in them.</value></data>
   <data name="Keeper_Step2Closed" xml:space="preserve"><value>Not connected to Keeper yet: SSO will open at the first connection</value></data>
   <data name="Keeper_Step2Pick" xml:space="preserve"><value>Now choose in the list below the Keeper credentials to use for this platform, then Save.</value></data>
   <data name="Keeper_Step2Create" xml:space="preserve"><value>No Keeper credentials: "Manage…" to create them (Settings &gt; Keeper), then come back here to choose them.</value></data>
+  <data name="Access_Title" xml:space="preserve"><value>Accessibility</value></data>
+  <data name="Access_Hint" xml:space="preserve"><value>Text size of each part of ADM, set separately. Changes apply at once; Cancel goes back to the saved sizes. RDP sessions and web pages do not change.</value></data>
+  <data name="Access_Scale" xml:space="preserve"><value>Overall size</value></data>
+  <data name="Access_ScaleHint" xml:space="preserve"><value>Multiplies every part</value></data>
+  <data name="Access_Density" xml:space="preserve"><value>Row height</value></data>
+  <data name="Access_DensityHint" xml:space="preserve"><value>Lists and tree</value></data>
+  <data name="Access_Compact" xml:space="preserve"><value>Compact</value></data>
+  <data name="Access_Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Access_Comfortable" xml:space="preserve"><value>Comfortable</value></data>
+  <data name="Access_Font" xml:space="preserve"><value>Font</value></data>
+  <data name="Access_FontDefault" xml:space="preserve"><value>Segoe UI (default)</value></data>
+  <data name="Access_Zones" xml:space="preserve"><value>Text size per part</value></data>
+  <data name="Access_Zone_forms" xml:space="preserve"><value>Settings and forms</value></data>
+  <data name="Access_ZoneHint_forms" xml:space="preserve"><value>Settings, entry and folder properties, every window</value></data>
+  <data name="Access_Zone_tree" xml:space="preserve"><value>Connections tree</value></data>
+  <data name="Access_ZoneHint_tree" xml:space="preserve"><value>Tree, favourites, filter</value></data>
+  <data name="Access_Zone_lists" xml:space="preserve"><value>Lists</value></data>
+  <data name="Access_ZoneHint_lists" xml:space="preserve"><value>KeePass and Keeper credentials, import, export, history</value></data>
+  <data name="Access_Zone_home" xml:space="preserve"><value>Home</value></data>
+  <data name="Access_ZoneHint_home" xml:space="preserve"><value>Favourites, last connections, platforms</value></data>
+  <data name="Access_Zone_tabs" xml:space="preserve"><value>Tabs and top bar</value></data>
+  <data name="Access_ZoneHint_tabs" xml:space="preserve"><value>Tab titles, quick search, KeePass and SSO states</value></data>
+  <data name="Access_Zone_menus" xml:space="preserve"><value>Menus</value></data>
+  <data name="Access_ZoneHint_menus" xml:space="preserve"><value>Right-click menus and tooltips</value></data>
+  <data name="Access_Smaller" xml:space="preserve"><value>Smaller</value></data>
+  <data name="Access_Larger" xml:space="preserve"><value>Larger</value></data>
+  <data name="Access_Default" xml:space="preserve"><value>Default</value></data>
+  <data name="Access_ShortcutsHint" xml:space="preserve"><value>Shortcuts: Ctrl + mouse wheel, or Ctrl + "+" / "−", over a part changes its size; Ctrl + 0 puts it back to default.</value></data>
+  <data name="Access_Reset" xml:space="preserve"><value>Reset all</value></data>
+  <data name="KpSet_Search" xml:space="preserve"><value>Search… (Ctrl+F)</value></data>
+  <data name="KpSet_FilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="KpSet_FilterUnused" xml:space="preserve"><value>Unused</value></data>
+  <data name="KpSet_NoMatch" xml:space="preserve"><value>No credentials match.</value></data>
+  <data name="KpSet_Total" xml:space="preserve"><value>{0} credentials</value></data>
+  <data name="KpSet_TotalFiltered" xml:space="preserve"><value>{0} of {1} credentials</value></data>
 </root>
