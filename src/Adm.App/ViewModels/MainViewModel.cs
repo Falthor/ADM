@@ -639,7 +639,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         GatewayTabViewModel gateway => gateway,
         SshTabViewModel ssh => ssh,
-        _ => (TabViewModel?)SessionFor(parameter) ?? GatewayFor(parameter) ?? SshFor(parameter),
+        _ => (TabViewModel?)SessionFor(parameter) ?? (TabViewModel?)GatewayFor(parameter) ?? SshFor(parameter),
     };
 
     /// <summary>Détacher / Rattacher of an RDP session or of an HTML5 gateway session.</summary>
@@ -650,7 +650,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Open tab of an entry: RDP/PSM session, or HTML5 gateway session ("PVWA (SSO)").</summary>
     private TabViewModel? ActiveTabOf(Guid entryId) =>
         (TabViewModel?)OpenSessionOf(entryId)
-        ?? Tabs.OfType<GatewayTabViewModel>().FirstOrDefault(t => !t.IsEmergency && !t.IsClosed && t.Entry.Id == entryId)
+        ?? (TabViewModel?)Tabs.OfType<GatewayTabViewModel>().FirstOrDefault(t => !t.IsEmergency && !t.IsClosed && t.Entry.Id == entryId)
         ?? Tabs.OfType<SshTabViewModel>().FirstOrDefault(t => t.Entry.Id == entryId);
 
     /// <summary>Tree click on an entry with an open session: shows that session's tab. False when it has none.</summary>
