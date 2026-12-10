@@ -40,6 +40,7 @@ public partial class PsmMethodDialog : Window
     private readonly IReadOnlyList<KeePassCredentialChoice> _choices;
     private readonly Dictionary<PsmMethod, Border> _tiles = new();
     private readonly string _keeperEmail;
+    private readonly string? _keeperOpenAs;
     private string? _credentialId;
     private PsmMethod? _selected;
     private bool _onSettings;
@@ -47,8 +48,9 @@ public partial class PsmMethodDialog : Window
     /// <param name="choices">Identifiants of Paramètres &gt; KeePass and Keeper (as being edited), grouped by base.</param>
     /// <param name="keeperEmail">Keeper account of Paramètres &gt; Keeper (shown on the tile).</param>
     public PsmMethodDialog(Platform platform, PsmLoginMode mode, string? credentialId, string manualLogin, bool hasConfiguration,
-        string keePassExePath, IReadOnlyList<KeePassCredentialChoice> choices, string keeperEmail = "")
+        string keePassExePath, IReadOnlyList<KeePassCredentialChoice> choices, string keeperEmail = "", string? keeperOpenAs = null)
     {
+        _keeperOpenAs = keeperOpenAs;
         InitializeComponent();
         _platformName = platform.Name;
         _pvwaUrl = platform.PvwaUrl.Trim();
@@ -481,6 +483,22 @@ public partial class PsmMethodDialog : Window
             NoCredentialText.Text = Loc.T(keeper ? "Keeper_NoCredential" : "PsmM_NoCredential");
             NoCredentialText.Visibility = choices.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             CredentialHint.Text = Loc.T(keeper ? "Keeper_CredentialHint" : "PsmM_CredentialHint");
+        }
+
+        KeeperStateBand.Visibility = keeper ? Visibility.Visible : Visibility.Collapsed;
+        if (keeper)
+        {
+            // Connected (green) or not yet (vault opened by SSO at the first connection); then pick Identifiants below.
+            var open = _keeperOpenAs is not null;
+            var hasChoices = _choices.Any(c => c.IsKeeper);
+            var brush = open ? "Success" : "Accent";
+            var band = open ? "SuccessBandBg" : "ManualBandBg";
+            KeeperStateBand.SetResourceReference(Border.BorderBrushProperty, brush);
+            KeeperStateBand.SetResourceReference(Border.BackgroundProperty, band);
+            KeeperStateGlyph.SetResourceReference(TextBlock.ForegroundProperty, brush);
+            KeeperStateGlyph.Text = open ? "\uE73E" : "\uE946";
+            KeeperStateTitle.Text = open ? Loc.F("Keeper_Step2Open", _keeperOpenAs) : Loc.T("Keeper_Step2Closed");
+            KeeperStateText.Text = Loc.T(hasChoices ? "Keeper_Step2Pick" : "Keeper_Step2Create");
         }
 
         ManualSettings.Visibility = method == PsmMethod.Manual ? Visibility.Visible : Visibility.Collapsed;

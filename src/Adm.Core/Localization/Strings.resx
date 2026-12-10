@@ -1256,4 +1256,8 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="Psm_LinkBandText" xml:space="preserve"><value>Choisis ou crée les identifiants pour la plateforme {0}, puis clique sur le bouton.</value></data>
   <data name="Psm_LinkUse" xml:space="preserve"><value>Utiliser pour {0}</value></data>
   <data name="Psm_LinkPickFirst" xml:space="preserve"><value>Choisis d'abord des identifiants dans la liste de gauche.</value></data>
+  <data name="Keeper_Step2Open" xml:space="preserve"><value>Connecté à Keeper ({0})</value></data>
+  <data name="Keeper_Step2Closed" xml:space="preserve"><value>Pas encore connecté à Keeper : le SSO s'ouvrira à la première connexion</value></data>
+  <data name="Keeper_Step2Pick" xml:space="preserve"><value>Choisis maintenant dans la liste ci-dessous les identifiants Keeper à utiliser pour cette plateforme, puis Enregistrer.</value></data>
+  <data name="Keeper_Step2Create" xml:space="preserve"><value>Aucun identifiant Keeper : « Gérer… » pour les créer (Paramètres &gt; Keeper), puis reviens ici les choisir.</value></data>
 </root>

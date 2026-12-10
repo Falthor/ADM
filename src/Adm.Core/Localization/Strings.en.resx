@@ -1256,4 +1256,8 @@ Folders are deleted with everything in them.</value></data>
   <data name="Psm_LinkBandText" xml:space="preserve"><value>Choose or create the credentials for the platform {0}, then click the button.</value></data>
   <data name="Psm_LinkUse" xml:space="preserve"><value>Use for {0}</value></data>
   <data name="Psm_LinkPickFirst" xml:space="preserve"><value>First choose credentials in the list on the left.</value></data>
+  <data name="Keeper_Step2Open" xml:space="preserve"><value>Connected to Keeper ({0})</value></data>
+  <data name="Keeper_Step2Closed" xml:space="preserve"><value>Not connected to Keeper yet: SSO will open at the first connection</value></data>
+  <data name="Keeper_Step2Pick" xml:space="preserve"><value>Now choose in the list below the Keeper credentials to use for this platform, then Save.</value></data>
+  <data name="Keeper_Step2Create" xml:space="preserve"><value>No Keeper credentials: "Manage…" to create them (Settings &gt; Keeper), then come back here to choose them.</value></data>
 </root>

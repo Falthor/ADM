@@ -369,7 +369,7 @@ public partial class SettingsDialog : Window
 
         ApplyFields();
         var dialog = new PsmMethodDialog(row.Platform, row.Mode, row.CredentialId, row.ManualLogin, row.HasConfiguration, _settings.KeePassExePath,
-            _keePass.Choices().Concat(_keeperCredentials.Choices()).ToList(), KeeperEmailBox.Text)
+            _keePass.Choices().Concat(_keeperCredentials.Choices()).ToList(), KeeperEmailBox.Text, _keeper.IsOpen ? _keeper.UserName : null)
         { Owner = this };
         if (dialog.ShowDialog() == true)
         {
