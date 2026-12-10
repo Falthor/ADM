@@ -781,6 +781,25 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>Import "Nouveau dossier…": asks a name and creates the folder in <paramref name="parentId"/>. Null when cancelled.</summary>
+    internal Guid? CreateFolderNamed(Guid? parentId)
+    {
+        var name = _dialogs.AskText(Loc.T("Import_NewFolderTitle"), Loc.T("Nom"), Loc.T("Import_NewFolderDefault"))?.Trim();
+        if (string.IsNullOrEmpty(name))
+        {
+            return null;
+        }
+
+        var folder = new FolderEntry { ParentId = parentId, Name = name };
+        if (parentId is { } parent)
+        {
+            _expanded.Add(parent);
+        }
+
+        Upsert(folder);
+        return folder.Id;
+    }
+
     /// <summary>"Ajouter une entrée": type chooser (RDP, CyberArk PSM, folders) or a template, then its form.</summary>
     private void NewConnection(string? category = null)
     {

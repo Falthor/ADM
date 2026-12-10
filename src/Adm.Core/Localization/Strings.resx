@@ -1071,4 +1071,7 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="Sso_Disconnected" xml:space="preserve"><value>SSO PVWA non connecté</value></data>
   <data name="Sso_ConnectedTip" xml:space="preserve"><value>Connecté à {0}. Expire dans {1} min sans activité.</value></data>
   <data name="Sso_DisconnectedTip" xml:space="preserve"><value>Pas de session PVWA. Cliquer pour se connecter (PingID).</value></data>
+  <data name="Import_NewFolder" xml:space="preserve"><value>Nouveau dossier…</value></data>
+  <data name="Import_NewFolderTitle" xml:space="preserve"><value>Nouveau dossier pour l'import</value></data>
+  <data name="Import_NewFolderDefault" xml:space="preserve"><value>Import</value></data>
 </root>

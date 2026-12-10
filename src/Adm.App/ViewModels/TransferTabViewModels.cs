@@ -289,7 +289,17 @@ public sealed class ImportTabViewModel : TabViewModel
         ShowImportedCommand = new RelayCommand(_ => _main.ShowImported(_firstImported), _ => _firstImported is not null);
         VariablesCommand = new RelayCommand(_ => _main.SettingsCommand.Execute("Variables"));
         CheckAllCommand = new RelayCommand(p => CheckAll(p is bool b ? b : !Rows.Where(r => r.IsEnabled).All(r => r.IsChecked)));
+        NewFolderCommand = new RelayCommand(_ =>
+        {
+            if (_main.CreateFolderNamed(Destination.Id) is { } id)
+            {
+                UseDestination(id);
+            }
+        });
     }
+
+    /// <summary>"Nouveau dossier…" next to "Importer dans": created inside the chosen folder, then selected.</summary>
+    public RelayCommand NewFolderCommand { get; }
 
     public override string Title => Loc.T("Import_Title");
 

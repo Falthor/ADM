@@ -146,21 +146,51 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>Click on a result: the entry is selected and shown in the tree (the list stays open).</summary>
+    /// <summary>
+    /// Click on a result: the entry is selected and shown in the tree, and the search closes (an
+    /// open list kept the main window from scrolling). Double-click still connects: the second click
+    /// of a double-click arrives while the list is already closed, so it is caught here first.
+    /// </summary>
     private void OnQuickListClick(object sender, MouseButtonEventArgs e)
     {
-        if ((e.OriginalSource as FrameworkElement)?.DataContext is EntryRow row)
+        if ((e.OriginalSource as FrameworkElement)?.DataContext is not EntryRow row)
         {
-            ViewModel.QuickSelected = row;
-            ViewModel.RevealEntry(row.Entry.Id);
+            return;
         }
+
+        ViewModel.QuickSelected = row;
+        if (e.ClickCount >= 2)
+        {
+            return;
+        }
+
+        ViewModel.RevealEntry(row.Entry.Id);
+        _quickCloseTimer?.Stop();
+        _quickCloseTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(NativeMethods.GetDoubleClickTime() + 30) };
+        _quickCloseTimer.Tick += (_, _) =>
+        {
+            _quickCloseTimer?.Stop();
+            if (!QuickPopup.IsOpen)
+            {
+                return;
+            }
+
+            QuickPopup.StaysOpen = false;
+            QuickPopup.IsOpen = false;
+            ViewModel.QuickText = string.Empty;
+            EntriesTree.Focus();
+        };
+        _quickCloseTimer.Start();
     }
+
+    private DispatcherTimer? _quickCloseTimer;
 
     /// <summary>Double-click on a result: connects (Enter does the same).</summary>
     private void OnQuickListDoubleClick(object sender, MouseButtonEventArgs e)
     {
         if ((e.OriginalSource as FrameworkElement)?.DataContext is EntryRow row)
         {
+            _quickCloseTimer?.Stop();
             ViewModel.QuickSelected = row;
             QuickPopup.IsOpen = false;
             if (ViewModel.QuickConnectCommand.CanExecute(null))

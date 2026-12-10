@@ -1071,4 +1071,7 @@ Folders are deleted with everything in them.</value></data>
   <data name="Sso_Disconnected" xml:space="preserve"><value>PVWA SSO signed out</value></data>
   <data name="Sso_ConnectedTip" xml:space="preserve"><value>Signed in to {0}. Expires in {1} min without activity.</value></data>
   <data name="Sso_DisconnectedTip" xml:space="preserve"><value>No PVWA session. Click to sign in (PingID).</value></data>
+  <data name="Import_NewFolder" xml:space="preserve"><value>New folder…</value></data>
+  <data name="Import_NewFolderTitle" xml:space="preserve"><value>New folder for the import</value></data>
+  <data name="Import_NewFolderDefault" xml:space="preserve"><value>Import</value></data>
 </root>

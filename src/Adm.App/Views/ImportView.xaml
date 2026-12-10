@@ -95,6 +95,7 @@
                         <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
                             <TextBlock Text="{l:T Import_Into}" Width="120" VerticalAlignment="Center" Foreground="{DynamicResource TextSoft}" />
                             <ComboBox Width="300" ItemsSource="{Binding Destinations}" SelectedItem="{Binding Destination}" DisplayMemberPath="Label" />
+                            <Button Style="{StaticResource DialogButton}" Content="{l:T Import_NewFolder}" Command="{Binding NewFolderCommand}" Margin="8,0,0,0" VerticalAlignment="Center" />
                             <TextBlock Text="{l:T Import_IntoHint}" Foreground="{DynamicResource TextMuted}" FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,12,0,0" Visibility="{Binding IsCsv, Converter={StaticResource Visible}}">
