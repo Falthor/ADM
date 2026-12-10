@@ -237,7 +237,7 @@
                             <TextBlock Style="{StaticResource Hint}" Margin="0" Text="{l:T Access_ScaleHint}" />
                         </StackPanel>
                         <ListBox Grid.Column="1" ItemsSource="{Binding Scales}" SelectedItem="{Binding Scale}" Style="{StaticResource SegmentList}"
-                                 HorizontalAlignment="Left" Margin="0,0,0,10" />
+                                 HorizontalAlignment="Left" Margin="0,0,0,10" PreviewMouseMove="OnScaleMouseMove" />
                         <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,0,16,10">
                             <TextBlock Text="{l:T Access_Density}" />
                             <TextBlock Style="{StaticResource Hint}" Margin="0" Text="{l:T Access_DensityHint}" />
