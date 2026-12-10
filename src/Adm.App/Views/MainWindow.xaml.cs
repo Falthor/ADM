@@ -21,7 +21,18 @@ public partial class MainWindow : Window
         DataContext = viewModel;
         viewModel.ShortcutsChanged += (_, _) => ApplyShortcuts();
         // Journal: what closed the main window (and so ADM), to understand an unexpected close.
-        Closing += (_, args) => App.Log($"Fenêtre principale en fermeture{(args.Cancel ? " (annulée)" : string.Empty)}. Appelée par :{Environment.NewLine}{new System.Diagnostics.StackTrace(1, false)}");
+        Closing += (_, args) =>
+        {
+            // A web page (HTML5 session at logoff) must never close ADM.
+            if (GatewayBrowser.IsPageClosing())
+            {
+                args.Cancel = true;
+                App.Log("Fermeture de la fenêtre principale demandée par une page web (logoff HTML5) : refusée.");
+                return;
+            }
+
+            App.Log($"Fenêtre principale en fermeture. Appelée par :{Environment.NewLine}{new System.Diagnostics.StackTrace(1, false)}");
+        };
         Closed += (_, _) =>
         {
             viewModel.ForgetPsmPasswords();
