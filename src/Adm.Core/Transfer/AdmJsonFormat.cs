@@ -94,6 +94,11 @@ public static class AdmJsonFormat
             throw new TransferException(Loc.T("Import_JsonUnreadable"));
         }
 
+        if (file.Protection is { } protection && !protection.IsWellFormed())
+        {
+            throw new TransferException(Loc.T("Export_BadProtection"));
+        }
+
         var package = new ImportPackage { Format = TransferFormat.Json, SourceName = sourceName, Protection = file.Protection };
         var ids = file.Entries.Select(e => e.Id).ToHashSet();
         foreach (var entry in file.Entries)

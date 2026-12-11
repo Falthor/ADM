@@ -1367,4 +1367,7 @@ The connection may be refused until the account is released. Choose it anyway?</
   <data name="Connexion_VSphere" xml:space="preserve"><value>vSphere connection</value></data>
   <data name="VSphere_NewTitle" xml:space="preserve"><value>New vSphere connection</value></data>
   <data name="VSphere_EditTitle" xml:space="preserve"><value>vSphere connection – {0}</value></data>
+  <data name="Pvwa_NotHttps" xml:space="preserve"><value>Address refused: "{0}". ADM connects to the PVWA and the identity provider over https only (full https://… address). Ask the IT team to fix adm-config.json.</value></data>
+  <data name="Export_BadProtection" xml:space="preserve"><value>Invalid protected file: encryption settings out of bounds.</value></data>
+  <data name="Import_FileTooBig" xml:space="preserve"><value>File too large to import ({0} MB, maximum {1} MB).</value></data>
 </root>

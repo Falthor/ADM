@@ -54,7 +54,7 @@ public sealed class PvwaClient : IDisposable
     /// <param name="headers">Other headers of the web session (X-...), sent with every call.</param>
     public PvwaClient(string baseUrl, string token, HttpMessageHandler? handler = null, string? cookies = null, IReadOnlyDictionary<string, string>? headers = null)
     {
-        _base = Normalize(baseUrl);
+        _base = Normalize(RequireHttps(baseUrl));
         Token = token;
         _http = handler is null ? new HttpClient(new HttpClientHandler { UseCookies = false }) : new HttpClient(handler, disposeHandler: false);
         if (!string.IsNullOrWhiteSpace(cookies))
@@ -86,6 +86,26 @@ public sealed class PvwaClient : IDisposable
         return vault >= 0 ? url[..(vault + "/PasswordVault".Length)] : url + "/PasswordVault";
     }
 
+    /// <summary>True for an absolute https URL with a host ("https://pvwa.corp.example/PasswordVault").</summary>
+    public static bool IsHttps(string? url) =>
+        Uri.TryCreate(url?.Trim(), UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps && uri.Host.Length > 0;
+
+    /// <summary>
+    /// The URL itself when it is https; else <see cref="PvwaException"/>: the token, the session cookies
+    /// and the SAML answer never go to the PVWA or the identity provider in clear.
+    /// </summary>
+    public static string RequireHttps(string url) =>
+        IsHttps(url) ? url : throw new PvwaException(Loc.F("Pvwa_NotHttps", string.IsNullOrWhiteSpace(url) ? "?" : url.Trim()));
+
+    /// <summary>
+    /// True when <paramref name="candidate"/> is https on the same host and port as <paramref name="reference"/>
+    /// (the HTML5 gateway): only those pages may use the clipboard or be opened in the session tab.
+    /// </summary>
+    public static bool IsSameHttpsOrigin(string reference, string? candidate) =>
+        Uri.TryCreate(reference, UriKind.Absolute, out var expected) && expected.Scheme == Uri.UriSchemeHttps
+        && Uri.TryCreate(candidate, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps
+        && string.Equals(uri.Host, expected.Host, StringComparison.OrdinalIgnoreCase) && uri.Port == expected.Port;
+
     /// <summary>Page that starts the SAML logon in a browser (redirects to the identity provider, PingID here).</summary>
     public static string SamlStartUrl(string baseUrl) => Normalize(baseUrl) + "/v10/logon/saml";
 
@@ -104,7 +124,7 @@ public sealed class PvwaClient : IDisposable
             ["apiUse"] = "true",
             ["SAMLResponse"] = samlResponse,
         });
-        using var request = new HttpRequestMessage(HttpMethod.Post, Normalize(baseUrl) + "/API/auth/SAML/Logon") { Content = form };
+        using var request = new HttpRequestMessage(HttpMethod.Post, Normalize(RequireHttps(baseUrl)) + "/API/auth/SAML/Logon") { Content = form };
         if (!string.IsNullOrWhiteSpace(cookies))
         {
             request.Headers.TryAddWithoutValidation("Cookie", cookies);

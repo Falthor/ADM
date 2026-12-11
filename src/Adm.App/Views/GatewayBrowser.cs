@@ -211,19 +211,40 @@ public sealed class GatewayBrowser : Grid
             core.Settings.IsStatusBarEnabled = false;
             core.NavigationCompleted += OnNavigationCompleted;
 
-            // The gateway may open a new window (e.g. on reconnect): keep it in this tab.
+            // Only the gateway's own https site (host and port of PSMGWURL) is shown in this tab:
+            // a redirection elsewhere is stopped, so no other page gets the session or the clipboard.
+            var gatewayUrl = tab.Gateway.Url;
+            bool IsGateway(string? uri) => Adm.Core.Pvwa.PvwaClient.IsSameHttpsOrigin(gatewayUrl, uri);
+            core.NavigationStarting += (_, args) =>
+            {
+                if (!IsGateway(args.Uri) && args.Uri != "about:blank")
+                {
+                    args.Cancel = true;
+                    App.Log($"Session HTML5 : navigation hors de la passerelle bloquée ({args.Uri}) – {tab.Title}");
+                }
+            };
+
+            // The gateway may open a new window (e.g. on reconnect): kept in this tab, only for the gateway itself.
             core.NewWindowRequested += (_, args) =>
             {
                 args.Handled = true;
-                core.Navigate(args.Uri);
+                if (IsGateway(args.Uri))
+                {
+                    core.Navigate(args.Uri);
+                }
+                else
+                {
+                    App.Log($"Session HTML5 : fenêtre hors de la passerelle bloquée ({args.Uri}) – {tab.Title}");
+                }
             };
-            // The gateway asks for the clipboard (copy/paste with the remote session): always allowed,
-            // so the browser never shows its "souhaite voir le Presse-papiers" prompt.
+
+            // The gateway asks for the clipboard (copy/paste with the remote session): allowed without the
+            // browser's "souhaite voir le Presse-papiers" prompt for the gateway only, refused for any other page.
             core.PermissionRequested += (_, args) =>
             {
                 if (args.PermissionKind == CoreWebView2PermissionKind.ClipboardRead)
                 {
-                    args.State = CoreWebView2PermissionState.Allow;
+                    args.State = IsGateway(args.Uri) ? CoreWebView2PermissionState.Allow : CoreWebView2PermissionState.Deny;
                     args.Handled = true;
                 }
             };

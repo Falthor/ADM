@@ -840,11 +840,22 @@ public sealed class ImportTabViewModel : TabViewModel
         }
     }
 
+    /// <summary>Largest import accepted (all files together).</summary>
+    private const long MaxImportBytes = 50L * 1024 * 1024;
+
     private void ReadFiles()
     {
         try
         {
             var name = string.Join(", ", _files.Select(Path.GetFileName));
+            // A forged or wrong file must not fill the memory: exports of thousands of entries stay far below.
+            var size = _files.Sum(f => new FileInfo(f).Length);
+            if (size > MaxImportBytes)
+            {
+                Error = Loc.F("Import_FileTooBig", Math.Ceiling(size / 1048576.0), MaxImportBytes / 1048576);
+                return;
+            }
+
             _package = SelectedTile.Format switch
             {
                 TransferFormat.Rdm => RdmFormat.Read(File.ReadAllText(_files[0]), name),

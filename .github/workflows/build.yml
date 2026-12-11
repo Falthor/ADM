@@ -5,13 +5,19 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Least privilege: build and tests read only; only the "release" job (push on ui-v1) may write.
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: windows-latest
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-dotnet@v6
         with:
@@ -50,9 +56,28 @@ jobs:
           name: AdmKeePassBridge-plugin
           path: publish-plugin/AdmKeePassBridge.dll
 
-      # Latest build of ui-v1 as the "dev" prerelease: ADM.exe + plugin, replaced on each green push.
+  # Latest build of ui-v1 as the "dev" prerelease, and the compiled plugin committed: only this job can write.
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/ui-v1'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: ADM-win-x64
+          path: publish
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: AdmKeePassBridge-plugin
+          path: publish-plugin
+
+      # ADM.exe + plugin, replaced on each green push.
       - name: Publish dev prerelease
-        if: github.event_name == 'push' && github.ref == 'refs/heads/ui-v1'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -64,7 +89,6 @@ jobs:
       # The compiled plugin is also kept in the repository (deploy/Plugin KeePass), so it is in
       # "Source code (zip)". Updated only when the plugin's code changed (git hashes in source.sha).
       - name: Update committed KeePass plugin
-        if: github.event_name == 'push' && github.ref == 'refs/heads/ui-v1'
         shell: pwsh
         run: |
           $stamp = "$(git rev-parse HEAD:src/AdmKeePassBridge) $(git rev-parse HEAD:src/Adm.Core/KeePass/BridgeProtocol.cs)"

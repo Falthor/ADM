@@ -86,6 +86,22 @@ public sealed class DialogService : IDialogService
 
     public Adm.Core.Pvwa.PvwaSignIn? SignInPvwa(string pvwaUrl, string startUrl, bool samlApiLogon)
     {
+        // Never sign in over http: the SAML answer and the session token would travel in clear.
+        foreach (var url in new[] { pvwaUrl, startUrl }.Where(u => !string.IsNullOrWhiteSpace(u)))
+        {
+            if (!Adm.Core.Pvwa.PvwaClient.IsHttps(url))
+            {
+                ShowError(Loc.F("Pvwa_NotHttps", url.Trim()));
+                return null;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(pvwaUrl))
+        {
+            ShowError(Loc.F("Pvwa_NotHttps", "?"));
+            return null;
+        }
+
         var window = new PvwaLoginWindow(pvwaUrl, startUrl, samlApiLogon) { Owner = Owner };
         return window.ShowDialog() == true && window.Token is { } token ? new Adm.Core.Pvwa.PvwaSignIn(token, window.Cookies, window.Headers) : null;
     }
