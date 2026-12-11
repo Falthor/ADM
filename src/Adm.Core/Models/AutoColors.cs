@@ -26,7 +26,7 @@ public static class AutoColors
         Rdp => "#7A7574",
         Emergency => "#D13438",
         Ssh => "#F7630C",
-        VSphere => "#3FB8AF",
+        VSphere => "#107C41",
         _ => "#2B88D8",
     };
 

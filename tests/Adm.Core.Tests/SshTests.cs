@@ -54,11 +54,25 @@ public class SshTests
     }
 
     [Fact]
-    public void PlatformWithoutPsmp_KeepsPsmSshThroughRdp()
+    public void NoPsmp_LinuxCannotConnect()
     {
         var (workspace, _, ssh, _) = Build(psmpHost: string.Empty);
 
-        Assert.False(workspace.Resolve(ssh).UsesPsmp);
+        var resolved = workspace.Resolve(ssh);
+        Assert.False(resolved.UsesPsmp);
+        Assert.False(resolved.IsValid);
+    }
+
+    [Fact]
+    public void Linux_IgnoresThePlatformOfTheEntryAndFolder()
+    {
+        var (workspace, site, ssh, rdp) = Build();
+        ssh.PlatformId = "unknown";
+
+        var resolved = workspace.Resolve(ssh);
+        Assert.True(resolved.IsValid);
+        Assert.Equal(PlatformKind.Psmp, resolved.Platform?.Kind);
+        Assert.Equal("p", workspace.Resolve(rdp).Platform?.Id);
     }
 
     [Fact]
@@ -181,5 +195,37 @@ public class SshTests
         var text = PsmpSession.ExplainServerMessage("Failed to obtain account. Too many password objects matching query were found", "U1-ADM@lin_ops#012345_P@srv.corp.example");
         Assert.Contains("lin_ops#012345_P", text);
         Assert.Contains("Too many password objects", text);
+    }
+}
+
+public class ApplicationFolderTests
+{
+    [Fact]
+    public void CustomerFolders_LoadAsApplication_AndOldVariablesStillWork()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
+        try
+        {
+            var app = new FolderEntry { Name = "App 012345", FolderType = FolderType.Application };
+            var entry = new ConnectionEntry { Name = "srv01", ParentId = app.Id };
+            var store = new Adm.Core.Storage.EntryStore(path);
+            store.Save(new DataFile { Entries = { app, entry } });
+            var text = File.ReadAllText(path);
+            Assert.Contains("\"application\"", text);
+
+            // A file of an earlier build ("customer") reads as Application.
+            File.WriteAllText(path, text.Replace("\"application\"", "\"customer\""));
+            var loaded = store.Load();
+            var folder = Assert.Single(loaded.Entries.OfType<FolderEntry>());
+            Assert.Equal(FolderType.Application, folder.FolderType);
+
+            var workspace = new Workspace(loaded, new ItConfig(), "user");
+            Assert.Equal("App 012345", workspace.Expand("$APPLICATION_NAME$", app.Id, out _));
+            Assert.Equal("App 012345", workspace.Expand("$CUSTOMER_NAME$", app.Id, out _));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 }

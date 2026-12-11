@@ -29,6 +29,12 @@ public sealed class KeePassSettingsViewModel : ObservableObject
     /// </summary>
     public bool IsKeeper { get; }
 
+    /// <summary>
+    /// Asked by "Nouvel identifiant": the mode (Entrée précise, Sélection, Toute la liste), fixed
+    /// afterwards. Null answer = cancelled. Not set: Entrée précise.
+    /// </summary>
+    public Func<KeePassCredentialMode?>? ChooseMode { get; set; }
+
     /// <param name="pickEntry">ADM's KeePass list for a base (current UUID given); null = cancelled.</param>
     /// <param name="listTree">Reads the groups and entries of a base (never a password).</param>
     /// <param name="browseKdbx">"Parcourir…" for a .kdbx (current path given).</param>
@@ -431,6 +437,12 @@ public sealed class KeePassSettingsViewModel : ObservableObject
             return;
         }
 
+        var mode = ChooseMode is null ? KeePassCredentialMode.Entry : ChooseMode();
+        if (mode is null)
+        {
+            return;
+        }
+
         var name = Loc.F("KpCred_NewName", database.Name);
         var unique = name;
         for (var i = 2; database.Credentials.Any(c => string.Equals(c.Name, unique, StringComparison.CurrentCultureIgnoreCase)); i++)
@@ -438,7 +450,7 @@ public sealed class KeePassSettingsViewModel : ObservableObject
             unique = $"{name} ({i})";
         }
 
-        var item = new KeePassCredentialItem(this, new KeePassCredential { DatabaseId = database.Id, Name = unique }, database);
+        var item = new KeePassCredentialItem(this, new KeePassCredential { DatabaseId = database.Id, Name = unique, Mode = mode.Value }, database);
         database.Credentials.Add(item);
         database.IsExpanded = true;
         ClearFilter();
@@ -676,23 +688,20 @@ public sealed class KeePassCredentialItem : KeePassItem
 
     public IReadOnlyList<KeePassBaseItem> BaseChoices => _owner.Bases;
 
-    public bool IsEntry
-    {
-        get => Model.Mode == KeePassCredentialMode.Entry;
-        set { if (value) SetMode(KeePassCredentialMode.Entry); }
-    }
+    // The mode is chosen at "Nouvel identifiant" and then only shown (nobody switches modes).
+    public bool IsEntry => Model.Mode == KeePassCredentialMode.Entry;
 
-    public bool IsSelection
-    {
-        get => Model.Mode == KeePassCredentialMode.Selection;
-        set { if (value) SetMode(KeePassCredentialMode.Selection); }
-    }
+    public bool IsSelection => Model.Mode == KeePassCredentialMode.Selection;
 
-    public bool IsList
+    public bool IsList => Model.Mode == KeePassCredentialMode.List;
+
+    /// <summary>Mode shown read-only: "Entrée précise" (Keeper: "Enregistrement précis"), "Sélection", "Toute la liste".</summary>
+    public string ModeLabel => Model.Mode switch
     {
-        get => Model.Mode == KeePassCredentialMode.List;
-        set { if (value) SetMode(KeePassCredentialMode.List); }
-    }
+        KeePassCredentialMode.Selection => Loc.T("KpMode_Selection"),
+        KeePassCredentialMode.List => Loc.T("KpMode_List"),
+        _ => Loc.T(_owner.IsKeeper ? "Keeper_ModeRecord" : "KpMode_Entry"),
+    };
 
     /// <summary>Mode Entry: the entry, else "Aucune entrée choisie".</summary>
     public string EntryPath => Model.Entries.FirstOrDefault() is { } e ? e.Path.Replace("\\", " \\ ", StringComparison.Ordinal) : Loc.T("KpCfg_NoEntry");
@@ -801,22 +810,6 @@ public sealed class KeePassCredentialItem : KeePassItem
     public void RemoveEntry(KeePassEntryRef entry)
     {
         Model.Entries.RemoveAll(e => string.Equals(e.Uuid, entry.Uuid, StringComparison.OrdinalIgnoreCase));
-        Changed();
-    }
-
-    private void SetMode(KeePassCredentialMode mode)
-    {
-        if (Model.Mode == mode)
-        {
-            return;
-        }
-
-        Model.Mode = mode;
-        if (mode == KeePassCredentialMode.Entry && Model.Entries.Count > 1)
-        {
-            Model.Entries.RemoveRange(1, Model.Entries.Count - 1);
-        }
-
         Changed();
     }
 

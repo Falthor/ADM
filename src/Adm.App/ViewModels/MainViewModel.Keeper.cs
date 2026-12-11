@@ -106,7 +106,7 @@ public sealed partial class MainViewModel
     /// </summary>
     internal async Task<BridgeEntry?> ReadKeeperCredentialAsync(KeePassCredential credential, string forName)
     {
-        if (!EnsureKeeperOpen(_settings.KeeperEmail, _settings.KeeperServer))
+        if (!EnsureKeeperOpen(_settings.EffectiveKeeperEmail(UserIdentity.Upn), UserSettings.DefaultKeeperServer))
         {
             return null;
         }

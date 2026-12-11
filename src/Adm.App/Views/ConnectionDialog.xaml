@@ -24,7 +24,7 @@
                     <StackPanel Orientation="Horizontal" Margin="0,1,0,0">
                         <TextBlock Text="{Binding FolderPath}" FontSize="12" Foreground="{DynamicResource AccentText}" TextTrimming="CharacterEllipsis" MaxWidth="420" />
                         <TextBlock Text=" • " FontSize="12" Foreground="{DynamicResource TextMuted}" />
-                        <TextBlock FontSize="12" Foreground="{DynamicResource TextMuted}"><Run Text="{Binding EntryTypeLabel, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding ConnectionComponent, Mode=OneWay}" /></TextBlock>
+                        <TextBlock FontSize="12" Foreground="{DynamicResource TextMuted}"><Run Text="{Binding EntryTypeLabel, Mode=OneWay}" /></TextBlock>
                     </StackPanel>
                 </StackPanel>
             </DockPanel>
@@ -55,18 +55,9 @@
                         <ComboBox ItemsSource="{Binding Folders}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedFolder}" />
                     </c:FormRow>
 
-                    <c:FormSection Title="{l:T Card_Platform}" />
-                    <c:FormRow Label="{l:T Composant}">
-                        <Grid>
-                            <ComboBox ItemsSource="{Binding Components}" SelectedItem="{Binding ConnectionComponent}" Width="170" HorizontalAlignment="Left"
-                                      Visibility="{Binding CanChooseComponent, Converter={StaticResource Visible}}" />
-                            <!-- vSphere: component fixed, read only. -->
-                            <TextBox Text="{Binding ConnectionComponent, Mode=OneWay}" IsReadOnly="True" Width="170" HorizontalAlignment="Left"
-                                     FontFamily="{StaticResource MonoFont}" Foreground="{DynamicResource TextMuted}" ToolTip="{l:T VSphere_ComponentTip}"
-                                     Visibility="{Binding IsVSphere, Converter={StaticResource Visible}}" />
-                        </Grid>
-                    </c:FormRow>
-                    <c:FormRow Label="{l:T Plateforme}">
+                    <c:FormSection Title="CyberArk" />
+                    <!-- No component: given by the entry type (Windows = PSM-RDP, vSphere = PSM-VSPHERE, Linux = PSMP). -->
+                    <c:FormRow Label="{l:T Plateforme}" Visibility="{Binding HasPlatform, Converter={StaticResource Visible}}">
                         <ComboBox ItemsSource="{Binding PlatformChoices}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedPlatform}">
                             <ComboBox.Style>
                                 <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">

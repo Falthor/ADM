@@ -3,7 +3,6 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using Adm.Core.Models;
-using Microsoft.Win32;
 
 namespace Adm.App.Infrastructure;
 
@@ -173,7 +172,6 @@ public static class ThemeManager
     public static bool ResolveDark(string? theme) => theme switch
     {
         Themes.Light => false,
-        Themes.System => !WindowsUsesLightApps(),
         _ => true,
     };
 
@@ -199,7 +197,8 @@ public static class ThemeManager
 
         var accentColor = IsDark ? choice.Dark : choice.Light;
         resources["Accent"] = Brush(accentColor);
-        resources["AccentHover"] = Brush(Mix(accentColor, IsDark ? "#000000" : "#FFFFFF", 0.12));
+        // Hover slightly darker in every theme: the text on the accent (white or dark) stays readable.
+        resources["AccentHover"] = Brush(Mix(accentColor, "#000000", IsDark ? 0.12 : 0.15));
         resources["AccentFg"] = Brush(IsDark ? "#141414" : "#FFFFFF");
         resources["AccentText"] = Brush(IsDark ? choice.Dark : choice.Light);
         resources["SessionBg"] = IsBlue
@@ -262,19 +261,6 @@ public static class ThemeManager
         var b = Color(with);
         byte M(byte x, byte y) => (byte)Math.Round(x + ((y - x) * amount));
         return $"#{M(a.R, b.R):X2}{M(a.G, b.G):X2}{M(a.B, b.B):X2}";
-    }
-
-    private static bool WindowsUsesLightApps()
-    {
-        try
-        {
-            using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
-            return key?.GetValue("AppsUseLightTheme") is not int value || value != 0;
-        }
-        catch (Exception)
-        {
-            return true;
-        }
     }
 
     /// <summary>Every window gets a title bar matching the theme as soon as it has a handle.</summary>

@@ -41,17 +41,67 @@ public class PvwaSupportTests
     }
 
     [Fact]
-    public void DefaultMethod_AppliesOnlyToUnconfiguredPlatforms()
+    public void LoginMethod_FollowsPlatformKind()
     {
         var settings = new UserSettings();
-        var platforms = new[] { new Platform { Id = "pvwa-sso", DefaultMethod = "pvwa" }, new Platform { Id = "psm" } };
+        var platforms = new[] { new Platform { Id = "pvwa", Kind = PlatformKind.Pvwa }, new Platform { Id = "psm", Kind = PlatformKind.Psm } };
         Assert.True(settings.ApplyDefaultMethods(platforms));
-        Assert.Equal(PsmLoginMode.Pvwa, settings.LoginModeOf("pvwa-sso"));
+        Assert.Equal(PsmLoginMode.Pvwa, settings.LoginModeOf("pvwa"));
         Assert.Equal(PsmLoginMode.None, settings.LoginModeOf("psm"));
-
-        settings.SetLoginMode("pvwa-sso", PsmLoginMode.Manual, manualLogin: "me");
         Assert.False(settings.ApplyDefaultMethods(platforms));
-        Assert.Equal(PsmLoginMode.Manual, settings.LoginModeOf("pvwa-sso"));
+
+        // A PSM platform never uses "PVWA (SSO)"; a PVWA platform always does.
+        settings.SetLoginMode("psm", PsmLoginMode.Pvwa);
+        settings.SetLoginMode("pvwa", PsmLoginMode.Manual, manualLogin: "me");
+        Assert.True(settings.ApplyDefaultMethods(platforms));
+        Assert.Equal(PsmLoginMode.None, settings.LoginModeOf("psm"));
+        Assert.Equal(PsmLoginMode.Pvwa, settings.LoginModeOf("pvwa"));
+    }
+
+    [Fact]
+    public void Normalize_TurnsLegacyPlatformsIntoKinds()
+    {
+        var config = new ItConfig
+        {
+            Platforms =
+            {
+                new Platform { Id = "psm-paris", Kind = PlatformKind.OnPrem, PsmHost = "psm.corp.example", PsmpHost = "psmp.corp.example", PvwaUrl = "https://pvwa.corp.example/PasswordVault" },
+                new Platform { Id = "pvwa-sso", Kind = PlatformKind.OnPrem, PvwaUrl = "https://pvwa.corp.example/PasswordVault", DefaultMethod = "pvwa" },
+            },
+        }.Normalize();
+
+        Assert.Equal(PlatformKind.Psm, config.Platforms[0].Kind);
+        Assert.Equal(PlatformKind.Pvwa, config.Platforms[1].Kind);
+        Assert.Equal("psmp.corp.example", config.PsmpPlatform?.SshHost);
+        Assert.Equal(new[] { "psm-paris", "pvwa-sso" }, config.WindowsPlatforms.Select(p => p.Id));
+        Assert.Equal(3, config.Normalize().Platforms.Count);
+    }
+
+    [Fact]
+    public void ItConfig_ReadsKindsAndKeysWhateverTheCase()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"adm-config-{Guid.NewGuid():N}.json");
+        File.WriteAllText(path, """
+            { "Platforms": [
+              { "id": "psm", "name": "Cyberark PSM", "kind": "psm", "PSMHOST": "psm.corp.example", "rdpPort": 3389 },
+              { "id": "privilege-cloud", "kind": "privilegeCloud", "psmHost": "tenant.example", "enabled": false },
+              { "id": "pvwa", "kind": "PVWA", "pvwaUrl": "https://pvwa.corp.example/PasswordVault" },
+              { "id": "psmp", "kind": "psmp", "psmHost": "psmp.corp.example", "sshPort": 22, "pvwaUrl": "https://pvwa.corp.example/PasswordVault" }
+            ] }
+            """);
+        try
+        {
+            var config = Adm.Core.Storage.ItConfigStore.Load(path);
+            Assert.Equal("psm.corp.example", config.Platforms[0].PsmHost);
+            Assert.False(config.Platforms[1].Enabled);
+            Assert.Equal(PlatformKind.Pvwa, config.Platforms[2].Kind);
+            Assert.Equal("psmp.corp.example", config.PsmpPlatform?.SshHost);
+            Assert.Equal(3, config.WindowsPlatforms.Count());
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     private static PvwaSupportAccount Acc(string name, string address, PvwaLock lockInfo) =>

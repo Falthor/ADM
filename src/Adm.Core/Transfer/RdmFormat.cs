@@ -316,7 +316,7 @@ public static partial class RdmFormat
             // RDM has no vSphere folder type: a plain folder there.
             if (folder.FolderType is not (FolderType.Folder or FolderType.VSphere))
             {
-                element.Add(new XElement("GroupDetails", new XElement("GroupType", folder.FolderType.ToString())));
+                element.Add(new XElement("GroupDetails", new XElement("GroupType", folder.FolderType == FolderType.Application ? "Customer" : folder.FolderType.ToString())));
             }
 
             element.Add(
@@ -475,8 +475,8 @@ public static partial class RdmFormat
     private static string Normalize(string? path) =>
         string.Join('\\', (path ?? string.Empty).Replace('/', '\\').Split('\\', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
 
-    private static FolderType ParseFolderType(string? value) =>
-        Enum.TryParse<FolderType>(value, true, out var type) ? type : FolderType.Folder;
+    /// <summary>RDM group type: "Customer" becomes an Application folder; unknown types a plain folder.</summary>
+    private static FolderType ParseFolderType(string? value) => FolderTypeJsonConverter.Parse(value);
 
     private static bool Is(XElement element, string name) =>
         string.Equals(element.Name.LocalName, name, StringComparison.OrdinalIgnoreCase);

@@ -45,8 +45,8 @@
   <data name="Compte_De_Support_Vide_Demander_A" xml:space="preserve"><value>Support account (empty = ask when creating)</value></data>
   <data name="Compte_Local_Emergency_Via_Cyberark_Prochaine" xml:space="preserve"><value>Local emergency account through CyberArk: next version</value></data>
   <data name="Configuration_It" xml:space="preserve"><value>IT configuration</value></data>
-  <data name="Connection_EditTitle" xml:space="preserve"><value>PSM connection – {0}</value></data>
-  <data name="Connection_NewTitle" xml:space="preserve"><value>New PSM connection</value></data>
+  <data name="Connection_EditTitle" xml:space="preserve"><value>Windows connection – {0}</value></data>
+  <data name="Connection_NewTitle" xml:space="preserve"><value>New Windows connection</value></data>
   <data name="Connection_SaveAnyway" xml:space="preserve"><value>Save anyway?</value></data>
   <data name="Connexion_Psm" xml:space="preserve"><value>PSM connection</value></data>
   <data name="Continuer" xml:space="preserve"><value>Continue</value></data>
@@ -970,7 +970,7 @@ Folders are deleted with everything in them.</value></data>
   <data name="PsmM_PvwaNoUrl" xml:space="preserve"><value>No PVWA URL for this platform in the configuration</value></data>
   <data name="PsmM_PvwaNoStep2" xml:space="preserve"><value>PVWA (SSO) has no step 2: everything is automatic.</value></data>
   <data name="PsmM_PvwaNoSettings" xml:space="preserve"><value>No settings for PVWA</value></data>
-  <data name="PsmM_PvwaDetail" xml:space="preserve"><value>Automatic: account + machine · remembered per entry</value></data>
+  <data name="PsmM_PvwaDetail" xml:space="preserve"><value>SSO + PingID, nothing to set · account chosen per entry</value></data>
   <data name="Home_PlatformPvwa" xml:space="preserve"><value>PVWA (SSO)</value></data>
   <data name="PvwaAcc_Title" xml:space="preserve"><value>Choose the support account</value></data>
   <data name="PvwaAcc_Connect" xml:space="preserve"><value>Connect</value></data>
@@ -1356,7 +1356,7 @@ The connection may be refused until the account is released. Choose it anyway?</
   <data name="FolderType_VSphere" xml:space="preserve"><value>vSphere</value></data>
   <data name="EntryType_VSphere" xml:space="preserve"><value>vSphere</value></data>
   <data name="EntryType_VSphereSub" xml:space="preserve"><value>through CyberArk · PSM-VSPHERE</value></data>
-  <data name="EntryType_VSphereDesc" xml:space="preserve"><value>vSphere client opened by the PSM (component PSM-VSPHERE). Works like a CyberArk PSM entry, without account search.</value></data>
+  <data name="EntryType_VSphereDesc" xml:space="preserve"><value>vSphere client opened by the PSM (PSM-VSPHERE), on a PSM, PVWA or Privilege Cloud platform.</value></data>
   <data name="VSphere_Section" xml:space="preserve"><value>vSphere</value></data>
   <data name="VSphere_AccountLabel" xml:space="preserve"><value>vSphere account</value></data>
   <data name="VSphere_AccountTip" xml:space="preserve"><value>vSphere account (e.g. svc_vc@vsphere.example) given to the vSphere entries of this folder that leave theirs empty.</value></data>
@@ -1370,4 +1370,30 @@ The connection may be refused until the account is released. Choose it anyway?</
   <data name="Pvwa_NotHttps" xml:space="preserve"><value>Address refused: "{0}". ADM connects to the PVWA and the identity provider over https only (full https://… address). Ask the IT team to fix adm-config.json.</value></data>
   <data name="Export_BadProtection" xml:space="preserve"><value>Invalid protected file: encryption settings out of bounds.</value></data>
   <data name="Import_FileTooBig" xml:space="preserve"><value>File too large to import ({0} MB, maximum {1} MB).</value></data>
+  <data name="Platform_Disabled" xml:space="preserve"><value>inactive</value></data>
+  <data name="Problem_NoPsmp" xml:space="preserve"><value>No PSMP in the IT configuration (platform "kind": "psmp"): Linux servers can only be reached through the PSMP.</value></data>
+  <data name="Problem_PlatformNotWindows" xml:space="preserve"><value>Platform "{0}" is for Linux servers only: choose a PSM, PVWA or Privilege Cloud platform.</value></data>
+  <data name="Problem_PlatformDisabled" xml:space="preserve"><value>Platform "{0}" is disabled by IT.</value></data>
+  <data name="Linux_NewTitle" xml:space="preserve"><value>New Linux connection</value></data>
+  <data name="Linux_EditTitle" xml:space="preserve"><value>Linux connection – {0}</value></data>
+  <data name="NewEntry_CyberArk" xml:space="preserve"><value>CyberArk</value></data>
+  <data name="NewEntry_Other" xml:space="preserve"><value>Others</value></data>
+  <data name="EntryType_Windows" xml:space="preserve"><value>Windows</value></data>
+  <data name="EntryType_WindowsDesc" xml:space="preserve"><value>Windows server through CyberArk: RDP session to the PSM (PSM-RDP), or opened by the PVWA (SSO), depending on the platform.</value></data>
+  <data name="EntryType_Linux" xml:space="preserve"><value>Linux</value></data>
+  <data name="EntryType_LinuxDesc" xml:space="preserve"><value>Linux server through the PSMP over SSH, with the MFA caching key from the PVWA. No platform to choose.</value></data>
+  <data name="Platform_DisabledPill" xml:space="preserve"><value>Inactive</value></data>
+  <data name="Platform_DisabledDetail" xml:space="preserve"><value>Disabled by IT (enabled: false)</value></data>
+  <data name="PsmM_VaultLogin" xml:space="preserve"><value>Vault login: {0}</value></data>
+  <data name="PsmM_NoneDetailPsmp" xml:space="preserve"><value>Vault login for Linux servers (MFA key from the PVWA): choose a method</value></data>
+  <data name="FolderType_Application" xml:space="preserve"><value>Application</value></data>
+  <data name="Keeper_EmailEdit" xml:space="preserve"><value>Change</value></data>
+  <data name="Keeper_EmailHint" xml:space="preserve"><value>Taken from your Windows account. Region: Europe (fixed).</value></data>
+  <data name="KpNew_Title" xml:space="preserve"><value>New credential</value></data>
+  <data name="KpNew_Question" xml:space="preserve"><value>New credential: which mode?</value></data>
+  <data name="KpNew_EntryText" xml:space="preserve"><value>One entry, direct connection without asking.</value></data>
+  <data name="KpNew_SelectionText" xml:space="preserve"><value>A few entries, chosen at connection (last used first).</value></data>
+  <data name="KpNew_ListText" xml:space="preserve"><value>The whole list (or a group) opens at each connection.</value></data>
+  <data name="KpNew_Fixed" xml:space="preserve"><value>The mode is set at creation, then shown read-only. To change it, create a new credential.</value></data>
+  <data name="KpSet_ModeFixed" xml:space="preserve"><value>Set at creation</value></data>
 </root>

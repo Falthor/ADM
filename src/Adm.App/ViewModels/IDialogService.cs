@@ -87,7 +87,9 @@ public sealed record MoveTarget(Guid? FolderId);
 public sealed record NewEntryChoice(string Key, FolderType? FolderType = null, EntryTemplate? Template = null)
 {
     public const string Rdp = "rdp";
+    /// <summary>CyberArk Windows (PSM-RDP); key kept from the "CyberArk PSM" type for "Récents".</summary>
     public const string Psm = "psm";
+    public const string Linux = "linux";
     public const string VSphere = "vsphere";
     public const string Emergency = "emergency";
     public const string FolderPrefix = "folder:";

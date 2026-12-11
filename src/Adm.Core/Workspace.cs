@@ -10,7 +10,7 @@ public sealed partial class Workspace
     public Workspace(DataFile data, ItConfig itConfig, string userName)
     {
         Data = data;
-        ItConfig = itConfig;
+        ItConfig = itConfig.Normalize();
         UserName = userName;
     }
 
@@ -84,8 +84,13 @@ public sealed partial class Workspace
         return (string.Empty, null);
     }
 
+    /// <summary>
+    /// Platform the entry connects through: Linux entries always use the PSMP of the IT list (no
+    /// platform of their own); Windows and vSphere entries their own platform, else their folder's.
+    /// </summary>
     public Platform? EffectivePlatform(ConnectionEntry entry) =>
-        entry.PlatformId is not null ? FindPlatform(entry.PlatformId) : InheritedPlatform(entry.ParentId).Platform;
+        entry.Protocol == ConnectionProtocol.Ssh ? ItConfig.PsmpPlatform
+        : entry.PlatformId is not null ? FindPlatform(entry.PlatformId) : InheritedPlatform(entry.ParentId).Platform;
 
     /// <summary>RDP settings the folder chain gives, and the folder that sets them (null = application defaults).</summary>
     public (RdpOptions Options, FolderEntry? From) InheritedOptions(Guid? parentId)
@@ -154,7 +159,7 @@ public sealed partial class Workspace
         FolderType.Domain => Loc.T("FolderType_Domain"),
         FolderType.Site => Loc.T("FolderType_Site"),
         FolderType.Company => Loc.T("FolderType_Company"),
-        FolderType.Customer => Loc.T("FolderType_Customer"),
+        FolderType.Application => Loc.T("FolderType_Application"),
         FolderType.VSphere => Loc.T("FolderType_VSphere"),
         _ => Loc.T("FolderType_Folder"),
     };
@@ -225,6 +230,12 @@ public sealed partial class Workspace
         }
 
         var prefix = match.Groups["type"].Value;
+        if (prefix == "CUSTOMER")
+        {
+            // Earlier name of the Application type (and RDM's): $CUSTOMER_NAME$ keeps working.
+            prefix = Prefix(FolderType.Application);
+        }
+
         var candidates = prefix.Length == 0
             ? ancestors
             : ancestors.Where(f => Prefix(f.FolderType) == prefix).Take(1).ToList();
@@ -271,11 +282,28 @@ public sealed partial class Workspace
     {
         var problems = new List<string>();
         var platform = EffectivePlatform(entry);
-        if (platform is null)
+        if (entry.Protocol == ConnectionProtocol.Ssh)
+        {
+            // Linux: only through the PSMP (the lin_ops accounts need the MFA caching key).
+            if (platform is null)
+            {
+                problems.Add(Loc.T("Problem_NoPsmp"));
+            }
+        }
+        else if (platform is null)
         {
             problems.Add(entry.PlatformId is null
                 ? Loc.T("Problem_NoPlatform")
                 : Loc.F("Problem_UnknownPlatform", entry.PlatformId));
+        }
+        else if (!platform.IsForWindows)
+        {
+            problems.Add(Loc.F("Problem_PlatformNotWindows", platform.Name));
+            platform = null;
+        }
+        else if (!platform.Enabled)
+        {
+            problems.Add(Loc.F("Problem_PlatformDisabled", platform.Name));
         }
 
         var accountFrom = (FolderEntry?)null;
@@ -303,7 +331,7 @@ public sealed partial class Workspace
                 _ => "Problem_EmptyAccount",
             }));
         }
-        else if (entry.Protocol == ConnectionProtocol.Ssh && !string.IsNullOrWhiteSpace(platform?.PsmpHost) && !Adm.Core.Ssh.PsmpTarget.IsValidAccount(account))
+        else if (entry.Protocol == ConnectionProtocol.Ssh && !Adm.Core.Ssh.PsmpTarget.IsValidAccount(account))
         {
             problems.Add(Loc.F("Problem_BadSshAccount", account.Trim()));
         }
@@ -495,7 +523,7 @@ public sealed partial class Workspace
     [GeneratedRegex(@"\$([A-Za-z0-9_]+)\$")]
     private static partial Regex VariablePattern();
 
-    [GeneratedRegex(@"^(USER|NAME|PARENT_NAME|(?:(?<type>FOLDER|DOMAIN|SITE|COMPANY|CUSTOMER|VSPHERE)_)?CUSTOM_FIELD(?<field>[1-5])|(?<type>FOLDER|DOMAIN|SITE|COMPANY|CUSTOMER|VSPHERE)_NAME)$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"^(USER|NAME|PARENT_NAME|(?:(?<type>FOLDER|DOMAIN|SITE|COMPANY|APPLICATION|CUSTOMER|VSPHERE)_)?CUSTOM_FIELD(?<field>[1-5])|(?<type>FOLDER|DOMAIN|SITE|COMPANY|APPLICATION|CUSTOMER|VSPHERE)_NAME)$", RegexOptions.IgnoreCase)]
     private static partial Regex BuiltInPattern();
 }
 
@@ -524,8 +552,8 @@ public sealed record ResolvedConnection(
     /// <summary>Folder the account comes from when the entry leaves it empty; null = the entry's own.</summary>
     public FolderEntry? AccountFrom { get; init; }
 
-    /// <summary>PSM-SSH on a platform that has an SSH proxy (PSMP): SSH session in ADM, not RDP to the PSM.</summary>
-    public bool UsesPsmp => Entry.Protocol == ConnectionProtocol.Ssh && !string.IsNullOrWhiteSpace(Platform?.PsmpHost);
+    /// <summary>Linux entry: SSH session in ADM through the PSMP (the only way for Linux servers).</summary>
+    public bool UsesPsmp => Entry.Protocol == ConnectionProtocol.Ssh && Platform is { } platform && platform.SshHost.Length > 0;
 
     /// <summary>"compte#adresse" split: the address part ("012345_P"), empty when there is no "#".</summary>
     public string AccountAddress => Entry.Protocol == ConnectionProtocol.Ssh && Account.IndexOf('#') is var i and >= 0 ? Account[(i + 1)..].Trim() : string.Empty;

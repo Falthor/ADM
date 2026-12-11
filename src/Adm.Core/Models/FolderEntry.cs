@@ -9,7 +9,12 @@ public enum FolderType
     Domain,
     Site,
     Company,
-    Customer,
+
+    /// <summary>
+    /// Application ($APPLICATION_NAME$, $APPLICATION_CUSTOM_FIELDn$); was "Customer" (RDM's name),
+    /// still read as such in files and in RDM imports, and $CUSTOMER_…$ variables still work.
+    /// </summary>
+    Application,
 
     /// <summary>vCenters: only a "vSphere" section (Compte vSphere), given to the vSphere entries below.</summary>
     VSphere,
@@ -27,6 +32,7 @@ public sealed class FolderEntry : Entry
     /// <summary>Icon color as #RRGGBB; empty = the default folder color.</summary>
     public string Color { get; set; } = string.Empty;
 
+    [JsonConverter(typeof(FolderTypeJsonConverter))]
     public FolderType FolderType { get; set; } = FolderType.Folder;
 
     /// <summary>Optional platform inherited by connections set to "inherit".</summary>
@@ -79,4 +85,21 @@ public sealed class CustomField
     public string Title { get; set; } = string.Empty;
 
     public string Value { get; set; } = string.Empty;
+}
+
+/// <summary>Reads "customer" (earlier builds) as <see cref="FolderType.Application"/>; writes camelCase names.</summary>
+public sealed class FolderTypeJsonConverter : JsonConverter<FolderType>
+{
+    public static FolderType Parse(string? value) =>
+        string.Equals(value?.Trim(), "customer", StringComparison.OrdinalIgnoreCase) ? FolderType.Application
+        : Enum.TryParse<FolderType>(value?.Trim(), true, out var type) && Enum.IsDefined(type) ? type
+        : FolderType.Folder;
+
+    public override FolderType Read(ref System.Text.Json.Utf8JsonReader reader, Type typeToConvert, System.Text.Json.JsonSerializerOptions options) =>
+        reader.TokenType == System.Text.Json.JsonTokenType.Number && reader.TryGetInt32(out var number) && Enum.IsDefined(typeof(FolderType), number)
+            ? (FolderType)number
+            : Parse(reader.TokenType == System.Text.Json.JsonTokenType.String ? reader.GetString() : null);
+
+    public override void Write(System.Text.Json.Utf8JsonWriter writer, FolderType value, System.Text.Json.JsonSerializerOptions options) =>
+        writer.WriteStringValue(System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(value.ToString()));
 }

@@ -16,7 +16,7 @@ public sealed record PsmpTarget(string Host, int Port, string UserName)
         }
 
         var platform = connection.Platform!;
-        return new PsmpTarget(platform.PsmpHost.Trim(), platform.SshPort > 0 ? platform.SshPort : 22, UserOf(psmLogin, connection.Account, connection.TargetAddress));
+        return new PsmpTarget(platform.SshHost, platform.SshPort > 0 ? platform.SshPort : 22, UserOf(psmLogin, connection.Account, connection.TargetAddress));
     }
 
     /// <summary>"compte#adresse": one '#', something on each side, no space and no '@'.</summary>

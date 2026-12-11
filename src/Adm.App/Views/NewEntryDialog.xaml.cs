@@ -27,15 +27,17 @@ public partial class NewEntryDialog : Window
 
         CategoryList.ItemsSource = new[]
         {
-            new Category("recent", Loc.T("NewEntry_Recent"), "", _recent.Count),
-            new Category("all", Loc.T("NewEntry_All"), "", _types.Count),
-            new Category("session", Loc.T("NewEntry_Session"), "", _types.Count(t => t.Section == "session")),
-            new Category("folder", Loc.T("Dossier"), "", _types.Count(t => t.Section == "folder")),
+            new Category("recent", Loc.T("NewEntry_Recent"), "", _recent.Count),
+            new Category("all", Loc.T("NewEntry_All"), "", _types.Count),
+            new Category("cyberark", Loc.T("NewEntry_CyberArk"), "", _types.Count(t => t.Section == "cyberark")),
+            new Category("other", Loc.T("NewEntry_Other"), "", _types.Count(t => t.Section == "other")),
+            new Category("folder", Loc.T("Dossier"), "", _types.Count(t => t.Section == "folder")),
         };
         CategoryList.SelectedIndex = category switch
         {
-            "session" => 2,
-            "folder" => 3,
+            "session" or "cyberark" => 2,
+            "other" => 3,
+            "folder" => 4,
             _ => _recent.Count > 0 ? 0 : 2,
         };
         FillTemplates();
@@ -46,14 +48,17 @@ public partial class NewEntryDialog : Window
 
     private static List<TypeItem> BuildTypes()
     {
-        var session = Loc.T("NewEntry_Session");
+        var cyberArk = $"{Loc.T("NewEntry_Session")} · CyberArk";
+        var other = $"{Loc.T("NewEntry_Session")} · {Loc.T("NewEntry_Other")}";
         var folder = Loc.T("Dossier");
         var list = new List<TypeItem>
         {
-            new(NewEntryChoice.Rdp, "session", "", ThemeManager.Adapt(null), Loc.T("EntryType_Rdp"), $"{session} · {Loc.T("EntryType_RdpSub")}", Loc.T("EntryType_RdpDesc"), true),
-            new(NewEntryChoice.Psm, "session", EntryIcons.Psm, ThemeManager.Adapt(EntryIcons.DefaultColor(EntryIcons.Psm)), Loc.T("EntryType_Psm"), $"{session} · {Loc.T("EntryType_PsmSub")}", Loc.T("EntryType_PsmDesc"), true),
-            new(NewEntryChoice.VSphere, "session", EntryIcons.VSphere, ThemeManager.Adapt(EntryIcons.DefaultColor(EntryIcons.VSphere)), Loc.T("EntryType_VSphere"), $"{session} · {Loc.T("EntryType_VSphereSub")}", Loc.T("EntryType_VSphereDesc"), true),
-            new(NewEntryChoice.Emergency, "session", EntryIcons.Emergency, ThemeManager.Adapt(EntryIcons.MethodColor(AutoColors.Emergency)), Loc.T("Emergency"), $"{session} · {Loc.T("EntryType_EmergencySub")}", Loc.T("Compte_Local_Emergency_Via_Cyberark_Prochaine"), false),
+            // CyberArk: the component follows from the type (Windows = PSM-RDP, Linux = PSMP, vSphere = PSM-VSPHERE).
+            new(NewEntryChoice.Psm, "cyberark", EntryIcons.Psm, ThemeManager.Adapt(EntryIcons.DefaultColor(EntryIcons.Psm)), Loc.T("EntryType_Windows"), cyberArk, Loc.T("EntryType_WindowsDesc"), true),
+            new(NewEntryChoice.Linux, "cyberark", EntryIcons.Ssh, ThemeManager.Adapt(EntryIcons.DefaultColor(EntryIcons.Ssh)), Loc.T("EntryType_Linux"), cyberArk, Loc.T("EntryType_LinuxDesc"), true),
+            new(NewEntryChoice.VSphere, "cyberark", EntryIcons.VSphere, ThemeManager.Adapt(EntryIcons.DefaultColor(EntryIcons.VSphere)), Loc.T("EntryType_VSphere"), cyberArk, Loc.T("EntryType_VSphereDesc"), true),
+            new(NewEntryChoice.Emergency, "cyberark", EntryIcons.Emergency, ThemeManager.Adapt(EntryIcons.MethodColor(AutoColors.Emergency)), Loc.T("Emergency"), $"{cyberArk} · {Loc.T("EntryType_EmergencySub")}", Loc.T("Compte_Local_Emergency_Via_Cyberark_Prochaine"), false),
+            new(NewEntryChoice.Rdp, "other", "", ThemeManager.Adapt(null), Loc.T("EntryType_Rdp"), other, Loc.T("EntryType_RdpDesc"), true),
         };
         foreach (var type in FolderTypeChoice.All.Select(c => c.Type))
         {
@@ -78,7 +83,8 @@ public partial class NewEntryDialog : Window
         IEnumerable<TypeItem> items = category switch
         {
             "recent" => _recent.Select(k => _types.First(t => t.Key == k)),
-            "session" => _types.Where(t => t.Section == "session"),
+            "cyberark" => _types.Where(t => t.Section == "cyberark"),
+            "other" => _types.Where(t => t.Section == "other"),
             "folder" => _types.Where(t => t.Section == "folder"),
             _ => _types,
         };

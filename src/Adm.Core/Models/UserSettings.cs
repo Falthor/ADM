@@ -37,10 +37,17 @@ public sealed class UserSettings
     /// <summary>Default Keeper data center: Europe (keepersecurity.eu).</summary>
     public const string DefaultKeeperServer = "keepersecurity.eu";
 
-    /// <summary>E-mail of the user's Keeper account (Paramètres &gt; Keeper); SSO then opens the vault.</summary>
+    /// <summary>
+    /// E-mail of the user's Keeper account, only when it differs from the Windows account (UPN);
+    /// empty = the UPN (Paramètres &gt; Keeper, "Modifier"). SSO then opens the vault.
+    /// </summary>
     public string KeeperEmail { get; set; } = string.Empty;
 
-    /// <summary>Keeper data center ("keepersecurity.eu", "keepersecurity.com"...).</summary>
+    /// <summary>The e-mail Keeper gets: the one typed, else the Windows account (UPN).</summary>
+    public string EffectiveKeeperEmail(string? windowsUpn) =>
+        !string.IsNullOrWhiteSpace(KeeperEmail) ? KeeperEmail.Trim() : (windowsUpn ?? string.Empty).Trim();
+
+    /// <summary>Keeper data center: always Europe now (no choice in Paramètres); kept so older files load.</summary>
     public string KeeperServer { get; set; } = DefaultKeeperServer;
 
     /// <summary>
@@ -148,8 +155,18 @@ public sealed class UserSettings
     /// <summary>Interface language: "fr", "en", or empty = automatic (IT default, else Windows).</summary>
     public string Language { get; set; } = string.Empty;
 
-    /// <summary>Interface theme: <see cref="Themes.Dark"/> (default), <see cref="Themes.Light"/> or <see cref="Themes.System"/>.</summary>
-    public string Theme { get; set; } = Themes.Dark;
+    /// <summary>
+    /// Interface theme: <see cref="Themes.Dark"/> (default), <see cref="Themes.Light"/> or
+    /// <see cref="Themes.Blue"/>. The "Windows" theme of earlier builds (follow the system) is gone:
+    /// it is read as dark.
+    /// </summary>
+    public string Theme
+    {
+        get => _theme;
+        set => _theme = string.Equals(value, Themes.System, StringComparison.OrdinalIgnoreCase) || string.IsNullOrWhiteSpace(value) ? Themes.Dark : value;
+    }
+
+    private string _theme = Themes.Dark;
 
     /// <summary>Accent color chosen in Settings &gt; Appearance ("#0F6CBD"); empty = default blue.</summary>
     public string AccentColor { get; set; } = string.Empty;
@@ -297,18 +314,26 @@ public sealed class UserSettings
     };
 
     /// <summary>
-    /// IT default method of the platforms the user never configured ("defaultMethod": "pvwa").
-    /// True when something changed (to save).
+    /// The login method follows the kind of each platform: a "pvwa" platform is always "PVWA (SSO)"
+    /// (nothing to set), the others (psm, psmp, privilegeCloud) never are and keep KeePass, Keeper
+    /// or typed by hand. True when something changed (to save).
     /// </summary>
     public bool ApplyDefaultMethods(IEnumerable<Platform> platforms)
     {
         var changed = false;
         foreach (var platform in platforms)
         {
-            if (platform.DefaultsToPvwa && LoginModeOf(platform.Id) == PsmLoginMode.None
-                && !PlatformMethodChosen.Contains(platform.Id, StringComparer.OrdinalIgnoreCase))
+            var mode = LoginModeOf(platform.Id);
+            if (platform.IsPvwa && mode != PsmLoginMode.Pvwa)
             {
+                PlatformKeePassCredentials.Remove(platform.Id);
+                PlatformManualLogins.Remove(platform.Id);
                 PlatformPvwa.Add(platform.Id);
+                changed = true;
+            }
+            else if (!platform.IsPvwa && mode == PsmLoginMode.Pvwa)
+            {
+                PlatformPvwa.RemoveAll(id => string.Equals(id, platform.Id, StringComparison.OrdinalIgnoreCase));
                 changed = true;
             }
         }
@@ -358,6 +383,6 @@ public static class Themes
     /// <summary>Dark navy blue (a dark theme: light text).</summary>
     public const string Blue = "blue";
 
-    /// <summary>Follows the Windows "app mode" (light or dark).</summary>
+    /// <summary>Earlier builds only ("Windows": followed the system); now read as <see cref="Dark"/>.</summary>
     public const string System = "system";
 }

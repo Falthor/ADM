@@ -904,7 +904,7 @@ public sealed class ImportTabViewModel : TabViewModel
         ExportPassword = string.Empty;
 
         var choices = new List<TransferPlatform> { new(null, Loc.T("Import_ChoosePlatform")) };
-        choices.AddRange(workspace.Platforms.Select(p => new TransferPlatform(p.Id, p.Name)));
+        choices.AddRange(workspace.ItConfig.WindowsPlatforms.Select(p => new TransferPlatform(p.Id, p.DisplayName)));
         var usedKeys = package.Items.Where(i => i.IsSupported).Select(i => i.PsmServerKey).Where(k => k is not null).ToHashSet();
         foreach (var server in package.PsmServers.Where(s => usedKeys.Contains(s.Key)))
         {

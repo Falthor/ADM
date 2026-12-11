@@ -65,8 +65,8 @@
                                         <ListBox x:Name="TypeBox" SelectionChanged="OnTypeOrNameChanged" BorderThickness="0" Background="Transparent">
                                             <ListBox.ItemTemplate>
                                                 <DataTemplate>
-                                                    <StackPanel Orientation="Horizontal" Height="26">
-                                                        <c:TypeIcon Kind="{Binding Kind}" Color="{Binding Color}" Size="18" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                                    <StackPanel Orientation="Horizontal" Height="32">
+                                                        <c:TypeIcon Kind="{Binding Kind}" Color="{Binding Color}" Size="24" VerticalAlignment="Center" Margin="0,0,10,0" />
                                                         <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
                                                     </StackPanel>
                                                 </DataTemplate>

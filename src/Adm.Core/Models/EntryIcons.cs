@@ -10,6 +10,7 @@ public static class EntryIcons
     public const string Domain = "domain";
     public const string Site = "site";
     public const string Company = "company";
+    /// <summary>Application folder (was "Customer"; the key stays for saved icons).</summary>
     public const string Customer = "customer";
     public const string Rdp = "rdp";
     public const string Psm = "psm";
@@ -27,7 +28,7 @@ public static class EntryIcons
         FolderType.Domain => Domain,
         FolderType.Site => Site,
         FolderType.Company => Company,
-        FolderType.Customer => Customer,
+        FolderType.Application => Customer,
         FolderType.VSphere => VSphereFolder,
         _ => Folder,
     };

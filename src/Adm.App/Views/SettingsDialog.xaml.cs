@@ -43,19 +43,22 @@ public partial class SettingsDialog : Window
 
         _keePass = new KeePassSettingsViewModel(settings, workspace.Data, PickEntryAsync, listKeePass, BrowseKdbx,
             message => TopWindow.Show(message, "ADM", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK,
-            PlatformsUsing);
+            PlatformsUsing) { ChooseMode = () => CredentialModeDialog.Ask(this, keeper: false) };
         KeePassPage.DataContext = _keePass;
         UpdateKeePassStatus();
 
         _keeper = keeper;
         _keeperCredentials = new KeePassSettingsViewModel(settings, workspace.Data, PickKeeperRecordAsync, _ => ListKeeperAsync(), BrowseKdbx,
             message => TopWindow.Show(message, "ADM", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK,
-            PlatformsUsing, keeper: true);
+            PlatformsUsing, keeper: true) { ChooseMode = () => CredentialModeDialog.Ask(this, keeper: true) };
         KeeperPage.DataContext = _keeperCredentials;
-        KeeperEmailBox.Text = settings.KeeperEmail;
-        KeeperRegionBox.ItemsSource = KeeperRegions;
-        KeeperRegionBox.SelectedItem = KeeperRegions.FirstOrDefault(r => string.Equals(r.Server, settings.KeeperServer, StringComparison.OrdinalIgnoreCase))
-            ?? KeeperRegions[0];
+        KeeperEmailBox.Text = settings.EffectiveKeeperEmail(UserIdentity.Upn);
+        if (UserIdentity.Upn.Length == 0 || settings.KeeperEmail.Trim().Length > 0)
+        {
+            // Off-domain, or an e-mail already typed: the field is editable at once.
+            OnKeeperEmailEdit(this, new RoutedEventArgs());
+        }
+
         UpdateKeeperStatus();
         EntriesPathBox.Text = string.IsNullOrWhiteSpace(settings.EntriesPath) ? AppPaths.DefaultEntriesFile : settings.EntriesPath;
         ConfigPathText.Text = Loc.F("Settings_ItConfigPath", AppPaths.ItConfigFile);
@@ -156,11 +159,6 @@ public partial class SettingsDialog : Window
             (Themes.Light, "Theme_Light", ThemeManager.Brush("#F3F3F3")),
             (Themes.Dark, "Theme_Dark", ThemeManager.Brush("#202020")),
             (Themes.Blue, "Theme_Blue", ThemeManager.Brush("#16233A")),
-            (Themes.System, "Theme_System", new LinearGradientBrush(new GradientStopCollection
-            {
-                new(ThemeManager.Color("#F3F3F3"), 0), new(ThemeManager.Color("#F3F3F3"), 0.5),
-                new(ThemeManager.Color("#202020"), 0.5), new(ThemeManager.Color("#202020"), 1),
-            }, new Point(0, 0), new Point(1, 1))),
         };
         foreach (var (value, labelKey, fill) in themes)
         {
@@ -360,8 +358,10 @@ public partial class SettingsDialog : Window
 
     private void ApplyFields()
     {
-        _settings.KeeperEmail = KeeperEmailBox.Text.Trim();
-        _settings.KeeperServer = KeeperServer;
+        // Same as the Windows account: nothing saved, so it follows the UPN.
+        var email = KeeperEmailBox.Text.Trim();
+        _settings.KeeperEmail = string.Equals(email, UserIdentity.Upn, StringComparison.OrdinalIgnoreCase) ? string.Empty : email;
+        _settings.KeeperServer = UserSettings.DefaultKeeperServer;
         _settings.Language = (LanguageBox.SelectedItem as LanguageChoice)?.Code ?? Loc.Automatic;
         var personalPassword = PersonalPasswordBox.Password;
         _settings.PersonalCredentials = new PersonalCredentials
@@ -380,7 +380,7 @@ public partial class SettingsDialog : Window
     /// <summary>"Configurer…": method tiles (step 1), then the settings of the chosen method (step 2).</summary>
     private void OnConfigureMethod(object sender, RoutedEventArgs e)
     {
-        if (sender is not Button { Tag: PlatformRow row })
+        if (sender is not Button { Tag: PlatformRow row } || !row.CanConfigure)
         {
             return;
         }
@@ -407,8 +407,9 @@ public partial class SettingsDialog : Window
             }
             else if (keeper && page.IsEmpty && page.AddCredentialCommand.CanExecute(null))
             {
+                var before = page.SelectedCredential;
                 page.AddCredentialCommand.Execute(null);
-                if (page.SelectedCredential is { } created)
+                if (page.SelectedCredential is { } created && !ReferenceEquals(created, before))
                 {
                     created.Name = Loc.F("KpCred_PsmName", row.Platform.Name);
                 }
@@ -524,20 +525,21 @@ public partial class SettingsDialog : Window
 
     // ---- Keeper ----
 
-    /// <summary>Keeper data centers (the company's is Europe).</summary>
-    private static readonly KeeperRegion[] KeeperRegions =
+    /// <summary>Keeper data center: always Europe (the company signs in there only).</summary>
+    private static string KeeperServer => UserSettings.DefaultKeeperServer;
+
+    /// <summary>"Modifier": the e-mail becomes editable (for a Keeper account that is not the Windows one).</summary>
+    private void OnKeeperEmailEdit(object sender, RoutedEventArgs e)
     {
-        new(UserSettings.DefaultKeeperServer, Loc.T("Keeper_RegionEu")),
-        new("keepersecurity.com", Loc.T("Keeper_RegionUs")),
-        new("keepersecurity.ca", Loc.T("Keeper_RegionCa")),
-        new("keepersecurity.com.au", Loc.T("Keeper_RegionAu")),
-        new("keepersecurity.jp", Loc.T("Keeper_RegionJp")),
-        new("govcloud.keepersecurity.us", Loc.T("Keeper_RegionGov")),
-    };
-
-    private sealed record KeeperRegion(string Server, string Label);
-
-    private string KeeperServer => (KeeperRegionBox.SelectedItem as KeeperRegion)?.Server ?? UserSettings.DefaultKeeperServer;
+        KeeperEmailBox.IsReadOnly = false;
+        KeeperEmailBox.SetResourceReference(Control.ForegroundProperty, "Text");
+        KeeperEmailEditButton.Visibility = Visibility.Collapsed;
+        if (ReferenceEquals(sender, KeeperEmailEditButton))
+        {
+            KeeperEmailBox.Focus();
+            KeeperEmailBox.SelectAll();
+        }
+    }
 
     private async void OnKeeperSignIn(object sender, RoutedEventArgs e)
     {
@@ -596,7 +598,9 @@ public partial class SettingsDialog : Window
         KeeperStatusGlyph.SetResourceReference(TextBlock.ForegroundProperty, Pick("Success", "TextMuted"));
         KeeperStatusGlyph.Text = open ? "\uE73E" : "\uE72E";
         KeeperStatusTitle.Text = Loc.T(open ? "Keeper_StatusOpen" : "Keeper_StatusClosed");
-        KeeperStatusText.Text = open ? Loc.F("Keeper_StatusOpenText", _keeper.UserName, KeeperServer) : Loc.T("Keeper_StatusClosedText");
+        // Closed: the title alone, no text under it.
+        KeeperStatusText.Text = open ? Loc.F("Keeper_StatusOpenText", _keeper.UserName, KeeperServer) : string.Empty;
+        KeeperStatusText.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
         KeeperSignInButton.Visibility = open ? Visibility.Collapsed : Visibility.Visible;
         KeeperSignOutButton.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
         KeeperDeviceText.Text = Loc.T(_keeper.DeviceKnown ? "Keeper_DeviceApproved" : "Keeper_DeviceNew");
@@ -626,7 +630,7 @@ public partial class SettingsDialog : Window
     }
 
     private void UpdateLinkedCount() =>
-        LinkedCountText.Text = _platformRows.Count == 0 ? string.Empty : Loc.F("Psm_ConfiguredCount", _platformRows.Count(r => r.IsConfigured), _platformRows.Count);
+        LinkedCountText.Text = _platformRows.Count == 0 ? string.Empty : Loc.F("Psm_ConfiguredCount", _platformRows.Count(r => r.Platform.Enabled && r.IsConfigured), _platformRows.Count(r => r.Platform.Enabled));
 
     private void OnBrowseEntries(object sender, RoutedEventArgs e) =>
         Browse(Loc.T("Settings_EntriesFilter"), EntriesPathBox, save: true);
@@ -765,7 +769,7 @@ public partial class SettingsDialog : Window
         private string? CredentialName => _credentialName(_credentialId);
 
         /// <summary>"Linked", "Manual", "Pvwa" or "ToConfigure": drives the colors of the row.</summary>
-        public string State => _mode switch
+        public string State => !Platform.Enabled ? "Disabled" : _mode switch
         {
             PsmLoginMode.Manual => "Manual",
             PsmLoginMode.Pvwa => "Pvwa",
@@ -775,6 +779,20 @@ public partial class SettingsDialog : Window
 
         public bool IsConfigured => State != "ToConfigure";
 
+        /// <summary>PSM, PSMP and Privilege Cloud platforms get a login; a PVWA platform has nothing to set, a disabled one is greyed.</summary>
+        public bool CanConfigure => Platform.Enabled && !Platform.IsPvwa;
+
+        /// <summary>"kind : psm" under the name, as in adm-config.json.</summary>
+        public string KindText => "kind : " + System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(Platform.Kind.ToString());
+
+        /// <summary>Host shown next to the name: the PSM, the PSMP, or the PVWA.</summary>
+        public string HostText => Platform.Kind switch
+        {
+            PlatformKind.Psmp => Platform.SshHost,
+            PlatformKind.Pvwa => Uri.TryCreate(Platform.PvwaUrl, UriKind.Absolute, out var url) ? url.Host : Platform.PvwaUrl,
+            _ => Platform.PsmHost,
+        };
+
         /// <summary>Something would be lost by switching method.</summary>
         public bool HasConfiguration => _credentialId is not null || _manualLogin.Trim().Length > 0;
 
@@ -782,17 +800,21 @@ public partial class SettingsDialog : Window
         {
             "Linked" => Loc.T("Psm_Linked"),
             "Manual" or "Pvwa" => Loc.T("PsmM_Ready"),
+            "Disabled" => Loc.T("Platform_DisabledPill"),
             _ => Loc.T("Psm_ToConfigure"),
         };
 
-        public string MethodName => Method is { } m ? PsmMethodDialog.NameOf(m) : Loc.T("PsmM_NoMethod");
+        public string MethodName => !Platform.Enabled ? KindText
+            : Platform.Kind == PlatformKind.Psmp && Method is { } vault ? Loc.F("PsmM_VaultLogin", PsmMethodDialog.NameOf(vault))
+            : Method is { } m ? PsmMethodDialog.NameOf(m) : Loc.T("PsmM_NoMethod");
 
         public string Detail => State switch
         {
             "Linked" => Loc.F("PsmM_CredentialDetail", CredentialName),
             "Manual" => Loc.F("PsmM_ManualDetail", _manualLogin),
             "Pvwa" => Loc.T("PsmM_PvwaDetail"),
-            _ => Loc.T("PsmM_NoneDetail"),
+            "Disabled" => Loc.T("Platform_DisabledDetail"),
+            _ => Loc.T(Platform.Kind == PlatformKind.Psmp ? "PsmM_NoneDetailPsmp" : "PsmM_NoneDetail"),
         };
 
         /// <summary>Icon of the method; a "+" in a dashed orange square when nothing is chosen.</summary>

@@ -945,6 +945,8 @@ public sealed partial class MainViewModel : ObservableObject
             NewEntryChoice.Rdp => _dialogs.EditRdp(new RdpEntry { ParentId = CurrentFolderId }, _workspace, _settings.PersonalCredentials, _keePassAccess),
             NewEntryChoice.VSphere when choice.Template is null =>
                 _dialogs.EditConnection(new ConnectionEntry { ParentId = CurrentFolderId, Protocol = ConnectionProtocol.VSphere }, _workspace, _keePassAccess),
+            NewEntryChoice.Linux when choice.Template is null =>
+                _dialogs.EditConnection(new ConnectionEntry { ParentId = CurrentFolderId, Protocol = ConnectionProtocol.Ssh }, _workspace, _keePassAccess),
             _ => _dialogs.CreateConnection(_workspace, _keePassAccess, CurrentFolderId, choice.Template),
         };
         if (entry is null)

@@ -172,7 +172,7 @@ public sealed class HomeTabViewModel : TabViewModel
         var openHistory = open.Select(s => s.History).Where(h => h is not null).ToHashSet();
         Recents = workspace.Data.LatestHistory(SinceOf(RecentFilter)).Take(10).Select(h => RecentRow.From(workspace, h, openHistory.Contains(h))).ToList();
 
-        Platforms = workspace.Platforms
+        Platforms = workspace.Platforms.Where(p => p.Enabled)
             .Select(p => new PlatformRow(p.Name, settings.LoginModeOf(p.Id)))
             .ToList();
 

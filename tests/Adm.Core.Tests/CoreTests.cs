@@ -258,11 +258,11 @@ public class RdpSessionSettingsTests
     public void ForPsm_UsesPlatformHostAndComponent()
     {
         var (workspace, _, _, server) = Sample.Build();
-        server.Protocol = ConnectionProtocol.Ssh;
+        server.Protocol = ConnectionProtocol.VSphere;
         var settings = RdpSessionSettings.ForPsm(workspace.Resolve(server), new PsmCredential("jdupont", "secret"));
 
         Assert.Equal("psm-paris.corp.local", settings.Server);
-        Assert.Equal("psm /u sup_win_admin /a srv-ad01.corp.local /c PSM-SSH", settings.StartProgram);
+        Assert.Equal("psm /u sup_win_admin /a srv-ad01.corp.local /c PSM-VSPHERE", settings.StartProgram);
         Assert.DoesNotContain("secret", settings.ToString());
         Assert.False(settings.UseNla);
     }

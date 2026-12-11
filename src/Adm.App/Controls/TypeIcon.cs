@@ -25,7 +25,6 @@ public sealed class TypeIcon : FrameworkElement
     private static readonly Geometry FolderShape = Parse("M2,6.5 A2.5,2.5 0 0 1 4.5,4 H9 L11,6.5 H19.5 A2.5,2.5 0 0 1 22,9 V17.5 A2.5,2.5 0 0 1 19.5,20 H4.5 A2.5,2.5 0 0 1 2,17.5 Z");
     private static readonly Geometry ShieldShape = Parse("M12,2 L20,5 V11 C20,16 16.6,20.4 12,22 C7.4,20.4 4,16 4,11 V5 Z");
     private static readonly Geometry PinShape = Parse("M12,17.6 C12,17.6 8.6,14.6 8.6,12.2 A3.4,3.4 0 0 1 15.4,12.2 C15.4,14.6 12,17.6 12,17.6 Z");
-    private static readonly Geometry PersonBody = Parse("M8.6,17.5 C9,15.5 10.4,14.4 12,14.4 C13.6,14.4 15,15.5 15.4,17.5 Z");
     private static readonly Geometry CompanyLines = Parse("M8.5,17.5 V10.5 H12.5 V17.5 M12.5,17.5 V12.5 H15.5 V17.5 M9.8,12.3 H11.2 M9.8,14.5 H11.2");
     private static readonly Geometry RdpArrow = Parse("M8.5,10.5 H14.5 M12.5,8 L15,10.5 L12.5,13");
     private static readonly Geometry RdpStand = Parse("M8,21 H16 M12,17 V21");
@@ -119,8 +118,9 @@ public sealed class TypeIcon : FrameworkElement
                 dc.DrawGeometry(null, Thick(white, 1.3), CompanyLines);
                 break;
             case EntryIcons.Customer:
-                dc.DrawEllipse(Brushes.White, null, new Point(12, 11.5), 2, 2);
-                dc.DrawGeometry(Brushes.White, null, PersonBody);
+                // Application: a small app window (title bar filled, body outlined).
+                dc.DrawRoundedRectangle(null, white, new Rect(7.2, 9.4, 9.6, 7.6), 1, 1);
+                dc.DrawRectangle(Brushes.White, null, new Rect(7.2, 9.4, 9.6, 2.4));
                 break;
         }
     }

@@ -14,6 +14,7 @@ public partial class QuickConnectDialog : Window
 {
     private readonly Workspace _workspace;
     private readonly Guid? _folderId;
+    private readonly List<Platform> _windowsPlatforms;
 
     public QuickConnectDialog(Workspace workspace, Guid? folderId, string server, bool linux)
     {
@@ -21,10 +22,11 @@ public partial class QuickConnectDialog : Window
         _workspace = workspace;
         _folderId = folderId;
         ServerBox.Text = server;
-        PlatformBox.ItemsSource = workspace.Platforms;
+        // Windows only: Linux always goes through the PSMP of the IT list.
+        _windowsPlatforms = workspace.ItConfig.WindowsPlatforms.Where(p => p.Enabled).ToList();
+        PlatformBox.ItemsSource = _windowsPlatforms;
         var inherited = workspace.InheritedPlatform(folderId).Platform;
-        PlatformBox.SelectedItem = inherited ?? workspace.Platforms.FirstOrDefault();
-        PlatformRow.Visibility = workspace.Platforms.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+        PlatformBox.SelectedItem = _windowsPlatforms.Contains(inherited!) ? inherited : _windowsPlatforms.FirstOrDefault();
         RdpAccountBox.ItemsSource = workspace.AccountVariables(VariableSystem.Windows).Select(v => v.Token).ToList();
         SaveBox.Content = Loc.F("QuickSsh_Save", folderId is null ? Loc.T("Common_Root") : workspace.FolderPath(folderId).Replace("\\", " › ", StringComparison.Ordinal));
         (linux ? LinuxChoice : WindowsChoice).IsChecked = true;
@@ -48,6 +50,7 @@ public partial class QuickConnectDialog : Window
 
         SshAccountRow.Visibility = IsLinux ? Visibility.Visible : Visibility.Collapsed;
         RdpAccountRow.Visibility = IsLinux ? Visibility.Collapsed : Visibility.Visible;
+        PlatformRow.Visibility = !IsLinux && _windowsPlatforms.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void OnOk(object sender, RoutedEventArgs e)
@@ -62,7 +65,7 @@ public partial class QuickConnectDialog : Window
             Protocol = protocol,
             Account = account,
             TargetAddress = server,
-            PlatformId = PlatformBox.SelectedItem is Platform platform && !ReferenceEquals(platform, _workspace.InheritedPlatform(_folderId).Platform) ? platform.Id : null,
+            PlatformId = !IsLinux && PlatformBox.SelectedItem is Platform platform && !ReferenceEquals(platform, _workspace.InheritedPlatform(_folderId).Platform) ? platform.Id : null,
         };
         var problems = _workspace.Resolve(entry).Problems;
         if (server.Length == 0 || problems.Count > 0)

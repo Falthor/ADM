@@ -9,6 +9,8 @@ internal static class JsonFile
     {
         WriteIndented = true,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        // Files written by hand (adm-config.json): "PsmHost" or "psmhost" are read as "psmHost".
+        PropertyNameCaseInsensitive = true,
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
     };
 

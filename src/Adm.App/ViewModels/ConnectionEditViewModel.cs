@@ -50,8 +50,6 @@ public sealed class ConnectionEditViewModel : ObservableObject
 
     public IReadOnlyList<FolderChoice> Folders { get; }
 
-    public IReadOnlyList<string> Components => ConnectionComponents.All;
-
     public IReadOnlyList<PlatformChoice> PlatformChoices
     {
         get => _platformChoices;
@@ -91,11 +89,11 @@ public sealed class ConnectionEditViewModel : ObservableObject
     /// <summary>vSphere entry: component fixed to PSM-VSPHERE, "Compte vSphere" without search.</summary>
     public bool IsVSphere => Entry.Protocol == ConnectionProtocol.VSphere;
 
-    /// <summary>Component list (PSM-RDP / PSM-SSH) of a CyberArk PSM entry; a vSphere entry shows its fixed component instead.</summary>
-    public bool CanChooseComponent => !IsVSphere;
+    /// <summary>Windows and vSphere entries choose a platform; Linux always uses the PSMP of the IT list.</summary>
+    public bool HasPlatform => !IsSsh;
 
-    /// <summary>Type shown in the title bar.</summary>
-    public string EntryTypeLabel => Loc.T(IsVSphere ? "EntryType_VSphere" : "EntryType_Psm");
+    /// <summary>Type shown in the title bar: Windows, Linux or vSphere (the component follows from it).</summary>
+    public string EntryTypeLabel => Loc.T(IsVSphere ? "EntryType_VSphere" : IsSsh ? "EntryType_Linux" : "EntryType_Windows");
 
     /// <summary>Grey text of an empty account field: the folder's account it inherits ("Hérité de Lyon : lin_ops#067890_D").</summary>
     public string AccountPlaceholder
@@ -123,22 +121,8 @@ public sealed class ConnectionEditViewModel : ObservableObject
         }
     }
 
-    /// <summary>PSM-RDP or PSM-SSH; sets the protocol.</summary>
-    public string ConnectionComponent
-    {
-        get => Entry.ConnectionComponent;
-        set
-        {
-            Entry.Protocol = ConnectionComponents.ProtocolOf(value);
-            OnPropertyChanged();
-            OnPropertyChanged(nameof(IsSsh));
-            OnPropertyChanged(nameof(IsRdp));
-            OnPropertyChanged(nameof(IconKind));
-            OnPropertyChanged(nameof(AccountPlaceholder));
-            OnPropertyChanged(nameof(Preview));
-            Appearance.Refresh();
-        }
-    }
+    /// <summary>CyberArk component, given by the entry type.</summary>
+    public string ConnectionComponent => Entry.ConnectionComponent;
 
     public string? PlatformId
     {
@@ -289,7 +273,7 @@ public sealed class ConnectionEditViewModel : ObservableObject
             var resolved = _workspace.Resolve(Entry);
             if (resolved.IsValid && resolved.UsesPsmp)
             {
-                return $"{Loc.T("Ssh_PreviewLogin")}@{resolved.Account}@{resolved.TargetAddress}@{resolved.Platform!.PsmpHost}{Environment.NewLine}"
+                return $"{Loc.T("Ssh_PreviewLogin")}@{resolved.Account}@{resolved.TargetAddress}@{resolved.Platform!.SshHost}{Environment.NewLine}"
                     + Loc.F("Ssh_PreviewVia", resolved.Platform.Name);
             }
 

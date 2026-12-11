@@ -24,16 +24,17 @@ Windows connection manager (C# WPF, .NET 10) that opens **RDP and SSH sessions t
 
 ## IT configuration
 
-`adm-config.json` next to `ADM.exe`, or the path in the `ADM_CONFIG` environment variable (e.g. a share). Example: [`deploy/adm-config.example.json`](deploy/adm-config.example.json).
+`adm-config.json` next to `ADM.exe`, or the path in the `ADM_CONFIG` environment variable (e.g. a share). Example: [`deploy/adm-config.example.json`](deploy/adm-config.example.json). Keys are read whatever their case. Older files (`kind: onPrem`, `defaultMethod: pvwa`, `psmpHost` on a PSM platform) are still understood.
 
 | Key | Meaning |
 |---|---|
 | `platforms[].id`, `name` | Platform identifier and display name |
-| `platforms[].kind` | `onPrem` or `privilegeCloud` |
-| `platforms[].psmHost`, `rdpPort` | PSM for RDP |
-| `platforms[].psmpHost`, `sshPort` | PSMP for SSH (enables Linux entries) |
-| `platforms[].pvwaUrl` | PVWA (`…/PasswordVault`), used for SSH keys and PVWA connections |
-| `platforms[].defaultMethod`, `accountSafeFilter` | `pvwa` for a PVWA (SSO) platform, optional safe filter |
+| `platforms[].kind` | `psm` (Windows/vSphere through the PSM, login from KeePass, Keeper or typed), `pvwa` (Windows/vSphere opened by the PVWA, SSO, nothing to set), `psmp` (Linux through the PSMP with the MFA caching key; one per company), `privilegeCloud` |
+| `platforms[].enabled` | `false` = shown greyed "inactif", never used (default `true`) |
+| `platforms[].psmHost`, `rdpPort` | PSM for RDP; on a `psmp` platform, `psmHost` (or `psmpHost`) is the PSMP |
+| `platforms[].sshPort` | PSMP SSH port (22) |
+| `platforms[].pvwaUrl` | PVWA (`…/PasswordVault`): PVWA connections, and the MFA caching key of `psmp` |
+| `platforms[].accountSafeFilter` | `pvwa`: optional safe filter |
 | `emergencyPvwaUrl`, `emergencySamlStartUrl`, `emergencySafeSuffix` | Emergency access |
 | `defaultLanguage` | `fr` or `en` |
 
