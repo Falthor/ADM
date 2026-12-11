@@ -1353,4 +1353,18 @@ The connection may be refused until the account is released. Choose it anyway?</
   <data name="SupSearch_WordsTip" xml:space="preserve"><value>Tip: "ZZAGOP0 pp" = ZZAGOP0… accounts whose address contains pp.</value></data>
   <data name="SupSearch_Expired" xml:space="preserve"><value>The PVWA session has expired. Sign in again to continue the search.</value></data>
   <data name="SupSearch_Reconnect" xml:space="preserve"><value>Sign in again</value></data>
+  <data name="FolderType_VSphere" xml:space="preserve"><value>vSphere</value></data>
+  <data name="EntryType_VSphere" xml:space="preserve"><value>vSphere</value></data>
+  <data name="EntryType_VSphereSub" xml:space="preserve"><value>through CyberArk · PSM-VSPHERE</value></data>
+  <data name="EntryType_VSphereDesc" xml:space="preserve"><value>vSphere client opened by the PSM (component PSM-VSPHERE). Works like a CyberArk PSM entry, without account search.</value></data>
+  <data name="VSphere_Section" xml:space="preserve"><value>vSphere</value></data>
+  <data name="VSphere_AccountLabel" xml:space="preserve"><value>vSphere account</value></data>
+  <data name="VSphere_AccountTip" xml:space="preserve"><value>vSphere account (e.g. svc_vc@vsphere.example) given to the vSphere entries of this folder that leave theirs empty.</value></data>
+  <data name="VSphere_FolderHint" xml:space="preserve"><value>No Windows or Linux section on a vSphere folder.</value></data>
+  <data name="VSphere_AccountPlaceholder" xml:space="preserve"><value>e.g. svc_vc@vsphere.example</value></data>
+  <data name="VSphere_ComponentTip" xml:space="preserve"><value>Component fixed for a vSphere entry.</value></data>
+  <data name="Problem_EmptyVSphereAccount" xml:space="preserve"><value>The vSphere account is empty (neither on the entry nor on a vSphere folder above).</value></data>
+  <data name="Connexion_VSphere" xml:space="preserve"><value>vSphere connection</value></data>
+  <data name="VSphere_NewTitle" xml:space="preserve"><value>New vSphere connection</value></data>
+  <data name="VSphere_EditTitle" xml:space="preserve"><value>vSphere connection – {0}</value></data>
 </root>

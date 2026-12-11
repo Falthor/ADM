@@ -88,6 +88,7 @@ public sealed record NewEntryChoice(string Key, FolderType? FolderType = null, E
 {
     public const string Rdp = "rdp";
     public const string Psm = "psm";
+    public const string VSphere = "vsphere";
     public const string Emergency = "emergency";
     public const string FolderPrefix = "folder:";
 }

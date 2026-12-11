@@ -26,7 +26,7 @@ public sealed class TemplateEditViewModel : ObservableObject
 
     public IReadOnlyList<string> AccountChoices { get; }
 
-    public IReadOnlyList<string> Components => ConnectionComponents.All;
+    public IReadOnlyList<string> Components => ConnectionComponents.Supported;
 
     public string PlatformName { get; private set; }
 

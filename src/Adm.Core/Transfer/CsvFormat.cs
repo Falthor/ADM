@@ -83,6 +83,7 @@ public static class CsvFormat
             component = component.Length == 0 ? ConnectionComponents.Rdp
                 : component.Contains("ssh", StringComparison.OrdinalIgnoreCase) && !component.StartsWith("PSM-", StringComparison.OrdinalIgnoreCase) ? ConnectionComponents.Ssh
                 : component.Equals("rdp", StringComparison.OrdinalIgnoreCase) ? ConnectionComponents.Rdp
+                : component.Equals("vsphere", StringComparison.OrdinalIgnoreCase) ? ConnectionComponents.VSphere
                 : component;
             var connection = new ConnectionEntry
             {
@@ -94,7 +95,7 @@ public static class CsvFormat
                 Protocol = ConnectionComponents.ProtocolOf(component),
             };
             var item = new ImportItem(connection) { SourceType = "PSM" };
-            if (!ConnectionComponents.All.Contains(component, StringComparer.OrdinalIgnoreCase))
+            if (!ConnectionComponents.IsSupported(component))
             {
                 item.Unsupported = Loc.F("Import_UnsupportedComponent", component);
             }

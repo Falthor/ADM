@@ -21,6 +21,7 @@ public sealed class TypeIcon : FrameworkElement
         nameof(Size), typeof(double), typeof(TypeIcon), new FrameworkPropertyMetadata(16d, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
 
     private static readonly FontFamily GlyphFont = new("Segoe MDL2 Assets");
+    private static readonly FontFamily LetterFont = new("Segoe UI");
     private static readonly Geometry FolderShape = Parse("M2,6.5 A2.5,2.5 0 0 1 4.5,4 H9 L11,6.5 H19.5 A2.5,2.5 0 0 1 22,9 V17.5 A2.5,2.5 0 0 1 19.5,20 H4.5 A2.5,2.5 0 0 1 2,17.5 Z");
     private static readonly Geometry ShieldShape = Parse("M12,2 L20,5 V11 C20,16 16.6,20.4 12,22 C7.4,20.4 4,16 4,11 V5 Z");
     private static readonly Geometry PinShape = Parse("M12,17.6 C12,17.6 8.6,14.6 8.6,12.2 A3.4,3.4 0 0 1 15.4,12.2 C15.4,14.6 12,17.6 12,17.6 Z");
@@ -84,6 +85,15 @@ public sealed class TypeIcon : FrameworkElement
                 dc.DrawRoundedRectangle(brush, null, new Rect(3, 3, 18, 18), 5, 5);
                 dc.DrawGeometry(null, Thick(white, 2.4), Bang);
                 break;
+            case EntryIcons.VSphere:
+                // vSphere (PSM-VSPHERE): rounded square with "vS".
+                dc.DrawRoundedRectangle(brush, null, new Rect(2.5, 2.5, 19, 19), 4, 4);
+                DrawLetters(dc, "vS", 10.5, new Point(12, 12));
+                break;
+            case EntryIcons.VSphereFolder:
+                dc.DrawGeometry(brush, null, FolderShape);
+                DrawLetters(dc, "vS", 8.5, new Point(12, 13.2));
+                break;
             default:
                 dc.DrawGeometry(brush, null, FolderShape);
                 DrawBadge(dc, kind, brush, white);
@@ -113,6 +123,15 @@ public sealed class TypeIcon : FrameworkElement
                 dc.DrawGeometry(Brushes.White, null, PersonBody);
                 break;
         }
+    }
+
+    /// <summary>White letters centered on <paramref name="center"/> (icon units, 24 x 24).</summary>
+    private void DrawLetters(DrawingContext dc, string letters, double size, Point center)
+    {
+        var text = new FormattedText(letters, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+            new Typeface(LetterFont, FontStyles.Normal, FontWeights.Bold, FontStretches.Normal), size, Brushes.White,
+            VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        dc.DrawText(text, new Point(center.X - text.Width / 2, center.Y - text.Height / 2));
     }
 
     private void DrawGlyph(DrawingContext dc, string glyph, Brush brush)

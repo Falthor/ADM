@@ -52,9 +52,10 @@ public partial class NewEntryDialog : Window
         {
             new(NewEntryChoice.Rdp, "session", "", ThemeManager.Adapt(null), Loc.T("EntryType_Rdp"), $"{session} · {Loc.T("EntryType_RdpSub")}", Loc.T("EntryType_RdpDesc"), true),
             new(NewEntryChoice.Psm, "session", EntryIcons.Psm, ThemeManager.Adapt(EntryIcons.DefaultColor(EntryIcons.Psm)), Loc.T("EntryType_Psm"), $"{session} · {Loc.T("EntryType_PsmSub")}", Loc.T("EntryType_PsmDesc"), true),
+            new(NewEntryChoice.VSphere, "session", EntryIcons.VSphere, ThemeManager.Adapt(EntryIcons.DefaultColor(EntryIcons.VSphere)), Loc.T("EntryType_VSphere"), $"{session} · {Loc.T("EntryType_VSphereSub")}", Loc.T("EntryType_VSphereDesc"), true),
             new(NewEntryChoice.Emergency, "session", EntryIcons.Emergency, ThemeManager.Adapt(EntryIcons.MethodColor(AutoColors.Emergency)), Loc.T("Emergency"), $"{session} · {Loc.T("EntryType_EmergencySub")}", Loc.T("Compte_Local_Emergency_Via_Cyberark_Prochaine"), false),
         };
-        foreach (var type in Enum.GetValues<FolderType>())
+        foreach (var type in FolderTypeChoice.All.Select(c => c.Type))
         {
             list.Add(new TypeItem(
                 NewEntryChoice.FolderPrefix + type,

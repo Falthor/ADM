@@ -84,7 +84,11 @@ public class TransferTests
         Assert.True(mqs.IsSupported);
         Assert.Equal("880fed40-e46e-44f1-adae-18162a711274", mqs.PsmServerKey);
 
-        Assert.False(package.Items.Single(i => i.Entry.Name == "VCENTER").IsSupported);
+        // PSM-VSPHERE: a vSphere entry.
+        var vcenter = package.Items.Single(i => i.Entry.Name == "VCENTER");
+        Assert.True(vcenter.IsSupported);
+        Assert.Equal(ImportKind.VSphere, vcenter.Kind);
+        Assert.Equal(ConnectionProtocol.VSphere, Assert.IsType<ConnectionEntry>(vcenter.Entry).Protocol);
         Assert.False(package.Items.Single(i => i.Entry.Name == "switch01").IsSupported);
 
         var server = Assert.Single(package.PsmServers);
@@ -107,8 +111,9 @@ public class TransferTests
 
         var result = ImportPlanner.Apply(workspace.Data, package, options, workspace.Platforms);
 
-        Assert.Equal(1, result.Added);
-        Assert.Equal(2, result.Skipped);
+        Assert.Equal(2, result.Added); // MQS2 and the vSphere entry VCENTER
+        Assert.Equal(1, result.Skipped);
+        Assert.Equal(ConnectionProtocol.VSphere, workspace.Data.Entries.OfType<ConnectionEntry>().Single(c => c.Name == "VCENTER").Protocol);
         var imported = workspace.Data.Entries.OfType<ConnectionEntry>().Single(c => c.Name == "MQS2");
         Assert.Equal("psm-paris", imported.PlatformId);
         var resolved = workspace.Resolve(imported);

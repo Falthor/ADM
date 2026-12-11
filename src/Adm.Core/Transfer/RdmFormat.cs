@@ -108,7 +108,7 @@ public static partial class RdmFormat
                     LegacyPsmHost = psmHost,
                     CredentialKey = credentialKey,
                 };
-                if (!ConnectionComponents.All.Contains(shell.Component, StringComparer.OrdinalIgnoreCase))
+                if (!ConnectionComponents.IsSupported(shell.Component))
                 {
                     item.Unsupported = Loc.F("Import_UnsupportedComponent", shell.Component.Length == 0 ? "?" : shell.Component);
                 }
@@ -145,7 +145,7 @@ public static partial class RdmFormat
                     SourceType = type,
                     PsmServerKey = Text(connection, "CyberArkPSM/CyberArkJumpConnectionID"),
                 };
-                if (!ConnectionComponents.All.Contains(component ?? string.Empty, StringComparer.OrdinalIgnoreCase))
+                if (!ConnectionComponents.IsSupported(component ?? string.Empty))
                 {
                     item.Unsupported = string.IsNullOrWhiteSpace(component) ? Loc.T("Import_NoComponent") : Loc.F("Import_UnsupportedComponent", component);
                 }
@@ -313,7 +313,8 @@ public static partial class RdmFormat
         foreach (var folder in set.Entries.OfType<FolderEntry>())
         {
             var element = new XElement("Connection");
-            if (folder.FolderType != FolderType.Folder)
+            // RDM has no vSphere folder type: a plain folder there.
+            if (folder.FolderType is not (FolderType.Folder or FolderType.VSphere))
             {
                 element.Add(new XElement("GroupDetails", new XElement("GroupType", folder.FolderType.ToString())));
             }
@@ -346,7 +347,7 @@ public static partial class RdmFormat
                 "Connection",
                 new XElement(
                     "CyberArkPSM",
-                    new XElement("ComponentList", ConnectionComponents.All.Select(c => new XElement("string", c))),
+                    new XElement("ComponentList", ConnectionComponents.Supported.Select(c => new XElement("string", c))),
                     new XElement("CyberArkServer", platform.PsmHost)),
                 new XElement("ConnectionType", "CyberArkJump"),
                 new XElement("ID", id),

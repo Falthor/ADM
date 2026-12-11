@@ -940,9 +940,13 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
 
-        Entry? entry = choice.Key == NewEntryChoice.Rdp
-            ? _dialogs.EditRdp(new RdpEntry { ParentId = CurrentFolderId }, _workspace, _settings.PersonalCredentials, _keePassAccess)
-            : _dialogs.CreateConnection(_workspace, _keePassAccess, CurrentFolderId, choice.Template);
+        Entry? entry = choice.Key switch
+        {
+            NewEntryChoice.Rdp => _dialogs.EditRdp(new RdpEntry { ParentId = CurrentFolderId }, _workspace, _settings.PersonalCredentials, _keePassAccess),
+            NewEntryChoice.VSphere when choice.Template is null =>
+                _dialogs.EditConnection(new ConnectionEntry { ParentId = CurrentFolderId, Protocol = ConnectionProtocol.VSphere }, _workspace, _keePassAccess),
+            _ => _dialogs.CreateConnection(_workspace, _keePassAccess, CurrentFolderId, choice.Template),
+        };
         if (entry is null)
         {
             // Templates may have been edited from the dialog.

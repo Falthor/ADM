@@ -241,7 +241,7 @@ public sealed record EntryRow(Entry Entry, string Name, string Address, string P
         var valid = workspace.ProblemsOf(entry).Count == 0;
         var platform = entry switch
         {
-            ConnectionEntry { Protocol: ConnectionProtocol.Ssh } c => $"{workspace.EffectivePlatform(c)?.Name} · {c.ConnectionComponent}",
+            ConnectionEntry { Protocol: ConnectionProtocol.Ssh or ConnectionProtocol.VSphere } c => $"{workspace.EffectivePlatform(c)?.Name} · {c.ConnectionComponent}",
             ConnectionEntry c => workspace.EffectivePlatform(c)?.Name ?? string.Empty,
             _ => Loc.T("EntryType_RdpShort"),
         };

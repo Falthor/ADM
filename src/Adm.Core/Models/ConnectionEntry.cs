@@ -6,6 +6,9 @@ public enum ConnectionProtocol
 {
     Rdp,
     Ssh,
+
+    /// <summary>vSphere client opened by the PSM (component PSM-VSPHERE): an RDP session to the PSM, own entry type.</summary>
+    VSphere,
 }
 
 /// <summary>A connection to a target server through a CyberArk PSM.</summary>
@@ -51,19 +54,35 @@ public sealed class ConnectionEntry : SessionEntry
     public string ConnectionComponent => ConnectionComponents.For(Protocol);
 }
 
-/// <summary>The two CyberArk connection components ADM uses.</summary>
+/// <summary>The CyberArk connection components ADM uses.</summary>
 public static class ConnectionComponents
 {
     public const string Rdp = "PSM-RDP";
 
     public const string Ssh = "PSM-SSH";
 
+    /// <summary>vSphere entries only: fixed, never offered in the component list of a CyberArk PSM entry.</summary>
+    public const string VSphere = "PSM-VSPHERE";
+
+    /// <summary>Components of the list of a CyberArk PSM entry.</summary>
     public static IReadOnlyList<string> All { get; } = new[] { Rdp, Ssh };
 
-    public static string For(ConnectionProtocol protocol) => protocol == ConnectionProtocol.Ssh ? Ssh : Rdp;
+    /// <summary>Every component ADM can open (imports, templates).</summary>
+    public static IReadOnlyList<string> Supported { get; } = new[] { Rdp, Ssh, VSphere };
+
+    public static bool IsSupported(string? component) => Supported.Contains(component ?? string.Empty, StringComparer.OrdinalIgnoreCase);
+
+    public static string For(ConnectionProtocol protocol) => protocol switch
+    {
+        ConnectionProtocol.Ssh => Ssh,
+        ConnectionProtocol.VSphere => VSphere,
+        _ => Rdp,
+    };
 
     public static ConnectionProtocol ProtocolOf(string? component) =>
-        string.Equals(component, Ssh, StringComparison.OrdinalIgnoreCase) ? ConnectionProtocol.Ssh : ConnectionProtocol.Rdp;
+        string.Equals(component, Ssh, StringComparison.OrdinalIgnoreCase) ? ConnectionProtocol.Ssh
+        : string.Equals(component, VSphere, StringComparison.OrdinalIgnoreCase) ? ConnectionProtocol.VSphere
+        : ConnectionProtocol.Rdp;
 }
 
 public sealed class RdpOptions

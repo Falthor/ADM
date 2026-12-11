@@ -82,8 +82,8 @@
                     </c:FormRow>
 
                     <!-- Given to the entries below that leave theirs empty: PSM-RDP takes the Windows one, PSM-SSH the Linux one. -->
-                    <c:FormSection Title="Windows" />
-                    <c:FormRow Label="{l:T Compte_De_Support}" ToolTip="{l:T Folder_SupportAccountTip}">
+                    <c:FormSection x:Name="WindowsSection" Title="Windows" />
+                    <c:FormRow x:Name="WindowsRow" Label="{l:T Compte_De_Support}" ToolTip="{l:T Folder_SupportAccountTip}">
                         <DockPanel>
                         <!-- Loupe: search the account in CyberArk (PVWA SSO session); a Domain folder searches its own domain. -->
                         <Button x:Name="SupportSearchButton" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE721;" Margin="6,2,0,8"
@@ -101,10 +101,26 @@
                         </DockPanel>
                     </c:FormRow>
 
-                    <c:FormSection Title="Linux" />
-                    <c:FormRow Label="{l:T Ssh_AccountLabel}" ToolTip="{l:T Folder_SshAccountTip}">
+                    <c:FormSection x:Name="LinuxSection" Title="Linux" />
+                    <c:FormRow x:Name="LinuxRow" Label="{l:T Ssh_AccountLabel}" ToolTip="{l:T Folder_SshAccountTip}">
                         <c:AccountSearchBox x:Name="SshAccountBox" Placeholder="{l:T Folder_SshAccountPlaceholder}" />
                     </c:FormRow>
+
+                    <!-- vSphere folder: only this section; given to the vSphere entries below that leave theirs empty. -->
+                    <c:FormSection x:Name="VSphereSection" Title="{l:T VSphere_Section}" Visibility="Collapsed" />
+                    <c:FormRow x:Name="VSphereRow" Label="{l:T VSphere_AccountLabel}" ToolTip="{l:T VSphere_AccountTip}" Visibility="Collapsed">
+                        <ComboBox x:Name="VSphereAccountBox" IsEditable="True" TextSearch.TextPath="Token" FontFamily="{StaticResource MonoFont}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Token}" FontFamily="{StaticResource MonoFont}" />
+                                        <TextBlock Text="{Binding Value, StringFormat=→ {0}}" Margin="10,0,0,0" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </c:FormRow>
+                    <TextBlock x:Name="VSphereHint" Text="{l:T VSphere_FolderHint}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" Visibility="Collapsed" />
                 </StackPanel>
             </TabItem>
 

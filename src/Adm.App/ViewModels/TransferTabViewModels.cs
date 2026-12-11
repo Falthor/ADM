@@ -209,13 +209,14 @@ public static class ImportKinds
 {
     public static IReadOnlyList<ImportKind> Filterable { get; } = new[]
     {
-        ImportKind.LegacyPsm, ImportKind.Psm, ImportKind.RdpDirect, ImportKind.Credential, ImportKind.Unsupported,
+        ImportKind.LegacyPsm, ImportKind.Psm, ImportKind.VSphere, ImportKind.RdpDirect, ImportKind.Credential, ImportKind.Unsupported,
     };
 
     public static string Label(ImportKind kind) => kind switch
     {
         ImportKind.LegacyPsm => Loc.T("Import_KindLegacyPsm"),
         ImportKind.Psm => "PSM",
+        ImportKind.VSphere => "vSphere",
         ImportKind.RdpDirect => Loc.T("Import_KindRdpDirect"),
         ImportKind.Credential => Loc.T("Import_KindCredential"),
         ImportKind.Unsupported => Loc.T("Import_KindUnsupported"),
@@ -229,6 +230,7 @@ public static class ImportKinds
         {
             ImportKind.LegacyPsm => dark ? ("#FCB34B", "#46371F") : ("#9A4A00", "#FCE6CC"),
             ImportKind.Psm => dark ? ("#60CDFF", "#1F3A4D") : ("#0F5A9E", "#D6E8F8"),
+            ImportKind.VSphere => dark ? ("#5FD3CB", "#1E3B39") : ("#1D7A73", "#D5F1EE"),
             ImportKind.RdpDirect => dark ? ("#6CCB5F", "#2E3F2B") : ("#0E6A0E", "#D9F0D6"),
             ImportKind.Credential => dark ? ("#C69CFF", "#352A45") : ("#6B2FB8", "#EFE4FB"),
             _ => dark ? ("#C8C8C8", "#3A3A3A") : ("#5C5C5C", "#E8E8E8"),

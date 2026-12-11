@@ -36,7 +36,7 @@ public static partial class RdpFileFormat
                     Protocol = ConnectionComponents.ProtocolOf(component),
                 };
                 var item = new ImportItem(entry) { SourceType = "PSM", PsmServerKey = "rdp:" + host.ToLowerInvariant() };
-                if (!ConnectionComponents.All.Contains(component, StringComparer.OrdinalIgnoreCase))
+                if (!ConnectionComponents.IsSupported(component))
                 {
                     item.Unsupported = Localization.Loc.F("Import_UnsupportedComponent", component);
                 }

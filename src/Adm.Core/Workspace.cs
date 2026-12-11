@@ -62,13 +62,19 @@ public sealed partial class Workspace
 
     /// <summary>
     /// Account the folder chain gives to entries that leave theirs empty: the support account for
-    /// PSM-RDP, "compte # adresse" for PSM-SSH. Empty when no folder sets one.
+    /// PSM-RDP, "compte # adresse" for PSM-SSH, the "Compte vSphere" of a vSphere folder (never the
+    /// support account of another folder) for vSphere. Empty when no folder sets one.
     /// </summary>
     public (string Account, FolderEntry? From) InheritedAccount(Guid? parentId, ConnectionProtocol protocol)
     {
         foreach (var folder in Ancestors(parentId))
         {
-            var value = protocol == ConnectionProtocol.Ssh ? folder.SshAccount : folder.SupportAccount;
+            var value = protocol switch
+            {
+                ConnectionProtocol.Ssh => folder.SshAccount,
+                ConnectionProtocol.VSphere => folder.FolderType == FolderType.VSphere ? folder.VSphereAccount : string.Empty,
+                _ => folder.FolderType == FolderType.VSphere ? string.Empty : folder.SupportAccount,
+            };
             if (!string.IsNullOrWhiteSpace(value))
             {
                 return (value.Trim(), folder);
@@ -149,6 +155,7 @@ public sealed partial class Workspace
         FolderType.Site => Loc.T("FolderType_Site"),
         FolderType.Company => Loc.T("FolderType_Company"),
         FolderType.Customer => Loc.T("FolderType_Customer"),
+        FolderType.VSphere => Loc.T("FolderType_VSphere"),
         _ => Loc.T("FolderType_Folder"),
     };
 
@@ -289,7 +296,12 @@ public sealed partial class Workspace
 
         if (string.IsNullOrWhiteSpace(account))
         {
-            problems.Add(Loc.T(entry.Protocol == ConnectionProtocol.Ssh ? "Problem_EmptySshAccount" : "Problem_EmptyAccount"));
+            problems.Add(Loc.T(entry.Protocol switch
+            {
+                ConnectionProtocol.Ssh => "Problem_EmptySshAccount",
+                ConnectionProtocol.VSphere => "Problem_EmptyVSphereAccount",
+                _ => "Problem_EmptyAccount",
+            }));
         }
         else if (entry.Protocol == ConnectionProtocol.Ssh && !string.IsNullOrWhiteSpace(platform?.PsmpHost) && !Adm.Core.Ssh.PsmpTarget.IsValidAccount(account))
         {
@@ -483,7 +495,7 @@ public sealed partial class Workspace
     [GeneratedRegex(@"\$([A-Za-z0-9_]+)\$")]
     private static partial Regex VariablePattern();
 
-    [GeneratedRegex(@"^(USER|NAME|PARENT_NAME|(?:(?<type>FOLDER|DOMAIN|SITE|COMPANY|CUSTOMER)_)?CUSTOM_FIELD(?<field>[1-5])|(?<type>FOLDER|DOMAIN|SITE|COMPANY|CUSTOMER)_NAME)$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"^(USER|NAME|PARENT_NAME|(?:(?<type>FOLDER|DOMAIN|SITE|COMPANY|CUSTOMER|VSPHERE)_)?CUSTOM_FIELD(?<field>[1-5])|(?<type>FOLDER|DOMAIN|SITE|COMPANY|CUSTOMER|VSPHERE)_NAME)$", RegexOptions.IgnoreCase)]
     private static partial Regex BuiltInPattern();
 }
 

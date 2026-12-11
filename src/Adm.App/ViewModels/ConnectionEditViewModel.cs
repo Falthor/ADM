@@ -85,7 +85,17 @@ public sealed class ConnectionEditViewModel : ObservableObject
     /// <summary>PSM-SSH: a Linux server, field "Compte # adresse" with the CyberArk search.</summary>
     public bool IsSsh => Entry.Protocol == ConnectionProtocol.Ssh;
 
-    public bool IsRdp => !IsSsh;
+    /// <summary>PSM-RDP: Windows server, "Compte de support" with the CyberArk search.</summary>
+    public bool IsRdp => Entry.Protocol == ConnectionProtocol.Rdp;
+
+    /// <summary>vSphere entry: component fixed to PSM-VSPHERE, "Compte vSphere" without search.</summary>
+    public bool IsVSphere => Entry.Protocol == ConnectionProtocol.VSphere;
+
+    /// <summary>Component list (PSM-RDP / PSM-SSH) of a CyberArk PSM entry; a vSphere entry shows its fixed component instead.</summary>
+    public bool CanChooseComponent => !IsVSphere;
+
+    /// <summary>Type shown in the title bar.</summary>
+    public string EntryTypeLabel => Loc.T(IsVSphere ? "EntryType_VSphere" : "EntryType_Psm");
 
     /// <summary>Grey text of an empty account field: the folder's account it inherits ("Hérité de Lyon : lin_ops#067890_D").</summary>
     public string AccountPlaceholder
@@ -94,7 +104,7 @@ public sealed class ConnectionEditViewModel : ObservableObject
         {
             var (account, from) = _workspace.InheritedAccount(Entry.ParentId, Entry.Protocol);
             return from is null
-                ? (IsSsh ? Loc.T("Ssh_AccountPlaceholder") : string.Empty)
+                ? (IsSsh ? Loc.T("Ssh_AccountPlaceholder") : IsVSphere ? Loc.T("VSphere_AccountPlaceholder") : string.Empty)
                 : Loc.F("Connection_InheritedAccount", from.Name, account);
         }
     }
@@ -231,6 +241,24 @@ public sealed class ConnectionEditViewModel : ObservableObject
 
     private RelayCommand? _searchSupport;
 
+    /// <summary>"Changer…" of the remembered PVWA account: the search (Windows), or forget it so the next connection asks again (vSphere: no search here).</summary>
+    public RelayCommand ChangePvwaCommand => _changePvwa ??= new RelayCommand(p =>
+    {
+        if (!IsVSphere)
+        {
+            SearchSupportCommand.Execute(p);
+            return;
+        }
+
+        Entry.PvwaAccountId = null;
+        Entry.PvwaAccountLabel = null;
+        Entry.PvwaAccountKey = null;
+        OnPropertyChanged(nameof(HasRememberedPvwa));
+        OnPropertyChanged(nameof(RememberedPvwaText));
+    });
+
+    private RelayCommand? _changePvwa;
+
     public string Description
     {
         get => Entry.Description;
@@ -288,7 +316,7 @@ public sealed class ConnectionEditViewModel : ObservableObject
 
         if (string.IsNullOrWhiteSpace(Entry.Account) && _workspace.InheritedAccount(Entry.ParentId, Entry.Protocol).From is null)
         {
-            errors.Add(Loc.T(IsSsh ? "Problem_EmptySshAccount" : "Error_AccountRequired"));
+            errors.Add(Loc.T(IsSsh ? "Problem_EmptySshAccount" : IsVSphere ? "Problem_EmptyVSphereAccount" : "Error_AccountRequired"));
         }
         else if (IsSsh && Entry.Account.Trim().Length > 0 && !Entry.Account.Contains('$') && !Adm.Core.Ssh.PsmpTarget.IsValidAccount(Entry.Account))
         {

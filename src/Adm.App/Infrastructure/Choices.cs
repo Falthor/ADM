@@ -17,6 +17,7 @@ public sealed record FolderTypeChoice(FolderType Type, string Label)
     {
         new(FolderType.Folder, Workspace.TypeLabel(FolderType.Folder)),
         new(FolderType.Domain, Workspace.TypeLabel(FolderType.Domain)),
+        new(FolderType.VSphere, Workspace.TypeLabel(FolderType.VSphere)),
         new(FolderType.Site, Workspace.TypeLabel(FolderType.Site)),
         new(FolderType.Company, Workspace.TypeLabel(FolderType.Company)),
         new(FolderType.Customer, Workspace.TypeLabel(FolderType.Customer)),

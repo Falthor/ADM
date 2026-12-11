@@ -57,6 +57,9 @@ public partial class FolderDialog : Window
 
         SupportAccountBox.ItemsSource = workspace.AccountVariables(VariableSystem.Windows).Select(v => new AccountChoice(v.Token, v.Value)).ToList();
         SupportAccountBox.Text = folder.SupportAccount;
+        VSphereAccountBox.ItemsSource = SupportAccountBox.ItemsSource;
+        VSphereAccountBox.Text = folder.VSphereAccount;
+        ShowSections();
         // The "$DOMAIN_NAME$ = …" explanation of the type: on hover of the closed picker only.
         FolderPopup.Opened += (_, _) => ToolTipService.SetIsEnabled(FolderToggle, false);
         FolderPopup.Closed += (_, _) => ToolTipService.SetIsEnabled(FolderToggle, true);
@@ -163,6 +166,7 @@ public partial class FolderDialog : Window
         }
 
         UpdateHeaderIcon();
+        ShowSections();
         var prefix = Workspace.Prefix(SelectedType);
         var name = NameBox.Text.Trim();
         FolderToggle.ToolTip = Loc.F("Folder_TypeHint", prefix, name);
@@ -170,6 +174,21 @@ public partial class FolderDialog : Window
         {
             field.Prefix = prefix;
         }
+    }
+
+    /// <summary>A vSphere folder shows only its "vSphere" section; the other types Windows and Linux only.</summary>
+    private void ShowSections()
+    {
+        if (VSphereSection is null)
+        {
+            return;
+        }
+
+        var vSphere = SelectedType == FolderType.VSphere;
+        var classic = vSphere ? Visibility.Collapsed : Visibility.Visible;
+        var own = vSphere ? Visibility.Visible : Visibility.Collapsed;
+        WindowsSection.Visibility = WindowsRow.Visibility = LinuxSection.Visibility = LinuxRow.Visibility = classic;
+        VSphereSection.Visibility = VSphereRow.Visibility = VSphereHint.Visibility = own;
     }
 
     /// <summary>Click on the header icon: opens the "Apparence" page.</summary>
@@ -215,7 +234,8 @@ public partial class FolderDialog : Window
             return;
         }
 
-        var sshAccount = SshAccountBox.Text.Trim();
+        var vSphere = SelectedType == FolderType.VSphere;
+        var sshAccount = vSphere ? string.Empty : SshAccountBox.Text.Trim();
         if (sshAccount.Length > 0 && !sshAccount.Contains('$') && !Adm.Core.Ssh.PsmpTarget.IsValidAccount(sshAccount))
         {
             TopWindow.Show(Loc.F("Problem_BadSshAccount", sshAccount), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -228,8 +248,10 @@ public partial class FolderDialog : Window
         _folder.IsFavorite = FavoriteToggle.IsChecked == true;
         _folder.Color = _appearance?.Color ?? string.Empty;
         _folder.PlatformId = (PlatformBox.SelectedItem as PlatformChoice)?.Id;
-        _folder.SupportAccount = SupportAccountBox.Text.Trim();
-        _folder.SshAccount = SshAccountBox.Text.Trim();
+        // Only the sections shown are kept: a vSphere folder gives no Windows/Linux account, the others no vSphere account.
+        _folder.SupportAccount = vSphere ? string.Empty : SupportAccountBox.Text.Trim();
+        _folder.SshAccount = sshAccount;
+        _folder.VSphereAccount = vSphere ? VSphereAccountBox.Text.Trim() : string.Empty;
         _folder.CustomFields = _fields.Select(f => new CustomField { Title = f.Title.Trim(), Value = f.Value }).ToList();
         _folder.Description = DescriptionBox.Text;
         _folder.DefaultRdpOptions = _rdpOptions;

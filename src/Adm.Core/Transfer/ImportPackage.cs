@@ -39,6 +39,9 @@ public enum ImportKind
     /// <summary>A PSM entry (RDM CyberArk PSM, ADM PSM entry…).</summary>
     Psm,
 
+    /// <summary>A vSphere entry (component PSM-VSPHERE).</summary>
+    VSphere,
+
     /// <summary>A direct RDP connection to the server itself.</summary>
     RdpDirect,
 
@@ -113,6 +116,7 @@ public sealed class ImportItem
         : SourceKind ?? Entry switch
         {
             FolderEntry => ImportKind.Folder,
+            ConnectionEntry { Protocol: ConnectionProtocol.VSphere } => ImportKind.VSphere,
             ConnectionEntry => ImportKind.Psm,
             _ => ImportKind.RdpDirect,
         };

@@ -15,7 +15,9 @@ public partial class ConnectionDialog : Window
         WindowBar.UseAsHeader(this, TitleHeader);
         _editor = editor;
         DataContext = editor;
-        Title = string.IsNullOrEmpty(editor.Name) ? Loc.T("Connection_NewTitle") : Loc.F("Connection_EditTitle", editor.Name);
+        Title = editor.IsVSphere
+            ? string.IsNullOrEmpty(editor.Name) ? Loc.T("VSphere_NewTitle") : Loc.F("VSphere_EditTitle", editor.Name)
+            : string.IsNullOrEmpty(editor.Name) ? Loc.T("Connection_NewTitle") : Loc.F("Connection_EditTitle", editor.Name);
         Loaded += (_, _) => NameBox.Focus();
         // PVWA session opened or closed elsewhere (top bar): the loupe of "Support account" follows.
         EventHandler refresh = (_, _) => editor.RefreshSupportSearch();

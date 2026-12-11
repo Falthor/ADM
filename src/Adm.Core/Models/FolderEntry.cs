@@ -10,6 +10,9 @@ public enum FolderType
     Site,
     Company,
     Customer,
+
+    /// <summary>vCenters: only a "vSphere" section (Compte vSphere), given to the vSphere entries below.</summary>
+    VSphere,
 }
 
 /// <summary>
@@ -34,6 +37,9 @@ public sealed class FolderEntry : Entry
 
     /// <summary>Optional "compte # adresse" given to the PSM-SSH entries below that leave theirs empty ("lin_ops#012345_P").</summary>
     public string SshAccount { get; set; } = string.Empty;
+
+    /// <summary>vSphere folders only: account given to the vSphere entries below that leave theirs empty ("svc_vc@vsphere.example").</summary>
+    public string VSphereAccount { get; set; } = string.Empty;
 
     /// <summary>Default RDP settings for the entries below (mockup tab "Paramètres RDP par défaut"); null = inherit from the parent folder.</summary>
     public RdpOptions? DefaultRdpOptions { get; set; }

@@ -1353,4 +1353,18 @@ La connexion risque d'être refusée tant que le compte n'est pas libéré. Le c
   <data name="SupSearch_WordsTip" xml:space="preserve"><value>Astuce : « ZZAGOP0 pp » = comptes ZZAGOP0… dont l'adresse contient pp.</value></data>
   <data name="SupSearch_Expired" xml:space="preserve"><value>La session PVWA a expiré. Reconnecte-toi pour continuer la recherche.</value></data>
   <data name="SupSearch_Reconnect" xml:space="preserve"><value>Se reconnecter</value></data>
+  <data name="FolderType_VSphere" xml:space="preserve"><value>vSphere</value></data>
+  <data name="EntryType_VSphere" xml:space="preserve"><value>vSphere</value></data>
+  <data name="EntryType_VSphereSub" xml:space="preserve"><value>via CyberArk · PSM-VSPHERE</value></data>
+  <data name="EntryType_VSphereDesc" xml:space="preserve"><value>Client vSphere ouvert par le PSM (component PSM-VSPHERE). Même fonctionnement qu'une entrée CyberArk PSM, sans recherche de compte.</value></data>
+  <data name="VSphere_Section" xml:space="preserve"><value>vSphere</value></data>
+  <data name="VSphere_AccountLabel" xml:space="preserve"><value>Compte vSphere</value></data>
+  <data name="VSphere_AccountTip" xml:space="preserve"><value>Compte vSphere (ex. svc_vc@vsphere.example) donné aux entrées vSphere de ce dossier qui laissent le leur vide.</value></data>
+  <data name="VSphere_FolderHint" xml:space="preserve"><value>Pas de section Windows ni Linux sur un dossier vSphere.</value></data>
+  <data name="VSphere_AccountPlaceholder" xml:space="preserve"><value>ex. svc_vc@vsphere.example</value></data>
+  <data name="VSphere_ComponentTip" xml:space="preserve"><value>Component imposé pour une entrée vSphere.</value></data>
+  <data name="Problem_EmptyVSphereAccount" xml:space="preserve"><value>Le compte vSphere est vide (ni sur l'entrée, ni sur un dossier vSphere au-dessus).</value></data>
+  <data name="Connexion_VSphere" xml:space="preserve"><value>Connexion vSphere</value></data>
+  <data name="VSphere_NewTitle" xml:space="preserve"><value>Nouvelle connexion vSphere</value></data>
+  <data name="VSphere_EditTitle" xml:space="preserve"><value>Connexion vSphere – {0}</value></data>
 </root>
