@@ -37,6 +37,8 @@
             <TextBlock x:Name="TipText" DockPanel.Dock="Top" Text="{l:T SupSearch_Tip}" FontSize="11" Foreground="{DynamicResource TextMuted}"
                        TextWrapping="Wrap" Margin="0,0,0,8" />
             <TextBox x:Name="SearchBox" DockPanel.Dock="Top" TextChanged="OnSearchChanged" />
+            <TextBlock DockPanel.Dock="Top" Text="{l:T SupSearch_WordsTip}" FontSize="11" Foreground="{DynamicResource TextMuted}"
+                       TextWrapping="Wrap" Margin="0,-4,0,4" />
 
             <!-- Value written in the field (only when the account is in the folder's domain). -->
             <StackPanel x:Name="FillPanel" DockPanel.Dock="Bottom" Margin="0,10,0,0">
@@ -83,8 +85,11 @@
                                             <ColumnDefinition Width="230" />
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Text="{Binding UserName}" Style="{StaticResource Mono}" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="1" Text="{Binding Address}" FontWeight="{Binding AddressWeight}" Foreground="{DynamicResource TextSoft}"
-                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="1" FontWeight="{Binding AddressWeight}" Foreground="{DynamicResource TextSoft}"
+                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Address}">
+                                            <Run Text="{Binding AddressBefore, Mode=OneWay}" /><Run Text="{Binding AddressMatch, Mode=OneWay}"
+                                                Background="{DynamicResource WarnPillBg}" Foreground="{DynamicResource Text}" /><Run Text="{Binding AddressAfter, Mode=OneWay}" />
+                                        </TextBlock>
                                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE72E;" FontSize="12" Margin="0,0,6,0" Foreground="{Binding LockBrush}"
                                                        Visibility="{Binding IsLocked, Converter={StaticResource Visible}}" VerticalAlignment="Center" />
@@ -95,8 +100,12 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-                    <TextBlock x:Name="EmptyText" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,0,0"
-                               Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" TextAlignment="Center" />
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,0,0">
+                        <TextBlock x:Name="EmptyText" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" TextAlignment="Center" />
+                        <!-- PVWA session expired while the window is open: sign in again from here. -->
+                        <Button x:Name="ReconnectButton" Content="{l:T SupSearch_Reconnect}" Click="OnReconnect" Style="{StaticResource PrimaryButton}"
+                                HorizontalAlignment="Center" Margin="0,10,0,0" Visibility="Collapsed" />
+                    </StackPanel>
                 </Grid>
             </Border>
         </DockPanel>

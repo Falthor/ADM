@@ -998,7 +998,7 @@ Folders are deleted with everything in them.</value></data>
   <data name="Session_TicketNotRenewed" xml:space="preserve"><value>The PVWA gave no new connection.</value></data>
   <data name="Connection_PvwaRemembered" xml:space="preserve"><value>Remembered PVWA account: {0}</value></data>
   <data name="Connection_PvwaChange" xml:space="preserve"><value>Change…</value></data>
-  <data name="Connection_PvwaChangeTip" xml:space="preserve"><value>Forgets this account: the next connection searches again (list if there are several).</value></data>
+  <data name="Connection_PvwaChangeTip" xml:space="preserve"><value>Search another account in CyberArk (cancel keeps this one).</value></data>
   <data name="Window_Minimize" xml:space="preserve"><value>Minimize</value></data>
   <data name="Window_Maximize" xml:space="preserve"><value>Maximize</value></data>
   <data name="Window_Close" xml:space="preserve"><value>Close</value></data>
@@ -1350,4 +1350,7 @@ Sign in to the PVWA now?</value></data>
   <data name="SupSearch_LockedWarn" xml:space="preserve"><value>{0} is locked by {1}.
 
 The connection may be refused until the account is released. Choose it anyway?</value></data>
+  <data name="SupSearch_WordsTip" xml:space="preserve"><value>Tip: "ZZAGOP0 pp" = ZZAGOP0… accounts whose address contains pp.</value></data>
+  <data name="SupSearch_Expired" xml:space="preserve"><value>The PVWA session has expired. Sign in again to continue the search.</value></data>
+  <data name="SupSearch_Reconnect" xml:space="preserve"><value>Sign in again</value></data>
 </root>

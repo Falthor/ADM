@@ -998,7 +998,7 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="Session_TicketNotRenewed" xml:space="preserve"><value>Le PVWA n'a pas donné de nouvelle connexion.</value></data>
   <data name="Connection_PvwaRemembered" xml:space="preserve"><value>Compte PVWA retenu : {0}</value></data>
   <data name="Connection_PvwaChange" xml:space="preserve"><value>Changer…</value></data>
-  <data name="Connection_PvwaChangeTip" xml:space="preserve"><value>Oublie ce compte : la prochaine connexion le cherche à nouveau (liste s'il y en a plusieurs).</value></data>
+  <data name="Connection_PvwaChangeTip" xml:space="preserve"><value>Rechercher un autre compte dans CyberArk (annuler garde celui-ci).</value></data>
   <data name="Window_Minimize" xml:space="preserve"><value>Réduire</value></data>
   <data name="Window_Maximize" xml:space="preserve"><value>Agrandir</value></data>
   <data name="Window_Close" xml:space="preserve"><value>Fermer</value></data>
@@ -1350,4 +1350,7 @@ Se connecter au PVWA maintenant ?</value></data>
   <data name="SupSearch_LockedWarn" xml:space="preserve"><value>{0} est verrouillé par {1}.
 
 La connexion risque d'être refusée tant que le compte n'est pas libéré. Le choisir quand même ?</value></data>
+  <data name="SupSearch_WordsTip" xml:space="preserve"><value>Astuce : « ZZAGOP0 pp » = comptes ZZAGOP0… dont l'adresse contient pp.</value></data>
+  <data name="SupSearch_Expired" xml:space="preserve"><value>La session PVWA a expiré. Reconnecte-toi pour continuer la recherche.</value></data>
+  <data name="SupSearch_Reconnect" xml:space="preserve"><value>Se reconnecter</value></data>
 </root>

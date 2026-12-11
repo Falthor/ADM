@@ -19,6 +19,8 @@ public partial class SupportSearchDialog : Window
     private const int MinLength = 3;
 
     private readonly string _folderDomain;
+    private readonly string? _pvwaUrl;
+    private bool _expired;
     private readonly DispatcherTimer _debounce = new() { Interval = TimeSpan.FromMilliseconds(350) };
     private readonly DispatcherTimer _redraw = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private List<PvwaSupportAccount> _accounts = new();
@@ -27,9 +29,10 @@ public partial class SupportSearchDialog : Window
     private bool _searching;
     private int _pendingLocks;
 
-    public SupportSearchDialog(string folderDomain, string initialText)
+    public SupportSearchDialog(string folderDomain, string initialText, string? pvwaUrl)
     {
         InitializeComponent();
+        _pvwaUrl = pvwaUrl;
         Title = Loc.T("SupSearch_Title");
         _folderDomain = folderDomain.Trim();
         _domain = _folderDomain;
@@ -105,7 +108,7 @@ public partial class SupportSearchDialog : Window
         var cancel = new CancellationTokenSource();
         _cancel = cancel;
         var text = SearchBox.Text.Trim();
-        if (text.Length < MinLength)
+        if (PvwaSupport.ParseQuery(text).Name.Length < MinLength)
         {
             _accounts = new List<PvwaSupportAccount>();
             _searching = false;
@@ -114,6 +117,13 @@ public partial class SupportSearchDialog : Window
             return;
         }
 
+        if (!SupportAccountSearch.IsConnected())
+        {
+            ShowExpired();
+            return;
+        }
+
+        _expired = false;
         _searching = true;
         Redraw();
         IReadOnlyList<PvwaSupportAccount> found;
@@ -123,6 +133,11 @@ public partial class SupportSearchDialog : Window
         }
         catch (OperationCanceledException)
         {
+            return;
+        }
+        catch (PvwaException ex) when (ex.IsUnauthorized)
+        {
+            ShowExpired();
             return;
         }
         catch (Exception ex) when (ex is PvwaException or System.Net.Http.HttpRequestException)
@@ -187,6 +202,33 @@ public partial class SupportSearchDialog : Window
         }
     }
 
+    /// <summary>The PVWA session ended: message and "Se reconnecter" in place of the list.</summary>
+    private void ShowExpired()
+    {
+        _expired = true;
+        _searching = false;
+        _pendingLocks = 0;
+        _accounts = new List<PvwaSupportAccount>();
+        Redraw();
+    }
+
+    private async void OnReconnect(object sender, RoutedEventArgs e)
+    {
+        ReconnectButton.IsEnabled = false;
+        try
+        {
+            if (await SupportAccountSearch.SignIn(_pvwaUrl) && SupportAccountSearch.IsConnected())
+            {
+                _expired = false;
+                await SearchAsync();
+            }
+        }
+        finally
+        {
+            ReconnectButton.IsEnabled = true;
+        }
+    }
+
     private void Redraw()
     {
         var selectedId = (AccountList.SelectedItem as Row)?.Account?.Account.Id;
@@ -194,6 +236,7 @@ public partial class SupportSearchDialog : Window
         var rows = new List<Row>();
         var lockedHeaderShown = false;
         var lockedCount = ordered.Count(a => a.Lock.IsLocked);
+        var words = PvwaSupport.ParseQuery(SearchBox.Text).AddressWords;
         foreach (var account in ordered)
         {
             if (account.Lock.IsLocked && !lockedHeaderShown)
@@ -202,7 +245,7 @@ public partial class SupportSearchDialog : Window
                 lockedHeaderShown = true;
             }
 
-            rows.Add(new Row(account, this, _pendingLocks > 0, AllDomains));
+            rows.Add(new Row(account, this, _pendingLocks > 0, AllDomains, words));
         }
 
         AccountList.ItemsSource = rows;
@@ -211,11 +254,13 @@ public partial class SupportSearchDialog : Window
             ?? rows.FirstOrDefault(r => r.IsAccount);
 
         var text = SearchBox.Text.Trim();
-        EmptyText.Text = text.Length < MinLength ? Loc.F("SupSearch_TypeMore", MinLength)
+        EmptyText.Text = _expired ? Loc.T("SupSearch_Expired")
+            : PvwaSupport.ParseQuery(text).Name.Length < MinLength ? Loc.F("SupSearch_TypeMore", MinLength)
             : _searching ? Loc.T("SupSearch_Searching")
             : _accounts.Count == 0 ? (AllDomains ? Loc.F("SupSearch_NoneAll", text) : Loc.F("SupSearch_NoneDomain", text, _domain))
             : string.Empty;
         EmptyText.Visibility = EmptyText.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ReconnectButton.Visibility = _expired ? Visibility.Visible : Visibility.Collapsed;
 
         var free = _accounts.Count(a => a.Lock.Known && !a.Lock.IsLocked);
         CountText.Text = _accounts.Count == 0 ? string.Empty
@@ -290,9 +335,10 @@ public partial class SupportSearchDialog : Window
             LockBrush = Brushes.Transparent;
         }
 
-        public Row(PvwaSupportAccount account, SupportSearchDialog owner, bool loading, bool allDomains)
+        public Row(PvwaSupportAccount account, SupportSearchDialog owner, bool loading, bool allDomains, IReadOnlyList<string> words)
         {
             Account = account;
+            (AddressBefore, AddressMatch, AddressAfter) = PvwaSupport.Highlight(account.Account.Address, words);
             var mine = IsMine(account.Lock);
             LockText = TextOf(account.Lock, mine, loading);
             LockBrush = owner.Res(BrushKey(account.Lock, mine));
@@ -313,6 +359,12 @@ public partial class SupportSearchDialog : Window
         public string UserName => Account?.Account.UserName ?? string.Empty;
 
         public string Address => Account?.Account.Address ?? string.Empty;
+
+        public string AddressBefore { get; } = string.Empty;
+
+        public string AddressMatch { get; } = string.Empty;
+
+        public string AddressAfter { get; } = string.Empty;
 
         public string Safe => Account?.Account.SafeName ?? string.Empty;
 

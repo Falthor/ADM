@@ -149,10 +149,19 @@ public sealed partial class MainViewModel
             return Array.Empty<PvwaSupportAccount>();
         }
 
-        var found = await session.Client.SearchSupportAccountsAsync(text, domain, Array.Empty<string>(), cancel,
-            lockDetails: false, excludeSafes: _workspace.ItConfig.EmergencySafeSuffixes());
-        session.Touch();
-        return found;
+        try
+        {
+            var found = await session.Client.SearchSupportAccountsAsync(text, domain, Array.Empty<string>(), cancel,
+                lockDetails: false, excludeSafes: _workspace.ItConfig.EmergencySafeSuffixes());
+            session.Touch();
+            return found;
+        }
+        catch (PvwaException ex) when (ex.IsUnauthorized)
+        {
+            // Session ended on the PVWA side: the search window offers to sign in again.
+            ForgetPvwa();
+            throw;
+        }
     }
 
     /// <summary>Lock of one account found by the search of the field.</summary>

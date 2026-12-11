@@ -169,11 +169,15 @@ public sealed class PvwaClient : IDisposable
         bool lockDetails = true, IReadOnlyList<string>? excludeSafes = null)
     {
         const int Page = 100;
-        var name = account.Trim();
+        // "ZZAGOP0 pp": account name starting with ZZAGOP0, address containing "pp" (like the PVWA web search).
+        var query = PvwaSupport.ParseQuery(account);
+        var name = query.Name;
+        var search = string.Join(' ', new[] { name }.Concat(query.AddressWords));
+        var searchType = query.AddressWords.Count > 0 ? "contains" : "startswith";
         var found = new List<(PvwaAccount Account, PvwaLock Lock)>();
         for (var offset = 0; offset < 2000; offset += Page)
         {
-            var url = $"{_base}/API/Accounts?limit={Page}&offset={offset}&search={Uri.EscapeDataString(name)}&searchType=startswith";
+            var url = $"{_base}/API/Accounts?limit={Page}&offset={offset}&search={Uri.EscapeDataString(search)}&searchType={searchType}";
             using var response = await _http.GetAsync(url, cancel).ConfigureAwait(false);
             var body = await response.Content.ReadAsStringAsync(cancel).ConfigureAwait(false);
             Check(response, body);
@@ -185,7 +189,7 @@ public sealed class PvwaClient : IDisposable
                 {
                     count++;
                     var item = new PvwaAccount(Str(a, "id"), Str(a, "userName"), Str(a, "address"), Str(a, "platformId"), Str(a, "safeName"), Str(a, "name"));
-                    if (item.UserName.StartsWith(name, StringComparison.OrdinalIgnoreCase)
+                    if (query.Matches(item)
                         && (domain.Length == 0 || PvwaSupport.IsInDomain(item.Address, domain))
                         && (safeFilter.Count == 0 || safeFilter.Any(f => item.SafeName.Contains(f, StringComparison.OrdinalIgnoreCase)))
                         && (excludeSafes is null || !excludeSafes.Any(x => item.SafeName.EndsWith(x, StringComparison.OrdinalIgnoreCase)))

@@ -94,4 +94,20 @@ public class PvwaSupportTests
         var names = PvwaSupport.Ordered(list, "ME").Select(a => a.Account.UserName).ToArray();
         Assert.Equal(new[] { "ZZAGOP001", "ZZAGOP005", "ZZAGOP003", "ZZAGOP002", "ZZAGOP004" }, names);
     }
+
+    [Fact]
+    public void ParseQuery_FirstWordIsAccountOthersAreAddressParts()
+    {
+        var query = PvwaSupport.ParseQuery("  ZZAGOP0   pp fr ");
+        Assert.Equal("ZZAGOP0", query.Name);
+        Assert.Equal(new[] { "pp", "fr" }, query.AddressWords);
+        Assert.True(query.Matches(new PvwaAccount("1", "zzagop012", "APP.corp.fr", "P", "S", "n")));
+        Assert.False(query.Matches(new PvwaAccount("2", "ZZAGOP012", "app.corp.example", "P", "S", "n")));
+        Assert.False(query.Matches(new PvwaAccount("3", "XZAGOP012", "app.corp.fr", "P", "S", "n")));
+        Assert.Empty(PvwaSupport.ParseQuery("ZZAGOP0").AddressWords);
+    }
+
+    [Fact]
+    public void Highlight_CutsAroundTheFirstWordFound() =>
+        Assert.Equal(("a", "PP", ".corp.example"), PvwaSupport.Highlight("aPP.corp.example", new[] { "zz", "pp" }));
 }

@@ -103,7 +103,7 @@
                     <Border CornerRadius="6" Padding="10,6" Margin="0,2,0,6" Background="{DynamicResource SelectedBg}"
                             Visibility="{Binding HasRememberedPvwa, Converter={StaticResource Visible}}">
                         <DockPanel>
-                            <Button DockPanel.Dock="Right" Content="{l:T Connection_PvwaChange}" Command="{Binding ForgetPvwaCommand}" Style="{StaticResource LinkButton}"
+                            <Button DockPanel.Dock="Right" Content="{l:T Connection_PvwaChange}" Command="{Binding SearchSupportCommand}" Style="{StaticResource LinkButton}"
                                     ToolTip="{l:T Connection_PvwaChangeTip}" VerticalAlignment="Center" />
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xEA18;" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource AccentText}" />
                             <TextBlock Text="{Binding RememberedPvwaText}" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />

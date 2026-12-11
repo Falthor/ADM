@@ -76,7 +76,7 @@ public static class SupportAccountSearch
             }
         }
 
-        var dialog = new Views.SupportSearchDialog(folderDomain, InitialText(currentValue)) { Owner = owner };
+        var dialog = new Views.SupportSearchDialog(folderDomain, InitialText(currentValue), pvwaPlatform ? pvwaUrl : null) { Owner = owner };
         return dialog.ShowDialog() == true ? dialog.Picked : null;
     }
 

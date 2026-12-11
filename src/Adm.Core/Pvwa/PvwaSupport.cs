@@ -15,6 +15,17 @@ public sealed record PvwaLock(bool Known, string LockedBy, DateTimeOffset? Since
 /// <summary>A support account found for "compte + machine", with its lock.</summary>
 public sealed record PvwaSupportAccount(PvwaAccount Account, PvwaLock Lock);
 
+/// <summary>
+/// Text typed in the support account search: first word = start of the account name, other words =
+/// parts the address must contain ("ZZAGOP0 pp").
+/// </summary>
+public sealed record PvwaAccountQuery(string Name, IReadOnlyList<string> AddressWords)
+{
+    public bool Matches(PvwaAccount account) =>
+        account.UserName.StartsWith(Name, StringComparison.OrdinalIgnoreCase)
+        && AddressWords.All(w => account.Address.Contains(w, StringComparison.OrdinalIgnoreCase));
+}
+
 /// <summary>Helpers of the "PVWA (SSO)" PSM method: domain of a machine and lock fields.</summary>
 public static class PvwaSupport
 {
@@ -29,6 +40,28 @@ public static class PvwaSupport
 
         var dot = host.IndexOf('.');
         return dot > 0 && dot < host.Length - 1 ? host[(dot + 1)..] : string.Empty;
+    }
+
+    /// <summary>Splits the search text: first word = account name start, then address parts.</summary>
+    public static PvwaAccountQuery ParseQuery(string text)
+    {
+        var words = (text ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return new PvwaAccountQuery(words.Length > 0 ? words[0] : string.Empty, words.Skip(1).ToList());
+    }
+
+    /// <summary>Address cut around the first address word found: (before, match, after) for highlighting.</summary>
+    public static (string Before, string Match, string After) Highlight(string address, IReadOnlyList<string> words)
+    {
+        foreach (var word in words)
+        {
+            var at = address.IndexOf(word, StringComparison.OrdinalIgnoreCase);
+            if (at >= 0)
+            {
+                return (address[..at], address.Substring(at, word.Length), address[(at + word.Length)..]);
+            }
+        }
+
+        return (address, string.Empty, string.Empty);
     }
 
     /// <summary>Key under which an entry remembers its PVWA account: the search it answers ("name|domain").</summary>

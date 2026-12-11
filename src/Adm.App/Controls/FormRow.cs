@@ -5,8 +5,8 @@ using System.Windows.Markup;
 namespace Adm.App.Controls;
 
 /// <summary>
-/// One line of a compact form: label on the left (150 px), field in the middle, optional hint on the right
-/// (for example the resolved value of a variable).
+/// One line of a compact form: label on the left (150 px), field on the right, optional hint in small
+/// grey text under the field (for example the resolved value of a variable).
 /// </summary>
 [ContentProperty(nameof(Field))]
 public sealed class FormRow : Grid
@@ -21,18 +21,20 @@ public sealed class FormRow : Grid
         nameof(Field), typeof(UIElement), typeof(FormRow), new PropertyMetadata(null, (d, e) => ((FormRow)d).SetField(e.OldValue as UIElement, e.NewValue as UIElement)));
 
     private readonly TextBlock _label = new() { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 10, 0) };
-    private readonly TextBlock _hint = new() { VerticalAlignment = VerticalAlignment.Center, FontSize = 11, Margin = new Thickness(8, 0, 0, 0), Visibility = Visibility.Collapsed, MaxWidth = 220, TextTrimming = TextTrimming.CharacterEllipsis };
+    private readonly TextBlock _hint = new() { FontSize = 11, Margin = new Thickness(2, -6, 0, 6), Visibility = Visibility.Collapsed, TextTrimming = TextTrimming.CharacterEllipsis };
 
     public FormRow()
     {
         MinHeight = 34;
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(150) });
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         _label.SetResourceReference(TextBlock.ForegroundProperty, "TextSoft");
         _hint.SetResourceReference(TextBlock.ForegroundProperty, "TextMuted");
         _hint.SetResourceReference(TextBlock.FontFamilyProperty, "MonoFont");
-        SetColumn(_hint, 2);
+        SetColumn(_hint, 1);
+        SetRow(_hint, 1);
         Children.Add(_label);
         Children.Add(_hint);
     }
