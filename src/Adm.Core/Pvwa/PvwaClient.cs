@@ -163,7 +163,10 @@ public sealed class PvwaClient : IDisposable
     /// any domain when empty), optionally only in safes whose name contains one of <paramref name="safeFilter"/>.
     /// The lock of each account is read when the PVWA gives it (else Unknown).
     /// </summary>
-    public async Task<IReadOnlyList<PvwaSupportAccount>> SearchSupportAccountsAsync(string account, string domain, IReadOnlyList<string> safeFilter, CancellationToken cancel = default)
+    /// <param name="lockDetails">Ask each account's lock when the list does not give it (false: the caller asks them later with <see cref="AccountLockAsync"/>).</param>
+    /// <param name="excludeSafes">Safes left out: those whose name ends with one of these (emergency safes).</param>
+    public async Task<IReadOnlyList<PvwaSupportAccount>> SearchSupportAccountsAsync(string account, string domain, IReadOnlyList<string> safeFilter, CancellationToken cancel = default,
+        bool lockDetails = true, IReadOnlyList<string>? excludeSafes = null)
     {
         const int Page = 100;
         var name = account.Trim();
@@ -185,6 +188,7 @@ public sealed class PvwaClient : IDisposable
                     if (item.UserName.StartsWith(name, StringComparison.OrdinalIgnoreCase)
                         && (domain.Length == 0 || PvwaSupport.IsInDomain(item.Address, domain))
                         && (safeFilter.Count == 0 || safeFilter.Any(f => item.SafeName.Contains(f, StringComparison.OrdinalIgnoreCase)))
+                        && (excludeSafes is null || !excludeSafes.Any(x => item.SafeName.EndsWith(x, StringComparison.OrdinalIgnoreCase)))
                         && !found.Any(f => f.Account.Id == item.Id))
                     {
                         found.Add((item, PvwaSupport.LockOf(a)));
@@ -199,19 +203,39 @@ public sealed class PvwaClient : IDisposable
         }
 
         // The accounts list rarely says who locked an account: ask the details the PVWA web page
-        // uses, for the few accounts found (best effort, ignored when this PVWA does not have them).
-        var result = new List<PvwaSupportAccount>();
-        foreach (var (item, known) in found.OrderBy(f => f.Account.UserName, StringComparer.OrdinalIgnoreCase).ThenBy(f => f.Account.Address, StringComparer.OrdinalIgnoreCase))
+        // uses (best effort, ignored when this PVWA does not have them), a few at a time.
+        var ordered = found.OrderBy(f => f.Account.UserName, StringComparer.OrdinalIgnoreCase).ThenBy(f => f.Account.Address, StringComparer.OrdinalIgnoreCase).ToList();
+        var locks = ordered.Select(f => f.Lock).ToArray();
+        if (lockDetails)
         {
-            var lockInfo = known.Known || found.Count > 30 ? known : await LockDetailsAsync(item.Id, cancel).ConfigureAwait(false);
-            result.Add(new PvwaSupportAccount(item, lockInfo));
+            using var gate = new SemaphoreSlim(LockParallelism);
+            await Task.WhenAll(ordered.Select(async (f, i) =>
+            {
+                if (f.Lock.Known)
+                {
+                    return;
+                }
+
+                await gate.WaitAsync(cancel).ConfigureAwait(false);
+                try
+                {
+                    locks[i] = await AccountLockAsync(f.Account.Id, cancel).ConfigureAwait(false);
+                }
+                finally
+                {
+                    gate.Release();
+                }
+            })).ConfigureAwait(false);
         }
 
-        return result;
+        return ordered.Select((f, i) => new PvwaSupportAccount(f.Account, locks[i])).ToList();
     }
 
+    /// <summary>Lock details asked at the same time (the PVWA web page does about as many).</summary>
+    public const int LockParallelism = 6;
+
     /// <summary>Lock of one account from its details (PVWA web endpoints), or Unknown.</summary>
-    private async Task<PvwaLock> LockDetailsAsync(string accountId, CancellationToken cancel)
+    public async Task<PvwaLock> AccountLockAsync(string accountId, CancellationToken cancel = default)
     {
         foreach (var path in new[] { $"/API/ExtendedAccounts/{Uri.EscapeDataString(accountId)}/overview", $"/API/ExtendedAccounts/{Uri.EscapeDataString(accountId)}" })
         {

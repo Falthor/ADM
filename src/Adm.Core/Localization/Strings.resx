@@ -1322,4 +1322,32 @@ Message du PSMP : {1}</value></data>
   <data name="Ssh_Tomorrow" xml:space="preserve"><value>demain {0}</value></data>
   <data name="Store_Recovered" xml:space="preserve"><value>Le fichier {0} était abîmé et n'a pas pu être lu. ADM a repris sa sauvegarde précédente (du {1}) : les dernières modifications faites après peuvent manquer.
 Le fichier abîmé est conservé ici : {2}</value></data>
+  <data name="SupSearch_Title" xml:space="preserve"><value>Rechercher un compte de support</value></data>
+  <data name="SupSearch_ScopeDomain" xml:space="preserve"><value>dans le domaine {0}</value></data>
+  <data name="SupSearch_ScopeAll" xml:space="preserve"><value>dans tous les domaines</value></data>
+  <data name="SupSearch_TipConnected" xml:space="preserve"><value>Rechercher le compte dans CyberArk ({0})</value></data>
+  <data name="SupSearch_TipSignIn" xml:space="preserve"><value>Rechercher le compte dans CyberArk ({0}). Nécessite la connexion SSO PVWA : clique pour te connecter.</value></data>
+  <data name="SupSearch_TipSignInPvwa" xml:space="preserve"><value>Rechercher le compte dans CyberArk ({0}). La connexion SSO PVWA sera ouverte.</value></data>
+  <data name="SupSearch_AskSignIn" xml:space="preserve"><value>La recherche dans CyberArk passe par la connexion SSO PVWA, qui n'est pas ouverte.
+
+Se connecter au PVWA maintenant ?</value></data>
+  <data name="SupSearch_Choose" xml:space="preserve"><value>Choisir</value></data>
+  <data name="SupSearch_Widen" xml:space="preserve"><value>Chercher dans tous les domaines</value></data>
+  <data name="SupSearch_AllDomains" xml:space="preserve"><value>Tous domaines</value></data>
+  <data name="SupSearch_Tip" xml:space="preserve"><value>Cette entrée n'est pas dans un dossier de type Domaine : vérifie la colonne Adresse avant de choisir.</value></data>
+  <data name="SupSearch_DomainChip" xml:space="preserve"><value>Domaine : {0}</value></data>
+  <data name="SupSearch_ColState" xml:space="preserve"><value>État</value></data>
+  <data name="SupSearch_LockedHeader" xml:space="preserve"><value>Verrouillés ({0})</value></data>
+  <data name="SupSearch_LockedBy" xml:space="preserve"><value>verrouillé par {0}</value></data>
+  <data name="SupSearch_TypeMore" xml:space="preserve"><value>Tape au moins {0} caractères du nom du compte (ex. ZZAGOP0).</value></data>
+  <data name="SupSearch_Searching" xml:space="preserve"><value>Recherche dans CyberArk…</value></data>
+  <data name="SupSearch_NoneDomain" xml:space="preserve"><value>Aucun compte « {0} » dans le domaine {1}.</value></data>
+  <data name="SupSearch_NoneAll" xml:space="preserve"><value>Aucun compte « {0} » dans CyberArk.</value></data>
+  <data name="SupSearch_CountLoading" xml:space="preserve"><value>{0} comptes · {1} libres · verrous en cours de lecture…</value></data>
+  <data name="SupSearch_FillLabel" xml:space="preserve"><value>Écrire dans le champ :</value></data>
+  <data name="SupSearch_FillVariable" xml:space="preserve"><value>{0}  (suit le domaine du dossier)</value></data>
+  <data name="SupSearch_FillInfo" xml:space="preserve"><value>Le champ recevra : {0}</value></data>
+  <data name="SupSearch_LockedWarn" xml:space="preserve"><value>{0} est verrouillé par {1}.
+
+La connexion risque d'être refusée tant que le compte n'est pas libéré. Le choisir quand même ?</value></data>
 </root>

@@ -46,6 +46,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(IsPvwaConnected));
         OnPropertyChanged(nameof(PvwaSsoLabel));
         OnPropertyChanged(nameof(PvwaSsoToolTip));
+        Infrastructure.SupportAccountSearch.RaiseStateChanged();
     }
 
     /// <summary>Rail "Emergency": opens the tab, empty search.</summary>

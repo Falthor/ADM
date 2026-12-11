@@ -17,6 +17,10 @@ public partial class ConnectionDialog : Window
         DataContext = editor;
         Title = string.IsNullOrEmpty(editor.Name) ? Loc.T("Connection_NewTitle") : Loc.F("Connection_EditTitle", editor.Name);
         Loaded += (_, _) => NameBox.Focus();
+        // PVWA session opened or closed elsewhere (top bar): the loupe of "Support account" follows.
+        EventHandler refresh = (_, _) => editor.RefreshSupportSearch();
+        SupportAccountSearch.StateChanged += refresh;
+        Closed += (_, _) => SupportAccountSearch.StateChanged -= refresh;
     }
 
     /// <summary>"Modifier…" under the command: opens the RDP settings page (after the "Avancé" title).</summary>

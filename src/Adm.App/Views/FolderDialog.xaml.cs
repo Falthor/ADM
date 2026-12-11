@@ -60,7 +60,15 @@ public partial class FolderDialog : Window
         // The "$DOMAIN_NAME$ = …" explanation of the type: on hover of the closed picker only.
         FolderPopup.Opened += (_, _) => ToolTipService.SetIsEnabled(FolderToggle, false);
         FolderPopup.Closed += (_, _) => ToolTipService.SetIsEnabled(FolderToggle, true);
-        Loaded += (_, _) => NameBox.Focus();
+        Loaded += (_, _) =>
+        {
+            NameBox.Focus();
+            RefreshSupportSearch();
+        };
+        EventHandler refresh = (_, _) => RefreshSupportSearch();
+        SupportAccountSearch.StateChanged += refresh;
+        Closed += (_, _) => SupportAccountSearch.StateChanged -= refresh;
+        PlatformBox.SelectionChanged += (_, _) => RefreshSupportSearch();
     }
 
     /// <summary>"12 entrées · 3 sous-dossiers" in the header (nothing for a new folder).</summary>
@@ -102,6 +110,40 @@ public partial class FolderDialog : Window
         var platforms = ChoiceLists.ForFolder(_workspace, SelectedParentId);
         PlatformBox.ItemsSource = platforms;
         PlatformBox.SelectedItem = platforms.FirstOrDefault(c => c.Id == selectedId) ?? platforms[0];
+    }
+
+    /// <summary>Domain searched by the loupe: this folder's name for a Domain folder, else the Domain folder above.</summary>
+    private string SupportSearchDomain => SelectedType == FolderType.Domain
+        ? NameBox.Text.Trim()
+        : SupportAccountSearch.FolderDomain(_workspace, SelectedParentId);
+
+    /// <summary>Platform the folder gives its entries (its own or the one above) uses "PVWA (SSO)".</summary>
+    private bool SupportSearchPvwa(out string? pvwaUrl)
+    {
+        var id = (PlatformBox.SelectedItem as PlatformChoice)?.Id;
+        var platform = id is not null ? _workspace.ItConfig.Platforms.FirstOrDefault(p => p.Id == id) : _workspace.InheritedPlatform(SelectedParentId).Platform;
+        pvwaUrl = platform?.PvwaUrl;
+        return platform is not null && SupportAccountSearch.IsPvwaPlatform(platform.Id);
+    }
+
+    private void RefreshSupportSearch()
+    {
+        SupportSearchButton.Opacity = SupportAccountSearch.IsConnected() || SupportSearchPvwa(out _) ? 1 : 0.45;
+        SupportSearchButton.ToolTip = SupportAccountSearch.ToolTip(SupportSearchDomain, SupportSearchPvwa(out _));
+    }
+
+    private void OnSupportSearchTip(object sender, System.Windows.Controls.ToolTipEventArgs e) =>
+        SupportSearchButton.ToolTip = SupportAccountSearch.ToolTip(SupportSearchDomain, SupportSearchPvwa(out _));
+
+    private async void OnSearchSupport(object sender, RoutedEventArgs e)
+    {
+        var pvwa = SupportSearchPvwa(out var url);
+        var pick = await SupportAccountSearch.PickAsync(this, SupportSearchDomain, SupportAccountBox.Text, pvwa, url);
+        RefreshSupportSearch();
+        if (pick is not null)
+        {
+            SupportAccountBox.Text = pick.Value;
+        }
     }
 
     private readonly List<TypeRow> _types;

@@ -31,6 +31,39 @@ public static class PvwaSupport
         return dot > 0 && dot < host.Length - 1 ? host[(dot + 1)..] : string.Empty;
     }
 
+    /// <summary>Key under which an entry remembers its PVWA account: the search it answers ("name|domain").</summary>
+    public static string RememberKey(string name, string domain) => $"{name.Trim()}|{domain.Trim()}".ToLowerInvariant();
+
+    /// <summary>"ZZAGOP003@corp.example" → ("ZZAGOP003", "corp.example"); no '@' → (text, "").</summary>
+    public static (string Name, string Domain) SplitAccount(string account)
+    {
+        var text = (account ?? string.Empty).Trim();
+        var at = text.LastIndexOf('@');
+        return at > 0 && at < text.Length - 1 ? (text[..at].Trim(), text[(at + 1)..].Trim()) : (text, string.Empty);
+    }
+
+    /// <summary>
+    /// Value written in the "Support account" field for a chosen account: "name@$DOMAIN_NAME$" when
+    /// asked and the account belongs to the domain of the folder above (it then follows the folder),
+    /// else "name@address".
+    /// </summary>
+    public static string FillValue(PvwaAccount account, string folderDomain, bool useVariable) =>
+        useVariable && CanUseDomainVariable(account, folderDomain)
+            ? $"{account.UserName}@$DOMAIN_NAME$"
+            : account.Address.Length > 0 ? $"{account.UserName}@{account.Address}" : account.UserName;
+
+    /// <summary>The account's address is exactly the domain of the folder above.</summary>
+    public static bool CanUseDomainVariable(PvwaAccount account, string folderDomain) =>
+        folderDomain.Trim().Length > 0 && string.Equals(account.Address.Trim().TrimEnd('.'), folderDomain.Trim().TrimEnd('.'), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Order of the search list: free accounts, then not yet known, then locked (own lock first); by name then address.</summary>
+    public static IReadOnlyList<PvwaSupportAccount> Ordered(IEnumerable<PvwaSupportAccount> accounts, string currentUser) =>
+        accounts
+            .OrderBy(a => !a.Lock.Known ? 1 : !a.Lock.IsLocked ? 0 : string.Equals(a.Lock.LockedBy, currentUser, StringComparison.OrdinalIgnoreCase) ? 2 : 3)
+            .ThenBy(a => a.Account.UserName, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(a => a.Account.Address, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
     /// <summary>
     /// True when the account belongs to the domain: its address is the domain (FQDN or NetBIOS
     /// short name), or a machine of that domain.

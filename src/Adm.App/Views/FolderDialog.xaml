@@ -84,6 +84,10 @@
                     <!-- Given to the entries below that leave theirs empty: PSM-RDP takes the Windows one, PSM-SSH the Linux one. -->
                     <c:FormSection Title="Windows" />
                     <c:FormRow Label="{l:T Compte_De_Support}" ToolTip="{l:T Folder_SupportAccountTip}">
+                        <DockPanel>
+                        <!-- Loupe: search the account in CyberArk (PVWA SSO session); a Domain folder searches its own domain. -->
+                        <Button x:Name="SupportSearchButton" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE721;" Margin="6,2,0,8"
+                                VerticalAlignment="Top" Click="OnSearchSupport" ToolTipOpening="OnSupportSearchTip" />
                         <ComboBox x:Name="SupportAccountBox" IsEditable="True" TextSearch.TextPath="Token" FontFamily="{StaticResource MonoFont}">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate>
@@ -94,6 +98,7 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
+                        </DockPanel>
                     </c:FormRow>
 
                     <c:FormSection Title="Linux" />

@@ -74,6 +74,12 @@ public sealed partial class MainViewModel : ObservableObject
         Controls.AccountSearchBox.CanSearch = () => IsPvwaConnected;
         Controls.AccountSearchBox.PvwaHost = () => _workspace.ItConfig.ResolveEmergencyPvwaUrl() is { Length: > 0 } url && Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.Host : string.Empty;
         Controls.AccountSearchBox.SignIn = async () => await EnsurePvwaAsync() is not null;
+        SupportAccountSearch.IsConnected = () => IsPvwaConnected;
+        SupportAccountSearch.SignIn = async url => await EnsurePvwaAsync(url) is not null;
+        SupportAccountSearch.Search = SearchSupportAccountsAsync;
+        SupportAccountSearch.LockOf = SupportAccountLockAsync;
+        SupportAccountSearch.Confirm = message => _dialogs.Confirm(message);
+        SupportAccountSearch.IsPvwaPlatform = id => id.Length > 0 && _settings.LoginModeOf(id) == PsmLoginMode.Pvwa;
 
         ConnectCommand = new RelayCommand(async _ => await ConnectSelectionAsync(), _ => CanConnectSelection());
         NewConnectionCommand = new RelayCommand(_ => NewConnection());

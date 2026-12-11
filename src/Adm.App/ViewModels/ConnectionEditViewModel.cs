@@ -2,6 +2,7 @@ using Adm.App.Infrastructure;
 using Adm.Core;
 using Adm.Core.Models;
 using Adm.Core.Localization;
+using Adm.Core.Pvwa;
 
 namespace Adm.App.ViewModels;
 
@@ -107,6 +108,7 @@ public sealed class ConnectionEditViewModel : ObservableObject
             OnPropertyChanged();
             RefreshFolderDependent();
             OnPropertyChanged(nameof(AccountPlaceholder));
+            RefreshSupportSearch();
             Appearance.Refresh();
         }
     }
@@ -131,7 +133,7 @@ public sealed class ConnectionEditViewModel : ObservableObject
     public string? PlatformId
     {
         get => Entry.PlatformId;
-        set { Entry.PlatformId = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsPlatformInherited)); OnPropertyChanged(nameof(Preview)); Appearance?.Refresh(); }
+        set { Entry.PlatformId = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsPlatformInherited)); OnPropertyChanged(nameof(Preview)); RefreshSupportSearch(); Appearance?.Refresh(); }
     }
 
     public bool IsPlatformInherited => Entry.PlatformId is null;
@@ -196,6 +198,49 @@ public sealed class ConnectionEditViewModel : ObservableObject
     });
 
     private RelayCommand? _forgetPvwa;
+
+    /// <summary>Platform of the entry (its own or the folder's) uses "PVWA (SSO)".</summary>
+    private bool IsPvwaPlatform => _workspace.Resolve(Entry).Platform is { } platform && SupportAccountSearch.IsPvwaPlatform(platform.Id);
+
+    /// <summary>Loupe of "Support account": dimmed while the PVWA session is closed (classic PSM entries).</summary>
+    public double SupportSearchOpacity => SupportAccountSearch.IsConnected() || IsPvwaPlatform ? 1 : 0.45;
+
+    public string SupportSearchToolTip => SupportAccountSearch.ToolTip(SupportAccountSearch.FolderDomain(_workspace, Entry.ParentId), IsPvwaPlatform);
+
+    /// <summary>The PVWA session was opened or closed, or the folder/platform changed.</summary>
+    public void RefreshSupportSearch()
+    {
+        OnPropertyChanged(nameof(SupportSearchOpacity));
+        OnPropertyChanged(nameof(SupportSearchToolTip));
+    }
+
+    /// <summary>Loupe: search the account in CyberArk and write it in the field (and remember it for "PVWA (SSO)").</summary>
+    public RelayCommand SearchSupportCommand => _searchSupport ??= new RelayCommand(async _ =>
+    {
+        var platform = _workspace.Resolve(Entry).Platform;
+        var pvwa = platform is not null && SupportAccountSearch.IsPvwaPlatform(platform.Id);
+        var owner = System.Windows.Application.Current.Windows.OfType<System.Windows.Window>().FirstOrDefault(w => w.IsActive);
+        var pick = await SupportAccountSearch.PickAsync(owner, SupportAccountSearch.FolderDomain(_workspace, Entry.ParentId), Entry.Account, pvwa, platform?.PvwaUrl);
+        RefreshSupportSearch();
+        if (pick is null)
+        {
+            return;
+        }
+
+        Account = pick.Value;
+        if (pvwa)
+        {
+            // Chosen here: used as is at the connection, no second search.
+            var chosen = pick.Account.Account;
+            Entry.PvwaAccountId = chosen.Id;
+            Entry.PvwaAccountLabel = $"{chosen.UserName} @ {chosen.Address} · {chosen.SafeName}";
+            Entry.PvwaAccountKey = PvwaSupport.RememberKey(chosen.UserName, chosen.Address);
+            OnPropertyChanged(nameof(HasRememberedPvwa));
+            OnPropertyChanged(nameof(RememberedPvwaText));
+        }
+    });
+
+    private RelayCommand? _searchSupport;
 
     public string Description
     {

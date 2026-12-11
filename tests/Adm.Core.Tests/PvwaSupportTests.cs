@@ -53,4 +53,45 @@ public class PvwaSupportTests
         Assert.False(settings.ApplyDefaultMethods(platforms));
         Assert.Equal(PsmLoginMode.Manual, settings.LoginModeOf("pvwa-sso"));
     }
+
+    private static PvwaSupportAccount Acc(string name, string address, PvwaLock lockInfo) =>
+        new(new PvwaAccount(name + address, name, address, "P", "S", name), lockInfo);
+
+    [Theory]
+    [InlineData("ZZAGOP003@corp.example", "ZZAGOP003", "corp.example")]
+    [InlineData(" ZZAGOP003 ", "ZZAGOP003", "")]
+    [InlineData("ZZAGOP003@", "ZZAGOP003@", "")]
+    [InlineData("$SUPPORT$", "$SUPPORT$", "")]
+    public void SplitAccount_SeparatesNameAndDomain(string text, string name, string domain) =>
+        Assert.Equal((name, domain), PvwaSupport.SplitAccount(text));
+
+    [Fact]
+    public void FillValue_UsesVariableOnlyForTheFolderDomain()
+    {
+        var account = new PvwaAccount("1", "ZZAGOP003", "corp.example", "P", "S", "n");
+        Assert.Equal("ZZAGOP003@$DOMAIN_NAME$", PvwaSupport.FillValue(account, "CORP.example", true));
+        Assert.Equal("ZZAGOP003@corp.example", PvwaSupport.FillValue(account, "corp.example", false));
+        Assert.Equal("ZZAGOP003@corp.example", PvwaSupport.FillValue(account, "other.example", true));
+        Assert.Equal("ZZAGOP003@corp.example", PvwaSupport.FillValue(account, string.Empty, true));
+        Assert.Equal("ZZAGOP003", PvwaSupport.FillValue(account with { Address = string.Empty }, string.Empty, true));
+    }
+
+    [Fact]
+    public void RememberKey_MatchesTheConnectionSearch() =>
+        Assert.Equal(PvwaSupport.RememberKey("ZZAGOP003", "corp.example"), PvwaSupport.RememberKey(" zzagop003", "CORP.EXAMPLE "));
+
+    [Fact]
+    public void Ordered_FreeFirstThenUnknownThenOwnLockThenOthers()
+    {
+        var list = new[]
+        {
+            Acc("ZZAGOP004", "d", new PvwaLock(true, "U99999", null)),
+            Acc("ZZAGOP003", "d", PvwaLock.Unknown),
+            Acc("ZZAGOP002", "d", new PvwaLock(true, "me", null)),
+            Acc("ZZAGOP005", "d", PvwaLock.Free),
+            Acc("ZZAGOP001", "d", PvwaLock.Free),
+        };
+        var names = PvwaSupport.Ordered(list, "ME").Select(a => a.Account.UserName).ToArray();
+        Assert.Equal(new[] { "ZZAGOP001", "ZZAGOP005", "ZZAGOP003", "ZZAGOP002", "ZZAGOP004" }, names);
+    }
 }

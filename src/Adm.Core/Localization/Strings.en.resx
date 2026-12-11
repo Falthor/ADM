@@ -1322,4 +1322,32 @@ PSMP message: {1}</value></data>
   <data name="Ssh_Tomorrow" xml:space="preserve"><value>tomorrow {0}</value></data>
   <data name="Store_Recovered" xml:space="preserve"><value>The file {0} was damaged and could not be read. ADM restored its previous save (from {1}): the latest changes made after it may be missing.
 The damaged file is kept here: {2}</value></data>
+  <data name="SupSearch_Title" xml:space="preserve"><value>Search a support account</value></data>
+  <data name="SupSearch_ScopeDomain" xml:space="preserve"><value>in domain {0}</value></data>
+  <data name="SupSearch_ScopeAll" xml:space="preserve"><value>in all domains</value></data>
+  <data name="SupSearch_TipConnected" xml:space="preserve"><value>Search the account in CyberArk ({0})</value></data>
+  <data name="SupSearch_TipSignIn" xml:space="preserve"><value>Search the account in CyberArk ({0}). Needs the PVWA SSO sign-in: click to sign in.</value></data>
+  <data name="SupSearch_TipSignInPvwa" xml:space="preserve"><value>Search the account in CyberArk ({0}). The PVWA SSO sign-in will open.</value></data>
+  <data name="SupSearch_AskSignIn" xml:space="preserve"><value>The CyberArk search uses the PVWA SSO sign-in, which is not open.
+
+Sign in to the PVWA now?</value></data>
+  <data name="SupSearch_Choose" xml:space="preserve"><value>Choose</value></data>
+  <data name="SupSearch_Widen" xml:space="preserve"><value>Search all domains</value></data>
+  <data name="SupSearch_AllDomains" xml:space="preserve"><value>All domains</value></data>
+  <data name="SupSearch_Tip" xml:space="preserve"><value>This entry is not in a Domain folder: check the Address column before choosing.</value></data>
+  <data name="SupSearch_DomainChip" xml:space="preserve"><value>Domain: {0}</value></data>
+  <data name="SupSearch_ColState" xml:space="preserve"><value>State</value></data>
+  <data name="SupSearch_LockedHeader" xml:space="preserve"><value>Locked ({0})</value></data>
+  <data name="SupSearch_LockedBy" xml:space="preserve"><value>locked by {0}</value></data>
+  <data name="SupSearch_TypeMore" xml:space="preserve"><value>Type at least {0} characters of the account name (e.g. ZZAGOP0).</value></data>
+  <data name="SupSearch_Searching" xml:space="preserve"><value>Searching CyberArk…</value></data>
+  <data name="SupSearch_NoneDomain" xml:space="preserve"><value>No "{0}" account in domain {1}.</value></data>
+  <data name="SupSearch_NoneAll" xml:space="preserve"><value>No "{0}" account in CyberArk.</value></data>
+  <data name="SupSearch_CountLoading" xml:space="preserve"><value>{0} accounts · {1} free · reading locks…</value></data>
+  <data name="SupSearch_FillLabel" xml:space="preserve"><value>Write in the field:</value></data>
+  <data name="SupSearch_FillVariable" xml:space="preserve"><value>{0}  (follows the folder's domain)</value></data>
+  <data name="SupSearch_FillInfo" xml:space="preserve"><value>The field will get: {0}</value></data>
+  <data name="SupSearch_LockedWarn" xml:space="preserve"><value>{0} is locked by {1}.
+
+The connection may be refused until the account is released. Choose it anyway?</value></data>
 </root>
