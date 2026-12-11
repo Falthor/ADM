@@ -696,7 +696,7 @@ public sealed class KeePassCredentialItem : KeePassItem
     public bool IsList => Model.Mode == KeePassCredentialMode.List;
 
     /// <summary>Mode shown read-only: "Entrée précise" (Keeper: "Enregistrement précis"), "Sélection", "Toute la liste".</summary>
-    public string ModeLabel => Model.Mode switch
+    public string ModeName => Model.Mode switch
     {
         KeePassCredentialMode.Selection => Loc.T("KpMode_Selection"),
         KeePassCredentialMode.List => Loc.T("KpMode_List"),

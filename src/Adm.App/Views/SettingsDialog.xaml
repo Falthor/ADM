@@ -427,7 +427,7 @@
                                 <!-- Mode chosen at "Nouvel identifiant", then fixed: shown read-only. -->
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                     <Border CornerRadius="10" Padding="10,3" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource InputBorder}" BorderThickness="1">
-                                        <TextBlock Text="{Binding ModeLabel}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding ModeName}" FontWeight="SemiBold" />
                                     </Border>
                                     <TextBlock Text="{l:T KpSet_ModeFixed}" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="10,0,0,0" />
                                 </StackPanel>
@@ -610,7 +610,7 @@
                                 <!-- Mode chosen at "Nouvel identifiant", then fixed: shown read-only. -->
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                     <Border CornerRadius="10" Padding="10,3" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource InputBorder}" BorderThickness="1">
-                                        <TextBlock Text="{Binding ModeLabel}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding ModeName}" FontWeight="SemiBold" />
                                     </Border>
                                     <TextBlock Text="{l:T KpSet_ModeFixed}" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="10,0,0,0" />
                                 </StackPanel>
