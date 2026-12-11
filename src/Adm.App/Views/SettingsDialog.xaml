@@ -535,13 +535,9 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <!-- E-mail: the Windows account (UPN) unless changed with "Modifier"; region fixed (Europe). -->
+                        <!-- Region fixed (Europe): no choice. -->
                         <TextBlock Text="{l:T Keeper_Email}" VerticalAlignment="Center" Foreground="{DynamicResource TextSoft}" />
-                        <TextBox x:Name="KeeperEmailBox" Grid.Column="1" Margin="0,0,0,2" IsReadOnly="True" Foreground="{DynamicResource TextMuted}" />
-                        <Button x:Name="KeeperEmailEditButton" Grid.Column="2" Content="{l:T Keeper_EmailEdit}" Click="OnKeeperEmailEdit"
-                                Style="{StaticResource LinkButton}" Margin="10,0,0,2" VerticalAlignment="Center" />
-                        <TextBlock x:Name="KeeperEmailHint" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource Hint}" Margin="0,0,0,8"
-                                   TextWrapping="Wrap" Text="{l:T Keeper_EmailHint}" />
+                        <TextBox x:Name="KeeperEmailBox" Grid.Column="1" Margin="0,0,0,6" />
                         <TextBlock Grid.Row="2" Text="{l:T Keeper_Device}" VerticalAlignment="Center" Foreground="{DynamicResource TextSoft}" />
                         <TextBlock x:Name="KeeperDeviceText" Grid.Row="2" Grid.Column="1" VerticalAlignment="Center" FontSize="12" />
                         <Button x:Name="KeeperForgetButton" Grid.Row="2" Grid.Column="2" Content="{l:T Keeper_ForgetDevice}" Click="OnKeeperForgetDevice"

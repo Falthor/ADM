@@ -37,15 +37,8 @@ public sealed class UserSettings
     /// <summary>Default Keeper data center: Europe (keepersecurity.eu).</summary>
     public const string DefaultKeeperServer = "keepersecurity.eu";
 
-    /// <summary>
-    /// E-mail of the user's Keeper account, only when it differs from the Windows account (UPN);
-    /// empty = the UPN (Paramètres &gt; Keeper, "Modifier"). SSO then opens the vault.
-    /// </summary>
+    /// <summary>E-mail of the user's Keeper account (Paramètres &gt; Keeper); SSO then opens the vault.</summary>
     public string KeeperEmail { get; set; } = string.Empty;
-
-    /// <summary>The e-mail Keeper gets: the one typed, else the Windows account (UPN).</summary>
-    public string EffectiveKeeperEmail(string? windowsUpn) =>
-        !string.IsNullOrWhiteSpace(KeeperEmail) ? KeeperEmail.Trim() : (windowsUpn ?? string.Empty).Trim();
 
     /// <summary>Keeper data center: always Europe now (no choice in Paramètres); kept so older files load.</summary>
     public string KeeperServer { get; set; } = DefaultKeeperServer;

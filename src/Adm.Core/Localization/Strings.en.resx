@@ -1387,8 +1387,6 @@ The connection may be refused until the account is released. Choose it anyway?</
   <data name="PsmM_VaultLogin" xml:space="preserve"><value>Vault login: {0}</value></data>
   <data name="PsmM_NoneDetailPsmp" xml:space="preserve"><value>Vault login for Linux servers (MFA key from the PVWA): choose a method</value></data>
   <data name="FolderType_Application" xml:space="preserve"><value>Application</value></data>
-  <data name="Keeper_EmailEdit" xml:space="preserve"><value>Change</value></data>
-  <data name="Keeper_EmailHint" xml:space="preserve"><value>Taken from your Windows account. Region: Europe (fixed).</value></data>
   <data name="KpNew_Title" xml:space="preserve"><value>New credential</value></data>
   <data name="KpNew_Question" xml:space="preserve"><value>New credential: which mode?</value></data>
   <data name="KpNew_EntryText" xml:space="preserve"><value>One entry, direct connection without asking.</value></data>

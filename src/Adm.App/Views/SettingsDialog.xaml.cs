@@ -52,12 +52,7 @@ public partial class SettingsDialog : Window
             message => TopWindow.Show(message, "ADM", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK,
             PlatformsUsing, keeper: true) { ChooseMode = () => CredentialModeDialog.Ask(this, keeper: true) };
         KeeperPage.DataContext = _keeperCredentials;
-        KeeperEmailBox.Text = settings.EffectiveKeeperEmail(UserIdentity.Upn);
-        if (UserIdentity.Upn.Length == 0 || settings.KeeperEmail.Trim().Length > 0)
-        {
-            // Off-domain, or an e-mail already typed: the field is editable at once.
-            OnKeeperEmailEdit(this, new RoutedEventArgs());
-        }
+        KeeperEmailBox.Text = settings.KeeperEmail;
 
         UpdateKeeperStatus();
         EntriesPathBox.Text = string.IsNullOrWhiteSpace(settings.EntriesPath) ? AppPaths.DefaultEntriesFile : settings.EntriesPath;
@@ -358,9 +353,7 @@ public partial class SettingsDialog : Window
 
     private void ApplyFields()
     {
-        // Same as the Windows account: nothing saved, so it follows the UPN.
-        var email = KeeperEmailBox.Text.Trim();
-        _settings.KeeperEmail = string.Equals(email, UserIdentity.Upn, StringComparison.OrdinalIgnoreCase) ? string.Empty : email;
+        _settings.KeeperEmail = KeeperEmailBox.Text.Trim();
         _settings.KeeperServer = UserSettings.DefaultKeeperServer;
         _settings.Language = (LanguageBox.SelectedItem as LanguageChoice)?.Code ?? Loc.Automatic;
         var personalPassword = PersonalPasswordBox.Password;
@@ -527,19 +520,6 @@ public partial class SettingsDialog : Window
 
     /// <summary>Keeper data center: always Europe (the company signs in there only).</summary>
     private static string KeeperServer => UserSettings.DefaultKeeperServer;
-
-    /// <summary>"Modifier": the e-mail becomes editable (for a Keeper account that is not the Windows one).</summary>
-    private void OnKeeperEmailEdit(object sender, RoutedEventArgs e)
-    {
-        KeeperEmailBox.IsReadOnly = false;
-        KeeperEmailBox.SetResourceReference(Control.ForegroundProperty, "Text");
-        KeeperEmailEditButton.Visibility = Visibility.Collapsed;
-        if (ReferenceEquals(sender, KeeperEmailEditButton))
-        {
-            KeeperEmailBox.Focus();
-            KeeperEmailBox.SelectAll();
-        }
-    }
 
     private async void OnKeeperSignIn(object sender, RoutedEventArgs e)
     {

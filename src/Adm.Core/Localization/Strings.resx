@@ -1387,8 +1387,6 @@ La connexion risque d'être refusée tant que le compte n'est pas libéré. Le c
   <data name="PsmM_VaultLogin" xml:space="preserve"><value>Login coffre : {0}</value></data>
   <data name="PsmM_NoneDetailPsmp" xml:space="preserve"><value>Login coffre pour les serveurs Linux (clé MFA du PVWA) : choisis une méthode</value></data>
   <data name="FolderType_Application" xml:space="preserve"><value>Application</value></data>
-  <data name="Keeper_EmailEdit" xml:space="preserve"><value>Modifier</value></data>
-  <data name="Keeper_EmailHint" xml:space="preserve"><value>Déduit de ton compte Windows. Région : Europe (fixe).</value></data>
   <data name="KpNew_Title" xml:space="preserve"><value>Nouvel identifiant</value></data>
   <data name="KpNew_Question" xml:space="preserve"><value>Nouvel identifiant : quel mode ?</value></data>
   <data name="KpNew_EntryText" xml:space="preserve"><value>Une entrée, connexion directe sans rien demander.</value></data>
