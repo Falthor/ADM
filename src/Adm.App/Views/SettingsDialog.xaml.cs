@@ -13,6 +13,7 @@ using Adm.Core.Models;
 using Adm.Core.Storage;
 using Microsoft.Win32;
 using Adm.Core.Localization;
+using Adm.Core.Logging;
 
 namespace Adm.App.Views;
 
@@ -56,7 +57,10 @@ public partial class SettingsDialog : Window
 
         UpdateKeeperStatus();
         EntriesPathBox.Text = string.IsNullOrWhiteSpace(settings.EntriesPath) ? AppPaths.DefaultEntriesFile : settings.EntriesPath;
-        ConfigPathText.Text = Loc.F("Settings_ItConfigPath", AppPaths.ItConfigFile);
+        LogFolderBox.Text = AdmLog.Folder;
+        LogFolderHint.Text = Loc.F("Storage_LogHint", AdmLog.RetentionDays);
+        LoadJournalPage();
+        LoadAboutPage();
 
         PersonalUserBox.Text = settings.PersonalCredentials.UserName;
         var personalPassword = Secrets.Unprotect(settings.PersonalCredentials.ProtectedPassword);
@@ -353,6 +357,10 @@ public partial class SettingsDialog : Window
 
     private void ApplyFields()
     {
+        // Paramètres › Journal: "info" is the default, stored as empty so that IT's logLevel applies.
+        var itDefault = AdmLog.ParseLevel(_workspace.ItConfig.LogLevel) == AdmLogLevel.Debug ? AdmLogLevel.Debug : AdmLogLevel.Info;
+        var chosen = LevelDebug.IsChecked == true ? AdmLogLevel.Debug : AdmLogLevel.Info;
+        _settings.LogLevel = chosen == itDefault ? string.Empty : chosen == AdmLogLevel.Debug ? "debug" : "info";
         _settings.KeeperEmail = KeeperEmailBox.Text.Trim();
         _settings.KeeperServer = UserSettings.DefaultKeeperServer;
         _settings.Language = (LanguageBox.SelectedItem as LanguageChoice)?.Code ?? Loc.Automatic;
@@ -681,6 +689,65 @@ public partial class SettingsDialog : Window
 
         DialogResult = true;
     }
+
+    /// <summary>Set by "Voir le journal": the main window opens the Journal tab once Settings is closed.</summary>
+    public bool OpenJournalAsked { get; private set; }
+
+    private void LoadJournalPage()
+    {
+        var level = _settings.EffectiveLogLevel(_workspace.ItConfig);
+        LevelDebug.IsChecked = level == AdmLogLevel.Debug;
+        LevelInfo.IsChecked = level != AdmLogLevel.Debug;
+        JournalFolderBox.Text = AdmLog.Folder;
+        RetentionText.Text = Loc.F("Journal_Retention", AdmLog.RetentionDays);
+        var today = LogReader.ReadDay(DateTime.Today);
+        int Count(AdmLogLevel l) => today.Count(r => r.Level == l);
+        SummaryErrors.Text = Loc.F("Journal_Errors", Count(AdmLogLevel.Error));
+        SummaryWarnings.Text = Loc.F("Journal_Warnings", Count(AdmLogLevel.Warn));
+        SummaryInfos.Text = Loc.F("Journal_Infos", Count(AdmLogLevel.Info));
+        SummaryDebugs.Text = Loc.F("Journal_Debugs", Count(AdmLogLevel.Debug));
+        SummaryLastError.Text = today.LastOrDefault(r => r.Level == AdmLogLevel.Error) is { } last
+            ? Loc.F("Journal_LastError", last.Time.ToString("HH:mm", System.Globalization.CultureInfo.CurrentCulture), last.Category, last.Message)
+            : Loc.T("Journal_NoErrorToday");
+    }
+
+    private void LoadAboutPage()
+    {
+        AboutVersion.Text = $"ADM {AppInfo.Version}";
+        AboutBuild.Text = AppInfo.BuildDate is { } date
+            ? Loc.F("About_BuildLine", AppInfo.Channel, date.ToString("g", System.Globalization.CultureInfo.CurrentCulture))
+            : AppInfo.Channel;
+        AboutSections.ItemsSource = Diagnostics.Sections(_workspace, _settings, _keeper.IsOpen);
+        AboutSupport.Text = Loc.T("About_PrivacyHint");
+    }
+
+    private void OnShowJournal(object sender, RoutedEventArgs e)
+    {
+        OpenJournalAsked = true;
+        OnOk(sender, e);
+        if (DialogResult != true)
+        {
+            OpenJournalAsked = false;
+        }
+    }
+
+    private void OnOpenLogFolder(object sender, RoutedEventArgs e) => JournalTabViewModel.OpenFolder();
+
+    private void OnCopyDiagnostics(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Clipboard.SetText(Diagnostics.Build(_workspace, _settings, _keeper.IsOpen));
+            AboutCopied.Visibility = Visibility.Visible;
+        }
+        catch (System.Runtime.InteropServices.COMException)
+        {
+            // Clipboard busy (another program): try again.
+        }
+    }
+
+    private void OnLicences(object sender, RoutedEventArgs e) =>
+        TopWindow.Show(Loc.T("About_LicencesText"), Loc.T("About_Licences"), MessageBoxButton.OK, MessageBoxImage.Information);
 
     private sealed class ShortcutRow : INotifyPropertyChanged
     {

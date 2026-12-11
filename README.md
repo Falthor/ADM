@@ -37,6 +37,8 @@ Windows connection manager (C# WPF, .NET 10) that opens **RDP and SSH sessions t
 | `platforms[].accountSafeFilter` | `pvwa`: optional safe filter |
 | `emergencyPvwaUrl`, `emergencySamlStartUrl`, `emergencySafeSuffix` | Emergency access |
 | `defaultLanguage` | `fr` or `en` |
+| `logLevel`, `logRetentionDays` | Journal: `info` (default) or `debug`; days kept (default 14). Files: `%LOCALAPPDATA%\ADM\logs\adm-YYYY-MM-DD.log` (+ `keepass-bridge-YYYY-MM-DD.log`), IDs only, never names nor secrets |
+| `supportUrl`, `supportEmail` | Optional support contact shown in Paramètres › À propos |
 
 ## KeePass plugin
 

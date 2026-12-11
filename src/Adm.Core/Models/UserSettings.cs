@@ -145,6 +145,16 @@ public sealed class UserSettings
     /// <summary>Overrides the default data file location when set.</summary>
     public string EntriesPath { get; set; } = string.Empty;
 
+    /// <summary>Journal level chosen in Paramètres › Journal: "info", "debug", or empty = IT default (logLevel), else info.</summary>
+    public string LogLevel { get; set; } = string.Empty;
+
+    /// <summary>Journal level in force: the user's choice, else IT's, else Info.</summary>
+    public Adm.Core.Logging.AdmLogLevel EffectiveLogLevel(ItConfig? it)
+    {
+        var level = Adm.Core.Logging.AdmLog.ParseLevel(string.IsNullOrWhiteSpace(LogLevel) ? it?.LogLevel : LogLevel);
+        return level > Adm.Core.Logging.AdmLogLevel.Info ? Adm.Core.Logging.AdmLogLevel.Info : level;
+    }
+
     /// <summary>Interface language: "fr", "en", or empty = automatic (IT default, else Windows).</summary>
     public string Language { get; set; } = string.Empty;
 

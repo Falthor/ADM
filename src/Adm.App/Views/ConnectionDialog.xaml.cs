@@ -51,4 +51,18 @@ public partial class ConnectionDialog : Window
 
         DialogResult = true;
     }
+
+    /// <summary>Copies the entry's ID (to search it in the Journal tab or give it to the support).</summary>
+    private void OnCopyId(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Clipboard.SetText(_editor.Entry.Id.ToString("D"));
+            CopyIdGlyph.Text = "\uE73E";
+        }
+        catch (System.Runtime.InteropServices.COMException)
+        {
+            // Clipboard busy: click again.
+        }
+    }
 }

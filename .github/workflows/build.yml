@@ -41,7 +41,7 @@ jobs:
         run: dotnet test tests/Adm.Core.Tests -c Debug --no-build
 
       - name: Publish (self-contained win-x64, single ADM.exe)
-        run: dotnet publish src/Adm.App -c Release -o publish -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none
+        run: dotnet publish src/Adm.App -c Release -o publish -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:AdmChannel=dev -p:SourceRevisionId=${{ github.sha }}
 
       - name: Build KeePass plugin
         run: dotnet build src/AdmKeePassBridge -c Release -o publish-plugin

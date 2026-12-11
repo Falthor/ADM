@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using Adm.App.Infrastructure;
 using Adm.Core;
+using Adm.Core.Logging;
 using Adm.Core.Models;
 using Adm.Core.Psm;
 using Adm.Core.Localization;
@@ -164,6 +165,11 @@ public sealed class SessionTabViewModel : TabViewModel
 
     public override string Title => Entry.Name;
 
+    public override Guid? LogEntryId => IsEmergency ? null : Entry.Id;
+
+    private void Log(AdmLogLevel level, string message) =>
+        AdmLog.Write(level, LogCategory.Connection, message, null, LogEntryId, SessionId);
+
     public override string Glyph => IsEmergency ? EntryIcons.Emergency : EntryVisuals.Glyph(Entry);
 
     public override string GlyphColor => EntryVisuals.ConnectionColor(Entry, true);
@@ -248,6 +254,7 @@ public sealed class SessionTabViewModel : TabViewModel
     public void Start(RdpSessionSettings settings, string credentialsDetail)
     {
         _settings = settings;
+        Log(AdmLogLevel.Info, $"Connexion lancée : {(IsEmergency ? "compte d'urgence" : LogText.KindOf(Entry))}, client RDP intégré.");
         KeePassStep.Detail = credentialsDetail;
         KeePassStep.State = StepState.Done;
         OnConnecting();
@@ -267,6 +274,7 @@ public sealed class SessionTabViewModel : TabViewModel
         PsmStep.State = StepState.Done;
         OpenStep.State = StepState.Active;
         State = SessionState.OpeningSession;
+        Log(AdmLogLevel.Debug, "Serveur joint, ouverture de la session.");
     }
 
     public void OnSessionOpen()
@@ -280,6 +288,7 @@ public sealed class SessionTabViewModel : TabViewModel
         PsmStep.State = StepState.Done;
         OpenStep.State = StepState.Done;
         State = SessionState.Connected;
+        Log(AdmLogLevel.Info, "Session ouverte.");
         if (History is { } history)
         {
             history.Failed = false;
@@ -292,12 +301,14 @@ public sealed class SessionTabViewModel : TabViewModel
     /// </summary>
     public void OnEnded(string message)
     {
+        Log(AdmLogLevel.Info, "Session terminée : " + message);
         Error = message;
         State = SessionState.Failed;
     }
 
     public void OnFailed(string message)
     {
+        Log(AdmLogLevel.Error, "Connexion en échec : " + message);
         foreach (var step in Steps.Where(s => s.State == StepState.Active))
         {
             step.State = StepState.Failed;
@@ -327,6 +338,7 @@ public sealed class SessionTabViewModel : TabViewModel
 
     public void OnCredentialsRejected()
     {
+        Log(AdmLogLevel.Warn, "Identifiant ou mot de passe refusé par le serveur.");
         _credentialsRejected = true;
         CredentialsRejected?.Invoke(this, EventArgs.Empty);
     }
@@ -340,6 +352,8 @@ public sealed class SessionTabViewModel : TabViewModel
         }
 
         _reconnecting = true;
+        NewSessionId();
+        Log(AdmLogLevel.Info, "Reconnexion demandée.");
         OnPropertyChanged(nameof(ConnectingTitle));
         if (RenewTicket is not null)
         {

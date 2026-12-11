@@ -2,6 +2,10 @@
   "emergencyPvwaUrl": "https://pvwa.corp.local/PasswordVault",
   "emergencySamlStartUrl": "",
   "emergencySafeSuffix": "WIN_SRVADM_EMG",
+  "logLevel": "info",
+  "logRetentionDays": 14,
+  "supportUrl": "",
+  "supportEmail": "",
   "platforms": [
     {
       "id": "psm",

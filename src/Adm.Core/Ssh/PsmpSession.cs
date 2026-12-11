@@ -1,5 +1,6 @@
 using System.Text;
 using Adm.Core.Localization;
+using Adm.Core.Logging;
 using Renci.SshNet;
 using Renci.SshNet.Common;
 
@@ -42,6 +43,14 @@ public sealed class PsmpSession : IDisposable
         _target = target;
         _key = key;
     }
+
+    /// <summary>Entry of the session, for the journal (entry=…).</summary>
+    public Guid? LogEntryId { get; set; }
+
+    /// <summary>Connection id of the tab, for the journal (session=…).</summary>
+    public Guid? LogSessionId { get; set; }
+
+    private void Debug(string line) => SshLog.Write(line, LogEntryId, LogSessionId);
 
     /// <summary>Server prompts (title, prompts) → answers; null = cancelled. Called on a background thread.</summary>
     public Func<string, IReadOnlyList<SshPrompt>, IReadOnlyList<string>?>? AnswerPrompts { get; set; }
@@ -95,7 +104,7 @@ public sealed class PsmpSession : IDisposable
     public async Task ConnectAsync(uint columns, uint rows, CancellationToken cancel = default)
     {
         SshLog.Initialize();
-        SshLog.Write($"--- connect {_target.UserName}@{_target.Host}:{_target.Port}, key formats [{string.Join(", ", _key.PrivateKeys.Keys)}], expires {_key.ExpiresAt?.ToString("u") ?? "(not given)"}");
+        AdmLog.Info(LogCategory.Connection, $"Connexion SSH via le PSMP (port {_target.Port}), clé MFA [{string.Join(", ", _key.PrivateKeys.Keys)}], expire {_key.ExpiresAt?.ToString("u") ?? "(non indiqué)"}.", LogEntryId, LogSessionId);
         var keys = LoadKeys();
         var methods = new List<AuthenticationMethod> { new PrivateKeyAuthenticationMethod(_target.UserName, keys.ToArray()) };
         var interactive = new KeyboardInteractiveAuthenticationMethod(_target.UserName);
@@ -107,7 +116,7 @@ public sealed class PsmpSession : IDisposable
             Timeout = TimeSpan.FromSeconds(30),
             Encoding = Encoding.UTF8,
         };
-        info.AuthenticationBanner += (_, e) => SshLog.Write("server banner: " + e.BannerMessage.Trim());
+        info.AuthenticationBanner += (_, e) => Debug("server banner: " + e.BannerMessage.Trim());
         var client = new SshClient(info);
         client.HostKeyReceived += (_, e) => e.CanTrust = TrustHostKey?.Invoke(_target.Host, e.FingerPrintSHA256) ?? true;
         client.ErrorOccurred += (_, e) => End(e.Exception.Message);
@@ -116,11 +125,12 @@ public sealed class PsmpSession : IDisposable
         {
             await client.ConnectAsync(cancel).ConfigureAwait(false);
             var connection = client.ConnectionInfo;
-            SshLog.Write($"connected: server {connection.ServerVersion}, kex {connection.CurrentKeyExchangeAlgorithm}, host key {connection.CurrentHostKeyAlgorithm}, cipher {connection.CurrentServerEncryption}");
+            AdmLog.Info(LogCategory.Connection, "Session SSH ouverte.", LogEntryId, LogSessionId);
+            Debug($"connected: server {connection.ServerVersion}, kex {connection.CurrentKeyExchangeAlgorithm}, host key {connection.CurrentHostKeyAlgorithm}, cipher {connection.CurrentServerEncryption}");
         }
         catch (SshAuthenticationException ex)
         {
-            SshLog.Write($"authentication refused: {ex.Message} (server {client.ConnectionInfo.ServerVersion})");
+            AdmLog.Warn(LogCategory.Connection, $"Authentification SSH refusée par le PSMP : {ex.Message} (serveur {client.ConnectionInfo.ServerVersion}){(_serverMessage is null ? string.Empty : ", message PSMP : " + _serverMessage)}.", null, LogEntryId, LogSessionId);
             if (_serverMessage is { } message)
             {
                 // The key was accepted: the PSMP explains why it stops (no new key would help).
@@ -180,11 +190,12 @@ public sealed class PsmpSession : IDisposable
             {
                 var file = new PrivateKeyFile(new MemoryStream(Encoding.UTF8.GetBytes(text)));
                 keys.Add(file);
-                SshLog.Write(SshLog.Describe(format, file) + $", header \"{text.TrimStart().Split('\n')[0].Trim()}\"");
+                Debug(SshLog.Describe(format, file) + $", header \"{text.TrimStart().Split('\n')[0].Trim()}\"");
             }
             catch (Exception ex) when (ex is SshException or ArgumentException or InvalidOperationException or FormatException)
             {
-                SshLog.Write($"key {format} unreadable: {ex.GetType().Name}: {ex.Message}");
+                AdmLog.Warn(LogCategory.Security, $"Clé MFA au format {format} illisible : {ex.GetType().Name}: {ex.Message}", null, LogEntryId, LogSessionId);
+                Debug($"key {format} unreadable: {ex.GetType().Name}: {ex.Message}");
                 last = ex;
             }
         }
@@ -199,7 +210,7 @@ public sealed class PsmpSession : IDisposable
 
     private void OnPrompt(object? sender, AuthenticationPromptEventArgs e)
     {
-        SshLog.Write($"keyboard-interactive: instruction \"{e.Instruction}\", {e.Prompts.Count} prompt(s): {string.Join(" | ", e.Prompts.Select(p => p.Request))}");
+        Debug($"keyboard-interactive: instruction \"{e.Instruction}\", {e.Prompts.Count} prompt(s): {string.Join(" | ", e.Prompts.Select(p => p.Request))}");
         if (e.Prompts.Count == 0 && !string.IsNullOrWhiteSpace(e.Instruction))
         {
             // No question: a message of the PSMP before it closes (e.g. "Failed to obtain account…").
@@ -238,7 +249,14 @@ public sealed class PsmpSession : IDisposable
 
         _closed = true;
         EndError = error;
-        SshLog.Write("session ended" + (error is null ? string.Empty : ": " + error));
+        if (error is null)
+        {
+            AdmLog.Info(LogCategory.Connection, "Session SSH terminée.", LogEntryId, LogSessionId);
+        }
+        else
+        {
+            AdmLog.Error(LogCategory.Connection, "Session SSH interrompue : " + error, null, LogEntryId, LogSessionId);
+        }
         Closed?.Invoke(error);
     }
 

@@ -447,7 +447,10 @@ public sealed class PvwaClient : IDisposable
         };
         using var response = await _http.SendAsync(request, cancel).ConfigureAwait(false);
         var body = await response.Content.ReadAsStringAsync(cancel).ConfigureAwait(false);
-        Adm.Core.Ssh.SshLog.Write($"PVWA key request {payload}: HTTP {(int)response.StatusCode}, answer {Adm.Core.Ssh.MfaSshKey.Redacted(body)}");
+        Adm.Core.Logging.AdmLog.Write(
+            response.IsSuccessStatusCode ? Adm.Core.Logging.AdmLogLevel.Debug : Adm.Core.Logging.AdmLogLevel.Warn,
+            Adm.Core.Logging.LogCategory.Pvwa,
+            $"Demande de clé MFA {payload} : HTTP {(int)response.StatusCode}, réponse {Adm.Core.Ssh.MfaSshKey.Redacted(body)}");
         Check(response, body);
         return Adm.Core.Ssh.MfaSshKey.Parse(body);
     }

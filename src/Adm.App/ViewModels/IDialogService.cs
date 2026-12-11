@@ -35,6 +35,9 @@ public interface IDialogService
     bool ManageTemplates(Workspace workspace);
 
     /// <summary>Edits the settings and, in place on OK, the copy of the user's variables.</summary>
+    /// <summary>The last settings window was closed by "Voir le journal" (Paramètres › Journal).</summary>
+    bool SettingsAskedJournal { get; }
+
     UserSettings? EditSettings(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<KeePassDatabase, Task<KeePassTree?>> listKeePass, IKeeperSession keeper, string? page = null);
 
     /// <summary>"Connexion à Keeper": SSO page, device approval, vault opened. False = cancelled or failed.</summary>

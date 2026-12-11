@@ -11,6 +11,22 @@ public abstract class Entry
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 
+    /// <summary>
+    /// True when <paramref name="text"/> is this entry's ID or its start (8 characters at least),
+    /// as the journal shows it (entry=…): quick search and tree filter find an entry by its ID.
+    /// </summary>
+    public bool HasIdPrefix(string? text)
+    {
+        var t = (text ?? string.Empty).Trim();
+        if (t.StartsWith("entry=", StringComparison.OrdinalIgnoreCase) || t.StartsWith("entry ", StringComparison.OrdinalIgnoreCase))
+        {
+            t = t[6..].Trim();
+        }
+
+        return t.Length >= 8
+            && (Id.ToString("D").StartsWith(t, StringComparison.OrdinalIgnoreCase) || Id.ToString("N").StartsWith(t, StringComparison.OrdinalIgnoreCase));
+    }
+
     public string Name { get; set; } = string.Empty;
 
     /// <summary>Containing folder; null = root.</summary>

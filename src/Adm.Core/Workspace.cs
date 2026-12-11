@@ -281,29 +281,41 @@ public sealed partial class Workspace
     public ResolvedConnection Resolve(ConnectionEntry entry)
     {
         var problems = new List<string>();
+        var codes = new List<string>();
+        void Problem(string key, string? detail = null, params object[] args)
+        {
+            problems.Add(args.Length == 0 ? Loc.T(key) : Loc.F(key, args));
+            codes.Add(detail is null ? key : $"{key}({detail})");
+        }
+
         var platform = EffectivePlatform(entry);
         if (entry.Protocol == ConnectionProtocol.Ssh)
         {
             // Linux: only through the PSMP (the lin_ops accounts need the MFA caching key).
             if (platform is null)
             {
-                problems.Add(Loc.T("Problem_NoPsmp"));
+                Problem("Problem_NoPsmp");
             }
         }
         else if (platform is null)
         {
-            problems.Add(entry.PlatformId is null
-                ? Loc.T("Problem_NoPlatform")
-                : Loc.F("Problem_UnknownPlatform", entry.PlatformId));
+            if (entry.PlatformId is null)
+            {
+                Problem("Problem_NoPlatform");
+            }
+            else
+            {
+                Problem("Problem_UnknownPlatform", entry.PlatformId, entry.PlatformId);
+            }
         }
         else if (!platform.IsForWindows)
         {
-            problems.Add(Loc.F("Problem_PlatformNotWindows", platform.Name));
+            Problem("Problem_PlatformNotWindows", platform.Id, platform.Name);
             platform = null;
         }
         else if (!platform.Enabled)
         {
-            problems.Add(Loc.F("Problem_PlatformDisabled", platform.Name));
+            Problem("Problem_PlatformDisabled", platform.Id, platform.Name);
         }
 
         var accountFrom = (FolderEntry?)null;
@@ -317,31 +329,29 @@ public sealed partial class Workspace
         var address = Expand(entry.TargetAddress, entry.ParentId, out var missingAddress, entry.Name);
         foreach (var name in missingAccount.Concat(missingAddress).Distinct(StringComparer.OrdinalIgnoreCase))
         {
-            problems.Add(IsBuiltInName(name)
-                ? Loc.F("Problem_EmptyBuiltIn", name)
-                : Loc.F("Problem_UnknownVariable", name));
+            Problem(IsBuiltInName(name) ? "Problem_EmptyBuiltIn" : "Problem_UnknownVariable", name, name);
         }
 
         if (string.IsNullOrWhiteSpace(account))
         {
-            problems.Add(Loc.T(entry.Protocol switch
+            Problem(entry.Protocol switch
             {
                 ConnectionProtocol.Ssh => "Problem_EmptySshAccount",
                 ConnectionProtocol.VSphere => "Problem_EmptyVSphereAccount",
                 _ => "Problem_EmptyAccount",
-            }));
+            });
         }
         else if (entry.Protocol == ConnectionProtocol.Ssh && !Adm.Core.Ssh.PsmpTarget.IsValidAccount(account))
         {
-            problems.Add(Loc.F("Problem_BadSshAccount", account.Trim()));
+            Problem("Problem_BadSshAccount", null, account.Trim());
         }
 
         if (string.IsNullOrWhiteSpace(address))
         {
-            problems.Add(Loc.T("Problem_EmptyFqdn"));
+            Problem("Problem_EmptyFqdn");
         }
 
-        return new ResolvedConnection(entry, platform, account, address, EffectiveOptions(entry).Clone(), problems) { AccountFrom = accountFrom };
+        return new ResolvedConnection(entry, platform, account, address, EffectiveOptions(entry).Clone(), problems) { AccountFrom = accountFrom, ProblemCodes = codes };
     }
 
     /// <summary>Credentials an RDP entry uses, and the folder they come from when inherited.</summary>
@@ -366,13 +376,20 @@ public sealed partial class Workspace
     public ResolvedRdp Resolve(RdpEntry entry)
     {
         var problems = new List<string>();
+        var codes = new List<string>();
+        void Problem(string key, string? detail = null, params object[] args)
+        {
+            problems.Add(args.Length == 0 ? Loc.T(key) : Loc.F(key, args));
+            codes.Add(detail is null ? key : $"{key}({detail})");
+        }
+
         var host = Expand(entry.Host, entry.ParentId, out var missingHost, entry.Name);
         var (credentials, from) = EffectiveCredentials(entry);
         var userName = string.Empty;
         IReadOnlyList<string> missingUser = Array.Empty<string>();
         if (credentials is null)
         {
-            problems.Add(Loc.T("Problem_NoInheritedCredentials"));
+            Problem("Problem_NoInheritedCredentials");
         }
         else
         {
@@ -382,27 +399,27 @@ public sealed partial class Workspace
                     userName = Expand(credentials.UserName, entry.ParentId, out missingUser, entry.Name);
                     if (string.IsNullOrWhiteSpace(userName))
                     {
-                        problems.Add(Loc.T("Problem_EmptyLogin"));
+                        Problem("Problem_EmptyLogin");
                     }
 
                     break;
                 case CredentialMode.KeePass when !credentials.HasKeePassChoice:
-                    problems.Add(Loc.T("Problem_NoKeePassEntry"));
+                    Problem("Problem_NoKeePassEntry");
                     break;
             }
         }
 
         foreach (var name in missingHost.Concat(missingUser).Distinct(StringComparer.OrdinalIgnoreCase))
         {
-            problems.Add(IsBuiltInName(name) ? Loc.F("Problem_EmptyBuiltIn", name) : Loc.F("Problem_UnknownVariable", name));
+            Problem(IsBuiltInName(name) ? "Problem_EmptyBuiltIn" : "Problem_UnknownVariable", name, name);
         }
 
         if (string.IsNullOrWhiteSpace(host))
         {
-            problems.Add(Loc.T("Problem_EmptyHost"));
+            Problem("Problem_EmptyHost");
         }
 
-        return new ResolvedRdp(entry, host, credentials, from, userName, EffectiveOptions(entry).Clone(), problems);
+        return new ResolvedRdp(entry, host, credentials, from, userName, EffectiveOptions(entry).Clone(), problems) { ProblemCodes = codes };
     }
 
     /// <summary>Address shown for any session entry (target FQDN or RDP host), after variables.</summary>
@@ -549,6 +566,9 @@ public sealed record ResolvedConnection(
 {
     public bool IsValid => Problems.Count == 0;
 
+    /// <summary>Keys of the problems ("Problem_EmptyFqdn", "Problem_UnknownVariable(SUPPORT)"), for the journal: no account nor server.</summary>
+    public IReadOnlyList<string> ProblemCodes { get; init; } = Array.Empty<string>();
+
     /// <summary>Folder the account comes from when the entry leaves it empty; null = the entry's own.</summary>
     public FolderEntry? AccountFrom { get; init; }
 
@@ -570,4 +590,7 @@ public sealed record ResolvedRdp(
     IReadOnlyList<string> Problems)
 {
     public bool IsValid => Problems.Count == 0;
+
+    /// <summary>Keys of the problems ("Problem_EmptyFqdn", "Problem_UnknownVariable(SUPPORT)"), for the journal: no account nor server.</summary>
+    public IReadOnlyList<string> ProblemCodes { get; init; } = Array.Empty<string>();
 }

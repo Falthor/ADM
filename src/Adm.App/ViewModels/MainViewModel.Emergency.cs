@@ -1,5 +1,6 @@
 using System.Net.Http;
 using Adm.Core.Localization;
+using Adm.Core.Logging;
 using Adm.Core.Models;
 using Adm.Core.Psm;
 using Adm.Core.Pvwa;
@@ -101,6 +102,7 @@ public sealed partial class MainViewModel
         ForgetPvwa();
         if (url.Length == 0)
         {
+            AdmLog.Error(LogCategory.Config, "Aucune URL PVWA dans la configuration IT (emergencyPvwaUrl ni plateforme).");
             _dialogs.ShowError(Loc.F("Pvwa_NoUrl", AppPaths.ItConfigFile));
             return Task.FromResult<PvwaSession?>(null);
         }

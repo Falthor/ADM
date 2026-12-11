@@ -27,8 +27,9 @@ namespace AdmKeePassBridge
             {
                 uuid = new PwUuid(HexToBytes(uuidHex));
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                PluginLog.Warn("Identifiant d'entrée KeePass invalide reçu d'ADM.", ex);
                 return BridgeProtocol.ErrorResponse(Texts.T("InvalidId"));
             }
 
@@ -42,6 +43,7 @@ namespace AdmKeePassBridge
                 }
             }
 
+            PluginLog.Warn($"Entrée KeePass {uuidHex} introuvable dans les bases ouvertes.");
             return BridgeProtocol.ErrorResponse(Texts.T("NotFound"));
         }
 

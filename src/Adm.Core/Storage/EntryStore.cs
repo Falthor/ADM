@@ -30,6 +30,23 @@ public sealed class EntryStore
         }
 
         data.MigrateFolderVariables();
+        if (data.Id == Guid.Empty)
+        {
+            // Earlier files have no id: one is given now and kept, so the journal always shows the same base=….
+            data.Id = Guid.NewGuid();
+            if (File.Exists(Path))
+            {
+                try
+                {
+                    Save(data);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // Saved with the next change.
+                }
+            }
+        }
+
         return data;
     }
 

@@ -31,6 +31,14 @@
         <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}" Margin="0,12,0,0">
             <DockPanel>
                 <Button Content="{l:T Toutes_Les_Variables}" Click="OnShowVariables" />
+                <!-- ID of the entry (entry=… in the journal): click copies it -->
+                <Button Style="{StaticResource LinkButton}" Margin="14,0,0,0" VerticalAlignment="Center" Click="OnCopyId" ToolTip="{l:T Entry_CopyIdTip}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="ID " Foreground="{DynamicResource TextMuted}" FontSize="11" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Entry.Id}" FontFamily="{StaticResource MonoFont}" FontSize="11" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="CopyIdGlyph" Style="{StaticResource Glyph}" Text="&#xE8C8;" FontSize="11" Margin="6,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Content="OK" IsDefault="True" Click="OnOk" Style="{StaticResource PrimaryButton}" />
                     <Button Content="{l:T Annuler}" IsCancel="True" Style="{StaticResource DialogButton}" />

@@ -38,6 +38,7 @@ namespace AdmKeePassBridge
 
             _thread = new Thread(Listen) { IsBackground = true, Name = "ADM KeePass bridge" };
             _thread.Start();
+            PluginLog.Info($"Pont ADM démarré (plugin {typeof(AdmKeePassBridgeExt).Assembly.GetName().Version}, KeePass {Application_Version()}).");
             return true;
         }
 
@@ -79,6 +80,7 @@ namespace AdmKeePassBridge
                 catch (Exception ex)
                 {
                     Trace.WriteLine("ADM KeePass bridge: " + ex);
+                    PluginLog.Warn("Erreur du canal nommé : nouvel essai dans 0,5 s.", ex);
                     Thread.Sleep(500);
                 }
             }
@@ -103,6 +105,7 @@ namespace AdmKeePassBridge
             if (!IsAdmClient(pipe))
             {
                 response = BridgeProtocol.ErrorResponse(Texts.T("ClientRefused"));
+                PluginLog.Warn("Demande refusée : l'appelant n'est pas ADM.exe.");
             }
             else
             {
@@ -118,6 +121,11 @@ namespace AdmKeePassBridge
             var parts = request.Split(' ');
             Texts.Language = BridgeProtocol.LanguageOf(parts);
             var database = BridgeProtocol.DatabaseOf(parts);
+            if (parts[0] != BridgeProtocol.Ping)
+            {
+                PluginLog.Info("Demande ADM : " + parts[0] + (parts[0] == BridgeProtocol.Get && parts.Length >= 2 ? " " + parts[1] : string.Empty) + ".");
+            }
+
             switch (parts[0])
             {
                 case BridgeProtocol.Ping:
@@ -154,12 +162,14 @@ namespace AdmKeePassBridge
                         break;
                     case UnlockState.Locked:
                         // Our prompt, or KeePass's own one, was closed without unlocking.
+                        PluginLog.Info("Déverrouillage annulé par l'utilisateur.");
                         return BridgeProtocol.Cancelled;
                 }
 
                 Thread.Sleep(500);
             }
 
+            PluginLog.Warn("Base non déverrouillée après 3 minutes : demande abandonnée.");
             return BridgeProtocol.ErrorResponse(Texts.T("UnlockTimeout"));
         }
 
@@ -173,6 +183,7 @@ namespace AdmKeePassBridge
             }
             catch (Exception ex)
             {
+                PluginLog.Error("Lecture KeePass en échec.", ex);
                 return BridgeProtocol.ErrorResponse(ex.GetBaseException().Message);
             }
         }
@@ -182,6 +193,7 @@ namespace AdmKeePassBridge
         {
             if (!GetNamedPipeClientProcessId(pipe.SafePipeHandle.DangerousGetHandle(), out var pid))
             {
+                PluginLog.Warn("Processus appelant inconnu (GetNamedPipeClientProcessId en échec).");
                 return false;
             }
 
@@ -189,13 +201,32 @@ namespace AdmKeePassBridge
             {
                 using (var process = Process.GetProcessById((int)pid))
                 {
-                    return string.Equals(
-                        Path.GetFileName(process.MainModule.FileName), "ADM.exe", StringComparison.OrdinalIgnoreCase);
+                    var name = Path.GetFileName(process.MainModule.FileName);
+                    var ok = string.Equals(name, "ADM.exe", StringComparison.OrdinalIgnoreCase);
+                    if (!ok)
+                    {
+                        PluginLog.Warn($"Appelant refusé : processus {pid} ({name}).");
+                    }
+
+                    return ok;
                 }
+            }
+            catch (Exception ex)
+            {
+                PluginLog.Warn($"Processus appelant {pid} illisible : demande refusée.", ex);
+                return false;
+            }
+        }
+
+        private static string Application_Version()
+        {
+            try
+            {
+                return System.Windows.Forms.Application.ProductVersion;
             }
             catch (Exception)
             {
-                return false;
+                return "?";
             }
         }
 

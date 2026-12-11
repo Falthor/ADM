@@ -4,6 +4,7 @@ using System.Text;
 using Adm.App.Infrastructure;
 using Adm.Core;
 using Adm.Core.Localization;
+using Adm.Core.Logging;
 using Adm.Core.Models;
 using Adm.Core.Transfer;
 
@@ -852,6 +853,7 @@ public sealed class ImportTabViewModel : TabViewModel
             var size = _files.Sum(f => new FileInfo(f).Length);
             if (size > MaxImportBytes)
             {
+                AdmLog.Warn(LogCategory.Security, $"Fichier d'import refusé : {Math.Ceiling(size / 1048576.0)} Mo (limite {MaxImportBytes / 1048576} Mo).");
                 Error = Loc.F("Import_FileTooBig", Math.Ceiling(size / 1048576.0), MaxImportBytes / 1048576);
                 return;
             }
@@ -866,6 +868,7 @@ public sealed class ImportTabViewModel : TabViewModel
         }
         catch (Exception ex) when (ex is TransferException or IOException or UnauthorizedAccessException)
         {
+            AdmLog.Error(LogCategory.Transfer, $"Fichier d'import {SelectedTile.Format} illisible.", ex);
             Error = ex.Message;
             return;
         }
@@ -1083,6 +1086,7 @@ public sealed class ImportTabViewModel : TabViewModel
         }
 
         var result = _main.ApplyImport(_package, Options());
+        AdmLog.Info(LogCategory.Transfer, $"Import : {result.Added} ajoutée(s), {result.Replaced} remplacée(s), {result.Skipped} ignorée(s), {result.CredentialsAdded} identifiant(s) KeePass, {result.EmptyVariables.Count} variable(s) à remplir.");
         _firstImported = result.FirstId;
         ResultText = Loc.F("Import_Result", result.Added, result.Replaced, result.Skipped, Destination.Label);
         KeePassResultText = result.CredentialsAdded == 0 && result.DatabasesAdded == 0 ? string.Empty
@@ -1405,10 +1409,12 @@ public sealed class ExportTabViewModel : TabViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            AdmLog.Error(LogCategory.Transfer, $"Export {format} impossible à écrire.", ex);
             _main.Dialogs.ShowError(Loc.F("Export_WriteError", ex.Message));
             return;
         }
 
+        AdmLog.Info(LogCategory.Transfer, $"Export {format} : {set.SessionCount} entrée(s){(password is null ? string.Empty : ", mots de passe protégés")}.");
         Status = Loc.F("Export_Done", set.SessionCount, path);
     }
 }

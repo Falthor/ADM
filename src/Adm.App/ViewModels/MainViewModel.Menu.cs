@@ -2,6 +2,7 @@ using System.Windows;
 using Adm.App.Infrastructure;
 using Adm.Core;
 using Adm.Core.Localization;
+using Adm.Core.Logging;
 using Adm.Core.Models;
 
 namespace Adm.App.ViewModels;
@@ -161,6 +162,7 @@ public sealed partial class MainViewModel
         var resolved = _workspace.Resolve(entry);
         if (resolved.Credentials is not { } credentials)
         {
+            AdmLog.Warn(LogCategory.Connection, "Aucun identifiant défini ni hérité d'un dossier.", null, entry.Id);
             _dialogs.ShowError(Loc.T("Problem_NoInheritedCredentials"));
             return null;
         }
@@ -178,6 +180,7 @@ public sealed partial class MainViewModel
                 password = Secrets.Unprotect(_settings.PersonalCredentials.ProtectedPassword);
                 if (string.IsNullOrWhiteSpace(userName))
                 {
+                    AdmLog.Warn(LogCategory.Connection, "Identifiant personnel non renseigné (Paramètres › Mes identifiants).", null, entry.Id);
                     _dialogs.ShowError(Loc.T("Cred_PersonalNotSet"));
                     return null;
                 }
@@ -186,6 +189,7 @@ public sealed partial class MainViewModel
             default:
                 if (credentials.KeePassCredentialId is null)
                 {
+                    AdmLog.Warn(LogCategory.KeePass, "Aucun identifiant KeePass choisi pour cette entrée.", null, entry.Id);
                     _dialogs.ShowError(Loc.T("Problem_NoKeePassEntry"));
                     return null;
                 }
@@ -203,6 +207,7 @@ public sealed partial class MainViewModel
 
         if (password is null)
         {
+            AdmLog.Error(LogCategory.Security, "Mot de passe enregistré illisible (protection Windows DPAPI : autre utilisateur ou profil recréé).", null, entry.Id);
             _dialogs.ShowError(Loc.F("Main_PasswordUnreadable", entry.Name));
             return null;
         }

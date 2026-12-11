@@ -346,6 +346,9 @@
         <DataTemplate DataType="{x:Type vm:HistoryTabViewModel}">
             <v:HistoryView l:Zoom.Zone="lists" />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:JournalTabViewModel}">
+            <v:JournalView l:Zoom.Zone="lists" />
+        </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:ExportTabViewModel}">
             <v:ExportView l:Zoom.Zone="lists" />
@@ -692,6 +695,7 @@
                                     <MenuItem Header="{l:T Menu_ImportHere}" Command="{Binding ImportHereCommand}" Visibility="{Binding IsFolderSelected, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE896;" /></MenuItem.Icon></MenuItem>
                                     <MenuItem Header="{l:T Menu_ExportFolder}" Command="{Binding ExportSelectedCommand}" Visibility="{Binding IsFolderSelected, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE898;" /></MenuItem.Icon></MenuItem>
                                     <MenuItem Header="{l:T Menu_ExportEntry}" Command="{Binding ExportSelectedCommand}" Visibility="{Binding IsSessionSelected, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE898;" /></MenuItem.Icon></MenuItem>
+                                    <MenuItem Header="{l:T Menu_ShowInJournal}" Command="{Binding JournalSelectedCommand}" Visibility="{Binding IsSessionSelected, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE9F9;" /></MenuItem.Icon></MenuItem>
                                     <Separator />
                                     <MenuItem Header="{l:T Menu_Properties}" Command="{Binding PropertiesCommand}" InputGestureText="{Binding Gestures[Properties]}"><MenuItem.Icon><TextBlock Text="&#xE946;" /></MenuItem.Icon></MenuItem>
                                 </ContextMenu>

@@ -24,5 +24,8 @@ public static class StorageRecovery
         {
             Files.Add(new RecoveredFile(path, damaged, backupTime));
         }
+
+        Adm.Core.Logging.AdmLog.Error(Adm.Core.Logging.LogCategory.Storage,
+            $"Fichier {System.IO.Path.GetFileName(path)} endommagé : remplacé par sa sauvegarde du {backupTime:yyyy-MM-dd HH:mm}, copie endommagée gardée à côté.");
     }
 }

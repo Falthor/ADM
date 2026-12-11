@@ -1,6 +1,7 @@
 using Adm.App.Infrastructure;
 using Adm.Core;
 using Adm.Core.Localization;
+using Adm.Core.Logging;
 using Adm.Core.Models;
 using Adm.Core.Pvwa;
 
@@ -18,6 +19,7 @@ public sealed partial class MainViewModel
     {
         if (string.IsNullOrWhiteSpace(platform.PvwaUrl))
         {
+            AdmLog.Error(LogCategory.Config, $"Plateforme {platform.Id} : aucune URL PVWA (configuration IT).", null, entry.Id);
             _dialogs.ShowError(Loc.F("Pvwa_NoUrl", Adm.Core.Storage.AppPaths.ItConfigFile));
             return;
         }
@@ -31,6 +33,7 @@ public sealed partial class MainViewModel
         }
         catch (PvwaException ex)
         {
+            AdmLog.Error(LogCategory.Pvwa, $"Recherche du compte de support en échec (HTTP {(int?)ex.Status}).", ex, entry.Id);
             _dialogs.ShowError(ex.Message);
             return;
         }
@@ -131,6 +134,7 @@ public sealed partial class MainViewModel
         }
         catch (PvwaException ex) when (showErrors)
         {
+            AdmLog.Error(LogCategory.Pvwa, $"PSMConnect refusé par le PVWA (HTTP {(int?)ex.Status}).", ex, resolved.Entry.Id);
             _dialogs.ShowError(ex.Message);
             return null;
         }
@@ -235,6 +239,7 @@ public sealed partial class MainViewModel
 
         if (found.Count == 0)
         {
+            AdmLog.Error(LogCategory.Pvwa, "Aucun compte de support trouvé dans le PVWA pour cette entrée.", null, resolved.Entry.Id);
             _dialogs.ShowError(Loc.F("PvwaAcc_NoneAnywhere", name));
             return null;
         }

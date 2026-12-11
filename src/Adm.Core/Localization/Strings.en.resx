@@ -1394,4 +1394,104 @@ The connection may be refused until the account is released. Choose it anyway?</
   <data name="KpNew_ListText" xml:space="preserve"><value>The whole list (or a group) opens at each connection.</value></data>
   <data name="KpNew_Fixed" xml:space="preserve"><value>The mode is set at creation, then shown read-only. To change it, create a new credential.</value></data>
   <data name="KpSet_ModeFixed" xml:space="preserve"><value>Set at creation</value></data>
+  <data name="About_Title" xml:space="preserve"><value>About</value></data>
+  <data name="About_BaseId" xml:space="preserve"><value>Base ID (base=)</value></data>
+  <data name="About_BuildLine" xml:space="preserve"><value>Channel {0} · built on {1}</value></data>
+  <data name="About_BuiltOn" xml:space="preserve"><value>built on {0}</value></data>
+  <data name="About_Components" xml:space="preserve"><value>Components</value></data>
+  <data name="About_ConfigError" xml:space="preserve"><value>Read error: {0}</value></data>
+  <data name="About_ConfigLegacy" xml:space="preserve"><value>Read (earlier format converted to "kind")</value></data>
+  <data name="About_ConfigMissing" xml:space="preserve"><value>File missing: no platform</value></data>
+  <data name="About_ConfigRead" xml:space="preserve"><value>Read</value></data>
+  <data name="About_Copied" xml:space="preserve"><value>Diagnostics copied.</value></data>
+  <data name="About_CopyDiagnostics" xml:space="preserve"><value>Copy diagnostics</value></data>
+  <data name="About_Days" xml:space="preserve"><value>{0} days</value></data>
+  <data name="About_Disabled" xml:space="preserve"><value>(disabled)</value></data>
+  <data name="About_EmergencySuffix" xml:space="preserve"><value>Emergency safes (suffix)</value></data>
+  <data name="About_EntriesFile" xml:space="preserve"><value>Entries file</value></data>
+  <data name="About_File" xml:space="preserve"><value>File</value></data>
+  <data name="About_ItConfig" xml:space="preserve"><value>IT configuration</value></data>
+  <data name="About_KeeperClosed" xml:space="preserve"><value>Vault closed</value></data>
+  <data name="About_KeeperOpen" xml:space="preserve"><value>Vault open</value></data>
+  <data name="About_Language" xml:space="preserve"><value>Language</value></data>
+  <data name="About_Licences" xml:space="preserve"><value>Licences</value></data>
+  <data name="About_LicencesText" xml:space="preserve"><value>ADM uses these open-source components:
+
+• .NET and System.Text.Json (Microsoft, MIT licence)
+• SSH.NET (MIT licence)
+• xterm.js (MIT licence)
+• Keeper .NET SDK (Keeper Security, MIT licence)
+• Yubico.YubiKey (Apache 2.0 licence)
+• Microsoft Edge WebView2 SDK (Microsoft licence)
+
+KeePass 2 (GPL licence) stays a separate program: the AdmKeePassBridge plugin talks to it over a named pipe.</value></data>
+  <data name="About_LogFolder" xml:space="preserve"><value>Journal folder</value></data>
+  <data name="About_LogLevel" xml:space="preserve"><value>Journal level</value></data>
+  <data name="About_LogRetention" xml:space="preserve"><value>Journal kept</value></data>
+  <data name="About_LostLines" xml:space="preserve"><value>{0} line(s) not written</value></data>
+  <data name="About_Missing" xml:space="preserve"><value>Missing</value></data>
+  <data name="About_None" xml:space="preserve"><value>None</value></data>
+  <data name="About_NotFound" xml:space="preserve"><value>Not found on this computer</value></data>
+  <data name="About_Platforms" xml:space="preserve"><value>Platforms</value></data>
+  <data name="About_PlatformsOf" xml:space="preserve"><value>{0} platforms</value></data>
+  <data name="About_PluginMissing" xml:space="preserve"><value>ADM plugin missing</value></data>
+  <data name="About_PluginPresent" xml:space="preserve"><value>ADM plugin present</value></data>
+  <data name="About_PrivacyHint" xml:space="preserve"><value>The copied information holds no password and no server or account name.</value></data>
+  <data name="About_RdpClient" xml:space="preserve"><value>RDP client (mstscax)</value></data>
+  <data name="About_Session" xml:space="preserve"><value>Session</value></data>
+  <data name="About_SessionLocal" xml:space="preserve"><value>Local computer</value></data>
+  <data name="About_SessionRds" xml:space="preserve"><value>Remote Desktop (RDS)</value></data>
+  <data name="About_State" xml:space="preserve"><value>State</value></data>
+  <data name="About_SupportEmail" xml:space="preserve"><value>Support contact</value></data>
+  <data name="About_SupportUrl" xml:space="preserve"><value>Support page</value></data>
+  <data name="About_Workstation" xml:space="preserve"><value>Workstation</value></data>
+  <data name="Entry_CopyIdTip" xml:space="preserve"><value>Entry ID (entry= in the journal): click to copy it</value></data>
+  <data name="Journal_AllCategories" xml:space="preserve"><value>All categories</value></data>
+  <data name="Journal_Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Journal_ClearFilter" xml:space="preserve"><value>Remove filter</value></data>
+  <data name="Journal_ClipboardBusy" xml:space="preserve"><value>Clipboard busy: try again.</value></data>
+  <data name="Journal_Copied" xml:space="preserve"><value>Copied.</value></data>
+  <data name="Journal_CopyLine" xml:space="preserve"><value>Copy line</value></data>
+  <data name="Journal_CopySelection" xml:space="preserve"><value>Copy selection</value></data>
+  <data name="Journal_Count" xml:space="preserve"><value>{0} line(s) shown out of {1}</value></data>
+  <data name="Journal_DayTip" xml:space="preserve"><value>Journal day</value></data>
+  <data name="Journal_Debugs" xml:space="preserve"><value>Debug {0}</value></data>
+  <data name="Journal_Empty" xml:space="preserve"><value>No line for this day and these filters.</value></data>
+  <data name="Journal_EntryGone" xml:space="preserve"><value>This entry no longer exists (deleted or in another file).</value></data>
+  <data name="Journal_Errors" xml:space="preserve"><value>Errors {0}</value></data>
+  <data name="Journal_ExportError" xml:space="preserve"><value>Export failed: {0}</value></data>
+  <data name="Journal_ExportSupport" xml:space="preserve"><value>Export for support</value></data>
+  <data name="Journal_Exported" xml:space="preserve"><value>Exported: {0}</value></data>
+  <data name="Journal_Files" xml:space="preserve"><value>Files</value></data>
+  <data name="Journal_FilterEntry" xml:space="preserve"><value>Filtered on entry {0}</value></data>
+  <data name="Journal_FilterSession" xml:space="preserve"><value>Filtered on session {0}</value></data>
+  <data name="Journal_GoToEntry" xml:space="preserve"><value>Go to entry</value></data>
+  <data name="Journal_Infos" xml:space="preserve"><value>Info {0}</value></data>
+  <data name="Journal_Intro" xml:space="preserve"><value>What ADM did and the errors it met, day by day, to understand a problem.</value></data>
+  <data name="Journal_LastError" xml:space="preserve"><value>Last error at {0} [{1}]: {2}</value></data>
+  <data name="Journal_Level" xml:space="preserve"><value>Level of detail</value></data>
+  <data name="Journal_LevelDebug" xml:space="preserve"><value>Debug</value></data>
+  <data name="Journal_LevelHint" xml:space="preserve"><value>Info is enough every day. Debug adds the technical steps (SSH, KeePass, windows closing): turn it on while reproducing a problem.</value></data>
+  <data name="Journal_LevelInfo" xml:space="preserve"><value>Info</value></data>
+  <data name="Journal_Live" xml:space="preserve"><value>Live</value></data>
+  <data name="Journal_Message" xml:space="preserve"><value>Message</value></data>
+  <data name="Journal_NoErrorToday" xml:space="preserve"><value>No error today.</value></data>
+  <data name="Journal_OpenFolder" xml:space="preserve"><value>Open folder</value></data>
+  <data name="Journal_Privacy" xml:space="preserve"><value>The journal never holds a password, a token, nor a server or account name: only IDs (base, entry, session).</value></data>
+  <data name="Journal_Retention" xml:space="preserve"><value>One file per day, kept {0} days (set by the IT team).</value></data>
+  <data name="Journal_Search" xml:space="preserve"><value>Search a text or an ID…</value></data>
+  <data name="Journal_SessionTip" xml:space="preserve"><value>Show this whole connection</value></data>
+  <data name="Journal_Show" xml:space="preserve"><value>Show journal</value></data>
+  <data name="Journal_Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Journal_Title" xml:space="preserve"><value>Journal</value></data>
+  <data name="Journal_Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Journal_TodaySummary" xml:space="preserve"><value>Today</value></data>
+  <data name="Journal_Warnings" xml:space="preserve"><value>Warnings {0}</value></data>
+  <data name="Journal_WholeSession" xml:space="preserve"><value>Whole {0}</value></data>
+  <data name="Journal_Yesterday" xml:space="preserve"><value>Yesterday</value></data>
+  <data name="Journal_ZipFilter" xml:space="preserve"><value>Zip archive</value></data>
+  <data name="Menu_ShowInJournal" xml:space="preserve"><value>Show in journal</value></data>
+  <data name="Storage_LogFolder" xml:space="preserve"><value>Folder of the journal files</value></data>
+  <data name="Storage_LogHint" xml:space="preserve"><value>One file per day, kept {0} days. See the content in Settings › Journal.</value></data>
+  <data name="Storage_Logs" xml:space="preserve"><value>Logs</value></data>
 </root>

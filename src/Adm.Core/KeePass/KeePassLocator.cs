@@ -121,8 +121,9 @@ public static class KeePassLocator
         {
             found = search().ToList();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Adm.Core.Logging.AdmLog.Warn(Adm.Core.Logging.LogCategory.KeePass, "Recherche de KeePass.exe : un emplacement n'a pas pu être lu.", ex);
             found = new List<string>();
         }
 
@@ -268,9 +269,10 @@ public static class KeePassLocator
             {
                 target = (string)shell.CreateShortcut(link).TargetPath;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 // Broken shortcut.
+                Adm.Core.Logging.AdmLog.Debug(Adm.Core.Logging.LogCategory.KeePass, "Raccourci illisible ignoré pendant la recherche de KeePass.", ex);
             }
 
             if (!string.IsNullOrEmpty(target))

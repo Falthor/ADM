@@ -2,6 +2,7 @@ using System.IO;
 using Adm.App.Infrastructure;
 using Adm.Core.KeePass;
 using Adm.Core.Localization;
+using Adm.Core.Logging;
 using Adm.Core.Models;
 
 namespace Adm.App.ViewModels;
@@ -59,6 +60,7 @@ public sealed partial class MainViewModel
         var credential = _settings.FindCredential(credentialId);
         if (credential is null)
         {
+            AdmLog.Warn(LogCategory.KeePass, $"Identifiant {credentialId} introuvable dans Paramètres › KeePass.");
             _dialogs.ShowError(Loc.T("KpCred_NotFound"));
             return null;
         }
@@ -66,6 +68,7 @@ public sealed partial class MainViewModel
         var database = _settings.DatabaseOf(credential);
         if (database is null)
         {
+            AdmLog.Warn(LogCategory.KeePass, $"Identifiant {credential.Id} : sa base KeePass n'existe plus dans les paramètres.");
             _dialogs.ShowError(Loc.F("KpCred_NoBase", credential.Name));
             return null;
         }
@@ -109,6 +112,7 @@ public sealed partial class MainViewModel
                 uuid = credential.Entries.FirstOrDefault()?.Uuid;
                 if (uuid is null)
                 {
+                    AdmLog.Warn(LogCategory.KeePass, $"Identifiant {credential.Id} : aucune entrée KeePass choisie.");
                     _dialogs.ShowError(Loc.F("KpCred_Empty", credential.Name));
                     return null;
                 }
@@ -147,6 +151,7 @@ public sealed partial class MainViewModel
 
         if (!File.Exists(database.Path))
         {
+            AdmLog.Error(LogCategory.KeePass, $"Base KeePass {database.Id} introuvable (fichier .kdbx absent ou inaccessible).");
             _dialogs.ShowError(Loc.F("KpBase_Missing", database.Name, database.Path));
             return false;
         }
@@ -159,6 +164,7 @@ public sealed partial class MainViewModel
     {
         if (string.IsNullOrWhiteSpace(database.Path) || !File.Exists(database.Path))
         {
+            AdmLog.Error(LogCategory.KeePass, $"Base KeePass {database.Id} introuvable (fichier .kdbx absent ou inaccessible).");
             _dialogs.ShowError(Loc.F("KpBase_Missing", database.Name, database.Path));
             return Task.FromResult<KeePassTree?>(null);
         }
@@ -174,7 +180,10 @@ public sealed partial class MainViewModel
         Status = status;
         try
         {
+            var found = string.IsNullOrEmpty(exe) ? "KeePass introuvable" : "KeePass trouvé";
+            AdmLog.Debug(LogCategory.KeePass, $"Appel du pont KeePass (base {database.Id}, {found}).");
             var result = await action(new KeePassBridgeClient(exe, database.Path));
+            AdmLog.Info(LogCategory.KeePass, $"Base KeePass {database.Id} lue.");
             _keePassReadAt = DateTime.Now;
             KeePassState = KeePassState.Unlocked;
             return result;
@@ -182,11 +191,13 @@ public sealed partial class MainViewModel
         catch (KeePassCancelledException)
         {
             // Cancelled in KeePass (master password or list): the action stops, no message.
+            AdmLog.Info(LogCategory.KeePass, $"Lecture de la base KeePass {database.Id} annulée dans KeePass.");
             return null;
         }
         catch (KeePassException ex)
         {
             KeePassState = KeePassState.Unavailable;
+            AdmLog.Error(LogCategory.KeePass, $"Pont KeePass en échec (base {database.Id}).", ex);
             _dialogs.ShowError(ex.Message);
             return null;
         }

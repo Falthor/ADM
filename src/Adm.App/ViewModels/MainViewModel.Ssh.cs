@@ -2,6 +2,7 @@ using System.Text;
 using Adm.App.Infrastructure;
 using Adm.Core;
 using Adm.Core.Localization;
+using Adm.Core.Logging;
 using Adm.Core.Models;
 using Adm.Core.Pvwa;
 using Adm.Core.Ssh;
@@ -92,6 +93,7 @@ public sealed partial class MainViewModel
         }
         catch (PvwaException ex)
         {
+            AdmLog.Error(LogCategory.Pvwa, $"Clé MFA SSH non obtenue (HTTP {(int?)ex.Status}).", ex);
             _dialogs.ShowError(Loc.F("Ssh_KeyFailed", ex.Message));
             return null;
         }
@@ -160,6 +162,7 @@ public sealed partial class MainViewModel
         var pvwaUrl = string.IsNullOrWhiteSpace(platform.PvwaUrl) ? _workspace.ItConfig.ResolveEmergencyPvwaUrl() : platform.PvwaUrl.Trim();
         if (pvwaUrl.Length == 0)
         {
+            AdmLog.Error(LogCategory.Config, $"Plateforme {platform.Id} : aucune URL PVWA pour la clé SSH (configuration IT).", null, entry.Id);
             _dialogs.ShowError(Loc.F("Pvwa_NoUrl", Adm.Core.Storage.AppPaths.ItConfigFile));
             return;
         }
@@ -187,6 +190,8 @@ public sealed partial class MainViewModel
 
                 var session = new PsmpSession(target, key)
                 {
+                    LogEntryId = entry.Id,
+                    LogSessionId = tab.SessionId,
                     TrustHostKey = TrustSshHost,
                     AnswerPrompts = AnswerSshPrompts,
                 };
@@ -206,6 +211,7 @@ public sealed partial class MainViewModel
                 }
                 catch (SshKeyRefusedException) when (attempt == 0)
                 {
+                    AdmLog.Warn(LogCategory.Security, "Clé MFA refusée par le PSMP (expirée ou révoquée) : nouvelle clé demandée.", null, entry.Id, tab.SessionId);
                     // Expired or revoked key: a new one (new MFA), then once more.
                     session.Dispose();
                     ForgetSshKey();
@@ -231,9 +237,12 @@ public sealed partial class MainViewModel
                 return true;
             }
 
+            AdmLog.Warn(LogCategory.Security, $"Empreinte du PSMP différente de celle connue (connue {known}, reçue {fingerprint}) : confirmation demandée.");
+
             return System.Windows.Application.Current.Dispatcher.Invoke(() => _dialogs.Confirm(Loc.F("Ssh_HostKeyChanged", host, known, fingerprint)));
         }
 
+        AdmLog.Info(LogCategory.Security, $"Première connexion au PSMP : empreinte {fingerprint} mémorisée.");
         System.Windows.Application.Current.Dispatcher.Invoke(() =>
         {
             _settings.SshHostKeys[host] = fingerprint;

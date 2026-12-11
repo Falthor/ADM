@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using Adm.App.Infrastructure;
 using Adm.Core;
 using Adm.Core.KeePass;
+using Adm.Core.Logging;
 using Adm.Core.Models;
 using Adm.Core.Psm;
 using Adm.Core.Storage;
@@ -149,6 +150,8 @@ public sealed partial class MainViewModel : ObservableObject
         ExportCommand = new RelayCommand(_ => OpenExport(null));
         ImportHereCommand = new RelayCommand(_ => OpenImport(SelectedEntry as FolderEntry), _ => SelectedEntry is FolderEntry);
         ExportSelectedCommand = new RelayCommand(_ => OpenExport(SelectedEntry), _ => SelectedEntry is not null);
+        JournalCommand = new RelayCommand(_ => OpenJournal());
+        JournalSelectedCommand = new RelayCommand(_ => OpenJournal(SelectedEntry?.Id), _ => SelectedEntry is SessionEntry);
 
         RebuildTree();
         CloseStaleHistory();
@@ -327,7 +330,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         return _workspace.Data.Entries.OfType<SessionEntry>()
             .Select(c => (Entry: c, Address: _workspace.AddressOf(c)))
-            .Select(x => (x.Entry, Rank: Rank(x.Entry.Name, text) is var r && r < 9 ? r : Rank(x.Address, text) + 1))
+            .Select(x => (x.Entry, Rank: x.Entry.HasIdPrefix(text) ? 0 : Rank(x.Entry.Name, text) is var r && r < 9 ? r : Rank(x.Address, text) + 1))
             .Where(x => x.Rank < 9)
             .OrderBy(x => x.Rank)
             .ThenBy(x => x.Entry.Name, StringComparer.CurrentCultureIgnoreCase)
@@ -446,6 +449,12 @@ public sealed partial class MainViewModel : ObservableObject
     public RelayCommand ImportHereCommand { get; }
 
     public RelayCommand ExportSelectedCommand { get; }
+
+    /// <summary>Opens the Journal tab (Paramètres › Journal › "Voir le journal").</summary>
+    public RelayCommand JournalCommand { get; }
+
+    /// <summary>Right-click "Voir dans le journal": the Journal tab filtered on the selected entry.</summary>
+    public RelayCommand JournalSelectedCommand { get; }
 
     /// <summary>Opens the Import tab (one only), on <paramref name="folder"/> as destination when given.</summary>
     private void OpenImport(FolderEntry? folder)
@@ -572,9 +581,10 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 _entryStore.Save(_workspace.Data);
             }
-            catch (IOException)
+            catch (IOException ex)
             {
                 // History only: the next save will retry.
+                AdmLog.Warn(LogCategory.Storage, "Fichier des entrées non enregistré (historique) : nouvel essai au prochain enregistrement.", ex);
             }
         }
     }
@@ -1087,6 +1097,7 @@ public sealed partial class MainViewModel : ObservableObject
         var resolved = _workspace.Resolve(entry);
         if (!resolved.IsValid)
         {
+            AdmLog.Warn(LogCategory.Connection, "Entrée impossible à ouvrir : " + string.Join(", ", resolved.ProblemCodes), null, entry.Id);
             _dialogs.ShowError(Loc.F("Main_CannotOpen", entry.Name) + Environment.NewLine + string.Join(Environment.NewLine, resolved.Problems));
             return;
         }
@@ -1108,6 +1119,7 @@ public sealed partial class MainViewModel : ObservableObject
                 source = Loc.T("Cred_Personal");
                 if (string.IsNullOrWhiteSpace(userName))
                 {
+                    AdmLog.Warn(LogCategory.Connection, "Identifiant personnel non renseigné (Paramètres › Mes identifiants).", null, entry.Id);
                     _dialogs.ShowError(Loc.T("Cred_PersonalNotSet"));
                     return;
                 }
@@ -1120,6 +1132,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         if (credentials.Mode != CredentialMode.KeePass && password is null)
         {
+            AdmLog.Error(LogCategory.Security, "Mot de passe enregistré illisible (protection Windows DPAPI : autre utilisateur ou profil recréé).", null, entry.Id);
             _dialogs.ShowError(Loc.F("Main_PasswordUnreadable", entry.Name));
             return;
         }
@@ -1167,6 +1180,7 @@ public sealed partial class MainViewModel : ObservableObject
         var resolved = _workspace.Resolve(entry);
         if (!resolved.IsValid)
         {
+            AdmLog.Warn(LogCategory.Connection, "Entrée impossible à ouvrir : " + string.Join(", ", resolved.ProblemCodes), null, entry.Id);
             _dialogs.ShowError(Loc.F("Main_CannotOpen", entry.Name) + Environment.NewLine + string.Join(Environment.NewLine, resolved.Problems));
             return;
         }
@@ -1196,6 +1210,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         if (credentialId is null && !_settings.PlatformKeePassCredentials.TryGetValue(platform.Id, out credentialId))
         {
+            AdmLog.Warn(LogCategory.Config, $"Plateforme {platform.Id} : aucun identifiant PSM choisi (Paramètres › Connexion PSM).", null, entry.Id);
             _dialogs.ShowError(Loc.F("Main_NoKeePassEntry", platform.Name));
             return;
         }
@@ -1295,6 +1310,12 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         (tab as EmergencyTabViewModel)?.StopClock();
+        if (tab is JournalTabViewModel journal)
+        {
+            journal.IsClosed = true;
+            journal.Stop();
+        }
+
         if (tab is GatewayTabViewModel gateway)
         {
             gateway.IsClosed = true;
@@ -1329,6 +1350,39 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>Journal tab (one only), filtered on <paramref name="entry"/> when given.</summary>
+    public void OpenJournal(Guid? entry = null)
+    {
+        if (Tabs.OfType<JournalTabViewModel>().FirstOrDefault() is not { } tab)
+        {
+            tab = new JournalTabViewModel(this);
+            Tabs.Add(tab);
+        }
+
+        if (entry is not null)
+        {
+            tab.FilterEntry(entry);
+        }
+
+        SelectedTab = tab;
+    }
+
+    /// <summary>Text of "Copier les infos de diagnostic" and of the support export (without names nor paths).</summary>
+    public string DiagnosticsText(bool forSupport) =>
+        Diagnostics.Build(_workspace, _settings, _keeper?.IsOpen, forSupport);
+
+    /// <summary>Applies the journal level of the settings (and IT's retention).</summary>
+    private void ApplyJournalLevel()
+    {
+        var level = _settings.EffectiveLogLevel(_workspace.ItConfig);
+        if (level != AdmLog.MinLevel)
+        {
+            AdmLog.Info(LogCategory.App, "Niveau du journal : " + AdmLog.LevelText(level) + ".");
+        }
+
+        AdmLog.Configure(level, _workspace.ItConfig.LogRetentionDays);
+    }
+
     /// <summary>Opens the settings, on <paramref name="page"/> when given (see SettingsDialog.ShowPage).</summary>
     private void EditSettings(string? page = null)
     {
@@ -1338,6 +1392,11 @@ public sealed partial class MainViewModel : ObservableObject
         {
             // Accessibilité is previewed live: back to the saved sizes.
             Zoom.Apply(_settings.Accessibility);
+            if (_dialogs.SettingsAskedJournal)
+            {
+                OpenJournal();
+            }
+
             return;
         }
 
@@ -1361,6 +1420,7 @@ public sealed partial class MainViewModel : ObservableObject
         ThemeManager.Apply(_settings);
         _settings.Accessibility ??= new AccessibilitySettings();
         Zoom.Apply(_settings.Accessibility);
+        ApplyJournalLevel();
         OnThemeChanged();
         RefreshHome();
         OnPropertyChanged(nameof(QuickConnectGesture));
@@ -1369,6 +1429,10 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(NewFolderGesture));
         OnPropertyChanged(nameof(KeePassToolTip));
         ShortcutsChanged?.Invoke(this, EventArgs.Empty);
+        if (_dialogs.SettingsAskedJournal)
+        {
+            OpenJournal();
+        }
     }
 
     private void Upsert(Entry entry)
@@ -1391,6 +1455,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (_saveBlocked)
         {
+            AdmLog.Error(LogCategory.Storage, "Enregistrement bloqué : le fichier des entrées n'a pas pu être lu au démarrage.");
             _dialogs.ShowError(Loc.F("Main_SaveBlocked", _entryStore.Path));
             RebuildTree(select);
             return;
@@ -1472,9 +1537,16 @@ public sealed partial class MainViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is InvalidDataException or System.Text.Json.JsonException or IOException)
         {
+            AdmLog.Error(LogCategory.Storage, "Fichier des entrées illisible : enregistrement bloqué jusqu'au prochain démarrage.", ex);
             _dialogs.ShowError(ex.Message);
             _saveBlocked = true;
             data = new DataFile();
+        }
+
+        AdmLog.BaseId = data.Id == Guid.Empty ? null : data.Id;
+        if (!_saveBlocked)
+        {
+            AdmLog.Info(LogCategory.Storage, $"Fichier des entrées chargé : {data.Entries.Count(e => e is SessionEntry)} entrée(s), {data.Entries.Count(e => e is FolderEntry)} dossier(s){(string.IsNullOrWhiteSpace(_settings.EntriesPath) ? string.Empty : ", emplacement personnalisé")}.");
         }
 
         return new Workspace(data, ItConfigStore.Load(AppPaths.ItConfigFile), Environment.UserName);

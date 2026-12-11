@@ -4,6 +4,7 @@ using Adm.App.Infrastructure;
 using Adm.Core.KeePass;
 using Adm.Core.Keeper;
 using Adm.Core.Localization;
+using Adm.Core.Logging;
 using Adm.Core.Models;
 using Adm.Core.Storage;
 using KeeperSecurity.Authentication;
@@ -45,6 +46,7 @@ public sealed partial class MainViewModel
     {
         if (string.IsNullOrWhiteSpace(email))
         {
+            AdmLog.Warn(LogCategory.Keeper, "E-mail Keeper non renseigné (Paramètres › Keeper).");
             _dialogs.ShowError(Loc.T("Keeper_NoEmail"));
             return false;
         }
@@ -90,6 +92,7 @@ public sealed partial class MainViewModel
         }
         catch (Exception ex) when (IsKeeperError(ex))
         {
+            AdmLog.Error(LogCategory.Keeper, "Lecture du coffre Keeper en échec.", ex);
             _dialogs.ShowError(Loc.F("Keeper_Error", ex.Message));
             return null;
         }
@@ -136,6 +139,7 @@ public sealed partial class MainViewModel
                 uid = credential.Entries.FirstOrDefault()?.Uuid;
                 if (uid is null)
                 {
+                    AdmLog.Warn(LogCategory.Keeper, $"Identifiant {credential.Id} : aucun enregistrement Keeper choisi.");
                     _dialogs.ShowError(Loc.F("Keeper_CredEmpty", credential.Name));
                     return null;
                 }
@@ -163,6 +167,7 @@ public sealed partial class MainViewModel
             }
             catch (KeeperRecordNotFoundException)
             {
+                AdmLog.Warn(LogCategory.Keeper, $"Identifiant {credential.Id} : enregistrement Keeper introuvable (supprimé ou plus partagé).");
                 _dialogs.ShowError(Loc.F("Keeper_RecordMissing", credential.Name));
                 return null;
             }

@@ -4,6 +4,7 @@ using System.Windows.Forms.Integration;
 using System.Windows.Threading;
 using Adm.App.ViewModels;
 using Adm.Core.Localization;
+using Adm.Core.Logging;
 
 namespace Adm.App.Rdp;
 
@@ -211,7 +212,7 @@ public sealed class RdpSessionView : Grid
         }
 
         _revealTimer.Stop();
-        App.Log($"RDP déconnecté : {e.Reason} ({e.Description}) – {_session.Title}");
+        AdmLog.Write(e.IsNormal ? AdmLogLevel.Info : AdmLogLevel.Warn, LogCategory.Connection, $"RDP déconnecté : code {e.Reason} ({e.Description}).", null, _session.LogEntryId, _session.SessionId);
         if (e.IsNormal)
         {
             // Logoff or disconnect from inside the session: the tab stays and says so (like the

@@ -8,6 +8,7 @@ using System.Windows.Threading;
 using Adm.App.Infrastructure;
 using Adm.Core.Keeper;
 using Adm.Core.Localization;
+using Adm.Core.Logging;
 using KeeperSecurity.Authentication;
 using KeeperSecurity.Authentication.Sync;
 using Microsoft.Web.WebView2.Core;
@@ -68,6 +69,7 @@ public partial class KeeperLoginWindow : Window
         }
         catch (Exception ex) when (IsKeeperError(ex))
         {
+            AdmLog.Error(LogCategory.Keeper, "Démarrage de la connexion Keeper en échec.", ex);
             ShowError(Loc.F("Keeper_Error", ex.Message));
             return;
         }
@@ -105,12 +107,15 @@ public partial class KeeperLoginWindow : Window
                 await OpenVaultAsync();
                 break;
             case ErrorStep error:
+                AdmLog.Error(LogCategory.Keeper, $"Connexion Keeper refusée : code {error.Code}.");
                 ShowError(Loc.F("Keeper_Error", string.IsNullOrEmpty(error.Message) ? error.Code : error.Message));
                 break;
             case PasswordStep:
+                AdmLog.Error(LogCategory.Keeper, "Keeper demande un mot de passe maître (SSO attendu).");
                 ShowError(Loc.T("Keeper_NeedsPassword"));
                 break;
             case TwoFactorStep:
+                AdmLog.Error(LogCategory.Keeper, "Keeper demande une double authentification non gérée par ADM.");
                 ShowError(Loc.T("Keeper_NeedsTwoFactor"));
                 break;
             case ReadyToLoginStep:
@@ -118,6 +123,7 @@ public partial class KeeperLoginWindow : Window
             default:
                 if (step?.State == AuthState.Restricted)
                 {
+                    AdmLog.Error(LogCategory.Keeper, "Compte Keeper restreint.");
                     ShowError(Loc.T("Keeper_Restricted"));
                 }
 
@@ -162,11 +168,13 @@ public partial class KeeperLoginWindow : Window
         }
         catch (WebView2RuntimeNotFoundException)
         {
+            AdmLog.Error(LogCategory.Keeper, "WebView2 (Edge) absent : connexion Keeper impossible.");
             ShowError(Loc.T("Pvwa_NoWebView2"));
             return false;
         }
         catch (Exception ex)
         {
+            AdmLog.Error(LogCategory.Keeper, "Navigateur intégré (WebView2) impossible à démarrer.", ex);
             ShowError(Loc.F("Pvwa_BrowserError", ex.Message));
             return false;
         }
@@ -187,6 +195,7 @@ public partial class KeeperLoginWindow : Window
         {
             if (!e.IsSuccess && !_tokenSent && e.WebErrorStatus != CoreWebView2WebErrorStatus.OperationCanceled)
             {
+                AdmLog.Error(LogCategory.Keeper, $"Page SSO Keeper en erreur : {e.WebErrorStatus} (HTTP {e.HttpStatusCode}).");
                 ShowError(Loc.F("Pvwa_PageError", e.WebErrorStatus));
                 return;
             }
@@ -287,6 +296,7 @@ public partial class KeeperLoginWindow : Window
         catch (Exception ex) when (IsKeeperError(ex) || ex is FormatException or JsonException or ArgumentException)
         {
             _tokenSent = false;
+            AdmLog.Error(LogCategory.Keeper, "Jeton SSO refusé par Keeper.", ex);
             ShowError(Loc.F("Keeper_Error", ex.Message));
             return;
         }
@@ -409,6 +419,7 @@ public partial class KeeperLoginWindow : Window
         }
         catch (Exception ex) when (IsKeeperError(ex))
         {
+            AdmLog.Error(LogCategory.Keeper, "Ouverture du coffre Keeper en échec.", ex);
             ShowError(Loc.F("Keeper_Error", ex.Message));
             return;
         }

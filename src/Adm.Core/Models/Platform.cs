@@ -138,6 +138,18 @@ public sealed class ItConfig
         return this;
     }
 
+    /// <summary>Journal level by default: "info" (default) or "debug". The user can turn Debug on in Paramètres › Journal.</summary>
+    public string LogLevel { get; set; } = string.Empty;
+
+    /// <summary>Days the journal files are kept (1 to 365, default 14).</summary>
+    public int LogRetentionDays { get; set; } = 14;
+
+    /// <summary>Optional support page shown in Paramètres › À propos.</summary>
+    public string SupportUrl { get; set; } = string.Empty;
+
+    /// <summary>Optional support e-mail shown in Paramètres › À propos.</summary>
+    public string SupportEmail { get; set; } = string.Empty;
+
     /// <summary>Default interface language for users who keep "automatic": "fr" or "en"; empty = Windows language.</summary>
     public string DefaultLanguage { get; set; } = string.Empty;
 
