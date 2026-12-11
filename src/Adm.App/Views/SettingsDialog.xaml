@@ -905,18 +905,7 @@
                         <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" TextWrapping="Wrap" Text="{l:T Journal_LevelHint}" />
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource Card}">
-                    <StackPanel>
-                        <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,10" Text="{l:T Journal_Files}" />
-                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Storage_LogFolder}" />
-                        <DockPanel>
-                            <Button DockPanel.Dock="Right" Content="{l:T Journal_OpenFolder}" Click="OnOpenLogFolder" Margin="6,2,0,8" Padding="10,0" />
-                            <TextBox x:Name="JournalFolderBox" IsReadOnly="True" />
-                        </DockPanel>
-                        <TextBlock x:Name="RetentionText" Style="{StaticResource Hint}" Margin="0" TextWrapping="Wrap" />
-                        <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" TextWrapping="Wrap" Text="{l:T Journal_Privacy}" />
-                    </StackPanel>
-                </Border>
+                <TextBlock Style="{StaticResource Hint}" Margin="2,0,0,0" TextWrapping="Wrap" Text="{l:T Journal_Privacy}" />
             </StackPanel>
             </ScrollViewer>
 
@@ -960,8 +949,7 @@
                                                         <ColumnDefinition Width="*" />
                                                     </Grid.ColumnDefinitions>
                                                     <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis" />
-                                                    <TextBox x:Name="Value" Grid.Column="1" Text="{Binding Value, Mode=OneWay}" IsReadOnly="True" BorderThickness="0" Background="Transparent"
-                                                             Padding="0" TextWrapping="Wrap" Foreground="{DynamicResource Text}" />
+                                                    <TextBlock x:Name="Value" Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" Foreground="{DynamicResource Text}" />
                                                 </Grid>
                                                 <DataTemplate.Triggers>
                                                     <DataTrigger Binding="{Binding IsWarning}" Value="True">

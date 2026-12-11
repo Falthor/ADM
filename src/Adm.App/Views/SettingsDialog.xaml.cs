@@ -698,8 +698,6 @@ public partial class SettingsDialog : Window
         var level = _settings.EffectiveLogLevel(_workspace.ItConfig);
         LevelDebug.IsChecked = level == AdmLogLevel.Debug;
         LevelInfo.IsChecked = level != AdmLogLevel.Debug;
-        JournalFolderBox.Text = AdmLog.Folder;
-        RetentionText.Text = Loc.F("Journal_Retention", AdmLog.RetentionDays);
         var today = LogReader.ReadDay(DateTime.Today);
         int Count(AdmLogLevel l) => today.Count(r => r.Level == l);
         SummaryErrors.Text = Loc.F("Journal_Errors", Count(AdmLogLevel.Error));

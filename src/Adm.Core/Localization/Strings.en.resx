@@ -1494,4 +1494,5 @@ KeePass 2 (GPL licence) stays a separate program: the AdmKeePassBridge plugin ta
   <data name="Storage_LogFolder" xml:space="preserve"><value>Folder of the journal files</value></data>
   <data name="Storage_LogHint" xml:space="preserve"><value>One file per day, kept {0} days. See the content in Settings › Journal.</value></data>
   <data name="Storage_Logs" xml:space="preserve"><value>Logs</value></data>
+  <data name="NewEntry_Sessions" xml:space="preserve"><value>Sessions</value></data>
 </root>

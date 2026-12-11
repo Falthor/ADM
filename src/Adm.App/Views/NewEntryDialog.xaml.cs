@@ -29,16 +29,17 @@ public partial class NewEntryDialog : Window
         {
             new Category("recent", Loc.T("NewEntry_Recent"), "", _recent.Count),
             new Category("all", Loc.T("NewEntry_All"), "", _types.Count),
-            new Category("cyberark", Loc.T("NewEntry_CyberArk"), "", _types.Count(t => t.Section == "cyberark")),
-            new Category("other", Loc.T("NewEntry_Other"), "", _types.Count(t => t.Section == "other")),
+            new Category("sep", string.Empty, "", 0) { IsSeparator = true },
+            new Category("sessions", Loc.T("NewEntry_Sessions"), "", _types.Count(t => t.Section is "cyberark" or "other")),
             new Category("folder", Loc.T("Dossier"), "", _types.Count(t => t.Section == "folder")),
         };
+
+        // "Tout" by default; "Sessions" or "Dossier" when the window is opened for one of them.
         CategoryList.SelectedIndex = category switch
         {
-            "session" or "cyberark" => 2,
-            "other" => 3,
+            "session" or "sessions" or "cyberark" or "other" => 3,
             "folder" => 4,
-            _ => _recent.Count > 0 ? 0 : 2,
+            _ => 1,
         };
         FillTemplates();
         Loaded += (_, _) => TypeList.Focus();
@@ -83,8 +84,7 @@ public partial class NewEntryDialog : Window
         IEnumerable<TypeItem> items = category switch
         {
             "recent" => _recent.Select(k => _types.First(t => t.Key == k)),
-            "cyberark" => _types.Where(t => t.Section == "cyberark"),
-            "other" => _types.Where(t => t.Section == "other"),
+            "sessions" => _types.Where(t => t.Section is "cyberark" or "other"),
             "folder" => _types.Where(t => t.Section == "folder"),
             _ => _types,
         };
@@ -96,7 +96,18 @@ public partial class NewEntryDialog : Window
 
         var list = items.ToList();
         SectionTitle.Text = filter.Length > 0 ? Loc.T("NewEntry_SearchResults") : (CategoryList.SelectedItem as Category)?.Label ?? string.Empty;
-        TypeList.ItemsSource = list;
+        if (category is "all" or "sessions" && filter.Length == 0)
+        {
+            // Sub-sections: CyberArk (Windows, Linux, vSphere, Emergency), Autres (RDP), Dossier.
+            var view = new System.Windows.Data.ListCollectionView(list);
+            view.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription(nameof(TypeItem.Group)));
+            TypeList.ItemsSource = view;
+        }
+        else
+        {
+            TypeList.ItemsSource = list;
+        }
+
         TypeList.SelectedItem = list.FirstOrDefault(t => t.IsEnabled);
     }
 
@@ -189,9 +200,21 @@ public partial class NewEntryDialog : Window
         DialogResult = true;
     }
 
-    private sealed record Category(string Key, string Label, string Glyph, int Count);
+    private sealed record Category(string Key, string Label, string Glyph, int Count)
+    {
+        public bool IsSeparator { get; init; }
+    }
 
-    private sealed record TypeItem(string Key, string Section, string Glyph, string GlyphColor, string Title, string Subtitle, string Description, bool IsEnabled);
+    private sealed record TypeItem(string Key, string Section, string Glyph, string GlyphColor, string Title, string Subtitle, string Description, bool IsEnabled)
+    {
+        /// <summary>Sub-section title shown above the tiles.</summary>
+        public string Group => Section switch
+        {
+            "cyberark" => Loc.T("NewEntry_CyberArk"),
+            "other" => Loc.T("NewEntry_Other"),
+            _ => Loc.T("Dossier"),
+        };
+    }
 
     private sealed record TemplateRow(EntryTemplate Template, string Name, string Platform, string Account);
 }
