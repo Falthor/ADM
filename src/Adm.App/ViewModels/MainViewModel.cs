@@ -151,6 +151,8 @@ public sealed partial class MainViewModel : ObservableObject
         ImportHereCommand = new RelayCommand(_ => OpenImport(SelectedEntry as FolderEntry), _ => SelectedEntry is FolderEntry);
         ExportSelectedCommand = new RelayCommand(_ => OpenExport(SelectedEntry), _ => SelectedEntry is not null);
         JournalCommand = new RelayCommand(_ => OpenJournal());
+        ExpandAllCommand = new RelayCommand(_ => SetAllExpanded(true));
+        CollapseAllCommand = new RelayCommand(_ => SetAllExpanded(false));
         JournalSelectedCommand = new RelayCommand(_ => OpenJournal(SelectedEntry?.Id), _ => SelectedEntry is SessionEntry);
 
         RebuildTree();
@@ -450,6 +452,48 @@ public sealed partial class MainViewModel : ObservableObject
 
     public RelayCommand ExportSelectedCommand { get; }
 
+    /// <summary>Right-click on a folder "Tout développer": the folder and all its subfolders (no folder selected: the whole tree).</summary>
+    public RelayCommand ExpandAllCommand { get; }
+
+    /// <summary>Right-click on a folder "Tout réduire": the folder and all its subfolders (no folder selected: the whole tree).</summary>
+    public RelayCommand CollapseAllCommand { get; }
+
+    private void SetAllExpanded(bool expanded)
+    {
+        var start = SelectedEntry is FolderEntry folder ? Find(Tree, folder.Id) : null;
+        IEnumerable<TreeItemViewModel> roots = start is null ? Tree : new[] { start };
+        void Walk(TreeItemViewModel item)
+        {
+            if (item.Entry is not FolderEntry)
+            {
+                return;
+            }
+
+            item.IsExpanded = expanded;
+            if (!IsFiltering)
+            {
+                if (expanded)
+                {
+                    _expanded.Add(item.Entry.Id);
+                }
+                else
+                {
+                    _expanded.Remove(item.Entry.Id);
+                }
+            }
+
+            foreach (var child in item.Children)
+            {
+                Walk(child);
+            }
+        }
+
+        foreach (var root in roots.ToList())
+        {
+            Walk(root);
+        }
+    }
+
     /// <summary>Opens the Journal tab (Paramètres › Journal › "Voir le journal").</summary>
     public RelayCommand JournalCommand { get; }
 
@@ -603,6 +647,8 @@ public sealed partial class MainViewModel : ObservableObject
         ShortcutAction.Duplicate => DuplicateCommand,
         ShortcutAction.Delete => DeleteCommand,
         ShortcutAction.Properties => PropertiesCommand,
+        ShortcutAction.ExpandAll => ExpandAllCommand,
+        ShortcutAction.CollapseAll => CollapseAllCommand,
         ShortcutAction.CopyEntry => CopyEntryCommand,
         ShortcutAction.PasteEntry => PasteEntryCommand,
         ShortcutAction.CopyHost => CopyHostCommand,

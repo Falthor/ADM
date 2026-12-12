@@ -83,7 +83,8 @@
   <data name="FolderType_Site" xml:space="preserve"><value>Site</value></data>
   <data name="Folder_EditTitle" xml:space="preserve"><value>Dossier – {0}</value></data>
   <data name="Folder_FieldTitle" xml:space="preserve"><value>Champ {0} – titre</value></data>
-  <data name="Folder_FieldUsage" xml:space="preserve"><value>$CUSTOM_FIELD{0}$  ou  ${1}_CUSTOM_FIELD{0}$</value></data>
+  <data name="Folder_FieldUsage" xml:space="preserve"><value>Dans tes entrées, écris $CUSTOM_FIELD{0}$ : la valeur vient du dossier le plus proche qui remplit le champ n°{0}.
+Écris ${1}_CUSTOM_FIELD{0}$ pour prendre toujours celui de ce type de dossier.</value></data>
   <data name="Folder_NameRequired" xml:space="preserve"><value>Le nom du dossier est obligatoire.</value></data>
   <data name="Folder_TypeHint" xml:space="preserve"><value>Les entrées en dessous peuvent utiliser ${0}_NAME$ (ici « {1} ») et $PARENT_NAME$ (nom de leur dossier direct).</value></data>
   <data name="Formulaire_Vide_Plateforme_Compte_Et_Serveur" xml:space="preserve"><value>Formulaire vide : plateforme, compte et serveur à choisir.</value></data>
@@ -1495,4 +1496,10 @@ KeePass 2 (licence GPL) reste un programme séparé : le plugin AdmKeePassBridge
   <data name="Storage_LogHint" xml:space="preserve"><value>Un fichier par jour, conservé {0} jours. Le contenu se consulte dans Paramètres › Journal.</value></data>
   <data name="Storage_Logs" xml:space="preserve"><value>Journaux</value></data>
   <data name="NewEntry_Sessions" xml:space="preserve"><value>Sessions</value></data>
+  <data name="Menu_ExpandAll" xml:space="preserve"><value>Tout développer</value></data>
+  <data name="Menu_CollapseAll" xml:space="preserve"><value>Tout réduire</value></data>
+  <data name="Shortcut_ExpandAll" xml:space="preserve"><value>Tout développer (dossier et sous-dossiers)</value></data>
+  <data name="Shortcut_CollapseAll" xml:space="preserve"><value>Tout réduire (dossier et sous-dossiers)</value></data>
+  <data name="Theme_Gray" xml:space="preserve"><value>Gris clair</value></data>
+  <data name="Folder_FieldNameRequired" xml:space="preserve"><value>Donne un nom au champ n°{0} : il sert à le reconnaître dans la liste des variables.</value></data>
 </root>

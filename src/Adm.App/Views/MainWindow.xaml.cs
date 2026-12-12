@@ -334,6 +334,7 @@ public partial class MainWindow : Window
     /// <summary>Actions whose keys (Ctrl+C, Ctrl+V, Insert, Ctrl+Suppr…) also mean something in a text box or a remote session.</summary>
     private static readonly HashSet<ShortcutAction> TextLikeActions = new()
     {
+        ShortcutAction.ExpandAll, ShortcutAction.CollapseAll,
         ShortcutAction.AddEntry, ShortcutAction.Rename, ShortcutAction.Delete, ShortcutAction.CopyEntry,
         ShortcutAction.PasteEntry, ShortcutAction.CopyHost, ShortcutAction.CopyUserName, ShortcutAction.CopyPassword,
     };

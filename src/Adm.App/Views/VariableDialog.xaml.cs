@@ -53,8 +53,12 @@ public partial class VariableDialog : Window
         LinuxValueBox.Visibility = IsLinux ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void OnNameChanged(object sender, TextChangedEventArgs e) =>
+    private void OnNameChanged(object sender, TextChangedEventArgs e)
+    {
+        // Shown only once a name is typed: an empty line would add a gap the other fields do not have.
         TokenText.Text = Loc.F("Variable_Usage", CleanName.Length == 0 ? Loc.T("Variable_NamePlaceholder") : CleanName);
+        TokenText.Visibility = CleanName.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+    }
 
     private void OnOk(object sender, RoutedEventArgs e)
     {

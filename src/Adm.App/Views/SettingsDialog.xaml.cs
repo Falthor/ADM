@@ -156,6 +156,7 @@ public partial class SettingsDialog : Window
         var themes = new (string Value, string LabelKey, Brush Fill)[]
         {
             (Themes.Light, "Theme_Light", ThemeManager.Brush("#F3F3F3")),
+            (Themes.Gray, "Theme_Gray", ThemeManager.Brush("#E3E3E3")),
             (Themes.Dark, "Theme_Dark", ThemeManager.Brush("#202020")),
             (Themes.Blue, "Theme_Blue", ThemeManager.Brush("#16233A")),
         };

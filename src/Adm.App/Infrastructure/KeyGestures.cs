@@ -67,6 +67,8 @@ public static class KeyGestures
             "Enter" or "Return" => "Entrée",
             "Escape" => "Échap",
             "Tab" => "Tab",
+            "Right" => "Droite",
+            "Left" => "Gauche",
             _ => p,
         }));
     }

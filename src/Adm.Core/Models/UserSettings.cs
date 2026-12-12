@@ -159,8 +159,8 @@ public sealed class UserSettings
     public string Language { get; set; } = string.Empty;
 
     /// <summary>
-    /// Interface theme: <see cref="Themes.Dark"/> (default), <see cref="Themes.Light"/> or
-    /// <see cref="Themes.Blue"/>. The "Windows" theme of earlier builds (follow the system) is gone:
+    /// Interface theme: <see cref="Themes.Dark"/> (default), <see cref="Themes.Light"/>,
+    /// <see cref="Themes.Gray"/> or <see cref="Themes.Blue"/>. The "Windows" theme of earlier builds (follow the system) is gone:
     /// it is read as dark.
     /// </summary>
     public string Theme
@@ -385,6 +385,9 @@ public static class Themes
 
     /// <summary>Dark navy blue (a dark theme: light text).</summary>
     public const string Blue = "blue";
+
+    /// <summary>Light grey (a light theme: dark text, grey surfaces instead of white).</summary>
+    public const string Gray = "gray";
 
     /// <summary>Earlier builds only ("Windows": followed the system); now read as <see cref="Dark"/>.</summary>
     public const string System = "system";

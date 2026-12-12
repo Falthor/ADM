@@ -119,6 +119,35 @@ public static class ThemeManager
         ["ScrollThumbHover"] = "#6680AA",
     };
 
+    /// <summary>Light grey theme: the light palette with grey surfaces (less white, softer on the eyes).</summary>
+    private static readonly Dictionary<string, string> GrayPalette = new()
+    {
+        ["WindowBg"] = "#E3E3E3",
+        ["PanelBg"] = "#ECECEC",
+        ["PanelBorder"] = "#D0D0D0",
+        ["ContentBg"] = "#F5F5F5",
+        ["CardBg"] = "#F5F5F5",
+        ["CardBorder"] = "#D0D0D0",
+        ["RowLine"] = "#DEDEDE",
+        ["InputBg"] = "#F5F5F5",
+        ["InputBorder"] = "#C6C6C6",
+        ["Text"] = "#1F1F1F",
+        ["TextSoft"] = "#3D3D3D",
+        ["TextMuted"] = "#616161",
+        ["HoverBg"] = "#DCDCDC",
+        ["SelectedBg"] = "#D8E5F2",
+        ["RailSelectedBg"] = "#F5F5F5",
+        ["BadgeBg"] = "#DCDCDC",
+        ["BadgeFg"] = "#5A5A5A",
+        ["ButtonBg"] = "#F5F5F5",
+        ["ButtonBorder"] = "#C6C6C6",
+        ["ButtonHover"] = "#EBEBEB",
+        ["ButtonPressed"] = "#E0E0E0",
+        ["KbdBorder"] = "#C2C2C2",
+        ["ScrollThumb"] = "#B3B3B3",
+        ["ScrollThumbHover"] = "#949494",
+    };
+
     /// <summary>Old resource names still used by some views.</summary>
     private static readonly Dictionary<string, string> Aliases = new()
     {
@@ -136,6 +165,12 @@ public static class ThemeManager
 
     /// <summary>Blue theme in use (dark: <see cref="IsDark"/> is true too).</summary>
     public static bool IsBlue { get; private set; }
+
+    /// <summary>Light grey theme in use (light: <see cref="IsDark"/> is false).</summary>
+    public static bool IsGray { get; private set; }
+
+    /// <summary>Surfaces that replace the light or dark palette for the current theme (Blue, Light grey).</summary>
+    private static Dictionary<string, string>? Overrides => IsBlue ? BluePalette : IsGray ? GrayPalette : null;
 
     /// <summary>ADM logo in the accent color, used as the icon of every window (taskbar).</summary>
     public static ImageSource? AppIcon { get; private set; }
@@ -171,7 +206,7 @@ public static class ThemeManager
 
     public static bool ResolveDark(string? theme) => theme switch
     {
-        Themes.Light => false,
+        Themes.Light or Themes.Gray => false,
         _ => true,
     };
 
@@ -185,9 +220,11 @@ public static class ThemeManager
 
         var resources = Application.Current.Resources;
         IsBlue = string.Equals(theme, Themes.Blue, StringComparison.OrdinalIgnoreCase);
+        IsGray = string.Equals(theme, Themes.Gray, StringComparison.OrdinalIgnoreCase);
+        var overrides = Overrides;
         foreach (var (key, (light, dark)) in Palette)
         {
-            resources[key] = Brush(IsBlue && BluePalette.TryGetValue(key, out var blue) ? blue : IsDark ? dark : light);
+            resources[key] = Brush(overrides is not null && overrides.TryGetValue(key, out var custom) ? custom : IsDark ? dark : light);
         }
 
         foreach (var (alias, key) in Aliases)
@@ -205,7 +242,7 @@ public static class ThemeManager
             ? new RadialGradientBrush(Color("#28456E"), Color("#121D31")) { Center = new Point(0.5, 0.4), GradientOrigin = new Point(0.5, 0.4), RadiusX = 0.7, RadiusY = 0.7 }
             : IsDark
             ? new RadialGradientBrush(Color("#1F2A36"), Color("#161616")) { Center = new Point(0.5, 0.4), GradientOrigin = new Point(0.5, 0.4), RadiusX = 0.7, RadiusY = 0.7 }
-            : Brush("#F3F3F3");
+            : Brush(IsGray ? GrayPalette["WindowBg"] : "#F3F3F3");
         // The ADM logo (top bar, window and taskbar icon) follows the accent color.
         var logoTop = IsDark ? choice.Dark : Mix(choice.Light, "#FFFFFF", 0.2);
         var logoBottom = IsDark ? Mix(choice.Dark, choice.Light, 0.6) : choice.Light;
@@ -295,7 +332,7 @@ public static class ThemeManager
             // Windows 10 1809+ / Server 2019+: dark caption. Windows 11: caption color = window color.
             var dark = IsDark ? 1 : 0;
             DwmSetWindowAttribute(handle, 20, ref dark, sizeof(int));
-            var bg = Color(IsBlue ? BluePalette["WindowBg"] : IsDark ? "#202020" : "#F3F3F3");
+            var bg = Color(Overrides?["WindowBg"] ?? (IsDark ? "#202020" : "#F3F3F3"));
             var colorRef = bg.R | (bg.G << 8) | (bg.B << 16);
             DwmSetWindowAttribute(handle, 35, ref colorRef, sizeof(int));
         }

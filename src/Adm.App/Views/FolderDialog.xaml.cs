@@ -242,6 +242,19 @@ public partial class FolderDialog : Window
             return;
         }
 
+        // A custom field with a value needs a name: it is how the field is recognised in the variable lists.
+        foreach (var field in _fields)
+        {
+            field.IsMissingName = field.Value.Trim().Length > 0 && field.Title.Trim().Length == 0;
+        }
+
+        if (_fields.FirstOrDefault(f => f.IsMissingName) is { } unnamed)
+        {
+            Tabs.SelectedItem = FieldsTab;
+            TopWindow.Show(Loc.F("Folder_FieldNameRequired", unnamed.Number), "ADM", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
         _folder.Name = name;
         _folder.FolderType = SelectedType;
         _folder.Icon = null;
@@ -327,6 +340,7 @@ public partial class FolderDialog : Window
         private string _title;
         private string _value;
         private bool _shown;
+        private bool _missingName;
 
         public FieldRow(int number, string title, string value)
         {
@@ -349,6 +363,21 @@ public partial class FolderDialog : Window
             {
                 _title = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Title)));
+                if (_missingName && value.Trim().Length > 0)
+                {
+                    IsMissingName = false;
+                }
+            }
+        }
+
+        /// <summary>True after OK was refused because this line has a value but no name.</summary>
+        public bool IsMissingName
+        {
+            get => _missingName;
+            set
+            {
+                _missingName = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsMissingName)));
             }
         }
 

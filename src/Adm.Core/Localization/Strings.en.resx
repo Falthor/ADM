@@ -83,7 +83,8 @@
   <data name="FolderType_Site" xml:space="preserve"><value>Site</value></data>
   <data name="Folder_EditTitle" xml:space="preserve"><value>Folder – {0}</value></data>
   <data name="Folder_FieldTitle" xml:space="preserve"><value>Field {0} – title</value></data>
-  <data name="Folder_FieldUsage" xml:space="preserve"><value>$CUSTOM_FIELD{0}$  or  ${1}_CUSTOM_FIELD{0}$</value></data>
+  <data name="Folder_FieldUsage" xml:space="preserve"><value>In your entries, write $CUSTOM_FIELD{0}$: the value comes from the nearest folder that fills field #{0}.
+Write ${1}_CUSTOM_FIELD{0}$ to always take the one from this type of folder.</value></data>
   <data name="Folder_NameRequired" xml:space="preserve"><value>The folder name is required.</value></data>
   <data name="Folder_TypeHint" xml:space="preserve"><value>Entries below can use ${0}_NAME$ (here "{1}") and $PARENT_NAME$ (name of their own folder).</value></data>
   <data name="Formulaire_Vide_Plateforme_Compte_Et_Serveur" xml:space="preserve"><value>Empty form: choose the platform, account and server.</value></data>
@@ -1495,4 +1496,10 @@ KeePass 2 (GPL licence) stays a separate program: the AdmKeePassBridge plugin ta
   <data name="Storage_LogHint" xml:space="preserve"><value>One file per day, kept {0} days. See the content in Settings › Journal.</value></data>
   <data name="Storage_Logs" xml:space="preserve"><value>Logs</value></data>
   <data name="NewEntry_Sessions" xml:space="preserve"><value>Sessions</value></data>
+  <data name="Menu_ExpandAll" xml:space="preserve"><value>Expand all</value></data>
+  <data name="Menu_CollapseAll" xml:space="preserve"><value>Collapse all</value></data>
+  <data name="Shortcut_ExpandAll" xml:space="preserve"><value>Expand all (folder and subfolders)</value></data>
+  <data name="Shortcut_CollapseAll" xml:space="preserve"><value>Collapse all (folder and subfolders)</value></data>
+  <data name="Theme_Gray" xml:space="preserve"><value>Light grey</value></data>
+  <data name="Folder_FieldNameRequired" xml:space="preserve"><value>Give field #{0} a name: it is how you recognise it in the list of variables.</value></data>
 </root>

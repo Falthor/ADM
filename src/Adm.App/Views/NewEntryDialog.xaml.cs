@@ -59,7 +59,7 @@ public partial class NewEntryDialog : Window
             new(NewEntryChoice.Linux, "cyberark", EntryIcons.Ssh, ThemeManager.Adapt(EntryIcons.DefaultColor(EntryIcons.Ssh)), Loc.T("EntryType_Linux"), cyberArk, Loc.T("EntryType_LinuxDesc"), true),
             new(NewEntryChoice.VSphere, "cyberark", EntryIcons.VSphere, ThemeManager.Adapt(EntryIcons.DefaultColor(EntryIcons.VSphere)), Loc.T("EntryType_VSphere"), cyberArk, Loc.T("EntryType_VSphereDesc"), true),
             new(NewEntryChoice.Emergency, "cyberark", EntryIcons.Emergency, ThemeManager.Adapt(EntryIcons.MethodColor(AutoColors.Emergency)), Loc.T("Emergency"), $"{cyberArk} · {Loc.T("EntryType_EmergencySub")}", Loc.T("Compte_Local_Emergency_Via_Cyberark_Prochaine"), false),
-            new(NewEntryChoice.Rdp, "other", "", ThemeManager.Adapt(null), Loc.T("EntryType_Rdp"), other, Loc.T("EntryType_RdpDesc"), true),
+            new(NewEntryChoice.Rdp, "other", EntryIcons.Rdp, ThemeManager.Adapt(EntryIcons.DefaultColor(EntryIcons.Rdp)), Loc.T("EntryType_Rdp"), other, Loc.T("EntryType_RdpDesc"), true),
         };
         foreach (var type in FolderTypeChoice.All.Select(c => c.Type))
         {
