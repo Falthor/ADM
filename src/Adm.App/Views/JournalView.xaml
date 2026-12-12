@@ -1,0 +1,217 @@
+<UserControl x:Class="Adm.App.Views.JournalView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Adm.App.Infrastructure"
+             xmlns:vm="clr-namespace:Adm.App.ViewModels">
+    <!-- DataContext: JournalTabViewModel -->
+    <UserControl.Resources>
+        <l:VisibleWhen x:Key="Visible" />
+        <!-- Level chip: pill with its count, toggled on/off -->
+        <Style x:Key="LevelChip" TargetType="ToggleButton">
+            <Setter Property="Foreground" Value="{DynamicResource TextSoft}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bd" CornerRadius="12" Padding="10,4" BorderThickness="1"
+                                Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource InputBorder}">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse x:Name="Dot" Width="8" Height="8" Margin="0,0,6,0" VerticalAlignment="Center" Fill="{TemplateBinding Tag}" />
+                                <ContentPresenter VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBg}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                                <Setter Property="Foreground" Value="{DynamicResource Text}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="False">
+                                <Setter TargetName="Dot" Property="Opacity" Value="0.35" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="IdLink" TargetType="Hyperlink">
+            <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+            <Setter Property="TextDecorations" Value="{x:Null}" />
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="11" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="TextDecorations" Value="Underline" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel Margin="24,22">
+        <!-- Title, day, search, actions -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Style="{StaticResource SmallButton}" Command="{Binding OpenFolderCommand}" Margin="0,0,6,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE838;" FontSize="13" Margin="0,0,6,0" />
+                        <TextBlock Text="{l:T Journal_OpenFolder}" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource SmallButton}" Command="{Binding ExportCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE898;" FontSize="13" Margin="0,0,6,0" />
+                        <TextBlock Text="{l:T Journal_ExportSupport}" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <StackPanel VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{l:T Journal_Title}" FontSize="22" FontWeight="SemiBold" />
+                    <Border CornerRadius="9" Padding="8,1" Margin="12,4,0,0" VerticalAlignment="Center" Background="{DynamicResource SuccessPillBg}"
+                            Visibility="{Binding IsToday, Converter={StaticResource Visible}}">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="7" Height="7" Fill="{DynamicResource Success}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding LiveText}" FontSize="11" Foreground="{DynamicResource SuccessText}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <TextBlock Text="{Binding CountText}" Foreground="{DynamicResource TextMuted}" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Filters: day, levels, category, search -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" LastChildFill="False">
+            <ComboBox DockPanel.Dock="Left" Width="190" ItemsSource="{Binding Days}" SelectedItem="{Binding Day}" DisplayMemberPath="Label"
+                      VerticalAlignment="Center" Margin="0,0,12,0" ToolTip="{l:T Journal_DayTip}" />
+            <ToggleButton DockPanel.Dock="Left" Style="{StaticResource LevelChip}" Tag="{DynamicResource Danger}" IsChecked="{Binding ShowError}" Content="{Binding ErrorCount}" />
+            <ToggleButton DockPanel.Dock="Left" Style="{StaticResource LevelChip}" Tag="{DynamicResource Warning}" IsChecked="{Binding ShowWarn}" Content="{Binding WarnCount}" />
+            <ToggleButton DockPanel.Dock="Left" Style="{StaticResource LevelChip}" Tag="{DynamicResource Accent}" IsChecked="{Binding ShowInfo}" Content="{Binding InfoCount}" />
+            <ToggleButton DockPanel.Dock="Left" Style="{StaticResource LevelChip}" Tag="{DynamicResource TextMuted}" IsChecked="{Binding ShowDebug}" Content="{Binding DebugCount}" />
+            <Border DockPanel.Dock="Right" Width="280" Height="32" CornerRadius="6" Padding="10,0" VerticalAlignment="Center"
+                    Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource InputBorder}" BorderThickness="1">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource Glyph}" Text="&#xE721;" FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,0,8,0" />
+                    <Grid>
+                        <TextBlock Text="{l:T Journal_Search}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" IsHitTestVisible="False"
+                                   Visibility="{Binding Search, Converter={StaticResource Visible}, ConverterParameter=Invert}" />
+                        <TextBox Style="{StaticResource BareTextBox}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=250}" />
+                    </Grid>
+                </DockPanel>
+            </Border>
+            <ComboBox DockPanel.Dock="Right" Width="170" ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" DisplayMemberPath="Label"
+                      VerticalAlignment="Center" Margin="0,0,8,0" />
+        </DockPanel>
+
+        <!-- ID filter (entry or session) -->
+        <Border DockPanel.Dock="Top" CornerRadius="6" Padding="10,6" Margin="0,0,0,10" Background="{DynamicResource InfoCardBg}"
+                BorderBrush="{DynamicResource InfoCardBorder}" BorderThickness="1" Visibility="{Binding HasIdFilter, Converter={StaticResource Visible}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="{l:T Journal_ClearFilter}" Command="{Binding ClearFilterCommand}" />
+                <TextBlock Style="{StaticResource Glyph}" Text="&#xE71C;" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding IdFilterText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </Border>
+
+        <!-- Selected line: actions and technical detail -->
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}" Margin="0,10,0,0" Padding="12,10"
+                Visibility="{Binding HasSelected, Converter={StaticResource Visible}}">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" LastChildFill="False">
+                    <Button DockPanel.Dock="Left" Style="{StaticResource SmallButton}" Command="{Binding GoToEntryCommand}" Margin="0,0,6,0"
+                            Visibility="{Binding Selected.HasEntry, Converter={StaticResource Visible}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE8A7;" FontSize="12" Margin="0,0,6,0" />
+                            <TextBlock Text="{l:T Journal_GoToEntry}" />
+                        </StackPanel>
+                    </Button>
+                    <Button DockPanel.Dock="Left" Style="{StaticResource SmallButton}" Command="{Binding FilterSessionCommand}" Margin="0,0,6,0"
+                            Visibility="{Binding Selected.HasSession, Converter={StaticResource Visible}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE71C;" FontSize="12" Margin="0,0,6,0" />
+                            <TextBlock Text="{Binding SelectedSessionLabel}" />
+                        </StackPanel>
+                    </Button>
+                    <Button DockPanel.Dock="Left" Style="{StaticResource SmallButton}" Command="{Binding CopyLineCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE8C8;" FontSize="12" Margin="0,0,6,0" />
+                            <TextBlock Text="{l:T Journal_CopyLine}" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBox DockPanel.Dock="Top" Margin="0,8,0,0" IsReadOnly="True" TextWrapping="NoWrap" MaxHeight="150"
+                         FontFamily="{StaticResource MonoFont}" FontSize="11" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                         Text="{Binding Selected.Detail, Mode=OneWay}" Visibility="{Binding Selected.HasDetail, Converter={StaticResource Visible}}" />
+            </DockPanel>
+        </Border>
+
+        <!-- Bottom bar: copy, status -->
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" LastChildFill="False">
+            <Button DockPanel.Dock="Left" Style="{StaticResource LinkButton}" Content="{l:T Journal_CopySelection}"
+                    Command="{Binding CopyRowsCommand}" CommandParameter="{Binding SelectedItems, ElementName=Grid}" />
+            <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Foreground="{DynamicResource TextMuted}"
+                       Visibility="{Binding HasSelected, Converter={StaticResource Visible}, ConverterParameter=Invert}" />
+        </DockPanel>
+
+        <TextBlock DockPanel.Dock="Top" Text="{l:T Journal_Empty}" Style="{StaticResource Hint}"
+                   Visibility="{Binding HasRows, Converter={StaticResource Visible}, ConverterParameter=Invert}" />
+
+        <DataGrid x:Name="Grid" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" AutoGenerateColumns="False" CanUserAddRows="False"
+                  CanUserDeleteRows="False" IsReadOnly="True" SelectionMode="Extended" HeadersVisibility="Column"
+                  GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource Line}"
+                  EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                  Visibility="{Binding HasRows, Converter={StaticResource Visible}}">
+            <DataGrid.InputBindings>
+                <KeyBinding Key="C" Modifiers="Control" Command="{Binding CopyRowsCommand}" CommandParameter="{Binding SelectedItems, ElementName=Grid}" />
+            </DataGrid.InputBindings>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="{l:T Journal_Time}" Binding="{Binding Time}" Width="80" FontFamily="{StaticResource MonoFont}" />
+                <DataGridTemplateColumn Header="{l:T Journal_Level}" Width="76">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type vm:JournalRow}">
+                            <Border x:Name="Pill" CornerRadius="3" Padding="6,0" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource BadgeBg}">
+                                <TextBlock x:Name="LevelText" Text="{Binding Level}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource BadgeFg}" />
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsError}" Value="True">
+                                    <Setter TargetName="Pill" Property="Background" Value="{DynamicResource DangerPillBg}" />
+                                    <Setter TargetName="LevelText" Property="Foreground" Value="{DynamicResource Danger}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsWarn}" Value="True">
+                                    <Setter TargetName="Pill" Property="Background" Value="{DynamicResource WarnPillBg}" />
+                                    <Setter TargetName="LevelText" Property="Foreground" Value="{DynamicResource WarningText}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsDebug}" Value="True">
+                                    <Setter TargetName="Pill" Property="Background" Value="Transparent" />
+                                    <Setter TargetName="LevelText" Property="Foreground" Value="{DynamicResource TextMuted}" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="{l:T Journal_Category}" Binding="{Binding Category}" Width="110" />
+                <DataGridTemplateColumn Header="{l:T Journal_Message}" Width="*">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type vm:JournalRow}">
+                            <TextBlock TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Message}">
+                                <Run Text="{Binding Message, Mode=OneWay}" />
+                                <Run Text="  " />
+                                <Hyperlink Style="{StaticResource IdLink}" Command="{Binding DataContext.GoToEntryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                           CommandParameter="{Binding}" ToolTip="{l:T Journal_GoToEntry}"><Run Text="{Binding EntryShort, Mode=OneWay}" /></Hyperlink>
+                                <Run Text="{Binding EntryName, Mode=OneWay}" Foreground="{DynamicResource TextMuted}" FontSize="11" />
+                                <Run Text=" " />
+                                <Hyperlink Style="{StaticResource IdLink}" Command="{Binding DataContext.FilterSessionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                           CommandParameter="{Binding}" ToolTip="{l:T Journal_SessionTip}"><Run Text="{Binding SessionShort, Mode=OneWay}" /></Hyperlink>
+                            </TextBlock>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

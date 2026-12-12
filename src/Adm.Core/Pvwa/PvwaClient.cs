@@ -54,7 +54,7 @@ public sealed class PvwaClient : IDisposable
     /// <param name="headers">Other headers of the web session (X-...), sent with every call.</param>
     public PvwaClient(string baseUrl, string token, HttpMessageHandler? handler = null, string? cookies = null, IReadOnlyDictionary<string, string>? headers = null)
     {
-        _base = Normalize(baseUrl);
+        _base = Normalize(RequireHttps(baseUrl));
         Token = token;
         _http = handler is null ? new HttpClient(new HttpClientHandler { UseCookies = false }) : new HttpClient(handler, disposeHandler: false);
         if (!string.IsNullOrWhiteSpace(cookies))
@@ -86,6 +86,26 @@ public sealed class PvwaClient : IDisposable
         return vault >= 0 ? url[..(vault + "/PasswordVault".Length)] : url + "/PasswordVault";
     }
 
+    /// <summary>True for an absolute https URL with a host ("https://pvwa.corp.example/PasswordVault").</summary>
+    public static bool IsHttps(string? url) =>
+        Uri.TryCreate(url?.Trim(), UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps && uri.Host.Length > 0;
+
+    /// <summary>
+    /// The URL itself when it is https; else <see cref="PvwaException"/>: the token, the session cookies
+    /// and the SAML answer never go to the PVWA or the identity provider in clear.
+    /// </summary>
+    public static string RequireHttps(string url) =>
+        IsHttps(url) ? url : throw new PvwaException(Loc.F("Pvwa_NotHttps", string.IsNullOrWhiteSpace(url) ? "?" : url.Trim()));
+
+    /// <summary>
+    /// True when <paramref name="candidate"/> is https on the same host and port as <paramref name="reference"/>
+    /// (the HTML5 gateway): only those pages may use the clipboard or be opened in the session tab.
+    /// </summary>
+    public static bool IsSameHttpsOrigin(string reference, string? candidate) =>
+        Uri.TryCreate(reference, UriKind.Absolute, out var expected) && expected.Scheme == Uri.UriSchemeHttps
+        && Uri.TryCreate(candidate, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps
+        && string.Equals(uri.Host, expected.Host, StringComparison.OrdinalIgnoreCase) && uri.Port == expected.Port;
+
     /// <summary>Page that starts the SAML logon in a browser (redirects to the identity provider, PingID here).</summary>
     public static string SamlStartUrl(string baseUrl) => Normalize(baseUrl) + "/v10/logon/saml";
 
@@ -104,7 +124,7 @@ public sealed class PvwaClient : IDisposable
             ["apiUse"] = "true",
             ["SAMLResponse"] = samlResponse,
         });
-        using var request = new HttpRequestMessage(HttpMethod.Post, Normalize(baseUrl) + "/API/auth/SAML/Logon") { Content = form };
+        using var request = new HttpRequestMessage(HttpMethod.Post, Normalize(RequireHttps(baseUrl)) + "/API/auth/SAML/Logon") { Content = form };
         if (!string.IsNullOrWhiteSpace(cookies))
         {
             request.Headers.TryAddWithoutValidation("Cookie", cookies);
@@ -163,14 +183,21 @@ public sealed class PvwaClient : IDisposable
     /// any domain when empty), optionally only in safes whose name contains one of <paramref name="safeFilter"/>.
     /// The lock of each account is read when the PVWA gives it (else Unknown).
     /// </summary>
-    public async Task<IReadOnlyList<PvwaSupportAccount>> SearchSupportAccountsAsync(string account, string domain, IReadOnlyList<string> safeFilter, CancellationToken cancel = default)
+    /// <param name="lockDetails">Ask each account's lock when the list does not give it (false: the caller asks them later with <see cref="AccountLockAsync"/>).</param>
+    /// <param name="excludeSafes">Safes left out: those whose name ends with one of these (emergency safes).</param>
+    public async Task<IReadOnlyList<PvwaSupportAccount>> SearchSupportAccountsAsync(string account, string domain, IReadOnlyList<string> safeFilter, CancellationToken cancel = default,
+        bool lockDetails = true, IReadOnlyList<string>? excludeSafes = null)
     {
         const int Page = 100;
-        var name = account.Trim();
+        // "ZZAGOP0 pp": account name starting with ZZAGOP0, address containing "pp" (like the PVWA web search).
+        var query = PvwaSupport.ParseQuery(account);
+        var name = query.Name;
+        var search = string.Join(' ', new[] { name }.Concat(query.AddressWords));
+        var searchType = query.AddressWords.Count > 0 ? "contains" : "startswith";
         var found = new List<(PvwaAccount Account, PvwaLock Lock)>();
         for (var offset = 0; offset < 2000; offset += Page)
         {
-            var url = $"{_base}/API/Accounts?limit={Page}&offset={offset}&search={Uri.EscapeDataString(name)}&searchType=startswith";
+            var url = $"{_base}/API/Accounts?limit={Page}&offset={offset}&search={Uri.EscapeDataString(search)}&searchType={searchType}";
             using var response = await _http.GetAsync(url, cancel).ConfigureAwait(false);
             var body = await response.Content.ReadAsStringAsync(cancel).ConfigureAwait(false);
             Check(response, body);
@@ -182,9 +209,10 @@ public sealed class PvwaClient : IDisposable
                 {
                     count++;
                     var item = new PvwaAccount(Str(a, "id"), Str(a, "userName"), Str(a, "address"), Str(a, "platformId"), Str(a, "safeName"), Str(a, "name"));
-                    if (item.UserName.StartsWith(name, StringComparison.OrdinalIgnoreCase)
+                    if (query.Matches(item)
                         && (domain.Length == 0 || PvwaSupport.IsInDomain(item.Address, domain))
                         && (safeFilter.Count == 0 || safeFilter.Any(f => item.SafeName.Contains(f, StringComparison.OrdinalIgnoreCase)))
+                        && (excludeSafes is null || !excludeSafes.Any(x => item.SafeName.EndsWith(x, StringComparison.OrdinalIgnoreCase)))
                         && !found.Any(f => f.Account.Id == item.Id))
                     {
                         found.Add((item, PvwaSupport.LockOf(a)));
@@ -199,19 +227,39 @@ public sealed class PvwaClient : IDisposable
         }
 
         // The accounts list rarely says who locked an account: ask the details the PVWA web page
-        // uses, for the few accounts found (best effort, ignored when this PVWA does not have them).
-        var result = new List<PvwaSupportAccount>();
-        foreach (var (item, known) in found.OrderBy(f => f.Account.UserName, StringComparer.OrdinalIgnoreCase).ThenBy(f => f.Account.Address, StringComparer.OrdinalIgnoreCase))
+        // uses (best effort, ignored when this PVWA does not have them), a few at a time.
+        var ordered = found.OrderBy(f => f.Account.UserName, StringComparer.OrdinalIgnoreCase).ThenBy(f => f.Account.Address, StringComparer.OrdinalIgnoreCase).ToList();
+        var locks = ordered.Select(f => f.Lock).ToArray();
+        if (lockDetails)
         {
-            var lockInfo = known.Known || found.Count > 30 ? known : await LockDetailsAsync(item.Id, cancel).ConfigureAwait(false);
-            result.Add(new PvwaSupportAccount(item, lockInfo));
+            using var gate = new SemaphoreSlim(LockParallelism);
+            await Task.WhenAll(ordered.Select(async (f, i) =>
+            {
+                if (f.Lock.Known)
+                {
+                    return;
+                }
+
+                await gate.WaitAsync(cancel).ConfigureAwait(false);
+                try
+                {
+                    locks[i] = await AccountLockAsync(f.Account.Id, cancel).ConfigureAwait(false);
+                }
+                finally
+                {
+                    gate.Release();
+                }
+            })).ConfigureAwait(false);
         }
 
-        return result;
+        return ordered.Select((f, i) => new PvwaSupportAccount(f.Account, locks[i])).ToList();
     }
 
+    /// <summary>Lock details asked at the same time (the PVWA web page does about as many).</summary>
+    public const int LockParallelism = 6;
+
     /// <summary>Lock of one account from its details (PVWA web endpoints), or Unknown.</summary>
-    private async Task<PvwaLock> LockDetailsAsync(string accountId, CancellationToken cancel)
+    public async Task<PvwaLock> AccountLockAsync(string accountId, CancellationToken cancel = default)
     {
         foreach (var path in new[] { $"/API/ExtendedAccounts/{Uri.EscapeDataString(accountId)}/overview", $"/API/ExtendedAccounts/{Uri.EscapeDataString(accountId)}" })
         {
@@ -399,6 +447,10 @@ public sealed class PvwaClient : IDisposable
         };
         using var response = await _http.SendAsync(request, cancel).ConfigureAwait(false);
         var body = await response.Content.ReadAsStringAsync(cancel).ConfigureAwait(false);
+        Adm.Core.Logging.AdmLog.Write(
+            response.IsSuccessStatusCode ? Adm.Core.Logging.AdmLogLevel.Debug : Adm.Core.Logging.AdmLogLevel.Warn,
+            Adm.Core.Logging.LogCategory.Pvwa,
+            $"Demande de clé MFA {payload} : HTTP {(int)response.StatusCode}, réponse {Adm.Core.Ssh.MfaSshKey.Redacted(body)}");
         Check(response, body);
         return Adm.Core.Ssh.MfaSshKey.Parse(body);
     }

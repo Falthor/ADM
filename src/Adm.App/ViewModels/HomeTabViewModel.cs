@@ -172,7 +172,7 @@ public sealed class HomeTabViewModel : TabViewModel
         var openHistory = open.Select(s => s.History).Where(h => h is not null).ToHashSet();
         Recents = workspace.Data.LatestHistory(SinceOf(RecentFilter)).Take(10).Select(h => RecentRow.From(workspace, h, openHistory.Contains(h))).ToList();
 
-        Platforms = workspace.Platforms
+        Platforms = workspace.Platforms.Where(p => p.Enabled)
             .Select(p => new PlatformRow(p.Name, settings.LoginModeOf(p.Id)))
             .ToList();
 
@@ -241,7 +241,7 @@ public sealed record EntryRow(Entry Entry, string Name, string Address, string P
         var valid = workspace.ProblemsOf(entry).Count == 0;
         var platform = entry switch
         {
-            ConnectionEntry { Protocol: ConnectionProtocol.Ssh } c => $"{workspace.EffectivePlatform(c)?.Name} · {c.ConnectionComponent}",
+            ConnectionEntry { Protocol: ConnectionProtocol.Ssh or ConnectionProtocol.VSphere } c => $"{workspace.EffectivePlatform(c)?.Name} · {c.ConnectionComponent}",
             ConnectionEntry c => workspace.EffectivePlatform(c)?.Name ?? string.Empty,
             _ => Loc.T("EntryType_RdpShort"),
         };

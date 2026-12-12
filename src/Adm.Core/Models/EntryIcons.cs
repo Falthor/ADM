@@ -10,13 +10,16 @@ public static class EntryIcons
     public const string Domain = "domain";
     public const string Site = "site";
     public const string Company = "company";
+    /// <summary>Application folder (was "Customer"; the key stays for saved icons).</summary>
     public const string Customer = "customer";
     public const string Rdp = "rdp";
     public const string Psm = "psm";
     public const string Ssh = "ssh";
     public const string Emergency = "emergency";
+    public const string VSphere = "vsphere";
+    public const string VSphereFolder = "vspherefolder";
 
-    public static IReadOnlyList<string> All { get; } = new[] { Folder, Domain, Site, Company, Customer, Rdp, Psm, Ssh, Emergency };
+    public static IReadOnlyList<string> All { get; } = new[] { Folder, Domain, Site, Company, Customer, VSphereFolder, Rdp, Psm, Ssh, Emergency, VSphere };
 
     public static bool IsKind(string? key) => key is not null && All.Contains(key);
 
@@ -25,7 +28,8 @@ public static class EntryIcons
         FolderType.Domain => Domain,
         FolderType.Site => Site,
         FolderType.Company => Company,
-        FolderType.Customer => Customer,
+        FolderType.Application => Customer,
+        FolderType.VSphere => VSphereFolder,
         _ => Folder,
     };
 
@@ -34,6 +38,7 @@ public static class EntryIcons
         FolderEntry f => Kind(f.FolderType),
         RdpEntry => Rdp,
         ConnectionEntry { Protocol: ConnectionProtocol.Ssh } => Ssh,
+        ConnectionEntry { Protocol: ConnectionProtocol.VSphere } => VSphere,
         _ => Psm,
     };
 
@@ -44,6 +49,7 @@ public static class EntryIcons
         Psm => AutoColors.Default(AutoColors.KeePass),
         Ssh => AutoColors.Default(AutoColors.Ssh),
         Emergency => AutoColors.Default(AutoColors.Emergency),
+        VSphere or VSphereFolder => AutoColors.Default(AutoColors.VSphere),
         _ => "#B8860B",
     };
 
@@ -67,6 +73,7 @@ public static class EntryIcons
         {
             FolderEntry => null,
             ConnectionEntry { Protocol: ConnectionProtocol.Ssh } => AutoColors.Ssh,
+            ConnectionEntry { Protocol: ConnectionProtocol.VSphere } => AutoColors.VSphere,
             _ => AutoKeyResolver?.Invoke(entry) ?? (entry is RdpEntry ? AutoColors.Rdp : AutoColors.KeePass),
         };
 

@@ -1,6 +1,7 @@
 using Adm.App.Infrastructure;
 using Adm.Core;
 using Adm.Core.Localization;
+using Adm.Core.Logging;
 using Adm.Core.Models;
 using Adm.Core.Pvwa;
 
@@ -18,6 +19,7 @@ public sealed partial class MainViewModel
     {
         if (string.IsNullOrWhiteSpace(platform.PvwaUrl))
         {
+            AdmLog.Error(LogCategory.Config, $"Plateforme {platform.Id} : aucune URL PVWA (configuration IT).", null, entry.Id);
             _dialogs.ShowError(Loc.F("Pvwa_NoUrl", Adm.Core.Storage.AppPaths.ItConfigFile));
             return;
         }
@@ -31,6 +33,7 @@ public sealed partial class MainViewModel
         }
         catch (PvwaException ex)
         {
+            AdmLog.Error(LogCategory.Pvwa, $"Recherche du compte de support en échec (HTTP {(int?)ex.Status}).", ex, entry.Id);
             _dialogs.ShowError(ex.Message);
             return;
         }
@@ -131,6 +134,7 @@ public sealed partial class MainViewModel
         }
         catch (PvwaException ex) when (showErrors)
         {
+            AdmLog.Error(LogCategory.Pvwa, $"PSMConnect refusé par le PVWA (HTTP {(int?)ex.Status}).", ex, resolved.Entry.Id);
             _dialogs.ShowError(ex.Message);
             return null;
         }
@@ -141,14 +145,42 @@ public sealed partial class MainViewModel
         }
     }
 
+    /// <summary>Search of the Windows "Support account" field (PVWA session already open; emergency safes left out).</summary>
+    private async Task<IReadOnlyList<PvwaSupportAccount>> SearchSupportAccountsAsync(string text, string domain, CancellationToken cancel)
+    {
+        if (_pvwa is not { Remaining.TotalSeconds: > 0 } session)
+        {
+            return Array.Empty<PvwaSupportAccount>();
+        }
+
+        try
+        {
+            var found = await session.Client.SearchSupportAccountsAsync(text, domain, Array.Empty<string>(), cancel,
+                lockDetails: false, excludeSafes: _workspace.ItConfig.EmergencySafeSuffixes());
+            session.Touch();
+            return found;
+        }
+        catch (PvwaException ex) when (ex.IsUnauthorized)
+        {
+            // Session ended on the PVWA side: the search window offers to sign in again.
+            ForgetPvwa();
+            throw;
+        }
+    }
+
+    /// <summary>Lock of one account found by the search of the field.</summary>
+    private Task<PvwaLock> SupportAccountLockAsync(string accountId, CancellationToken cancel) =>
+        _pvwa is { Remaining.TotalSeconds: > 0 } session ? session.Client.AccountLockAsync(accountId, cancel) : Task.FromResult(PvwaLock.Unknown);
+
     /// <summary>
     /// The account remembered for the entry when the search is the same; else the search: one
     /// account = it, none = offer to search all domains, several = the list.
     /// </summary>
     private async Task<PvwaSupportAccount?> FindSupportAccountAsync(ConnectionEntry entry, ResolvedConnection resolved, Platform platform)
     {
-        var name = resolved.Account.Trim();
-        var domain = PvwaSupport.DomainOf(resolved.TargetAddress);
+        // "ZZAGOP003@corp.example" (chosen with the search of the field): the domain is given.
+        var (name, given) = PvwaSupport.SplitAccount(resolved.Account);
+        var domain = given.Length > 0 ? given : PvwaSupport.DomainOf(resolved.TargetAddress);
         if (domain.Length == 0)
         {
             // Short name: the domain of the folder ($DOMAIN_NAME$), when there is one.
@@ -156,7 +188,7 @@ public sealed partial class MainViewModel
             domain = missing.Count == 0 ? folderDomain.Trim() : string.Empty;
         }
 
-        var key = $"{name}|{domain}".ToLowerInvariant();
+        var key = PvwaSupport.RememberKey(name, domain);
         if (entry.PvwaAccountId is { Length: > 0 } rememberedId && entry.PvwaAccountKey == key)
         {
             return new PvwaSupportAccount(
@@ -166,6 +198,11 @@ public sealed partial class MainViewModel
 
         var filters = platform.AccountSafeFilters();
         var found = await CallPvwaAsync(c => c.SearchSupportAccountsAsync(name, domain, filters), platform.PvwaUrl);
+        if (found is { Count: > 1 } && given.Length > 0 && found.Where(a => string.Equals(a.Account.UserName, name, StringComparison.OrdinalIgnoreCase)).ToList() is { Count: 1 } exact)
+        {
+            // Full name and domain given: that account, even when longer names start like it.
+            found = exact;
+        }
         if (found is null)
         {
             return null;
@@ -202,6 +239,7 @@ public sealed partial class MainViewModel
 
         if (found.Count == 0)
         {
+            AdmLog.Error(LogCategory.Pvwa, "Aucun compte de support trouvé dans le PVWA pour cette entrée.", null, resolved.Entry.Id);
             _dialogs.ShowError(Loc.F("PvwaAcc_NoneAnywhere", name));
             return null;
         }

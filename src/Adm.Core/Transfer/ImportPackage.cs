@@ -39,6 +39,9 @@ public enum ImportKind
     /// <summary>A PSM entry (RDM CyberArk PSM, ADM PSM entry…).</summary>
     Psm,
 
+    /// <summary>A vSphere entry (component PSM-VSPHERE).</summary>
+    VSphere,
+
     /// <summary>A direct RDP connection to the server itself.</summary>
     RdpDirect,
 
@@ -113,6 +116,7 @@ public sealed class ImportItem
         : SourceKind ?? Entry switch
         {
             FolderEntry => ImportKind.Folder,
+            ConnectionEntry { Protocol: ConnectionProtocol.VSphere } => ImportKind.VSphere,
             ConnectionEntry => ImportKind.Psm,
             _ => ImportKind.RdpDirect,
         };
@@ -223,7 +227,8 @@ public static partial class VariableScanner
     {
         ConnectionEntry c => new[] { c.Account, c.TargetAddress },
         RdpEntry r => new[] { r.Host, r.Credentials.UserName },
-        FolderEntry f => f.CustomFields.Select(x => x.Value).Append(f.Credentials?.UserName),
+        // Accounts set on a folder ($SUPPORT$ on a domain…) are inherited by its entries: their variables count too.
+        FolderEntry f => f.CustomFields.Select(x => x.Value).Append(f.Credentials?.UserName).Append(f.SupportAccount).Append(f.SshAccount).Append(f.VSphereAccount),
         _ => Array.Empty<string?>(),
     };
 

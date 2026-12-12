@@ -24,24 +24,26 @@ public static class UserIdentity
         }
     }
 
-    private static string Read()
+    private static string Read() => Name(3) ?? Environment.UserName;
+
+    /// <summary>GetUserNameEx: 3 = display name. Fails quietly off-domain.</summary>
+    private static string? Name(int format)
     {
         try
         {
-            // NameDisplay = 3. Fails quietly off-domain.
             var size = 256u;
             var buffer = new StringBuilder((int)size);
-            if (GetUserNameEx(3, buffer, ref size) && buffer.Length > 0)
+            if (GetUserNameEx(format, buffer, ref size) && buffer.Length > 0)
             {
                 return buffer.ToString();
             }
         }
         catch (Exception)
         {
-            // Fall back to the login.
+            // Not on a domain: nothing.
         }
 
-        return Environment.UserName;
+        return null;
     }
 
     [DllImport("secur32.dll", CharSet = CharSet.Unicode, SetLastError = true)]

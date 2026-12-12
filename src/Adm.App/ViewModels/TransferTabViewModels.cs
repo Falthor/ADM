@@ -4,6 +4,7 @@ using System.Text;
 using Adm.App.Infrastructure;
 using Adm.Core;
 using Adm.Core.Localization;
+using Adm.Core.Logging;
 using Adm.Core.Models;
 using Adm.Core.Transfer;
 
@@ -209,13 +210,14 @@ public static class ImportKinds
 {
     public static IReadOnlyList<ImportKind> Filterable { get; } = new[]
     {
-        ImportKind.LegacyPsm, ImportKind.Psm, ImportKind.RdpDirect, ImportKind.Credential, ImportKind.Unsupported,
+        ImportKind.LegacyPsm, ImportKind.Psm, ImportKind.VSphere, ImportKind.RdpDirect, ImportKind.Credential, ImportKind.Unsupported,
     };
 
     public static string Label(ImportKind kind) => kind switch
     {
         ImportKind.LegacyPsm => Loc.T("Import_KindLegacyPsm"),
         ImportKind.Psm => "PSM",
+        ImportKind.VSphere => "vSphere",
         ImportKind.RdpDirect => Loc.T("Import_KindRdpDirect"),
         ImportKind.Credential => Loc.T("Import_KindCredential"),
         ImportKind.Unsupported => Loc.T("Import_KindUnsupported"),
@@ -229,6 +231,7 @@ public static class ImportKinds
         {
             ImportKind.LegacyPsm => dark ? ("#FCB34B", "#46371F") : ("#9A4A00", "#FCE6CC"),
             ImportKind.Psm => dark ? ("#60CDFF", "#1F3A4D") : ("#0F5A9E", "#D6E8F8"),
+            ImportKind.VSphere => dark ? ("#5FD3CB", "#1E3B39") : ("#1D7A73", "#D5F1EE"),
             ImportKind.RdpDirect => dark ? ("#6CCB5F", "#2E3F2B") : ("#0E6A0E", "#D9F0D6"),
             ImportKind.Credential => dark ? ("#C69CFF", "#352A45") : ("#6B2FB8", "#EFE4FB"),
             _ => dark ? ("#C8C8C8", "#3A3A3A") : ("#5C5C5C", "#E8E8E8"),
@@ -819,6 +822,14 @@ public sealed class ImportTabViewModel : TabViewModel
         OnPropertyChanged(nameof(DropHint));
     }
 
+    /// <summary>README screenshots: the preview of an ADM .json file, as after Browse then Next.</summary>
+    internal void PreviewFile(string path)
+    {
+        SelectFormat(Tiles.First(t => t.Format == TransferFormat.Json));
+        SetFiles(new[] { path });
+        ReadFiles();
+    }
+
     private void SetFiles(string[] files)
     {
         _files = files;
@@ -838,11 +849,23 @@ public sealed class ImportTabViewModel : TabViewModel
         }
     }
 
+    /// <summary>Largest import accepted (all files together).</summary>
+    private const long MaxImportBytes = 50L * 1024 * 1024;
+
     private void ReadFiles()
     {
         try
         {
             var name = string.Join(", ", _files.Select(Path.GetFileName));
+            // A forged or wrong file must not fill the memory: exports of thousands of entries stay far below.
+            var size = _files.Sum(f => new FileInfo(f).Length);
+            if (size > MaxImportBytes)
+            {
+                AdmLog.Warn(LogCategory.Security, $"Fichier d'import refusé : {Math.Ceiling(size / 1048576.0)} Mo (limite {MaxImportBytes / 1048576} Mo).");
+                Error = Loc.F("Import_FileTooBig", Math.Ceiling(size / 1048576.0), MaxImportBytes / 1048576);
+                return;
+            }
+
             _package = SelectedTile.Format switch
             {
                 TransferFormat.Rdm => RdmFormat.Read(File.ReadAllText(_files[0]), name),
@@ -853,6 +876,7 @@ public sealed class ImportTabViewModel : TabViewModel
         }
         catch (Exception ex) when (ex is TransferException or IOException or UnauthorizedAccessException)
         {
+            AdmLog.Error(LogCategory.Transfer, $"Fichier d'import {SelectedTile.Format} illisible.", ex);
             Error = ex.Message;
             return;
         }
@@ -891,7 +915,7 @@ public sealed class ImportTabViewModel : TabViewModel
         ExportPassword = string.Empty;
 
         var choices = new List<TransferPlatform> { new(null, Loc.T("Import_ChoosePlatform")) };
-        choices.AddRange(workspace.Platforms.Select(p => new TransferPlatform(p.Id, p.Name)));
+        choices.AddRange(workspace.ItConfig.WindowsPlatforms.Select(p => new TransferPlatform(p.Id, p.DisplayName)));
         var usedKeys = package.Items.Where(i => i.IsSupported).Select(i => i.PsmServerKey).Where(k => k is not null).ToHashSet();
         foreach (var server in package.PsmServers.Where(s => usedKeys.Contains(s.Key)))
         {
@@ -1070,6 +1094,7 @@ public sealed class ImportTabViewModel : TabViewModel
         }
 
         var result = _main.ApplyImport(_package, Options());
+        AdmLog.Info(LogCategory.Transfer, $"Import : {result.Added} ajoutée(s), {result.Replaced} remplacée(s), {result.Skipped} ignorée(s), {result.CredentialsAdded} identifiant(s) KeePass, {result.EmptyVariables.Count} variable(s) à remplir.");
         _firstImported = result.FirstId;
         ResultText = Loc.F("Import_Result", result.Added, result.Replaced, result.Skipped, Destination.Label);
         KeePassResultText = result.CredentialsAdded == 0 && result.DatabasesAdded == 0 ? string.Empty
@@ -1392,10 +1417,12 @@ public sealed class ExportTabViewModel : TabViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            AdmLog.Error(LogCategory.Transfer, $"Export {format} impossible à écrire.", ex);
             _main.Dialogs.ShowError(Loc.F("Export_WriteError", ex.Message));
             return;
         }
 
+        AdmLog.Info(LogCategory.Transfer, $"Export {format} : {set.SessionCount} entrée(s){(password is null ? string.Empty : ", mots de passe protégés")}.");
         Status = Loc.F("Export_Done", set.SessionCount, path);
     }
 }

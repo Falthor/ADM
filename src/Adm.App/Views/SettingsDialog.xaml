@@ -195,6 +195,18 @@
                         <TextBlock Text="{l:T Stockage}" />
                     </StackPanel>
                 </ListBoxItem>
+                <ListBoxItem Tag="JournalPage">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE9F9;" Margin="0,0,10,0" />
+                        <TextBlock Text="{l:T Journal_Title}" />
+                    </StackPanel>
+                </ListBoxItem>
+                <ListBoxItem Tag="AboutPage">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE946;" Margin="0,0,10,0" />
+                        <TextBlock Text="{l:T About_Title}" />
+                    </StackPanel>
+                </ListBoxItem>
             </ListBox>
 
             <!-- Apparence -->
@@ -424,13 +436,13 @@
                                 <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T KpSet_Base}" />
                                 <ComboBox ItemsSource="{Binding BaseChoices}" SelectedItem="{Binding SelectedBase}" DisplayMemberPath="Name" />
                                 <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T KpSet_Mode}" />
-                                <Border CornerRadius="7" Padding="3" Margin="0,0,0,10" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource InputBorder}" BorderThickness="1">
-                                    <UniformGrid Rows="1">
-                                        <RadioButton Style="{StaticResource Segment}" GroupName="kpcredmode" Content="{l:T KpMode_Entry}" IsChecked="{Binding IsEntry}" />
-                                        <RadioButton Style="{StaticResource Segment}" GroupName="kpcredmode" Content="{l:T KpMode_Selection}" IsChecked="{Binding IsSelection}" />
-                                        <RadioButton Style="{StaticResource Segment}" GroupName="kpcredmode" Content="{l:T KpMode_List}" IsChecked="{Binding IsList}" />
-                                    </UniformGrid>
-                                </Border>
+                                <!-- Mode chosen at "Nouvel identifiant", then fixed: shown read-only. -->
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <Border CornerRadius="10" Padding="10,3" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource InputBorder}" BorderThickness="1">
+                                        <TextBlock Text="{Binding ModeName}" FontWeight="SemiBold" />
+                                    </Border>
+                                    <TextBlock Text="{l:T KpSet_ModeFixed}" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                </StackPanel>
 
                                 <!-- Entrée précise -->
                                 <StackPanel Visibility="{Binding IsEntry, Converter={StaticResource Visible}}">
@@ -535,10 +547,9 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
+                        <!-- Region fixed (Europe): no choice. -->
                         <TextBlock Text="{l:T Keeper_Email}" VerticalAlignment="Center" Foreground="{DynamicResource TextSoft}" />
                         <TextBox x:Name="KeeperEmailBox" Grid.Column="1" Margin="0,0,0,6" />
-                        <TextBlock Grid.Row="1" Text="{l:T Keeper_Region}" VerticalAlignment="Center" Foreground="{DynamicResource TextSoft}" />
-                        <ComboBox x:Name="KeeperRegionBox" Grid.Row="1" Grid.Column="1" Margin="0,0,0,6" DisplayMemberPath="Label" />
                         <TextBlock Grid.Row="2" Text="{l:T Keeper_Device}" VerticalAlignment="Center" Foreground="{DynamicResource TextSoft}" />
                         <TextBlock x:Name="KeeperDeviceText" Grid.Row="2" Grid.Column="1" VerticalAlignment="Center" FontSize="12" />
                         <Button x:Name="KeeperForgetButton" Grid.Row="2" Grid.Column="2" Content="{l:T Keeper_ForgetDevice}" Click="OnKeeperForgetDevice"
@@ -604,13 +615,13 @@
                                 <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T KpSet_CredentialName}" />
                                 <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
                                 <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T KpSet_Mode}" />
-                                <Border CornerRadius="7" Padding="3" Margin="0,0,0,10" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource InputBorder}" BorderThickness="1">
-                                    <UniformGrid Rows="1">
-                                        <RadioButton Style="{StaticResource Segment}" GroupName="kprcredmode" Content="{l:T Keeper_ModeRecord}" IsChecked="{Binding IsEntry}" />
-                                        <RadioButton Style="{StaticResource Segment}" GroupName="kprcredmode" Content="{l:T KpMode_Selection}" IsChecked="{Binding IsSelection}" />
-                                        <RadioButton Style="{StaticResource Segment}" GroupName="kprcredmode" Content="{l:T KpMode_List}" IsChecked="{Binding IsList}" />
-                                    </UniformGrid>
-                                </Border>
+                                <!-- Mode chosen at "Nouvel identifiant", then fixed: shown read-only. -->
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <Border CornerRadius="10" Padding="10,3" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource InputBorder}" BorderThickness="1">
+                                        <TextBlock Text="{Binding ModeName}" FontWeight="SemiBold" />
+                                    </Border>
+                                    <TextBlock Text="{l:T KpSet_ModeFixed}" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                </StackPanel>
 
                                 <!-- Enregistrement précis -->
                                 <StackPanel Visibility="{Binding IsEntry, Converter={StaticResource Visible}}">
@@ -731,7 +742,9 @@
                                                 </Border>
                                                 <StackPanel Orientation="Horizontal">
                                                     <TextBlock Text="{Binding Platform.Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                                    <TextBlock Text="{Binding Platform.PsmHost}" FontSize="12" FontFamily="Consolas" Foreground="{DynamicResource TextMuted}"
+                                                    <TextBlock Text="{Binding HostText}" FontSize="12" FontFamily="Consolas" Foreground="{DynamicResource TextMuted}"
+                                                               VerticalAlignment="Center" Margin="8,0,0,0" />
+                                                    <TextBlock Text="{Binding KindText}" FontSize="11" FontFamily="Consolas" Foreground="{DynamicResource TextMuted}"
                                                                VerticalAlignment="Center" Margin="8,0,0,0" />
                                                 </StackPanel>
                                             </DockPanel>
@@ -744,6 +757,19 @@
                                     </DockPanel>
                                 </Border>
                                 <DataTemplate.Triggers>
+                                    <!-- PVWA: SSO, nothing to set. Disabled (enabled: false): greyed, no button. -->
+                                    <DataTrigger Binding="{Binding CanConfigure}" Value="False">
+                                        <Setter TargetName="ConfigureButton" Property="Visibility" Value="Collapsed" />
+                                        <Setter TargetName="ConfigureAccentButton" Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding State}" Value="Disabled">
+                                        <Setter TargetName="Row" Property="Opacity" Value="0.55" />
+                                        <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+                                        <Setter TargetName="Row" Property="Background" Value="Transparent" />
+                                        <Setter TargetName="Pill" Property="Background" Value="Transparent" />
+                                        <Setter TargetName="PillGlyph" Property="Visibility" Value="Collapsed" />
+                                        <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource TextMuted}" />
+                                    </DataTrigger>
                                     <DataTrigger Binding="{Binding State}" Value="ToConfigure">
                                         <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource WarnBand}" />
                                         <Setter TargetName="Row" Property="Background" Value="{DynamicResource WarnBandBg}" />
@@ -831,9 +857,116 @@
                 </DockPanel>
                 <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,14"
                            Text="{l:T Par_Defaut_Ton_Dossier_Appdata_Change}" />
-                <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,6" Text="{l:T Configuration_It}" />
-                <TextBlock x:Name="ConfigPathText" Style="{StaticResource Hint}" Margin="0" TextWrapping="Wrap" />
+                <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,6" Text="{l:T Storage_Logs}" />
+                <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Storage_LogFolder}" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="{l:T Journal_OpenFolder}" Click="OnOpenLogFolder" Margin="6,2,0,8" Padding="10,0" />
+                    <TextBox x:Name="LogFolderBox" IsReadOnly="True" />
+                </DockPanel>
+                <TextBlock x:Name="LogFolderHint" Style="{StaticResource Hint}" Margin="0" TextWrapping="Wrap" />
             </StackPanel>
+
+            <!-- Journal: level, retention (IT), folder, today's summary -->
+            <ScrollViewer x:Name="JournalPage" Grid.Column="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="10,16,22,16">
+                <DockPanel Margin="0,0,0,12">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Click="OnShowJournal" VerticalAlignment="Center" Margin="0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE9F9;" FontSize="13" Margin="0,0,8,0" Foreground="{DynamicResource AccentFg}" />
+                            <TextBlock Text="{l:T Journal_Show}" />
+                        </StackPanel>
+                    </Button>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitle}" Margin="0" Text="{l:T Journal_Title}" />
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0" TextWrapping="Wrap" Text="{l:T Journal_Intro}" />
+                    </StackPanel>
+                </DockPanel>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,10" Text="{l:T Journal_TodaySummary}" />
+                        <StackPanel Orientation="Horizontal">
+                            <Border Style="{StaticResource Chip}" Background="{DynamicResource DangerPillBg}"><TextBlock x:Name="SummaryErrors" Foreground="{DynamicResource Danger}" /></Border>
+                            <Border Style="{StaticResource Chip}" Background="{DynamicResource WarnPillBg}"><TextBlock x:Name="SummaryWarnings" Foreground="{DynamicResource WarningText}" /></Border>
+                            <Border Style="{StaticResource Chip}"><TextBlock x:Name="SummaryInfos" /></Border>
+                            <Border Style="{StaticResource Chip}"><TextBlock x:Name="SummaryDebugs" /></Border>
+                        </StackPanel>
+                        <TextBlock x:Name="SummaryLastError" Style="{StaticResource Hint}" Margin="0,10,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,10" Text="{l:T Journal_Level}" />
+                        <Border CornerRadius="7" Padding="3" HorizontalAlignment="Left" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource InputBorder}" BorderThickness="1">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="LevelInfo" Style="{StaticResource Segment}" GroupName="JournalLevel" Content="{l:T Journal_LevelInfo}" />
+                                <RadioButton x:Name="LevelDebug" Style="{StaticResource Segment}" GroupName="JournalLevel" Content="{l:T Journal_LevelDebug}" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" TextWrapping="Wrap" Text="{l:T Journal_LevelHint}" />
+                    </StackPanel>
+                </Border>
+                <TextBlock Style="{StaticResource Hint}" Margin="2,0,0,0" TextWrapping="Wrap" Text="{l:T Journal_Privacy}" />
+            </StackPanel>
+            </ScrollViewer>
+
+            <!-- À propos: version, IT configuration, components, workstation -->
+            <ScrollViewer x:Name="AboutPage" Grid.Column="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="10,16,22,16">
+                <DockPanel Margin="0,0,0,14">
+                    <Border DockPanel.Dock="Left" Width="52" Height="52" CornerRadius="12" Background="{DynamicResource LogoBg}" Margin="0,0,14,0">
+                        <TextBlock Text="A" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource LogoFg}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource SmallButton}" Click="OnCopyDiagnostics" Margin="0,0,6,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Glyph}" Text="&#xE8C8;" FontSize="12" Margin="0,0,6,0" />
+                                <TextBlock Text="{l:T About_CopyDiagnostics}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource SmallButton}" Click="OnLicences" Content="{l:T About_Licences}" />
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="AboutVersion" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock x:Name="AboutBuild" Foreground="{DynamicResource TextMuted}" />
+                        <TextBlock x:Name="AboutCopied" Foreground="{DynamicResource SuccessText}" FontSize="12" Visibility="Collapsed" Text="{l:T About_Copied}" />
+                    </StackPanel>
+                </DockPanel>
+                <ItemsControl x:Name="AboutSections">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                        <TextBlock Style="{StaticResource Glyph}" Text="{Binding Glyph}" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                        <TextBlock Style="{StaticResource SectionTitle}" Margin="0" Text="{Binding Title}" />
+                                    </StackPanel>
+                                    <ItemsControl ItemsSource="{Binding Lines}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,2">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="210" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock x:Name="Value" Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" Foreground="{DynamicResource Text}" />
+                                                </Grid>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding IsWarning}" Value="True">
+                                                        <Setter TargetName="Value" Property="Foreground" Value="{DynamicResource WarningText}" />
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock x:Name="AboutSupport" Style="{StaticResource Hint}" Margin="2,0,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+            </ScrollViewer>
         </Grid>
     </DockPanel>
 </Window>

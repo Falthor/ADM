@@ -203,7 +203,7 @@ public sealed class TreeItemViewModel : ObservableObject
             else if (entry is ConnectionEntry connection)
             {
                 var resolved = workspace.Resolve(connection);
-                if (filter.Length > 0 && !Matches(connection.Name, filter) && !Matches(resolved.TargetAddress, filter) && !Matches(resolved.Account, filter))
+                if (filter.Length > 0 && !Matches(connection.Name, filter) && !Matches(resolved.TargetAddress, filter) && !Matches(resolved.Account, filter) && !connection.HasIdPrefix(filter))
                 {
                     continue;
                 }
@@ -223,7 +223,7 @@ public sealed class TreeItemViewModel : ObservableObject
             else if (entry is RdpEntry rdp)
             {
                 var resolved = workspace.Resolve(rdp);
-                if (filter.Length > 0 && !Matches(rdp.Name, filter) && !Matches(resolved.Host, filter) && !Matches(resolved.UserName, filter))
+                if (filter.Length > 0 && !Matches(rdp.Name, filter) && !Matches(resolved.Host, filter) && !Matches(resolved.UserName, filter) && !rdp.HasIdPrefix(filter))
                 {
                     continue;
                 }

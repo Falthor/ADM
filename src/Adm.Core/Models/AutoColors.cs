@@ -16,6 +16,9 @@ public static class AutoColors
     /// <summary>Linux servers (PSM-SSH): orange, whatever the login method, so Windows and Linux stand apart.</summary>
     public const string Ssh = "ssh";
 
+    /// <summary>vSphere entries (PSM-VSPHERE): teal, whatever the login method.</summary>
+    public const string VSphere = "vsphere";
+
     /// <summary>Built-in color of a method: PVWA purple, classic RDP grey, emergency red, the others blue.</summary>
     public static string Default(string key) => key switch
     {
@@ -23,6 +26,7 @@ public static class AutoColors
         Rdp => "#7A7574",
         Emergency => "#D13438",
         Ssh => "#F7630C",
+        VSphere => "#107C41",
         _ => "#2B88D8",
     };
 
@@ -31,6 +35,7 @@ public static class AutoColors
     {
         RdpEntry => Rdp,
         ConnectionEntry { Protocol: ConnectionProtocol.Ssh } => Ssh,
+        ConnectionEntry { Protocol: ConnectionProtocol.VSphere } => VSphere,
         ConnectionEntry connection => workspace.EffectivePlatform(connection) is { } platform
             ? settings.LoginModeOf(platform.Id) switch
             {

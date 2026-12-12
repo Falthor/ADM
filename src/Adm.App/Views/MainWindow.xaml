@@ -346,6 +346,9 @@
         <DataTemplate DataType="{x:Type vm:HistoryTabViewModel}">
             <v:HistoryView l:Zoom.Zone="lists" />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:JournalTabViewModel}">
+            <v:JournalView l:Zoom.Zone="lists" />
+        </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:ExportTabViewModel}">
             <v:ExportView l:Zoom.Zone="lists" />
@@ -672,6 +675,9 @@
                                         <MenuItem Header="{l:T Enregistrer_Comme_Modele_2}" Command="{Binding SaveAsTemplateCommand}" Visibility="{Binding IsSessionSelected, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE74E;" /></MenuItem.Icon></MenuItem>
                                     </MenuItem>
                                     <Separator />
+                                    <MenuItem Header="{l:T Menu_ExpandAll}" Command="{Binding ExpandAllCommand}" InputGestureText="{Binding Gestures[ExpandAll]}" Visibility="{Binding IsFolderSelected, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE70D;" /></MenuItem.Icon></MenuItem>
+                                    <MenuItem Header="{l:T Menu_CollapseAll}" Command="{Binding CollapseAllCommand}" InputGestureText="{Binding Gestures[CollapseAll]}" Visibility="{Binding IsFolderSelected, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE70E;" /></MenuItem.Icon></MenuItem>
+                                    <Separator Visibility="{Binding IsFolderSelected, Converter={StaticResource Visible}}" />
                                     <MenuItem Header="{l:T Menu_Delete}" Command="{Binding DeleteCommand}" InputGestureText="{Binding Gestures[Delete]}"><MenuItem.Icon><TextBlock Text="&#xE74D;" /></MenuItem.Icon></MenuItem>
                                     <MenuItem Header="{Binding FavoriteMenuLabel}" Command="{Binding ToggleFavoriteCommand}"><MenuItem.Icon><TextBlock Text="&#xE734;" /></MenuItem.Icon></MenuItem>
                                     <MenuItem Header="{l:T Menu_Clipboard}"><MenuItem.Icon><TextBlock Text="&#xE77F;" /></MenuItem.Icon>
@@ -692,6 +698,7 @@
                                     <MenuItem Header="{l:T Menu_ImportHere}" Command="{Binding ImportHereCommand}" Visibility="{Binding IsFolderSelected, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE896;" /></MenuItem.Icon></MenuItem>
                                     <MenuItem Header="{l:T Menu_ExportFolder}" Command="{Binding ExportSelectedCommand}" Visibility="{Binding IsFolderSelected, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE898;" /></MenuItem.Icon></MenuItem>
                                     <MenuItem Header="{l:T Menu_ExportEntry}" Command="{Binding ExportSelectedCommand}" Visibility="{Binding IsSessionSelected, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE898;" /></MenuItem.Icon></MenuItem>
+                                    <MenuItem Header="{l:T Menu_ShowInJournal}" Command="{Binding JournalSelectedCommand}" Visibility="{Binding IsSessionSelected, Converter={StaticResource Visible}}"><MenuItem.Icon><TextBlock Text="&#xE9F9;" /></MenuItem.Icon></MenuItem>
                                     <Separator />
                                     <MenuItem Header="{l:T Menu_Properties}" Command="{Binding PropertiesCommand}" InputGestureText="{Binding Gestures[Properties]}"><MenuItem.Icon><TextBlock Text="&#xE946;" /></MenuItem.Icon></MenuItem>
                                 </ContextMenu>
@@ -788,7 +795,7 @@
             <!-- Tabs and their content -->
             <GridSplitter Grid.Column="2" Width="8" HorizontalAlignment="Stretch" Background="Transparent" />
             <DockPanel Grid.Column="3" Margin="0,0,8,8">
-                <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1" Padding="4,0,0,0" l:Zoom.Zone="tabs">
+                <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1" Padding="0" l:Zoom.Zone="tabs">
                     <ListBox x:Name="TabStrip" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" PreviewMouseRightButtonUp="OnTabRightClick" BorderThickness="0" Background="Transparent"
                              ItemContainerStyle="{StaticResource DocTab}" ScrollViewer.HorizontalScrollBarVisibility="Hidden"
                              ScrollViewer.VerticalScrollBarVisibility="Disabled" Margin="0,0,0,-1" Padding="0">

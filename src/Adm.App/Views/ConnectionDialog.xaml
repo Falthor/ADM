@@ -24,13 +24,21 @@
                     <StackPanel Orientation="Horizontal" Margin="0,1,0,0">
                         <TextBlock Text="{Binding FolderPath}" FontSize="12" Foreground="{DynamicResource AccentText}" TextTrimming="CharacterEllipsis" MaxWidth="420" />
                         <TextBlock Text=" • " FontSize="12" Foreground="{DynamicResource TextMuted}" />
-                        <TextBlock FontSize="12" Foreground="{DynamicResource TextMuted}"><Run Text="{l:T EntryType_Psm}" /><Run Text=" · " /><Run Text="{Binding ConnectionComponent, Mode=OneWay}" /></TextBlock>
+                        <TextBlock FontSize="12" Foreground="{DynamicResource TextMuted}"><Run Text="{Binding EntryTypeLabel, Mode=OneWay}" /></TextBlock>
                     </StackPanel>
                 </StackPanel>
             </DockPanel>
         <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}" Margin="0,12,0,0">
             <DockPanel>
                 <Button Content="{l:T Toutes_Les_Variables}" Click="OnShowVariables" />
+                <!-- ID of the entry (entry=… in the journal): click copies it -->
+                <Button Style="{StaticResource LinkButton}" Margin="14,0,0,0" VerticalAlignment="Center" Click="OnCopyId" ToolTip="{l:T Entry_CopyIdTip}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="ID " Foreground="{DynamicResource TextMuted}" FontSize="11" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Entry.Id}" FontFamily="{StaticResource MonoFont}" FontSize="11" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="CopyIdGlyph" Style="{StaticResource Glyph}" Text="&#xE8C8;" FontSize="11" Margin="6,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Content="OK" IsDefault="True" Click="OnOk" Style="{StaticResource PrimaryButton}" />
                     <Button Content="{l:T Annuler}" IsCancel="True" Style="{StaticResource DialogButton}" />
@@ -55,11 +63,9 @@
                         <ComboBox ItemsSource="{Binding Folders}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedFolder}" />
                     </c:FormRow>
 
-                    <c:FormSection Title="{l:T Card_Platform}" />
-                    <c:FormRow Label="{l:T Composant}">
-                        <ComboBox ItemsSource="{Binding Components}" SelectedItem="{Binding ConnectionComponent}" Width="170" HorizontalAlignment="Left" />
-                    </c:FormRow>
-                    <c:FormRow Label="{l:T Plateforme}">
+                    <c:FormSection Title="CyberArk" />
+                    <!-- No component: given by the entry type (Windows = PSM-RDP, vSphere = PSM-VSPHERE, Linux = PSMP). -->
+                    <c:FormRow Label="{l:T Plateforme}" Visibility="{Binding HasPlatform, Converter={StaticResource Visible}}">
                         <ComboBox ItemsSource="{Binding PlatformChoices}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedPlatform}">
                             <ComboBox.Style>
                                 <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
@@ -79,6 +85,11 @@
                         <c:AccountSearchBox Text="{Binding Account, UpdateSourceTrigger=PropertyChanged}" Placeholder="{Binding AccountPlaceholder}" />
                     </c:FormRow>
                     <c:FormRow Label="{l:T Compte_De_Support}" Hint="{Binding AccountHint}" Visibility="{Binding IsRdp, Converter={StaticResource Visible}}">
+                        <DockPanel>
+                        <!-- Loupe: search the account in CyberArk (PVWA SSO session). -->
+                        <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE721;" Margin="6,2,0,8" VerticalAlignment="Top"
+                                Command="{Binding SearchSupportCommand}" Opacity="{Binding SupportSearchOpacity}" ToolTip="{Binding SupportSearchToolTip}"
+                                ToolTipService.ShowOnDisabled="True" />
                         <ComboBox IsEditable="True" ItemsSource="{Binding AccountChoices}" TextSearch.TextPath="Token" ToolTip="{l:T Choisis_Une_De_Tes_Variables_Parametres}"
                                   Text="{Binding Account, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource MonoFont}">
                             <ComboBox.ItemTemplate>
@@ -90,6 +101,27 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
+                        </DockPanel>
+                    </c:FormRow>
+                    <!-- vSphere: own account (user@domain), else the closest vSphere folder's; no CyberArk search. -->
+                    <c:FormRow Label="{l:T VSphere_AccountLabel}" Hint="{Binding AccountHint}" Visibility="{Binding IsVSphere, Converter={StaticResource Visible}}">
+                        <Grid>
+                            <ComboBox x:Name="VSphereAccountBox" IsEditable="True" ItemsSource="{Binding AccountChoices}" TextSearch.TextPath="Token" ToolTip="{l:T Choisis_Une_De_Tes_Variables_Parametres}"
+                                      Text="{Binding Account, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource MonoFont}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Token}" FontFamily="{StaticResource MonoFont}" />
+                                            <TextBlock Text="{Binding Value, StringFormat=→ {0}}" Margin="10,0,0,0" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <!-- Grey text while empty: the folder's account it inherits. -->
+                            <TextBlock Text="{Binding AccountPlaceholder}" IsHitTestVisible="False" Margin="9,0,30,0" VerticalAlignment="Center"
+                                       FontFamily="{StaticResource MonoFont}" FontStyle="Italic" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis"
+                                       Visibility="{Binding Account, Converter={StaticResource Visible}, ConverterParameter=Invert}" />
+                        </Grid>
                     </c:FormRow>
                     <c:FormRow Label="{l:T Serveur_Fqdn}" Hint="{Binding AddressHint}">
                         <TextBox Text="{Binding TargetAddress, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource MonoFont}" />
@@ -97,7 +129,7 @@
                     <Border CornerRadius="6" Padding="10,6" Margin="0,2,0,6" Background="{DynamicResource SelectedBg}"
                             Visibility="{Binding HasRememberedPvwa, Converter={StaticResource Visible}}">
                         <DockPanel>
-                            <Button DockPanel.Dock="Right" Content="{l:T Connection_PvwaChange}" Command="{Binding ForgetPvwaCommand}" Style="{StaticResource LinkButton}"
+                            <Button DockPanel.Dock="Right" Content="{l:T Connection_PvwaChange}" Command="{Binding ChangePvwaCommand}" Style="{StaticResource LinkButton}"
                                     ToolTip="{l:T Connection_PvwaChangeTip}" VerticalAlignment="Center" />
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xEA18;" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource AccentText}" />
                             <TextBlock Text="{Binding RememberedPvwaText}" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />

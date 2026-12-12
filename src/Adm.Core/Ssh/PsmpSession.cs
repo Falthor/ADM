@@ -1,5 +1,6 @@
 using System.Text;
 using Adm.Core.Localization;
+using Adm.Core.Logging;
 using Renci.SshNet;
 using Renci.SshNet.Common;
 
@@ -16,6 +17,14 @@ public sealed class SshKeyRefusedException : Exception
     }
 }
 
+/// <summary>The PSMP accepted the key but stopped the sign-in with its own message (account not found, duplicate…).</summary>
+public sealed class PsmpRefusedException : Exception
+{
+    public PsmpRefusedException(string message, Exception inner) : base(message, inner)
+    {
+    }
+}
+
 /// <summary>
 /// One SSH session to a target through the PSMP: sign-in with the MFA caching key (plus the
 /// server's prompts, if any), an interactive shell ("xterm-256color") whose bytes go to the terminal.
@@ -27,12 +36,21 @@ public sealed class PsmpSession : IDisposable
     private SshClient? _client;
     private ShellStream? _shell;
     private bool _closed;
+    private string? _serverMessage;
 
     public PsmpSession(PsmpTarget target, MfaSshKey key)
     {
         _target = target;
         _key = key;
     }
+
+    /// <summary>Entry of the session, for the journal (entry=…).</summary>
+    public Guid? LogEntryId { get; set; }
+
+    /// <summary>Connection id of the tab, for the journal (session=…).</summary>
+    public Guid? LogSessionId { get; set; }
+
+    private void Debug(string line) => SshLog.Write(line, LogEntryId, LogSessionId);
 
     /// <summary>Server prompts (title, prompts) → answers; null = cancelled. Called on a background thread.</summary>
     public Func<string, IReadOnlyList<SshPrompt>, IReadOnlyList<string>?>? AnswerPrompts { get; set; }
@@ -85,6 +103,8 @@ public sealed class PsmpSession : IDisposable
 
     public async Task ConnectAsync(uint columns, uint rows, CancellationToken cancel = default)
     {
+        SshLog.Initialize();
+        AdmLog.Info(LogCategory.Connection, $"Connexion SSH via le PSMP (port {_target.Port}), clé MFA [{string.Join(", ", _key.PrivateKeys.Keys)}], expire {_key.ExpiresAt?.ToString("u") ?? "(non indiqué)"}.", LogEntryId, LogSessionId);
         var keys = LoadKeys();
         var methods = new List<AuthenticationMethod> { new PrivateKeyAuthenticationMethod(_target.UserName, keys.ToArray()) };
         var interactive = new KeyboardInteractiveAuthenticationMethod(_target.UserName);
@@ -96,6 +116,7 @@ public sealed class PsmpSession : IDisposable
             Timeout = TimeSpan.FromSeconds(30),
             Encoding = Encoding.UTF8,
         };
+        info.AuthenticationBanner += (_, e) => Debug("server banner: " + e.BannerMessage.Trim());
         var client = new SshClient(info);
         client.HostKeyReceived += (_, e) => e.CanTrust = TrustHostKey?.Invoke(_target.Host, e.FingerPrintSHA256) ?? true;
         client.ErrorOccurred += (_, e) => End(e.Exception.Message);
@@ -103,9 +124,19 @@ public sealed class PsmpSession : IDisposable
         try
         {
             await client.ConnectAsync(cancel).ConfigureAwait(false);
+            var connection = client.ConnectionInfo;
+            AdmLog.Info(LogCategory.Connection, "Session SSH ouverte.", LogEntryId, LogSessionId);
+            Debug($"connected: server {connection.ServerVersion}, kex {connection.CurrentKeyExchangeAlgorithm}, host key {connection.CurrentHostKeyAlgorithm}, cipher {connection.CurrentServerEncryption}");
         }
         catch (SshAuthenticationException ex)
         {
+            AdmLog.Warn(LogCategory.Connection, $"Authentification SSH refusée par le PSMP : {ex.Message} (serveur {client.ConnectionInfo.ServerVersion}){(_serverMessage is null ? string.Empty : ", message PSMP : " + _serverMessage)}.", null, LogEntryId, LogSessionId);
+            if (_serverMessage is { } message)
+            {
+                // The key was accepted: the PSMP explains why it stops (no new key would help).
+                throw new PsmpRefusedException(ExplainServerMessage(message, _target.UserName), ex);
+            }
+
             throw new SshKeyRefusedException(Loc.F("Ssh_KeyRefused", ex.Message), ex);
         }
 
@@ -153,14 +184,18 @@ public sealed class PsmpSession : IDisposable
     {
         var keys = new List<IPrivateKeySource>();
         Exception? last = null;
-        foreach (var text in _key.PrivateKeys.Values)
+        foreach (var (format, text) in _key.PrivateKeys)
         {
             try
             {
-                keys.Add(new PrivateKeyFile(new MemoryStream(Encoding.UTF8.GetBytes(text))));
+                var file = new PrivateKeyFile(new MemoryStream(Encoding.UTF8.GetBytes(text)));
+                keys.Add(file);
+                Debug(SshLog.Describe(format, file) + $", header \"{text.TrimStart().Split('\n')[0].Trim()}\"");
             }
             catch (Exception ex) when (ex is SshException or ArgumentException or InvalidOperationException or FormatException)
             {
+                AdmLog.Warn(LogCategory.Security, $"Clé MFA au format {format} illisible : {ex.GetType().Name}: {ex.Message}", null, LogEntryId, LogSessionId);
+                Debug($"key {format} unreadable: {ex.GetType().Name}: {ex.Message}");
                 last = ex;
             }
         }
@@ -175,6 +210,14 @@ public sealed class PsmpSession : IDisposable
 
     private void OnPrompt(object? sender, AuthenticationPromptEventArgs e)
     {
+        Debug($"keyboard-interactive: instruction \"{e.Instruction}\", {e.Prompts.Count} prompt(s): {string.Join(" | ", e.Prompts.Select(p => p.Request))}");
+        if (e.Prompts.Count == 0 && !string.IsNullOrWhiteSpace(e.Instruction))
+        {
+            // No question: a message of the PSMP before it closes (e.g. "Failed to obtain account…").
+            _serverMessage = e.Instruction.Trim();
+            return;
+        }
+
         var prompts = e.Prompts.Select(p => new SshPrompt(p.Request, p.IsEchoed)).ToList();
         var answers = AnswerPrompts?.Invoke(string.IsNullOrWhiteSpace(e.Instruction) ? e.Username : e.Instruction, prompts);
         var i = 0;
@@ -183,6 +226,18 @@ public sealed class PsmpSession : IDisposable
             prompt.Response = answers is not null && i < answers.Count ? answers[i] : string.Empty;
             i++;
         }
+    }
+
+    /// <summary>
+    /// Text shown in the tab for a PSMP message. "Too many password objects matching query" means two
+    /// CyberArk accounts with the same user name and address: only the CyberArk team can fix it.
+    /// </summary>
+    public static string ExplainServerMessage(string message, string userName)
+    {
+        var account = userName.Split('@') is { Length: >= 2 } parts ? parts[1] : userName;
+        return message.Contains("Too many password objects", StringComparison.OrdinalIgnoreCase)
+            ? Loc.F("Ssh_DuplicateAccount", account, message)
+            : Loc.F("Ssh_PsmpMessage", message);
     }
 
     private void End(string? error)
@@ -194,6 +249,14 @@ public sealed class PsmpSession : IDisposable
 
         _closed = true;
         EndError = error;
+        if (error is null)
+        {
+            AdmLog.Info(LogCategory.Connection, "Session SSH terminée.", LogEntryId, LogSessionId);
+        }
+        else
+        {
+            AdmLog.Error(LogCategory.Connection, "Session SSH interrompue : " + error, null, LogEntryId, LogSessionId);
+        }
         Closed?.Invoke(error);
     }
 

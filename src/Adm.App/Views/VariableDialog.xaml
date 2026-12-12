@@ -8,13 +8,13 @@
     <StackPanel Margin="16,14">
         <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Nom}" />
         <TextBox x:Name="NameBox" FontFamily="Consolas" TextChanged="OnNameChanged" />
-        <TextBlock x:Name="TokenText" Style="{StaticResource Hint}" />
-        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Variable_System}" />
+        <TextBlock x:Name="TokenText" Style="{StaticResource Hint}" Margin="0,4,0,0" Visibility="Collapsed" />
+        <TextBlock Style="{StaticResource FieldLabel}" Margin="0,14,0,5" Text="{l:T Variable_System}" />
         <UniformGrid Rows="1" HorizontalAlignment="Left">
             <RadioButton x:Name="WindowsChoice" Style="{StaticResource Segment}" Content="Windows" GroupName="VariableSystem" Checked="OnSystemChanged" />
             <RadioButton x:Name="LinuxChoice" Style="{StaticResource Segment}" Content="Linux" GroupName="VariableSystem" Checked="OnSystemChanged" />
         </UniformGrid>
-        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T Valeur}" />
+        <TextBlock Style="{StaticResource FieldLabel}" Margin="0,14,0,5" Text="{l:T Valeur}" />
         <TextBox x:Name="ValueBox" />
         <!-- Linux: "compte#adresse", CyberArk search like in the entries. -->
         <c:AccountSearchBox x:Name="LinuxValueBox" ShowVariables="False" Placeholder="{l:T Ssh_AccountPlaceholder}" Visibility="Collapsed" />

@@ -55,7 +55,7 @@ public static class CsvFormat
         var folders = new Dictionary<string, ImportItem>(StringComparer.OrdinalIgnoreCase);
         foreach (var row in rows.Skip(1))
         {
-            string Cell(string field) => columns.TryGetValue(field, out var i) && i < row.Count ? row[i].Trim() : string.Empty;
+            string Cell(string field) => columns.TryGetValue(field, out var i) && i < row.Count ? Unneutralize(row[i].Trim()) : string.Empty;
             var name = Cell("name");
             if (name.Length == 0 && Cell("host").Length == 0)
             {
@@ -83,6 +83,7 @@ public static class CsvFormat
             component = component.Length == 0 ? ConnectionComponents.Rdp
                 : component.Contains("ssh", StringComparison.OrdinalIgnoreCase) && !component.StartsWith("PSM-", StringComparison.OrdinalIgnoreCase) ? ConnectionComponents.Ssh
                 : component.Equals("rdp", StringComparison.OrdinalIgnoreCase) ? ConnectionComponents.Rdp
+                : component.Equals("vsphere", StringComparison.OrdinalIgnoreCase) ? ConnectionComponents.VSphere
                 : component;
             var connection = new ConnectionEntry
             {
@@ -94,7 +95,7 @@ public static class CsvFormat
                 Protocol = ConnectionComponents.ProtocolOf(component),
             };
             var item = new ImportItem(connection) { SourceType = "PSM" };
-            if (!ConnectionComponents.All.Contains(component, StringComparer.OrdinalIgnoreCase))
+            if (!ConnectionComponents.IsSupported(component))
             {
                 item.Unsupported = Loc.F("Import_UnsupportedComponent", component);
             }
@@ -165,8 +166,22 @@ public static class CsvFormat
         builder.Append(string.Join(';', cells.Select(Quote))).Append("\r\n");
     }
 
-    private static string Quote(string value) =>
-        value.IndexOfAny(new[] { ';', '"', '\n', '\r', ',' }) >= 0 ? $"\"{value.Replace("\"", "\"\"")}\"" : value;
+    private static string Quote(string value)
+    {
+        value = Neutralize(value);
+        return value.IndexOfAny(new[] { ';', '"', '\n', '\r', ',' }) >= 0 ? $"\"{value.Replace("\"", "\"\"")}\"" : value;
+    }
+
+    /// <summary>First characters Excel reads as a formula (CSV injection).</summary>
+    private static readonly char[] FormulaStarts = { '=', '+', '-', '@', '\t', '\r' };
+
+    /// <summary>A cell Excel would run as a formula gets a leading apostrophe ("=cmd…" → "'=cmd…"), shown as text.</summary>
+    public static string Neutralize(string value) =>
+        value.Length > 0 && Array.IndexOf(FormulaStarts, value[0]) >= 0 ? "'" + value : value;
+
+    /// <summary>Removes the apostrophe <see cref="Neutralize"/> added, when ADM reads its own CSV back.</summary>
+    public static string Unneutralize(string value) =>
+        value.Length > 1 && value[0] == '\'' && Array.IndexOf(FormulaStarts, value[1]) >= 0 ? value[1..] : value;
 
     private static ImportItem Folder(ImportPackage package, Dictionary<string, ImportItem> folders, string path)
     {

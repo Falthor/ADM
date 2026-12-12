@@ -160,14 +160,7 @@ public partial class PsmMethodDialog : Window
         AddTile(PsmMethod.Keeper, Loc.T("PsmM_KeeperText"),
             _keeperEmail.Length > 0 ? _keeperEmail : Loc.T("PsmM_KeeperNoEmail"), _keeperEmail.Length > 0 ? "Success" : "TextMuted", true, null);
         AddTile(PsmMethod.Manual, Loc.T("PsmM_ManualText"), Loc.T("PsmM_ManualState"), "TextMuted", true, null);
-        if (Uri.TryCreate(_pvwaUrl, UriKind.Absolute, out var pvwa))
-        {
-            AddTile(PsmMethod.Pvwa, Loc.T("PsmM_PvwaText"), pvwa.Host, "Success", true, null);
-        }
-        else
-        {
-            AddTile(PsmMethod.Pvwa, Loc.T("PsmM_PvwaText"), Loc.T("PsmM_PvwaNoUrl"), "TextMuted", false, null);
-        }
+        // No "PVWA (SSO)" tile: PVWA is a kind of platform in adm-config.json ("kind": "pvwa"), never a choice here.
 
         TilesPanel.Children.Add(new Border
         {

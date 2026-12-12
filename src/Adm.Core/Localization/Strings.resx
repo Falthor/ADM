@@ -45,8 +45,8 @@
   <data name="Compte_De_Support_Vide_Demander_A" xml:space="preserve"><value>Compte de support (vide = demander à la création)</value></data>
   <data name="Compte_Local_Emergency_Via_Cyberark_Prochaine" xml:space="preserve"><value>Compte local emergency via CyberArk : prochaine version</value></data>
   <data name="Configuration_It" xml:space="preserve"><value>Configuration IT</value></data>
-  <data name="Connection_EditTitle" xml:space="preserve"><value>Connexion PSM – {0}</value></data>
-  <data name="Connection_NewTitle" xml:space="preserve"><value>Nouvelle connexion PSM</value></data>
+  <data name="Connection_EditTitle" xml:space="preserve"><value>Connexion Windows – {0}</value></data>
+  <data name="Connection_NewTitle" xml:space="preserve"><value>Nouvelle connexion Windows</value></data>
   <data name="Connection_SaveAnyway" xml:space="preserve"><value>Enregistrer quand même ?</value></data>
   <data name="Connexion_Psm" xml:space="preserve"><value>Connexion PSM</value></data>
   <data name="Continuer" xml:space="preserve"><value>Continuer</value></data>
@@ -83,7 +83,8 @@
   <data name="FolderType_Site" xml:space="preserve"><value>Site</value></data>
   <data name="Folder_EditTitle" xml:space="preserve"><value>Dossier – {0}</value></data>
   <data name="Folder_FieldTitle" xml:space="preserve"><value>Champ {0} – titre</value></data>
-  <data name="Folder_FieldUsage" xml:space="preserve"><value>$CUSTOM_FIELD{0}$  ou  ${1}_CUSTOM_FIELD{0}$</value></data>
+  <data name="Folder_FieldUsage" xml:space="preserve"><value>Dans tes entrées, écris $CUSTOM_FIELD{0}$ : la valeur vient du dossier le plus proche qui remplit le champ n°{0}.
+Écris ${1}_CUSTOM_FIELD{0}$ pour prendre toujours celui de ce type de dossier.</value></data>
   <data name="Folder_NameRequired" xml:space="preserve"><value>Le nom du dossier est obligatoire.</value></data>
   <data name="Folder_TypeHint" xml:space="preserve"><value>Les entrées en dessous peuvent utiliser ${0}_NAME$ (ici « {1} ») et $PARENT_NAME$ (nom de leur dossier direct).</value></data>
   <data name="Formulaire_Vide_Plateforme_Compte_Et_Serveur" xml:space="preserve"><value>Formulaire vide : plateforme, compte et serveur à choisir.</value></data>
@@ -970,7 +971,7 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="PsmM_PvwaNoUrl" xml:space="preserve"><value>Pas d'URL PVWA pour cette plateforme dans la configuration</value></data>
   <data name="PsmM_PvwaNoStep2" xml:space="preserve"><value>PVWA (SSO) n'a pas d'étape 2 : tout est automatique.</value></data>
   <data name="PsmM_PvwaNoSettings" xml:space="preserve"><value>Pas de réglages pour PVWA</value></data>
-  <data name="PsmM_PvwaDetail" xml:space="preserve"><value>Automatique : compte + machine · retenu par entrée</value></data>
+  <data name="PsmM_PvwaDetail" xml:space="preserve"><value>SSO + PingID, rien à régler · compte choisi par entrée</value></data>
   <data name="Home_PlatformPvwa" xml:space="preserve"><value>PVWA (SSO)</value></data>
   <data name="PvwaAcc_Title" xml:space="preserve"><value>Choisir le compte de support</value></data>
   <data name="PvwaAcc_Connect" xml:space="preserve"><value>Connecter</value></data>
@@ -998,7 +999,7 @@ Les dossiers sont supprimés avec tout leur contenu.</value></data>
   <data name="Session_TicketNotRenewed" xml:space="preserve"><value>Le PVWA n'a pas donné de nouvelle connexion.</value></data>
   <data name="Connection_PvwaRemembered" xml:space="preserve"><value>Compte PVWA retenu : {0}</value></data>
   <data name="Connection_PvwaChange" xml:space="preserve"><value>Changer…</value></data>
-  <data name="Connection_PvwaChangeTip" xml:space="preserve"><value>Oublie ce compte : la prochaine connexion le cherche à nouveau (liste s'il y en a plusieurs).</value></data>
+  <data name="Connection_PvwaChangeTip" xml:space="preserve"><value>Rechercher un autre compte dans CyberArk (annuler garde celui-ci).</value></data>
   <data name="Window_Minimize" xml:space="preserve"><value>Réduire</value></data>
   <data name="Window_Maximize" xml:space="preserve"><value>Agrandir</value></data>
   <data name="Window_Close" xml:space="preserve"><value>Fermer</value></data>
@@ -1316,4 +1317,189 @@ Si l’équipe CyberArk n’a pas changé le PSMP, ne continue pas. Continuer qu
   <data name="EntryColor_TabSection" xml:space="preserve"><value>Onglet</value></data>
   <data name="EntryColor_Tab" xml:space="preserve"><value>Couleur de l’onglet</value></data>
   <data name="EntryColor_Undefined" xml:space="preserve"><value>Non défini</value></data>
+  <data name="Ssh_DuplicateAccount" xml:space="preserve"><value>Le compte {0} existe en double dans CyberArk (plusieurs comptes avec ce nom et cette adresse) : le PSMP ne sait pas lequel prendre. Demande à l'équipe CyberArk d'en supprimer un.
+Message du PSMP : {1}</value></data>
+  <data name="Ssh_PsmpMessage" xml:space="preserve"><value>Le PSMP a accepté la clé mais a arrêté la connexion : {0}</value></data>
+  <data name="Ssh_Tomorrow" xml:space="preserve"><value>demain {0}</value></data>
+  <data name="Store_Recovered" xml:space="preserve"><value>Le fichier {0} était abîmé et n'a pas pu être lu. ADM a repris sa sauvegarde précédente (du {1}) : les dernières modifications faites après peuvent manquer.
+Le fichier abîmé est conservé ici : {2}</value></data>
+  <data name="SupSearch_Title" xml:space="preserve"><value>Rechercher un compte de support</value></data>
+  <data name="SupSearch_ScopeDomain" xml:space="preserve"><value>dans le domaine {0}</value></data>
+  <data name="SupSearch_ScopeAll" xml:space="preserve"><value>dans tous les domaines</value></data>
+  <data name="SupSearch_TipConnected" xml:space="preserve"><value>Rechercher le compte dans CyberArk ({0})</value></data>
+  <data name="SupSearch_TipSignIn" xml:space="preserve"><value>Rechercher le compte dans CyberArk ({0}). Nécessite la connexion SSO PVWA : clique pour te connecter.</value></data>
+  <data name="SupSearch_TipSignInPvwa" xml:space="preserve"><value>Rechercher le compte dans CyberArk ({0}). La connexion SSO PVWA sera ouverte.</value></data>
+  <data name="SupSearch_AskSignIn" xml:space="preserve"><value>La recherche dans CyberArk passe par la connexion SSO PVWA, qui n'est pas ouverte.
+
+Se connecter au PVWA maintenant ?</value></data>
+  <data name="SupSearch_Choose" xml:space="preserve"><value>Choisir</value></data>
+  <data name="SupSearch_Widen" xml:space="preserve"><value>Chercher dans tous les domaines</value></data>
+  <data name="SupSearch_AllDomains" xml:space="preserve"><value>Tous domaines</value></data>
+  <data name="SupSearch_Tip" xml:space="preserve"><value>Cette entrée n'est pas dans un dossier de type Domaine : vérifie la colonne Adresse avant de choisir.</value></data>
+  <data name="SupSearch_DomainChip" xml:space="preserve"><value>Domaine : {0}</value></data>
+  <data name="SupSearch_ColState" xml:space="preserve"><value>État</value></data>
+  <data name="SupSearch_LockedHeader" xml:space="preserve"><value>Verrouillés ({0})</value></data>
+  <data name="SupSearch_LockedBy" xml:space="preserve"><value>verrouillé par {0}</value></data>
+  <data name="SupSearch_TypeMore" xml:space="preserve"><value>Tape au moins {0} caractères du nom du compte (ex. ZZAGOP0).</value></data>
+  <data name="SupSearch_Searching" xml:space="preserve"><value>Recherche dans CyberArk…</value></data>
+  <data name="SupSearch_NoneDomain" xml:space="preserve"><value>Aucun compte « {0} » dans le domaine {1}.</value></data>
+  <data name="SupSearch_NoneAll" xml:space="preserve"><value>Aucun compte « {0} » dans CyberArk.</value></data>
+  <data name="SupSearch_CountLoading" xml:space="preserve"><value>{0} comptes · {1} libres · verrous en cours de lecture…</value></data>
+  <data name="SupSearch_FillLabel" xml:space="preserve"><value>Écrire dans le champ :</value></data>
+  <data name="SupSearch_FillVariable" xml:space="preserve"><value>{0}  (suit le domaine du dossier)</value></data>
+  <data name="SupSearch_FillInfo" xml:space="preserve"><value>Le champ recevra : {0}</value></data>
+  <data name="SupSearch_LockedWarn" xml:space="preserve"><value>{0} est verrouillé par {1}.
+
+La connexion risque d'être refusée tant que le compte n'est pas libéré. Le choisir quand même ?</value></data>
+  <data name="SupSearch_WordsTip" xml:space="preserve"><value>Astuce : « ZZAGOP0 pp » = comptes ZZAGOP0… dont l'adresse contient pp.</value></data>
+  <data name="SupSearch_Expired" xml:space="preserve"><value>La session PVWA a expiré. Reconnecte-toi pour continuer la recherche.</value></data>
+  <data name="SupSearch_Reconnect" xml:space="preserve"><value>Se reconnecter</value></data>
+  <data name="FolderType_VSphere" xml:space="preserve"><value>vSphere</value></data>
+  <data name="EntryType_VSphere" xml:space="preserve"><value>vSphere</value></data>
+  <data name="EntryType_VSphereSub" xml:space="preserve"><value>via CyberArk · PSM-VSPHERE</value></data>
+  <data name="EntryType_VSphereDesc" xml:space="preserve"><value>Client vSphere ouvert par le PSM (PSM-VSPHERE), sur une plateforme PSM, PVWA ou Privilege Cloud.</value></data>
+  <data name="VSphere_Section" xml:space="preserve"><value>vSphere</value></data>
+  <data name="VSphere_AccountLabel" xml:space="preserve"><value>Compte vSphere</value></data>
+  <data name="VSphere_AccountTip" xml:space="preserve"><value>Compte vSphere (ex. svc_vc@vsphere.example) donné aux entrées vSphere de ce dossier qui laissent le leur vide.</value></data>
+  <data name="VSphere_FolderHint" xml:space="preserve"><value>Pas de section Windows ni Linux sur un dossier vSphere.</value></data>
+  <data name="VSphere_AccountPlaceholder" xml:space="preserve"><value>ex. svc_vc@vsphere.example</value></data>
+  <data name="VSphere_ComponentTip" xml:space="preserve"><value>Component imposé pour une entrée vSphere.</value></data>
+  <data name="Problem_EmptyVSphereAccount" xml:space="preserve"><value>Le compte vSphere est vide (ni sur l'entrée, ni sur un dossier vSphere au-dessus).</value></data>
+  <data name="Connexion_VSphere" xml:space="preserve"><value>Connexion vSphere</value></data>
+  <data name="VSphere_NewTitle" xml:space="preserve"><value>Nouvelle connexion vSphere</value></data>
+  <data name="VSphere_EditTitle" xml:space="preserve"><value>Connexion vSphere – {0}</value></data>
+  <data name="Pvwa_NotHttps" xml:space="preserve"><value>Adresse refusée : « {0} ». ADM ne se connecte au PVWA et au fournisseur d'identité qu'en https (adresse complète https://…). Demande à l'équipe IT de corriger adm-config.json.</value></data>
+  <data name="Export_BadProtection" xml:space="preserve"><value>Fichier protégé invalide : paramètres de chiffrement hors limites.</value></data>
+  <data name="Import_FileTooBig" xml:space="preserve"><value>Fichier trop volumineux pour un import ({0} Mo, maximum {1} Mo).</value></data>
+  <data name="Platform_Disabled" xml:space="preserve"><value>inactif</value></data>
+  <data name="Problem_NoPsmp" xml:space="preserve"><value>Aucun PSMP dans la configuration IT (plateforme "kind": "psmp") : les serveurs Linux passent obligatoirement par le PSMP.</value></data>
+  <data name="Problem_PlatformNotWindows" xml:space="preserve"><value>La plateforme « {0} » ne sert qu'aux serveurs Linux : choisis une plateforme PSM, PVWA ou Privilege Cloud.</value></data>
+  <data name="Problem_PlatformDisabled" xml:space="preserve"><value>La plateforme « {0} » est désactivée par l'IT.</value></data>
+  <data name="Linux_NewTitle" xml:space="preserve"><value>Nouvelle connexion Linux</value></data>
+  <data name="Linux_EditTitle" xml:space="preserve"><value>Connexion Linux – {0}</value></data>
+  <data name="NewEntry_CyberArk" xml:space="preserve"><value>CyberArk</value></data>
+  <data name="NewEntry_Other" xml:space="preserve"><value>Autres</value></data>
+  <data name="EntryType_Windows" xml:space="preserve"><value>Windows</value></data>
+  <data name="EntryType_WindowsDesc" xml:space="preserve"><value>Serveur Windows via CyberArk : session RDP vers le PSM (PSM-RDP), ou ouverte par le PVWA (SSO), selon la plateforme choisie.</value></data>
+  <data name="EntryType_Linux" xml:space="preserve"><value>Linux</value></data>
+  <data name="EntryType_LinuxDesc" xml:space="preserve"><value>Serveur Linux via le PSMP en SSH, avec la clé MFA caching obtenue sur le PVWA. Pas de plateforme à choisir.</value></data>
+  <data name="Platform_DisabledPill" xml:space="preserve"><value>Inactif</value></data>
+  <data name="Platform_DisabledDetail" xml:space="preserve"><value>Désactivée par l'IT (enabled: false)</value></data>
+  <data name="PsmM_VaultLogin" xml:space="preserve"><value>Login coffre : {0}</value></data>
+  <data name="PsmM_NoneDetailPsmp" xml:space="preserve"><value>Login coffre pour les serveurs Linux (clé MFA du PVWA) : choisis une méthode</value></data>
+  <data name="FolderType_Application" xml:space="preserve"><value>Application</value></data>
+  <data name="KpNew_Title" xml:space="preserve"><value>Nouvel identifiant</value></data>
+  <data name="KpNew_Question" xml:space="preserve"><value>Nouvel identifiant : quel mode ?</value></data>
+  <data name="KpNew_EntryText" xml:space="preserve"><value>Une entrée, connexion directe sans rien demander.</value></data>
+  <data name="KpNew_SelectionText" xml:space="preserve"><value>Quelques entrées, choix à la connexion (la dernière utilisée en premier).</value></data>
+  <data name="KpNew_ListText" xml:space="preserve"><value>La liste complète (ou un groupe) s'ouvre à chaque connexion.</value></data>
+  <data name="KpNew_Fixed" xml:space="preserve"><value>Le mode est fixé à la création, puis affiché en lecture seule. Pour en changer, crée un nouvel identifiant.</value></data>
+  <data name="KpSet_ModeFixed" xml:space="preserve"><value>Fixé à la création</value></data>
+  <data name="About_Title" xml:space="preserve"><value>À propos</value></data>
+  <data name="About_BaseId" xml:space="preserve"><value>ID de la base (base=)</value></data>
+  <data name="About_BuildLine" xml:space="preserve"><value>Canal {0} · compilé le {1}</value></data>
+  <data name="About_BuiltOn" xml:space="preserve"><value>compilé le {0}</value></data>
+  <data name="About_Components" xml:space="preserve"><value>Composants</value></data>
+  <data name="About_ConfigError" xml:space="preserve"><value>Erreur de lecture : {0}</value></data>
+  <data name="About_ConfigLegacy" xml:space="preserve"><value>Lue (ancien format converti en « kind »)</value></data>
+  <data name="About_ConfigMissing" xml:space="preserve"><value>Fichier absent : aucune plateforme</value></data>
+  <data name="About_ConfigRead" xml:space="preserve"><value>Lue</value></data>
+  <data name="About_Copied" xml:space="preserve"><value>Infos de diagnostic copiées.</value></data>
+  <data name="About_CopyDiagnostics" xml:space="preserve"><value>Copier les infos de diagnostic</value></data>
+  <data name="About_Days" xml:space="preserve"><value>{0} jours</value></data>
+  <data name="About_Disabled" xml:space="preserve"><value>(désactivée)</value></data>
+  <data name="About_EmergencySuffix" xml:space="preserve"><value>Coffres d'urgence (suffixe)</value></data>
+  <data name="About_EntriesFile" xml:space="preserve"><value>Fichier des entrées</value></data>
+  <data name="About_File" xml:space="preserve"><value>Fichier</value></data>
+  <data name="About_ItConfig" xml:space="preserve"><value>Configuration IT</value></data>
+  <data name="About_KeeperClosed" xml:space="preserve"><value>Coffre fermé</value></data>
+  <data name="About_KeeperOpen" xml:space="preserve"><value>Coffre ouvert</value></data>
+  <data name="About_Language" xml:space="preserve"><value>Langue</value></data>
+  <data name="About_Licences" xml:space="preserve"><value>Licences</value></data>
+  <data name="About_LicencesText" xml:space="preserve"><value>ADM utilise ces composants libres :
+
+• .NET et System.Text.Json (Microsoft, licence MIT)
+• SSH.NET (licence MIT)
+• xterm.js (licence MIT)
+• Keeper SDK .NET (Keeper Security, licence MIT)
+• Yubico.YubiKey (licence Apache 2.0)
+• Microsoft Edge WebView2 SDK (licence Microsoft)
+
+KeePass 2 (licence GPL) reste un programme séparé : le plugin AdmKeePassBridge lui parle par un canal nommé.</value></data>
+  <data name="About_LogFolder" xml:space="preserve"><value>Dossier du journal</value></data>
+  <data name="About_LogLevel" xml:space="preserve"><value>Niveau du journal</value></data>
+  <data name="About_LogRetention" xml:space="preserve"><value>Conservation du journal</value></data>
+  <data name="About_LostLines" xml:space="preserve"><value>{0} ligne(s) non écrite(s)</value></data>
+  <data name="About_Missing" xml:space="preserve"><value>Absent</value></data>
+  <data name="About_None" xml:space="preserve"><value>Aucune</value></data>
+  <data name="About_NotFound" xml:space="preserve"><value>Introuvable sur ce poste</value></data>
+  <data name="About_Platforms" xml:space="preserve"><value>Plateformes</value></data>
+  <data name="About_PlatformsOf" xml:space="preserve"><value>Plateformes {0}</value></data>
+  <data name="About_PluginMissing" xml:space="preserve"><value>plugin ADM absent</value></data>
+  <data name="About_PluginPresent" xml:space="preserve"><value>plugin ADM présent</value></data>
+  <data name="About_PrivacyHint" xml:space="preserve"><value>Les infos copiées ne contiennent ni mot de passe ni nom de serveur ou de compte.</value></data>
+  <data name="About_RdpClient" xml:space="preserve"><value>Client RDP (mstscax)</value></data>
+  <data name="About_Session" xml:space="preserve"><value>Session</value></data>
+  <data name="About_SessionLocal" xml:space="preserve"><value>Poste local</value></data>
+  <data name="About_SessionRds" xml:space="preserve"><value>Bureau à distance (RDS)</value></data>
+  <data name="About_State" xml:space="preserve"><value>État</value></data>
+  <data name="About_SupportEmail" xml:space="preserve"><value>Contact support</value></data>
+  <data name="About_SupportUrl" xml:space="preserve"><value>Page support</value></data>
+  <data name="About_Workstation" xml:space="preserve"><value>Poste</value></data>
+  <data name="Entry_CopyIdTip" xml:space="preserve"><value>ID de l'entrée (entry= dans le journal) : clic pour le copier</value></data>
+  <data name="Journal_AllCategories" xml:space="preserve"><value>Toutes les catégories</value></data>
+  <data name="Journal_Category" xml:space="preserve"><value>Catégorie</value></data>
+  <data name="Journal_ClearFilter" xml:space="preserve"><value>Retirer le filtre</value></data>
+  <data name="Journal_ClipboardBusy" xml:space="preserve"><value>Presse-papiers occupé : réessaie.</value></data>
+  <data name="Journal_Copied" xml:space="preserve"><value>Copié.</value></data>
+  <data name="Journal_CopyLine" xml:space="preserve"><value>Copier la ligne</value></data>
+  <data name="Journal_CopySelection" xml:space="preserve"><value>Copier la sélection</value></data>
+  <data name="Journal_Count" xml:space="preserve"><value>{0} ligne(s) affichée(s) sur {1}</value></data>
+  <data name="Journal_DayTip" xml:space="preserve"><value>Jour du journal</value></data>
+  <data name="Journal_Debugs" xml:space="preserve"><value>Debug {0}</value></data>
+  <data name="Journal_Empty" xml:space="preserve"><value>Aucune ligne pour ce jour et ces filtres.</value></data>
+  <data name="Journal_EntryGone" xml:space="preserve"><value>Cette entrée n'existe plus (supprimée ou dans un autre fichier).</value></data>
+  <data name="Journal_Errors" xml:space="preserve"><value>Erreurs {0}</value></data>
+  <data name="Journal_ExportError" xml:space="preserve"><value>Export impossible : {0}</value></data>
+  <data name="Journal_ExportSupport" xml:space="preserve"><value>Exporter pour le support</value></data>
+  <data name="Journal_Exported" xml:space="preserve"><value>Exporté : {0}</value></data>
+  <data name="Journal_Files" xml:space="preserve"><value>Fichiers</value></data>
+  <data name="Journal_FilterEntry" xml:space="preserve"><value>Filtré sur l'entrée {0}</value></data>
+  <data name="Journal_FilterSession" xml:space="preserve"><value>Filtré sur la session {0}</value></data>
+  <data name="Journal_GoToEntry" xml:space="preserve"><value>Aller à l'entrée</value></data>
+  <data name="Journal_Infos" xml:space="preserve"><value>Info {0}</value></data>
+  <data name="Journal_Intro" xml:space="preserve"><value>Ce qu'ADM a fait et les erreurs rencontrées, jour par jour, pour comprendre un problème.</value></data>
+  <data name="Journal_LastError" xml:space="preserve"><value>Dernière erreur à {0} [{1}] : {2}</value></data>
+  <data name="Journal_Level" xml:space="preserve"><value>Niveau de détail</value></data>
+  <data name="Journal_LevelDebug" xml:space="preserve"><value>Debug</value></data>
+  <data name="Journal_LevelHint" xml:space="preserve"><value>Info suffit au quotidien. Debug ajoute les étapes techniques (SSH, KeePass, fermeture de fenêtres) : à activer le temps de reproduire un problème.</value></data>
+  <data name="Journal_LevelInfo" xml:space="preserve"><value>Info</value></data>
+  <data name="Journal_Live" xml:space="preserve"><value>En direct</value></data>
+  <data name="Journal_Message" xml:space="preserve"><value>Message</value></data>
+  <data name="Journal_NoErrorToday" xml:space="preserve"><value>Aucune erreur aujourd'hui.</value></data>
+  <data name="Journal_OpenFolder" xml:space="preserve"><value>Ouvrir le dossier</value></data>
+  <data name="Journal_Privacy" xml:space="preserve"><value>Le journal ne contient jamais de mot de passe, de jeton, ni de nom de serveur ou de compte : seulement des ID (base, entry, session).</value></data>
+  <data name="Journal_Retention" xml:space="preserve"><value>Un fichier par jour, conservé {0} jours (réglé par l'équipe IT).</value></data>
+  <data name="Journal_Search" xml:space="preserve"><value>Rechercher un texte ou un ID…</value></data>
+  <data name="Journal_SessionTip" xml:space="preserve"><value>Voir toute cette connexion</value></data>
+  <data name="Journal_Show" xml:space="preserve"><value>Voir le journal</value></data>
+  <data name="Journal_Time" xml:space="preserve"><value>Heure</value></data>
+  <data name="Journal_Title" xml:space="preserve"><value>Journal</value></data>
+  <data name="Journal_Today" xml:space="preserve"><value>Aujourd'hui</value></data>
+  <data name="Journal_TodaySummary" xml:space="preserve"><value>Aujourd'hui</value></data>
+  <data name="Journal_Warnings" xml:space="preserve"><value>Avertissements {0}</value></data>
+  <data name="Journal_WholeSession" xml:space="preserve"><value>Toute la {0}</value></data>
+  <data name="Journal_Yesterday" xml:space="preserve"><value>Hier</value></data>
+  <data name="Journal_ZipFilter" xml:space="preserve"><value>Archive zip</value></data>
+  <data name="Menu_ShowInJournal" xml:space="preserve"><value>Voir dans le journal</value></data>
+  <data name="Storage_LogFolder" xml:space="preserve"><value>Dossier des fichiers du journal</value></data>
+  <data name="Storage_LogHint" xml:space="preserve"><value>Un fichier par jour, conservé {0} jours. Le contenu se consulte dans Paramètres › Journal.</value></data>
+  <data name="Storage_Logs" xml:space="preserve"><value>Journaux</value></data>
+  <data name="NewEntry_Sessions" xml:space="preserve"><value>Sessions</value></data>
+  <data name="Menu_ExpandAll" xml:space="preserve"><value>Tout développer</value></data>
+  <data name="Menu_CollapseAll" xml:space="preserve"><value>Tout réduire</value></data>
+  <data name="Shortcut_ExpandAll" xml:space="preserve"><value>Tout développer (dossier et sous-dossiers)</value></data>
+  <data name="Shortcut_CollapseAll" xml:space="preserve"><value>Tout réduire (dossier et sous-dossiers)</value></data>
+  <data name="Theme_Gray" xml:space="preserve"><value>Gris clair</value></data>
+  <data name="Folder_FieldNameRequired" xml:space="preserve"><value>Donne un nom au champ n°{0} : il sert à le reconnaître dans la liste des variables.</value></data>
 </root>

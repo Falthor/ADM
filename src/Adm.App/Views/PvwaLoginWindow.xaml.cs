@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Adm.App.Infrastructure;
 using Adm.Core.Localization;
+using Adm.Core.Logging;
 using Adm.Core.Pvwa;
 using Microsoft.Web.WebView2.Core;
 
@@ -67,11 +68,13 @@ public partial class PvwaLoginWindow : Window
         }
         catch (WebView2RuntimeNotFoundException)
         {
+            AdmLog.Error(LogCategory.Pvwa, "WebView2 (Edge) absent : connexion PVWA impossible.");
             ShowError(Loc.T("Pvwa_NoWebView2"), retry: false);
             return;
         }
         catch (Exception ex)
         {
+            AdmLog.Error(LogCategory.Pvwa, "Navigateur intégré (WebView2) impossible à démarrer.", ex);
             ShowError(Loc.F("Pvwa_BrowserError", ex.Message), retry: false);
             return;
         }
@@ -87,6 +90,7 @@ public partial class PvwaLoginWindow : Window
         {
             if (!e.IsSuccess && !_captured && e.WebErrorStatus != CoreWebView2WebErrorStatus.OperationCanceled)
             {
+                AdmLog.Error(LogCategory.Pvwa, $"Page de connexion PVWA en erreur : {e.WebErrorStatus} (HTTP {e.HttpStatusCode}).");
                 ShowError(Loc.F("Pvwa_PageError", e.WebErrorStatus), retry: true);
             }
         };
@@ -367,6 +371,7 @@ public partial class PvwaLoginWindow : Window
         catch (Exception ex) when (ex is PvwaException or HttpRequestException or TaskCanceledException)
         {
             BusyPanel.Visibility = Visibility.Collapsed;
+            AdmLog.Error(LogCategory.Pvwa, "Ouverture de session PVWA (SAML) refusée.", ex);
             ShowError(ex.Message, retry: true);
         }
     }

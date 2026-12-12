@@ -162,7 +162,7 @@ public class WorkspaceTests
         Assert.Null(catalog.Single(v => v.Name == "SITE_NAME").Value);
         Assert.Equal("Windows", catalog.Single(v => v.Name == "PARENT_NAME").Value);
         Assert.All(catalog.Where(v => v.Category != "Mes variables (Paramètres)"), v => Assert.True(Workspace.IsBuiltInName(v.Name), v.Name));
-        Assert.Equal(2 + 2 + 1 + 5 + 5 * 6, catalog.Count);
+        Assert.Equal(2 + 2 + 1 + 5 + 6 * 6, catalog.Count);
     }
 
     [Fact]
@@ -258,11 +258,11 @@ public class RdpSessionSettingsTests
     public void ForPsm_UsesPlatformHostAndComponent()
     {
         var (workspace, _, _, server) = Sample.Build();
-        server.Protocol = ConnectionProtocol.Ssh;
+        server.Protocol = ConnectionProtocol.VSphere;
         var settings = RdpSessionSettings.ForPsm(workspace.Resolve(server), new PsmCredential("jdupont", "secret"));
 
         Assert.Equal("psm-paris.corp.local", settings.Server);
-        Assert.Equal("psm /u sup_win_admin /a srv-ad01.corp.local /c PSM-SSH", settings.StartProgram);
+        Assert.Equal("psm /u sup_win_admin /a srv-ad01.corp.local /c PSM-VSPHERE", settings.StartProgram);
         Assert.DoesNotContain("secret", settings.ToString());
         Assert.False(settings.UseNla);
     }
@@ -384,4 +384,91 @@ public class KeePassCommandLineTests
     [InlineData("nothing", null)]
     public void ExeOf_ReadsTheProgramOfACommandLine(string line, string? expected) =>
         Assert.Equal(expected, Adm.Core.KeePass.KeePassLocator.ExeOf(line));
+}
+
+public class VSphereTests
+{
+    /// <summary>Root (Paris) > corp.example (Domain, support account) > vCenters (vSphere, Compte vSphere) > vc01.</summary>
+    private static (Workspace Workspace, FolderEntry Domain, FolderEntry VCenters, ConnectionEntry Vc01) Build()
+    {
+        var domain = new FolderEntry { Name = "corp.example", FolderType = FolderType.Domain, PlatformId = "psm-paris", SupportAccount = "SUPADM001", SshAccount = "lin_ops#012345_P" };
+        var vcenters = new FolderEntry { Name = "vCenters", ParentId = domain.Id, FolderType = FolderType.VSphere, VSphereAccount = "svc_vc@vsphere.example" };
+        var vc01 = new ConnectionEntry { Name = "vc01", ParentId = vcenters.Id, Protocol = ConnectionProtocol.VSphere, TargetAddress = "vc01.corp.example" };
+        var data = new DataFile { Entries = { domain, vcenters, vc01 } };
+        return (new Workspace(data, new ItConfig { Platforms = { Sample.Paris } }, "jdupont"), domain, vcenters, vc01);
+    }
+
+    [Fact]
+    public void Component_IsFixed_AndMapsBack()
+    {
+        var entry = new ConnectionEntry { Protocol = ConnectionProtocol.VSphere };
+        Assert.Equal("PSM-VSPHERE", entry.ConnectionComponent);
+        Assert.Equal(ConnectionProtocol.VSphere, ConnectionComponents.ProtocolOf("psm-vsphere"));
+        Assert.DoesNotContain(ConnectionComponents.VSphere, ConnectionComponents.All);
+        Assert.True(ConnectionComponents.IsSupported("PSM-VSPHERE"));
+    }
+
+    [Fact]
+    public void EmptyAccount_InheritsVSphereFolder_AndBuildsPsmCommand()
+    {
+        var (workspace, _, vcenters, vc01) = Build();
+        var resolved = workspace.Resolve(vc01);
+
+        Assert.True(resolved.IsValid, string.Join("; ", resolved.Problems));
+        Assert.Equal("svc_vc@vsphere.example", resolved.Account);
+        Assert.Same(vcenters, resolved.AccountFrom);
+        Assert.False(resolved.UsesPsmp);
+        Assert.Equal("psm /u svc_vc@vsphere.example /a vc01.corp.example /c PSM-VSPHERE",
+            PsmCommandBuilder.BuildStartProgram(resolved.Account, resolved.TargetAddress, vc01.ConnectionComponent));
+    }
+
+    [Fact]
+    public void NeverTakesTheWindowsSupportAccount()
+    {
+        var (workspace, domain, vcenters, vc01) = Build();
+        vcenters.VSphereAccount = string.Empty;
+        Assert.Contains(Localization.Loc.T("Problem_EmptyVSphereAccount"), workspace.Resolve(vc01).Problems);
+
+        // Directly under the Domain folder: still nothing inherited.
+        vc01.ParentId = domain.Id;
+        Assert.Null(workspace.InheritedAccount(vc01.ParentId, ConnectionProtocol.VSphere).From);
+
+        // The entry's own account wins.
+        vc01.Account = "admin@vsphere.example";
+        Assert.Equal("admin@vsphere.example", workspace.Resolve(vc01).Account);
+    }
+
+    [Fact]
+    public void PsmEntryUnderVSphereFolder_SkipsIt_ForTheSupportAccount()
+    {
+        var (workspace, domain, vcenters, _) = Build();
+        var (account, from) = workspace.InheritedAccount(vcenters.Id, ConnectionProtocol.Rdp);
+        Assert.Equal("SUPADM001", account);
+        Assert.Same(domain, from);
+        Assert.Equal(EntryIcons.VSphereFolder, EntryIcons.Kind(vcenters));
+    }
+
+    [Fact]
+    public void Json_RoundTrip_KeepsTypeAndAccount()
+    {
+        var (workspace, _, _, _) = Build();
+        var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"adm-vsphere-{Guid.NewGuid():N}.json");
+        DataFile back;
+        try
+        {
+            var store = new EntryStore(path);
+            store.Save(workspace.Data);
+            Assert.Contains("\"vSphere\"", System.IO.File.ReadAllText(path));
+            back = store.Load();
+        }
+        finally
+        {
+            System.IO.File.Delete(path);
+        }
+
+        var folder = back.Entries.OfType<FolderEntry>().Single(f => f.Name == "vCenters");
+        Assert.Equal(FolderType.VSphere, folder.FolderType);
+        Assert.Equal("svc_vc@vsphere.example", folder.VSphereAccount);
+        Assert.Equal(ConnectionProtocol.VSphere, back.Entries.OfType<ConnectionEntry>().Single().Protocol);
+    }
 }

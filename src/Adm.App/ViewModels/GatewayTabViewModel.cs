@@ -77,6 +77,8 @@ public sealed class GatewayTabViewModel : TabViewModel
     /// <summary>Entry of the session (a transient one for an emergency account).</summary>
     public ConnectionEntry Entry => _entry;
 
+    public override Guid? LogEntryId => IsEmergency ? null : _entry.Id;
+
     /// <summary>The remote session ended (Windows logoff): the page is left as is, the tab says so.</summary>
     public void MarkEnded()
     {

@@ -65,8 +65,8 @@
                                         <ListBox x:Name="TypeBox" SelectionChanged="OnTypeOrNameChanged" BorderThickness="0" Background="Transparent">
                                             <ListBox.ItemTemplate>
                                                 <DataTemplate>
-                                                    <StackPanel Orientation="Horizontal" Height="26">
-                                                        <c:TypeIcon Kind="{Binding Kind}" Color="{Binding Color}" Size="18" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                                    <StackPanel Orientation="Horizontal" Height="32">
+                                                        <c:TypeIcon Kind="{Binding Kind}" Color="{Binding Color}" Size="24" VerticalAlignment="Center" Margin="0,0,10,0" />
                                                         <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
                                                     </StackPanel>
                                                 </DataTemplate>
@@ -82,8 +82,12 @@
                     </c:FormRow>
 
                     <!-- Given to the entries below that leave theirs empty: PSM-RDP takes the Windows one, PSM-SSH the Linux one. -->
-                    <c:FormSection Title="Windows" />
-                    <c:FormRow Label="{l:T Compte_De_Support}" ToolTip="{l:T Folder_SupportAccountTip}">
+                    <c:FormSection x:Name="WindowsSection" Title="Windows" />
+                    <c:FormRow x:Name="WindowsRow" Label="{l:T Compte_De_Support}" ToolTip="{l:T Folder_SupportAccountTip}">
+                        <DockPanel>
+                        <!-- Loupe: search the account in CyberArk (PVWA SSO session); a Domain folder searches its own domain. -->
+                        <Button x:Name="SupportSearchButton" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE721;" Margin="6,2,0,8"
+                                VerticalAlignment="Top" Click="OnSearchSupport" ToolTipOpening="OnSupportSearchTip" />
                         <ComboBox x:Name="SupportAccountBox" IsEditable="True" TextSearch.TextPath="Token" FontFamily="{StaticResource MonoFont}">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate>
@@ -94,12 +98,29 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
+                        </DockPanel>
                     </c:FormRow>
 
-                    <c:FormSection Title="Linux" />
-                    <c:FormRow Label="{l:T Ssh_AccountLabel}" ToolTip="{l:T Folder_SshAccountTip}">
+                    <c:FormSection x:Name="LinuxSection" Title="Linux" />
+                    <c:FormRow x:Name="LinuxRow" Label="{l:T Ssh_AccountLabel}" ToolTip="{l:T Folder_SshAccountTip}">
                         <c:AccountSearchBox x:Name="SshAccountBox" Placeholder="{l:T Folder_SshAccountPlaceholder}" />
                     </c:FormRow>
+
+                    <!-- vSphere folder: only this section; given to the vSphere entries below that leave theirs empty. -->
+                    <c:FormSection x:Name="VSphereSection" Title="{l:T VSphere_Section}" Visibility="Collapsed" />
+                    <c:FormRow x:Name="VSphereRow" Label="{l:T VSphere_AccountLabel}" ToolTip="{l:T VSphere_AccountTip}" Visibility="Collapsed">
+                        <ComboBox x:Name="VSphereAccountBox" IsEditable="True" TextSearch.TextPath="Token" FontFamily="{StaticResource MonoFont}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Token}" FontFamily="{StaticResource MonoFont}" />
+                                        <TextBlock Text="{Binding Value, StringFormat=→ {0}}" Margin="10,0,0,0" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </c:FormRow>
+                    <TextBlock x:Name="VSphereHint" Text="{l:T VSphere_FolderHint}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" Visibility="Collapsed" />
                 </StackPanel>
             </TabItem>
 
@@ -115,7 +136,7 @@
 
             <TabItem Style="{StaticResource SideTabGroup}" Header="{l:T Side_Advanced}" />
 
-            <TabItem>
+            <TabItem x:Name="FieldsTab">
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource Glyph}" Text="&#xE943;" Margin="0,0,10,0" />
@@ -146,8 +167,8 @@
                             </ItemsControl.ItemContainerStyle>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border x:Name="Row" CornerRadius="6" Padding="0,4" Margin="0,0,0,4" Background="Transparent" ToolTip="{Binding Usage}"
-                                            ToolTipService.Placement="Left" ToolTipService.InitialShowDelay="200">
+                                    <!-- No tooltip on the whole row: a tooltip opening over a TextBox can hide its caret. It sits on #n. -->
+                                    <Border x:Name="Row" CornerRadius="6" Padding="0,4" Margin="0,0,0,4" Background="Transparent">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="34" />
@@ -156,9 +177,10 @@
                                                 <ColumnDefinition Width="1.6*" />
                                                 <ColumnDefinition Width="40" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{Binding NumberLabel}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,8,0" />
-                                            <TextBox Grid.Column="1" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" />
-                                            <TextBox Grid.Column="3" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" />
+                                            <TextBlock Text="{Binding NumberLabel}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,8,0"
+                                                       Background="Transparent" Cursor="Help" ToolTip="{Binding Usage}" ToolTipService.Placement="Left" ToolTipService.InitialShowDelay="200" />
+                                            <TextBox x:Name="TitleBox" Grid.Column="1" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" CaretBrush="{DynamicResource Text}" />
+                                            <TextBox Grid.Column="3" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" CaretBrush="{DynamicResource Text}" />
                                             <Button x:Name="DeleteButton" Grid.Column="4" Style="{StaticResource SubtleButton}" Content="&#xE74D;" FontFamily="{StaticResource IconFont}"
                                                     FontSize="13" Padding="6" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Hidden"
                                                     ToolTip="{l:T Folder_FieldDelete}" Click="OnDeleteField" />
@@ -169,6 +191,10 @@
                                             <Setter TargetName="Row" Property="Background" Value="{DynamicResource HoverBg}" />
                                             <Setter TargetName="DeleteButton" Property="Visibility" Value="Visible" />
                                         </Trigger>
+                                        <!-- A value without a name: the name box turns orange until it is filled. -->
+                                        <DataTrigger Binding="{Binding IsMissingName}" Value="True">
+                                            <Setter TargetName="TitleBox" Property="BorderBrush" Value="{DynamicResource Warning}" />
+                                        </DataTrigger>
                                     </DataTemplate.Triggers>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>

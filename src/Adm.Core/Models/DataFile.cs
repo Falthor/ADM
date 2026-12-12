@@ -7,6 +7,9 @@ public sealed class DataFile
 
     public int Version { get; set; } = CurrentVersion;
 
+    /// <summary>Id of this entries file (base=… in the journal), given at the first load.</summary>
+    public Guid Id { get; set; }
+
     public List<Entry> Entries { get; set; } = new();
 
     public List<EntryTemplate> Templates { get; set; } = new();

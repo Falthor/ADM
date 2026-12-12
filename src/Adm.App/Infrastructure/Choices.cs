@@ -17,9 +17,10 @@ public sealed record FolderTypeChoice(FolderType Type, string Label)
     {
         new(FolderType.Folder, Workspace.TypeLabel(FolderType.Folder)),
         new(FolderType.Domain, Workspace.TypeLabel(FolderType.Domain)),
+        new(FolderType.VSphere, Workspace.TypeLabel(FolderType.VSphere)),
         new(FolderType.Site, Workspace.TypeLabel(FolderType.Site)),
         new(FolderType.Company, Workspace.TypeLabel(FolderType.Company)),
-        new(FolderType.Customer, Workspace.TypeLabel(FolderType.Customer)),
+        new(FolderType.Application, Workspace.TypeLabel(FolderType.Application)),
     };
 }
 
@@ -43,7 +44,7 @@ public static class ChoiceLists
             ? Loc.F("Platform_InheritedFrom", from.Name, platform.Name)
             : Loc.T("Platform_InheritedNone");
         return new[] { new PlatformChoice(null, inherit) }
-            .Concat(workspace.Platforms.Select(p => new PlatformChoice(p.Id, p.Name)))
+            .Concat(workspace.ItConfig.WindowsPlatforms.Select(p => new PlatformChoice(p.Id, p.DisplayName)))
             .ToList();
     }
 
@@ -62,12 +63,12 @@ public static class ChoiceLists
             ? Loc.F("Folder_PlatformNoneInherit", from.Name, platform.Name)
             : Loc.T("Folder_PlatformNone");
         return new[] { new PlatformChoice(null, none) }
-            .Concat(workspace.Platforms.Select(p => new PlatformChoice(p.Id, p.Name)))
+            .Concat(workspace.ItConfig.WindowsPlatforms.Select(p => new PlatformChoice(p.Id, p.DisplayName)))
             .ToList();
     }
 
     public static List<PlatformChoice> ForTemplate(Workspace workspace) =>
         new[] { new PlatformChoice(null, Loc.T("Platform_InheritFolder")) }
-            .Concat(workspace.Platforms.Select(p => new PlatformChoice(p.Id, p.Name)))
+            .Concat(workspace.ItConfig.WindowsPlatforms.Select(p => new PlatformChoice(p.Id, p.DisplayName)))
             .ToList();
 }

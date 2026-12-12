@@ -10,10 +10,21 @@ namespace Adm.Core.Transfer;
 public sealed class ExportProtection
 {
     public const string Prefix = "adm-export:";
-    private const int Iterations = 200_000;
+    /// <summary>PBKDF2 rounds of new exports; written in the file, so it can be raised later.</summary>
+    public const int CurrentIterations = 200_000;
     private const string CheckText = "ADM";
 
+    /// <summary>Bounds accepted at import: a forged file cannot ask for endless PBKDF2 work, nor a weak key.</summary>
+    public const int MinIterations = 100_000;
+    public const int MaxIterations = 1_000_000;
+
+    /// <summary>Longest encrypted value accepted at import (a password, base64 with nonce and tag).</summary>
+    public const int MaxEncryptedLength = 4096;
+
     public string Salt { get; set; } = string.Empty;
+
+    /// <summary>PBKDF2 rounds used for this file (0 in exports made before it was written: 200 000).</summary>
+    public int Iterations { get; set; }
 
     /// <summary>"ADM" encrypted with the key, to tell a wrong password at import.</summary>
     public string Check { get; set; } = string.Empty;
@@ -21,18 +32,49 @@ public sealed class ExportProtection
     public static (ExportProtection Protection, byte[] Key) Create(string password)
     {
         var salt = RandomNumberGenerator.GetBytes(16);
-        var key = DeriveKey(password, salt);
-        var protection = new ExportProtection { Salt = Convert.ToBase64String(salt) };
+        var key = DeriveKey(password, salt, CurrentIterations);
+        var protection = new ExportProtection { Salt = Convert.ToBase64String(salt), Iterations = CurrentIterations };
         protection.Check = Encrypt(CheckText, key);
         return (protection, key);
     }
 
-    /// <summary>The key when <paramref name="password"/> is right, else null.</summary>
-    public byte[]? Open(string password)
+    /// <summary>
+    /// Settings a file may hold: rounds 0 (older exports, 200 000) or within the bounds, a 16-byte
+    /// salt, a check value of normal size.
+    /// </summary>
+    public bool IsWellFormed()
     {
+        if (Iterations != 0 && Iterations is < MinIterations or > MaxIterations)
+        {
+            return false;
+        }
+
+        if (string.IsNullOrEmpty(Check) || Check.Length > MaxEncryptedLength || string.IsNullOrEmpty(Salt) || Salt.Length > 64)
+        {
+            return false;
+        }
+
         try
         {
-            var key = DeriveKey(password, Convert.FromBase64String(Salt));
+            return Convert.FromBase64String(Salt).Length == 16;
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>The key when <paramref name="password"/> is right, else null (also for a file with settings out of bounds).</summary>
+    public byte[]? Open(string password)
+    {
+        if (!IsWellFormed())
+        {
+            return null;
+        }
+
+        try
+        {
+            var key = DeriveKey(password, Convert.FromBase64String(Salt), Iterations > 0 ? Iterations : 200_000);
             return Decrypt(Check, key) == CheckText ? key : null;
         }
         catch (FormatException)
@@ -58,7 +100,7 @@ public sealed class ExportProtection
     /// <summary>The text, or null when the key is wrong or the value damaged.</summary>
     public static string? Decrypt(string value, byte[] key)
     {
-        if (!value.StartsWith(Prefix, StringComparison.Ordinal))
+        if (!value.StartsWith(Prefix, StringComparison.Ordinal) || value.Length > MaxEncryptedLength)
         {
             return null;
         }
@@ -85,6 +127,6 @@ public sealed class ExportProtection
         }
     }
 
-    private static byte[] DeriveKey(string password, byte[] salt) =>
-        Rfc2898DeriveBytes.Pbkdf2(password, salt, Iterations, HashAlgorithmName.SHA256, 32);
+    private static byte[] DeriveKey(string password, byte[] salt, int iterations) =>
+        Rfc2898DeriveBytes.Pbkdf2(password, salt, iterations, HashAlgorithmName.SHA256, 32);
 }

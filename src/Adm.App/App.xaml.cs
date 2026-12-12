@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Threading;
 using Adm.App.Infrastructure;
 using Adm.Core.Localization;
+using Adm.Core.Logging;
 using Adm.Core.Models;
 using Adm.Core.Storage;
 
@@ -12,11 +13,16 @@ public partial class App : Application
 {
     protected override void OnStartup(StartupEventArgs e)
     {
+        ScreenshotRunner.Parse(e.Args);
         DispatcherUnhandledException += OnUnhandledException;
-        AppDomain.CurrentDomain.UnhandledException += (_, args) => WriteCrashLog(args.ExceptionObject as Exception);
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+        {
+            WriteCrashLog(args.ExceptionObject as Exception, "erreur non gérée (processus)");
+            AdmLog.Flush();
+        };
         TaskScheduler.UnobservedTaskException += (_, args) =>
         {
-            WriteCrashLog(args.Exception);
+            WriteCrashLog(args.Exception, "erreur d'une tâche en arrière-plan");
             args.SetObserved();
         };
         // Closing the main window ends ADM, whatever other window is still open (detached
@@ -43,12 +49,14 @@ public partial class App : Application
         {
             PendingLogoff?.Wait(TimeSpan.FromSeconds(3));
         }
-        catch (Exception)
+        catch (Exception ex)
         {
             // Sign-out failed: the PVWA session expires by itself.
+            AdmLog.Debug(LogCategory.Pvwa, "Déconnexion du PVWA à la fermeture en échec (la session expirera seule).", ex);
         }
 
         Log($"Sortie normale d'ADM (code {e.ApplicationExitCode}).");
+        AdmLog.Flush();
         try
         {
             System.IO.File.Delete(RunningMarker);
@@ -106,64 +114,60 @@ public partial class App : Application
     /// <summary>Present while ADM runs; still there at the next start = ADM stopped without closing.</summary>
     private static string RunningMarker => System.IO.Path.Combine(LogFolder, "running");
 
-    /// <summary>
-    /// Journal of %LOCALAPPDATA%\ADM\crash.log: errors that would close ADM, how ADM ended (normal
-    /// exit, main window closed and by what, Windows session ending, abrupt stop found at the next
-    /// start) and session ends. Never passwords or tokens.
-    /// </summary>
-    internal static void Log(string line)
-    {
-        try
-        {
-            System.IO.Directory.CreateDirectory(LogFolder);
-            var file = System.IO.Path.Combine(LogFolder, "crash.log");
-            if (System.IO.File.Exists(file) && new System.IO.FileInfo(file).Length > 512 * 1024)
-            {
-                System.IO.File.Delete(file);
-            }
+    /// <summary>A line of category App in the journal (start, exit, Windows session end). Never passwords or tokens.</summary>
+    internal static void Log(string line) => AdmLog.Info(LogCategory.App, line);
 
-            System.IO.File.AppendAllText(file, $"[{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss}] {line}{Environment.NewLine}");
-        }
-        catch (Exception)
-        {
-            // Nothing more can be done while crashing.
-        }
-    }
-
-    /// <summary>Errors that would close ADM (type, message and stack).</summary>
-    internal static void WriteCrashLog(Exception? exception)
+    /// <summary>Errors that would close ADM: type, message and full stack.</summary>
+    internal static void WriteCrashLog(Exception? exception, string origin = "erreur non gérée")
     {
         if (exception is not null)
         {
-            Log($"ERREUR {exception}{Environment.NewLine}");
+            AdmLog.Error(LogCategory.App, $"Plantage évité ou fatal ({origin}) : {exception.GetType().Name}: {exception.Message}", exception);
         }
     }
 
     /// <summary>
-    /// A native crash (RDP control, browser) ends the process without any .NET error: the marker
-    /// left by the previous run tells it, and Windows' Event Viewer (Application log) has the
-    /// faulting module.
+    /// Starts the journal (level and retention from the user and IT settings). A native crash (RDP
+    /// control, browser) ends the process without any .NET error: the marker left by the previous run
+    /// tells it, and Windows' Event Viewer (Application log) has the faulting module.
     /// </summary>
     private void StartJournal()
     {
+        try
+        {
+            var it = ItConfigStore.Load(AppPaths.ItConfigFile);
+            var settings = new SettingsStore(AppPaths.SettingsFile).Load();
+            AdmLog.Configure(settings.EffectiveLogLevel(it), it.LogRetentionDays);
+        }
+        catch (Exception ex)
+        {
+            AdmLog.Configure(AdmLogLevel.Info, AdmLog.DefaultRetentionDays);
+            AdmLog.Warn(LogCategory.Config, "Paramètres ou configuration IT illisibles au démarrage : journal au niveau Info.", ex);
+        }
+
         if (System.IO.File.Exists(RunningMarker))
         {
-            Log("ADM s'était arrêté brutalement à la dernière utilisation, sans erreur .NET (plantage natif probable : contrôle RDP ou navigateur). "
+            AdmLog.Warn(LogCategory.App, "ADM s'était arrêté brutalement à la dernière utilisation, sans erreur .NET (plantage natif probable : contrôle RDP ou navigateur). "
                 + "Détail : Observateur d'événements > Journaux Windows > Application, erreur ADM.exe.");
         }
 
-        Log($"Démarrage d'ADM {typeof(App).Assembly.GetName().Version} (processus {Environment.ProcessId}).");
+        Log($"Démarrage d'ADM {AppInfo.Version} ({AppInfo.Channel}), processus {Environment.ProcessId}, journal {AdmLog.LevelText(AdmLog.MinLevel)}.");
         try
         {
             System.IO.Directory.CreateDirectory(LogFolder);
             System.IO.File.WriteAllText(RunningMarker, Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
         }
-        catch (Exception)
+        catch (Exception ex)
         {
             // No marker: an abrupt stop will just not be reported.
+            AdmLog.Warn(LogCategory.App, "Marqueur de fonctionnement non écrit : un arrêt brutal ne sera pas signalé au prochain démarrage.", ex);
         }
 
-        SessionEnding += (_, args) => Log($"Fin de la session Windows ({args.ReasonSessionEnding}) : ADM se ferme.");
+        SessionEnding += (_, args) =>
+        {
+            Log($"Fin de la session Windows ({args.ReasonSessionEnding}) : ADM se ferme.");
+            AdmLog.Flush();
+        };
     }
 
     private static void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

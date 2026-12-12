@@ -1,0 +1,12 @@
+{
+  "emergencyPvwaUrl": "https://pvwa.example.local/PasswordVault",
+  "emergencySafeSuffix": "WIN_SRVADM_EMG",
+  "defaultLanguage": "en",
+  "supportUrl": "https://support.example.local/adm",
+  "platforms": [
+    { "id": "psm", "name": "CyberArk PSM", "kind": "psm", "psmHost": "psm.example.local", "rdpPort": 3389 },
+    { "id": "pvwa", "name": "CyberArk PVWA", "kind": "pvwa", "pvwaUrl": "https://pvwa.example.local/PasswordVault" },
+    { "id": "psmp", "name": "CyberArk PSMP", "kind": "psmp", "psmHost": "psmp.example.local", "sshPort": 22, "pvwaUrl": "https://pvwa.example.local/PasswordVault" },
+    { "id": "privilege-cloud", "name": "Privilege Cloud (SaaS)", "kind": "privilegeCloud", "psmHost": "tenant.privilegecloud.example", "rdpPort": 3389, "pvwaUrl": "https://tenant.privilegecloud.example/PasswordVault", "enabled": false }
+  ]
+}

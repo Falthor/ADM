@@ -4,7 +4,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="clr-namespace:Adm.App.Controls"
         xmlns:l="clr-namespace:Adm.App.Infrastructure"
-        Title="{l:T AddEntry_Title}" Width="900" Height="620" MinWidth="760" MinHeight="480"
+        Title="{l:T AddEntry_Title}" Width="1125" Height="775" MinWidth="760" MinHeight="480"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
     <Window.Resources>
         <Style x:Key="Pill" TargetType="RadioButton">
@@ -98,7 +98,26 @@
                     <ColumnDefinition Width="12" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <ListBox x:Name="CategoryList" BorderThickness="0" ItemContainerStyle="{StaticResource SideMenuItem}" SelectionChanged="OnCategoryChanged">
+                <ListBox x:Name="CategoryList" BorderThickness="0" SelectionChanged="OnCategoryChanged">
+                    <ListBox.ItemContainerStyle>
+                        <!-- Separator line after "Tout": not selectable -->
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource SideMenuItem}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSeparator}" Value="True">
+                                    <Setter Property="IsEnabled" Value="False" />
+                                    <Setter Property="Focusable" Value="False" />
+                                    <Setter Property="Height" Value="13" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <Border Height="1" Margin="8,6" Background="{DynamicResource Line}" />
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <DockPanel>
@@ -132,6 +151,16 @@
                         </Border>
                         <ListBox x:Name="TypeList" BorderThickness="0" ItemContainerStyle="{StaticResource TypeTile}" SelectionChanged="OnTypeChanged"
                                  MouseDoubleClick="OnTypeDoubleClick">
+                            <!-- Sub-sections (CyberArk / Autres / Dossier) inside "Sessions" and "Tout" -->
+                            <ListBox.GroupStyle>
+                                <GroupStyle>
+                                    <GroupStyle.HeaderTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}" Margin="4,6,0,6" />
+                                        </DataTemplate>
+                                    </GroupStyle.HeaderTemplate>
+                                </GroupStyle>
+                            </ListBox.GroupStyle>
                             <ListBox.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <UniformGrid Columns="2" VerticalAlignment="Top" />

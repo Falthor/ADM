@@ -1,0 +1,7 @@
+{
+  "language": "en",
+  "theme": "dark",
+  "platformManualLogins": { "psm": "jdoe-adm", "psmp": "jdoe-adm" },
+  "platformMethodChosen": [ "psm", "psmp" ],
+  "personalCredentials": { "userName": "jdoe" }
+}

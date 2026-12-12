@@ -5,6 +5,15 @@ public abstract class TabViewModel : ObservableObject
 {
     private bool _isSelected;
 
+    /// <summary>Id of the connection shown in the journal (session=…): a new one at each connection or reconnection.</summary>
+    public Guid SessionId { get; private set; } = Guid.NewGuid();
+
+    /// <summary>Entry of the tab for the journal (entry=…); null for the home page, tools and emergency accounts.</summary>
+    public virtual Guid? LogEntryId => null;
+
+    /// <summary>Starts a new connection id (reconnection).</summary>
+    protected void NewSessionId() => SessionId = Guid.NewGuid();
+
     public abstract string Title { get; }
 
     /// <summary>Segoe MDL2 glyph shown before the title.</summary>

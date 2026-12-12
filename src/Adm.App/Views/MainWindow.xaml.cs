@@ -8,6 +8,7 @@ using System.Windows.Threading;
 using Adm.App.Infrastructure;
 using Adm.App.ViewModels;
 using Adm.Core.Localization;
+using Adm.Core.Logging;
 using Adm.Core.Models;
 
 namespace Adm.App.Views;
@@ -27,11 +28,12 @@ public partial class MainWindow : Window
             if (GatewayBrowser.IsPageClosing())
             {
                 args.Cancel = true;
-                App.Log("Fermeture de la fenêtre principale demandée par une page web (logoff HTML5) : refusée.");
+                AdmLog.Warn(LogCategory.App, "Fermeture de la fenêtre principale demandée par une page web (logoff HTML5) : refusée.");
                 return;
             }
 
-            App.Log($"Fenêtre principale en fermeture. Appelée par :{Environment.NewLine}{new System.Diagnostics.StackTrace(1, false)}");
+            AdmLog.Info(LogCategory.App, "Fenêtre principale en fermeture.");
+            AdmLog.Debug(LogCategory.App, "Origine de la fermeture : " + new System.Diagnostics.StackTrace(1, false).ToString().Replace(Environment.NewLine, " | ", StringComparison.Ordinal));
         };
         Closed += (_, _) =>
         {
@@ -52,6 +54,11 @@ public partial class MainWindow : Window
         ThemeManager.Changed += (_, _) => ShowKeePassState();
         ApplyShortcuts();
         ShowKeePassState();
+        if (ScreenshotRunner.IsEnabled)
+        {
+            // README pictures on demo data (CI only): ADM.exe --screenshots <folder> --demo <file>.
+            ContentRendered += (_, _) => ScreenshotRunner.Start(this, viewModel);
+        }
     }
 
     private const string AccentKey = "Accent";
@@ -332,6 +339,7 @@ public partial class MainWindow : Window
     /// <summary>Actions whose keys (Ctrl+C, Ctrl+V, Insert, Ctrl+Suppr…) also mean something in a text box or a remote session.</summary>
     private static readonly HashSet<ShortcutAction> TextLikeActions = new()
     {
+        ShortcutAction.ExpandAll, ShortcutAction.CollapseAll,
         ShortcutAction.AddEntry, ShortcutAction.Rename, ShortcutAction.Delete, ShortcutAction.CopyEntry,
         ShortcutAction.PasteEntry, ShortcutAction.CopyHost, ShortcutAction.CopyUserName, ShortcutAction.CopyPassword,
     };

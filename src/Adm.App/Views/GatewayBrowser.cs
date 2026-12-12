@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using Adm.App.ViewModels;
 using Adm.Core.Localization;
+using Adm.Core.Logging;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 
@@ -211,19 +212,45 @@ public sealed class GatewayBrowser : Grid
             core.Settings.IsStatusBarEnabled = false;
             core.NavigationCompleted += OnNavigationCompleted;
 
-            // The gateway may open a new window (e.g. on reconnect): keep it in this tab.
+            // Only the gateway's own https site (host and port of PSMGWURL) is shown in this tab:
+            // a redirection elsewhere is stopped, so no other page gets the session or the clipboard.
+            var gatewayUrl = tab.Gateway.Url;
+            bool IsGateway(string? uri) => Adm.Core.Pvwa.PvwaClient.IsSameHttpsOrigin(gatewayUrl, uri);
+            core.NavigationStarting += (_, args) =>
+            {
+                if (!IsGateway(args.Uri) && args.Uri != "about:blank")
+                {
+                    args.Cancel = true;
+                    AdmLog.Warn(LogCategory.Security, $"Session HTML5 : navigation hors de la passerelle bloquée (vers {HostOf(args.Uri)}).", null, tab.LogEntryId, tab.SessionId);
+                }
+            };
+
+            // The gateway may open a new window (e.g. on reconnect): kept in this tab, only for the gateway itself.
             core.NewWindowRequested += (_, args) =>
             {
                 args.Handled = true;
-                core.Navigate(args.Uri);
+                if (IsGateway(args.Uri))
+                {
+                    core.Navigate(args.Uri);
+                }
+                else
+                {
+                    AdmLog.Warn(LogCategory.Security, $"Session HTML5 : fenêtre hors de la passerelle bloquée (vers {HostOf(args.Uri)}).", null, tab.LogEntryId, tab.SessionId);
+                }
             };
-            // The gateway asks for the clipboard (copy/paste with the remote session): always allowed,
-            // so the browser never shows its "souhaite voir le Presse-papiers" prompt.
+
+            // The gateway asks for the clipboard (copy/paste with the remote session): allowed without the
+            // browser's "souhaite voir le Presse-papiers" prompt for the gateway only, refused for any other page.
             core.PermissionRequested += (_, args) =>
             {
                 if (args.PermissionKind == CoreWebView2PermissionKind.ClipboardRead)
                 {
-                    args.State = CoreWebView2PermissionState.Allow;
+                    args.State = IsGateway(args.Uri) ? CoreWebView2PermissionState.Allow : CoreWebView2PermissionState.Deny;
+                    if (args.State == CoreWebView2PermissionState.Deny)
+                    {
+                        AdmLog.Warn(LogCategory.Security, $"Session HTML5 : accès au presse-papiers refusé à {HostOf(args.Uri)}.", null, tab.LogEntryId, tab.SessionId);
+                    }
+
                     args.Handled = true;
                 }
             };
@@ -232,12 +259,12 @@ public sealed class GatewayBrowser : Grid
             // the session is shown as ended and the tab stays until the user closes it.
             core.WindowCloseRequested += (_, _) =>
             {
-                App.Log($"Session HTML5 terminée par la page (logoff) – {tab.Title}");
+                AdmLog.Info(LogCategory.Connection, "Session HTML5 terminée par la page (logoff).", tab.LogEntryId, tab.SessionId);
                 Dispatcher.BeginInvoke(() => tab.MarkEnded());
             };
             core.ProcessFailed += (_, args) =>
             {
-                App.Log($"Navigateur de la session HTML5 en échec : {args.ProcessFailedKind} ({args.Reason}, code {args.ExitCode}) – {tab.Title}");
+                AdmLog.Error(LogCategory.Connection, $"Navigateur de la session HTML5 en échec : {args.ProcessFailedKind} ({args.Reason}, code {args.ExitCode}).", null, tab.LogEntryId, tab.SessionId);
                 Dispatcher.BeginInvoke(() => ShowError(Loc.F("Gateway_Failed", args.ProcessFailedKind.ToString())));
             };
 
@@ -245,13 +272,16 @@ public sealed class GatewayBrowser : Grid
             var stream = new MemoryStream(Encoding.UTF8.GetBytes(body));
             var request = environment.CreateWebResourceRequest(tab.Gateway.Url, "POST", stream, "Content-Type: application/x-www-form-urlencoded");
             core.NavigateWithWebResourceRequest(request);
+            AdmLog.Info(LogCategory.Connection, "Session HTML5 (passerelle PSM) lancée.", tab.LogEntryId, tab.SessionId);
         }
         catch (WebView2RuntimeNotFoundException)
         {
+            AdmLog.Error(LogCategory.Connection, "WebView2 (Edge) absent : session HTML5 impossible.", null, tab.LogEntryId, tab.SessionId);
             ShowError(Loc.T("Pvwa_NoWebView2"));
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.Runtime.InteropServices.COMException)
         {
+            AdmLog.Error(LogCategory.Connection, "Session HTML5 impossible à démarrer.", ex, tab.LogEntryId, tab.SessionId);
             ShowError(Loc.F("Gateway_Failed", ex.Message));
         }
     }
@@ -270,6 +300,7 @@ public sealed class GatewayBrowser : Grid
         }
         else
         {
+            AdmLog.Error(LogCategory.Connection, $"Passerelle HTML5 en erreur : {e.WebErrorStatus} (HTTP {e.HttpStatusCode}).", null, _tab.LogEntryId, _tab.SessionId);
             ShowError(Loc.F("Gateway_Failed", e.WebErrorStatus.ToString()));
         }
     }
@@ -302,7 +333,7 @@ public sealed class GatewayBrowser : Grid
             }
         }
 
-        App.Log("WebView2 : gestionnaire de fermeture du contrôle introuvable, la fermeture de fenêtre sera annulée à la place.");
+        AdmLog.Warn(LogCategory.App, "WebView2 : gestionnaire de fermeture du contrôle introuvable, la fermeture de fenêtre sera annulée à la place.");
     }
 
     /// <summary>Name of the WebView2 control's own handler that closes its window.</summary>
@@ -314,6 +345,9 @@ public sealed class GatewayBrowser : Grid
     /// </summary>
     internal static bool IsPageClosing() =>
         new System.Diagnostics.StackTrace(false).GetFrames().Any(f => f.GetMethod()?.Name == PageCloseHandler);
+
+    private static string HostOf(string? uri) =>
+        Uri.TryCreate(uri, UriKind.Absolute, out var parsed) ? parsed.Scheme + "://" + parsed.Host : "?";
 
     private void ShowError(string message)
     {

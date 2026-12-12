@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using Adm.Core.Logging;
 using Adm.Core.Psm;
 using Adm.Core.Localization;
 
@@ -126,8 +127,9 @@ public sealed class MsRdpClientHost : AxHost
             var extended = (int)Rdp.ExtendedDisconnectReason;
             return (string)Rdp.GetErrorDescription((uint)reason, (uint)extended);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            AdmLog.Debug(LogCategory.Connection, $"Texte de la raison RDP {reason} indisponible.", ex);
             return $"code {reason}";
         }
     }
@@ -145,8 +147,9 @@ public sealed class MsRdpClientHost : AxHost
             _sink = new RdpEventSink(this);
             _events = new ConnectionPointCookie(ocx, _sink, typeof(IMsTscAxEvents));
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            AdmLog.Warn(LogCategory.Connection, "Événements du client RDP non branchés : état de la session non suivi.", ex);
             _events = null;
         }
     }

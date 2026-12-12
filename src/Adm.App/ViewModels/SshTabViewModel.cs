@@ -1,6 +1,7 @@
 using Adm.App.Infrastructure;
 using Adm.Core;
 using Adm.Core.Localization;
+using Adm.Core.Logging;
 using Adm.Core.Models;
 using Adm.Core.Ssh;
 
@@ -32,6 +33,8 @@ public sealed class SshTabViewModel : TabViewModel
     }
 
     public ConnectionEntry Entry { get; }
+
+    public override Guid? LogEntryId => Entry.Id;
 
     /// <summary>"login@compte#adresse@serveur@psmp".</summary>
     public string Details { get; private set; }
@@ -161,6 +164,7 @@ public sealed class SshTabViewModel : TabViewModel
         }
         catch (Exception ex)
         {
+            AdmLog.Error(LogCategory.Connection, "Connexion SSH en échec : " + ex.Message, ex, Entry.Id, SessionId);
             Fail(ex.Message);
         }
         finally
@@ -185,6 +189,8 @@ public sealed class SshTabViewModel : TabViewModel
     {
         if (CanReconnect)
         {
+            NewSessionId();
+            AdmLog.Info(LogCategory.Connection, "Reconnexion SSH demandée.", Entry.Id, SessionId);
             _ = StartAsync(_columns, _rows);
         }
     }

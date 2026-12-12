@@ -10,7 +10,7 @@ public sealed partial class Workspace
     public Workspace(DataFile data, ItConfig itConfig, string userName)
     {
         Data = data;
-        ItConfig = itConfig;
+        ItConfig = itConfig.Normalize();
         UserName = userName;
     }
 
@@ -62,13 +62,19 @@ public sealed partial class Workspace
 
     /// <summary>
     /// Account the folder chain gives to entries that leave theirs empty: the support account for
-    /// PSM-RDP, "compte # adresse" for PSM-SSH. Empty when no folder sets one.
+    /// PSM-RDP, "compte # adresse" for PSM-SSH, the "Compte vSphere" of a vSphere folder (never the
+    /// support account of another folder) for vSphere. Empty when no folder sets one.
     /// </summary>
     public (string Account, FolderEntry? From) InheritedAccount(Guid? parentId, ConnectionProtocol protocol)
     {
         foreach (var folder in Ancestors(parentId))
         {
-            var value = protocol == ConnectionProtocol.Ssh ? folder.SshAccount : folder.SupportAccount;
+            var value = protocol switch
+            {
+                ConnectionProtocol.Ssh => folder.SshAccount,
+                ConnectionProtocol.VSphere => folder.FolderType == FolderType.VSphere ? folder.VSphereAccount : string.Empty,
+                _ => folder.FolderType == FolderType.VSphere ? string.Empty : folder.SupportAccount,
+            };
             if (!string.IsNullOrWhiteSpace(value))
             {
                 return (value.Trim(), folder);
@@ -78,8 +84,13 @@ public sealed partial class Workspace
         return (string.Empty, null);
     }
 
+    /// <summary>
+    /// Platform the entry connects through: Linux entries always use the PSMP of the IT list (no
+    /// platform of their own); Windows and vSphere entries their own platform, else their folder's.
+    /// </summary>
     public Platform? EffectivePlatform(ConnectionEntry entry) =>
-        entry.PlatformId is not null ? FindPlatform(entry.PlatformId) : InheritedPlatform(entry.ParentId).Platform;
+        entry.Protocol == ConnectionProtocol.Ssh ? ItConfig.PsmpPlatform
+        : entry.PlatformId is not null ? FindPlatform(entry.PlatformId) : InheritedPlatform(entry.ParentId).Platform;
 
     /// <summary>RDP settings the folder chain gives, and the folder that sets them (null = application defaults).</summary>
     public (RdpOptions Options, FolderEntry? From) InheritedOptions(Guid? parentId)
@@ -148,7 +159,8 @@ public sealed partial class Workspace
         FolderType.Domain => Loc.T("FolderType_Domain"),
         FolderType.Site => Loc.T("FolderType_Site"),
         FolderType.Company => Loc.T("FolderType_Company"),
-        FolderType.Customer => Loc.T("FolderType_Customer"),
+        FolderType.Application => Loc.T("FolderType_Application"),
+        FolderType.VSphere => Loc.T("FolderType_VSphere"),
         _ => Loc.T("FolderType_Folder"),
     };
 
@@ -218,6 +230,12 @@ public sealed partial class Workspace
         }
 
         var prefix = match.Groups["type"].Value;
+        if (prefix == "CUSTOMER")
+        {
+            // Earlier name of the Application type (and RDM's): $CUSTOMER_NAME$ keeps working.
+            prefix = Prefix(FolderType.Application);
+        }
+
         var candidates = prefix.Length == 0
             ? ancestors
             : ancestors.Where(f => Prefix(f.FolderType) == prefix).Take(1).ToList();
@@ -263,12 +281,41 @@ public sealed partial class Workspace
     public ResolvedConnection Resolve(ConnectionEntry entry)
     {
         var problems = new List<string>();
-        var platform = EffectivePlatform(entry);
-        if (platform is null)
+        var codes = new List<string>();
+        void Problem(string key, string? detail = null, params object[] args)
         {
-            problems.Add(entry.PlatformId is null
-                ? Loc.T("Problem_NoPlatform")
-                : Loc.F("Problem_UnknownPlatform", entry.PlatformId));
+            problems.Add(args.Length == 0 ? Loc.T(key) : Loc.F(key, args));
+            codes.Add(detail is null ? key : $"{key}({detail})");
+        }
+
+        var platform = EffectivePlatform(entry);
+        if (entry.Protocol == ConnectionProtocol.Ssh)
+        {
+            // Linux: only through the PSMP (the lin_ops accounts need the MFA caching key).
+            if (platform is null)
+            {
+                Problem("Problem_NoPsmp");
+            }
+        }
+        else if (platform is null)
+        {
+            if (entry.PlatformId is null)
+            {
+                Problem("Problem_NoPlatform");
+            }
+            else
+            {
+                Problem("Problem_UnknownPlatform", entry.PlatformId, entry.PlatformId);
+            }
+        }
+        else if (!platform.IsForWindows)
+        {
+            Problem("Problem_PlatformNotWindows", platform.Id, platform.Name);
+            platform = null;
+        }
+        else if (!platform.Enabled)
+        {
+            Problem("Problem_PlatformDisabled", platform.Id, platform.Name);
         }
 
         var accountFrom = (FolderEntry?)null;
@@ -282,26 +329,29 @@ public sealed partial class Workspace
         var address = Expand(entry.TargetAddress, entry.ParentId, out var missingAddress, entry.Name);
         foreach (var name in missingAccount.Concat(missingAddress).Distinct(StringComparer.OrdinalIgnoreCase))
         {
-            problems.Add(IsBuiltInName(name)
-                ? Loc.F("Problem_EmptyBuiltIn", name)
-                : Loc.F("Problem_UnknownVariable", name));
+            Problem(IsBuiltInName(name) ? "Problem_EmptyBuiltIn" : "Problem_UnknownVariable", name, name);
         }
 
         if (string.IsNullOrWhiteSpace(account))
         {
-            problems.Add(Loc.T(entry.Protocol == ConnectionProtocol.Ssh ? "Problem_EmptySshAccount" : "Problem_EmptyAccount"));
+            Problem(entry.Protocol switch
+            {
+                ConnectionProtocol.Ssh => "Problem_EmptySshAccount",
+                ConnectionProtocol.VSphere => "Problem_EmptyVSphereAccount",
+                _ => "Problem_EmptyAccount",
+            });
         }
-        else if (entry.Protocol == ConnectionProtocol.Ssh && !string.IsNullOrWhiteSpace(platform?.PsmpHost) && !Adm.Core.Ssh.PsmpTarget.IsValidAccount(account))
+        else if (entry.Protocol == ConnectionProtocol.Ssh && !Adm.Core.Ssh.PsmpTarget.IsValidAccount(account))
         {
-            problems.Add(Loc.F("Problem_BadSshAccount", account.Trim()));
+            Problem("Problem_BadSshAccount", null, account.Trim());
         }
 
         if (string.IsNullOrWhiteSpace(address))
         {
-            problems.Add(Loc.T("Problem_EmptyFqdn"));
+            Problem("Problem_EmptyFqdn");
         }
 
-        return new ResolvedConnection(entry, platform, account, address, EffectiveOptions(entry).Clone(), problems) { AccountFrom = accountFrom };
+        return new ResolvedConnection(entry, platform, account, address, EffectiveOptions(entry).Clone(), problems) { AccountFrom = accountFrom, ProblemCodes = codes };
     }
 
     /// <summary>Credentials an RDP entry uses, and the folder they come from when inherited.</summary>
@@ -326,13 +376,20 @@ public sealed partial class Workspace
     public ResolvedRdp Resolve(RdpEntry entry)
     {
         var problems = new List<string>();
+        var codes = new List<string>();
+        void Problem(string key, string? detail = null, params object[] args)
+        {
+            problems.Add(args.Length == 0 ? Loc.T(key) : Loc.F(key, args));
+            codes.Add(detail is null ? key : $"{key}({detail})");
+        }
+
         var host = Expand(entry.Host, entry.ParentId, out var missingHost, entry.Name);
         var (credentials, from) = EffectiveCredentials(entry);
         var userName = string.Empty;
         IReadOnlyList<string> missingUser = Array.Empty<string>();
         if (credentials is null)
         {
-            problems.Add(Loc.T("Problem_NoInheritedCredentials"));
+            Problem("Problem_NoInheritedCredentials");
         }
         else
         {
@@ -342,27 +399,27 @@ public sealed partial class Workspace
                     userName = Expand(credentials.UserName, entry.ParentId, out missingUser, entry.Name);
                     if (string.IsNullOrWhiteSpace(userName))
                     {
-                        problems.Add(Loc.T("Problem_EmptyLogin"));
+                        Problem("Problem_EmptyLogin");
                     }
 
                     break;
                 case CredentialMode.KeePass when !credentials.HasKeePassChoice:
-                    problems.Add(Loc.T("Problem_NoKeePassEntry"));
+                    Problem("Problem_NoKeePassEntry");
                     break;
             }
         }
 
         foreach (var name in missingHost.Concat(missingUser).Distinct(StringComparer.OrdinalIgnoreCase))
         {
-            problems.Add(IsBuiltInName(name) ? Loc.F("Problem_EmptyBuiltIn", name) : Loc.F("Problem_UnknownVariable", name));
+            Problem(IsBuiltInName(name) ? "Problem_EmptyBuiltIn" : "Problem_UnknownVariable", name, name);
         }
 
         if (string.IsNullOrWhiteSpace(host))
         {
-            problems.Add(Loc.T("Problem_EmptyHost"));
+            Problem("Problem_EmptyHost");
         }
 
-        return new ResolvedRdp(entry, host, credentials, from, userName, EffectiveOptions(entry).Clone(), problems);
+        return new ResolvedRdp(entry, host, credentials, from, userName, EffectiveOptions(entry).Clone(), problems) { ProblemCodes = codes };
     }
 
     /// <summary>Address shown for any session entry (target FQDN or RDP host), after variables.</summary>
@@ -483,7 +540,7 @@ public sealed partial class Workspace
     [GeneratedRegex(@"\$([A-Za-z0-9_]+)\$")]
     private static partial Regex VariablePattern();
 
-    [GeneratedRegex(@"^(USER|NAME|PARENT_NAME|(?:(?<type>FOLDER|DOMAIN|SITE|COMPANY|CUSTOMER)_)?CUSTOM_FIELD(?<field>[1-5])|(?<type>FOLDER|DOMAIN|SITE|COMPANY|CUSTOMER)_NAME)$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"^(USER|NAME|PARENT_NAME|(?:(?<type>FOLDER|DOMAIN|SITE|COMPANY|APPLICATION|CUSTOMER|VSPHERE)_)?CUSTOM_FIELD(?<field>[1-5])|(?<type>FOLDER|DOMAIN|SITE|COMPANY|APPLICATION|CUSTOMER|VSPHERE)_NAME)$", RegexOptions.IgnoreCase)]
     private static partial Regex BuiltInPattern();
 }
 
@@ -509,11 +566,14 @@ public sealed record ResolvedConnection(
 {
     public bool IsValid => Problems.Count == 0;
 
+    /// <summary>Keys of the problems ("Problem_EmptyFqdn", "Problem_UnknownVariable(SUPPORT)"), for the journal: no account nor server.</summary>
+    public IReadOnlyList<string> ProblemCodes { get; init; } = Array.Empty<string>();
+
     /// <summary>Folder the account comes from when the entry leaves it empty; null = the entry's own.</summary>
     public FolderEntry? AccountFrom { get; init; }
 
-    /// <summary>PSM-SSH on a platform that has an SSH proxy (PSMP): SSH session in ADM, not RDP to the PSM.</summary>
-    public bool UsesPsmp => Entry.Protocol == ConnectionProtocol.Ssh && !string.IsNullOrWhiteSpace(Platform?.PsmpHost);
+    /// <summary>Linux entry: SSH session in ADM through the PSMP (the only way for Linux servers).</summary>
+    public bool UsesPsmp => Entry.Protocol == ConnectionProtocol.Ssh && Platform is { } platform && platform.SshHost.Length > 0;
 
     /// <summary>"compte#adresse" split: the address part ("012345_P"), empty when there is no "#".</summary>
     public string AccountAddress => Entry.Protocol == ConnectionProtocol.Ssh && Account.IndexOf('#') is var i and >= 0 ? Account[(i + 1)..].Trim() : string.Empty;
@@ -530,4 +590,7 @@ public sealed record ResolvedRdp(
     IReadOnlyList<string> Problems)
 {
     public bool IsValid => Problems.Count == 0;
+
+    /// <summary>Keys of the problems ("Problem_EmptyFqdn", "Problem_UnknownVariable(SUPPORT)"), for the journal: no account nor server.</summary>
+    public IReadOnlyList<string> ProblemCodes { get; init; } = Array.Empty<string>();
 }

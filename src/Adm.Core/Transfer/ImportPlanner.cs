@@ -60,6 +60,8 @@ public static class ImportPlanner
     public static string? MatchPlatform(PsmServerRef server, IReadOnlyList<Platform> platforms)
     {
         static string Short(string host) => host.Split('.')[0];
+        // RDM PSM servers carry Windows sessions: only PSM, PVWA and Privilege Cloud platforms match.
+        platforms = platforms.Where(p => p.IsForWindows).ToList();
         var id = server.Key.StartsWith("platform:", StringComparison.Ordinal) ? server.Key["platform:".Length..] : null;
         return platforms.FirstOrDefault(p => id is not null && string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase))?.Id
             ?? platforms.FirstOrDefault(p => server.Host.Length > 0 && string.Equals(p.PsmHost, server.Host, StringComparison.OrdinalIgnoreCase))?.Id

@@ -35,6 +35,9 @@ public interface IDialogService
     bool ManageTemplates(Workspace workspace);
 
     /// <summary>Edits the settings and, in place on OK, the copy of the user's variables.</summary>
+    /// <summary>The last settings window was closed by "Voir le journal" (Paramètres › Journal).</summary>
+    bool SettingsAskedJournal { get; }
+
     UserSettings? EditSettings(UserSettings settings, List<UserVariable> variables, Workspace workspace, Func<KeePassDatabase, Task<KeePassTree?>> listKeePass, IKeeperSession keeper, string? page = null);
 
     /// <summary>"Connexion à Keeper": SSO page, device approval, vault opened. False = cancelled or failed.</summary>
@@ -87,7 +90,10 @@ public sealed record MoveTarget(Guid? FolderId);
 public sealed record NewEntryChoice(string Key, FolderType? FolderType = null, EntryTemplate? Template = null)
 {
     public const string Rdp = "rdp";
+    /// <summary>CyberArk Windows (PSM-RDP); key kept from the "CyberArk PSM" type for "Récents".</summary>
     public const string Psm = "psm";
+    public const string Linux = "linux";
+    public const string VSphere = "vsphere";
     public const string Emergency = "emergency";
     public const string FolderPrefix = "folder:";
 }

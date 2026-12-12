@@ -13,7 +13,14 @@
     <RootNamespace>Adm.App</RootNamespace>
     <Product>ADM</Product>
     <Version>0.1.0</Version>
+    <!-- Paramètres › À propos: channel ("dev" for the CI prerelease, "local" for a build on a PC) and build date. -->
+    <AdmChannel Condition="'$(AdmChannel)' == ''">local</AdmChannel>
   </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="AdmChannel" Value="$(AdmChannel)" />
+    <AssemblyMetadata Include="AdmBuildDate" Value="$([System.DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ'))" />
+  </ItemGroup>
 
   <!-- dotnet publish -c Release : self-contained, no .NET install and no admin rights needed. -->
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">

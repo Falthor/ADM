@@ -2,16 +2,24 @@ name: build
 
 on:
   push:
+    branches-ignore:
+      - screenshots
   pull_request:
   workflow_dispatch:
+
+# Least privilege: build and tests read only; only the "release" job (push on ui-v1) may write.
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: windows-latest
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-dotnet@v6
         with:
@@ -35,7 +43,59 @@ jobs:
         run: dotnet test tests/Adm.Core.Tests -c Debug --no-build
 
       - name: Publish (self-contained win-x64, single ADM.exe)
-        run: dotnet publish src/Adm.App -c Release -o publish -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none
+        run: dotnet publish src/Adm.App -c Release -o publish -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:AdmChannel=dev -p:SourceRevisionId=${{ github.sha }}
+
+      # README pictures: ADM on fictitious demo data (docs/demo), on this runner's own profile only.
+      - name: README screenshots (demo data)
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          # Hosted runners start at 1024 x 768: Windows would shrink the windows to that size.
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction Stop } catch {
+            Write-Warning "Set-DisplayResolution: $_"
+            Add-Type -TypeDefinition @"
+          using System; using System.Runtime.InteropServices;
+          public static class Screen1080 {
+            [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+            public struct DEVMODE {
+              [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmDeviceName;
+              public short dmSpecVersion, dmDriverVersion, dmSize, dmDriverExtra; public int dmFields;
+              public int dmPositionX, dmPositionY, dmDisplayOrientation, dmDisplayFixedOutput;
+              public short dmColor, dmDuplex, dmYResolution, dmTTOption, dmCollate;
+              [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmFormName;
+              public short dmLogPixels; public int dmBitsPerPel, dmPelsWidth, dmPelsHeight, dmDisplayFlags, dmDisplayFrequency;
+              public int dmICMMethod, dmICMIntent, dmMediaType, dmDitherType, dmReserved1, dmReserved2, dmPanningWidth, dmPanningHeight;
+            }
+            [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool EnumDisplaySettings(string d, int m, ref DEVMODE dm);
+            [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int ChangeDisplaySettings(ref DEVMODE dm, int f);
+            public static int Set(int w, int h) {
+              var dm = new DEVMODE(); dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
+              EnumDisplaySettings(null, -1, ref dm); dm.dmPelsWidth = w; dm.dmPelsHeight = h; dm.dmFields = 0x80000 | 0x100000;
+              return ChangeDisplaySettings(ref dm, 0);
+            }
+          }
+          "@
+            Write-Host "ChangeDisplaySettings: $([Screen1080]::Set(1920, 1080))"
+          }
+          Add-Type -AssemblyName System.Windows.Forms
+          Write-Host "Screen: $([System.Windows.Forms.Screen]::PrimaryScreen.Bounds)"
+          New-Item -ItemType Directory -Force "$env:APPDATA\ADM" | Out-Null
+          Copy-Item docs/demo/settings.json "$env:APPDATA\ADM\settings.json"
+          $env:ADM_CONFIG = (Resolve-Path docs/demo/adm-config.json).Path
+          $shots = Join-Path $PWD "shots"
+          $demo = (Resolve-Path docs/demo/adm-demo.json).Path
+          $p = Start-Process publish/ADM.exe -ArgumentList "--screenshots", "`"$shots`"", "--demo", "`"$demo`"" -PassThru
+          if (-not $p.WaitForExit(240000)) { $p.Kill(); Write-Warning "Screenshots: ADM did not finish in time" }
+          if (Test-Path shots/error.txt) { Get-Content shots/error.txt }
+          Get-ChildItem shots -ErrorAction SilentlyContinue | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        continue-on-error: true
+        with:
+          name: screenshots
+          path: shots/
+          if-no-files-found: warn
 
       - name: Build KeePass plugin
         run: dotnet build src/AdmKeePassBridge -c Release -o publish-plugin
@@ -50,9 +110,28 @@ jobs:
           name: AdmKeePassBridge-plugin
           path: publish-plugin/AdmKeePassBridge.dll
 
-      # Latest build of ui-v1 as the "dev" prerelease: ADM.exe + plugin, replaced on each green push.
+  # Latest build of ui-v1 as the "dev" prerelease, and the compiled plugin committed: only this job can write.
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/ui-v1'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: ADM-win-x64
+          path: publish
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: AdmKeePassBridge-plugin
+          path: publish-plugin
+
+      # ADM.exe + plugin, replaced on each green push.
       - name: Publish dev prerelease
-        if: github.event_name == 'push' && github.ref == 'refs/heads/ui-v1'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -61,10 +140,33 @@ jobs:
           $global:LASTEXITCODE = 0
           gh release create dev publish/ADM.exe publish-plugin/AdmKeePassBridge.dll --prerelease --target $env:GITHUB_SHA --title "ADM dev ($($env:GITHUB_SHA.Substring(0,7)))" --notes "Dernière version de la branche ui-v1."
 
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          name: screenshots
+          path: shots
+
+      # README pictures on the "screenshots" branch: one commit, replaced each time (no history kept).
+      - name: Publish README screenshots
+        continue-on-error: true
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if (-not (Test-Path shots/main.png)) { Write-Warning "No screenshots in this build"; exit 0 }
+          Push-Location shots
+          Remove-Item error.txt -ErrorAction SilentlyContinue
+          git init -q -b screenshots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "README screenshots ($($env:GITHUB_SHA.Substring(0,7)))"
+          git push -f -q "https://x-access-token:$env:GH_TOKEN@github.com/$env:GITHUB_REPOSITORY.git" screenshots
+          Pop-Location
+
       # The compiled plugin is also kept in the repository (deploy/Plugin KeePass), so it is in
       # "Source code (zip)". Updated only when the plugin's code changed (git hashes in source.sha).
       - name: Update committed KeePass plugin
-        if: github.event_name == 'push' && github.ref == 'refs/heads/ui-v1'
         shell: pwsh
         run: |
           $stamp = "$(git rev-parse HEAD:src/AdmKeePassBridge) $(git rev-parse HEAD:src/Adm.Core/KeePass/BridgeProtocol.cs)"

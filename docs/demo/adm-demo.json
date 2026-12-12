@@ -1,0 +1,1246 @@
+{
+  "format": "adm-export",
+  "version": 1,
+  "exported": "2026-12-12T14:09:53.8992521+00:00",
+  "entries": [
+    {
+      "type": "folder",
+      "color": "#0F6CBD",
+      "folderType": "folder",
+      "platformId": null,
+      "supportAccount": "",
+      "sshAccount": "",
+      "vSphereAccount": "",
+      "defaultRdpOptions": null,
+      "customFields": [
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        }
+      ],
+      "id": "c6b74471-8f24-41b3-92d3-188e488c1bc7",
+      "name": "Production",
+      "parentId": null,
+      "description": "",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "folder",
+      "color": "",
+      "folderType": "domain",
+      "platformId": "psm",
+      "supportAccount": "$SUPPORT_CORP$",
+      "sshAccount": "",
+      "vSphereAccount": "",
+      "defaultRdpOptions": null,
+      "customFields": [
+        {
+          "title": "Datacenter",
+          "value": "PAR1"
+        },
+        {
+          "title": "Team",
+          "value": "Windows Ops"
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        }
+      ],
+      "id": "4099b129-8df8-4b7b-b5e0-30694f60419b",
+      "name": "corp.example",
+      "parentId": "c6b74471-8f24-41b3-92d3-188e488c1bc7",
+      "description": "Main AD domain",
+      "isFavorite": true,
+      "favoriteOrder": 0,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "folder",
+      "color": "",
+      "folderType": "site",
+      "platformId": null,
+      "supportAccount": "",
+      "sshAccount": "",
+      "vSphereAccount": "",
+      "defaultRdpOptions": null,
+      "customFields": [
+        {
+          "title": "Site code",
+          "value": "PAR"
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        }
+      ],
+      "id": "854af3f0-fcda-47a7-9ed0-3d9f80617453",
+      "name": "Paris",
+      "parentId": "4099b129-8df8-4b7b-b5e0-30694f60419b",
+      "description": "",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "rdp",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "$NAME$.$DOMAIN_NAME$",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "5dcf9abf-ac88-49ae-889c-868440bffccc",
+      "name": "PAR-DC01",
+      "parentId": "854af3f0-fcda-47a7-9ed0-3d9f80617453",
+      "description": "Domain controller",
+      "isFavorite": true,
+      "favoriteOrder": 1,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "rdp",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "$NAME$.$DOMAIN_NAME$",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "70bc980e-e809-4b42-8b0c-7e4024a4eac5",
+      "name": "PAR-DC02",
+      "parentId": "854af3f0-fcda-47a7-9ed0-3d9f80617453",
+      "description": "Domain controller",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "rdp",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "$NAME$.$DOMAIN_NAME$",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "ac9d3329-72e3-41f0-be15-1e3d1ca28c2f",
+      "name": "PAR-FS01",
+      "parentId": "854af3f0-fcda-47a7-9ed0-3d9f80617453",
+      "description": "File server",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "rdp",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "$NAME$.$DOMAIN_NAME$",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "7b24c175-7530-43e2-adb5-46e807ff935a",
+      "name": "PAR-SQL01",
+      "parentId": "854af3f0-fcda-47a7-9ed0-3d9f80617453",
+      "description": "SQL Server 2022",
+      "isFavorite": true,
+      "favoriteOrder": 2,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "rdp",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "$NAME$.$DOMAIN_NAME$",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "e6c6db8a-2143-4e3b-988a-1f19567852c1",
+      "name": "PAR-APP01",
+      "parentId": "854af3f0-fcda-47a7-9ed0-3d9f80617453",
+      "description": "IIS front",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "rdp",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "$NAME$.$DOMAIN_NAME$",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "89f4ef30-cfbf-4217-af2a-fa2a5ae758e7",
+      "name": "PAR-APP02",
+      "parentId": "854af3f0-fcda-47a7-9ed0-3d9f80617453",
+      "description": "IIS front",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "rdp",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "$NAME$.$DOMAIN_NAME$",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "491f7286-fa12-4bb5-943c-77b1669da0b8",
+      "name": "PAR-RDS01",
+      "parentId": "854af3f0-fcda-47a7-9ed0-3d9f80617453",
+      "description": "Remote Desktop host",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "folder",
+      "color": "",
+      "folderType": "site",
+      "platformId": null,
+      "supportAccount": "",
+      "sshAccount": "",
+      "vSphereAccount": "",
+      "defaultRdpOptions": null,
+      "customFields": [
+        {
+          "title": "Site code",
+          "value": "LYO"
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        }
+      ],
+      "id": "b91cc1fc-e726-469a-9c46-1c838fda2aec",
+      "name": "Lyon",
+      "parentId": "4099b129-8df8-4b7b-b5e0-30694f60419b",
+      "description": "",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "rdp",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "$NAME$.$DOMAIN_NAME$",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "c0acd06f-ef93-4cfe-b976-a2286f58438e",
+      "name": "LYO-DC01",
+      "parentId": "b91cc1fc-e726-469a-9c46-1c838fda2aec",
+      "description": "Domain controller",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "rdp",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "$NAME$.$DOMAIN_NAME$",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "0a86c08d-1e7e-4d3d-8b8c-9630c27c7001",
+      "name": "LYO-FS01",
+      "parentId": "b91cc1fc-e726-469a-9c46-1c838fda2aec",
+      "description": "File server",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "rdp",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "$NAME$.$DOMAIN_NAME$",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "44491422-9443-41f0-9315-72a0bec759b4",
+      "name": "LYO-WEB01",
+      "parentId": "b91cc1fc-e726-469a-9c46-1c838fda2aec",
+      "description": "Intranet",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "folder",
+      "color": "#107C41",
+      "folderType": "domain",
+      "platformId": "pvwa",
+      "supportAccount": "$SUPPORT_FIN$",
+      "sshAccount": "",
+      "vSphereAccount": "",
+      "defaultRdpOptions": null,
+      "customFields": [
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        }
+      ],
+      "id": "7fa3d700-68f6-4d08-b819-7e45376619c8",
+      "name": "finance.corp.example",
+      "parentId": "c6b74471-8f24-41b3-92d3-188e488c1bc7",
+      "description": "Finance domain, connections opened by the PVWA",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "rdp",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "$NAME$.$DOMAIN_NAME$",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "cf0e3160-a440-45f3-92c5-314ac5e65fe3",
+      "name": "FIN-ERP01",
+      "parentId": "7fa3d700-68f6-4d08-b819-7e45376619c8",
+      "description": "ERP application",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "rdp",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "$NAME$.$DOMAIN_NAME$",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "81ef5430-45c9-468f-a074-d0d8b5202ffc",
+      "name": "FIN-ERP02",
+      "parentId": "7fa3d700-68f6-4d08-b819-7e45376619c8",
+      "description": "ERP application",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "rdp",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "$NAME$.$DOMAIN_NAME$",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "a0af5ba8-1e77-44bf-9a93-8b8fe3c70c33",
+      "name": "FIN-SQL01",
+      "parentId": "7fa3d700-68f6-4d08-b819-7e45376619c8",
+      "description": "ERP database",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "folder",
+      "color": "#C239B3",
+      "folderType": "domain",
+      "platformId": "psm",
+      "supportAccount": "$SUPPORT_HR$",
+      "sshAccount": "",
+      "vSphereAccount": "",
+      "defaultRdpOptions": null,
+      "customFields": [
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        }
+      ],
+      "id": "527d6cfb-2808-42ed-a2c2-5d14845c6a3b",
+      "name": "hr.corp.example",
+      "parentId": "c6b74471-8f24-41b3-92d3-188e488c1bc7",
+      "description": "",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "rdp",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "$NAME$.$DOMAIN_NAME$",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "1f2fc6e9-839d-474a-8c16-ff7de19ee8a7",
+      "name": "HR-APP01",
+      "parentId": "527d6cfb-2808-42ed-a2c2-5d14845c6a3b",
+      "description": "Payroll",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "rdp",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "$NAME$.$DOMAIN_NAME$",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "6961261f-630e-4715-b844-fe083e86ce68",
+      "name": "HR-SQL01",
+      "parentId": "527d6cfb-2808-42ed-a2c2-5d14845c6a3b",
+      "description": "Payroll database",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "folder",
+      "color": "#F7630C",
+      "folderType": "folder",
+      "platformId": null,
+      "supportAccount": "",
+      "sshAccount": "",
+      "vSphereAccount": "",
+      "defaultRdpOptions": null,
+      "customFields": [
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        }
+      ],
+      "id": "9a61688f-365e-49d1-81f2-62296d712ff9",
+      "name": "Applications",
+      "parentId": null,
+      "description": "",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "folder",
+      "color": "",
+      "folderType": "application",
+      "platformId": null,
+      "supportAccount": "",
+      "sshAccount": "lin_ops#049270_P",
+      "vSphereAccount": "",
+      "defaultRdpOptions": null,
+      "customFields": [
+        {
+          "title": "Application ID",
+          "value": "049270_P"
+        },
+        {
+          "title": "Owner",
+          "value": "Billing team"
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        }
+      ],
+      "id": "043242d1-b1ec-4a82-9dd6-a744647a7ea2",
+      "name": "Billing",
+      "parentId": "9a61688f-365e-49d1-81f2-62296d712ff9",
+      "description": "",
+      "isFavorite": true,
+      "favoriteOrder": 3,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "ssh",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "bil-app01.corp.example",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "3ec79982-05b2-466f-98c9-272d5163e5b5",
+      "name": "bil-app01",
+      "parentId": "043242d1-b1ec-4a82-9dd6-a744647a7ea2",
+      "description": "Tomcat",
+      "isFavorite": true,
+      "favoriteOrder": 4,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "ssh",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "bil-app02.corp.example",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "037e8624-d013-42b6-90c0-1452a43bc072",
+      "name": "bil-app02",
+      "parentId": "043242d1-b1ec-4a82-9dd6-a744647a7ea2",
+      "description": "Tomcat",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "ssh",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "bil-db01.corp.example",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "a3f8eb41-ef7d-4b2e-9c69-135831afaf0c",
+      "name": "bil-db01",
+      "parentId": "043242d1-b1ec-4a82-9dd6-a744647a7ea2",
+      "description": "PostgreSQL 16",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "folder",
+      "color": "",
+      "folderType": "application",
+      "platformId": null,
+      "supportAccount": "",
+      "sshAccount": "lin_ops#153995_D",
+      "vSphereAccount": "",
+      "defaultRdpOptions": null,
+      "customFields": [
+        {
+          "title": "Application ID",
+          "value": "153995_D"
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        }
+      ],
+      "id": "4a808a6e-0669-4d92-849d-43a4641e8d67",
+      "name": "Customer portal",
+      "parentId": "9a61688f-365e-49d1-81f2-62296d712ff9",
+      "description": "",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "ssh",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "prt-web01.corp.example",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "e5145ebd-56e1-4e2f-bbbc-0c51b0a3f24c",
+      "name": "prt-web01",
+      "parentId": "4a808a6e-0669-4d92-849d-43a4641e8d67",
+      "description": "nginx",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "ssh",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "prt-web02.corp.example",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "19c4cfb1-594d-49d8-b32a-5d9f71096562",
+      "name": "prt-web02",
+      "parentId": "4a808a6e-0669-4d92-849d-43a4641e8d67",
+      "description": "nginx",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "ssh",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "prt-api01.corp.example",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "9e77a28a-f32f-4095-abd5-8a0172c53376",
+      "name": "prt-api01",
+      "parentId": "4a808a6e-0669-4d92-849d-43a4641e8d67",
+      "description": "API gateway",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "folder",
+      "color": "",
+      "folderType": "application",
+      "platformId": null,
+      "supportAccount": "",
+      "sshAccount": "$LINUX_MONITORING$",
+      "vSphereAccount": "",
+      "defaultRdpOptions": null,
+      "customFields": [
+        {
+          "title": "Application ID",
+          "value": "208114_P"
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        }
+      ],
+      "id": "2f72276a-7621-4b31-92ab-6b375c1616bc",
+      "name": "Monitoring",
+      "parentId": "9a61688f-365e-49d1-81f2-62296d712ff9",
+      "description": "",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "ssh",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "mon-prom01.corp.example",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "f27162f6-9cc2-4889-b498-f7646deda366",
+      "name": "mon-prom01",
+      "parentId": "2f72276a-7621-4b31-92ab-6b375c1616bc",
+      "description": "Prometheus",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "ssh",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "mon-graf01.corp.example",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "5760b81f-4985-487c-9d18-bac187648178",
+      "name": "mon-graf01",
+      "parentId": "2f72276a-7621-4b31-92ab-6b375c1616bc",
+      "description": "Grafana",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "rdp",
+      "platformId": "psm",
+      "account": "$SUPPORT_CORP$",
+      "targetAddress": "bil-win01.corp.example",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "01437f13-49b3-4293-acd1-0779f6dca0b3",
+      "name": "bil-win01",
+      "parentId": "043242d1-b1ec-4a82-9dd6-a744647a7ea2",
+      "description": "Batch scheduler",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "folder",
+      "color": "#107C41",
+      "folderType": "vSphere",
+      "platformId": "psm",
+      "supportAccount": "",
+      "sshAccount": "",
+      "vSphereAccount": "$VSPHERE_ADMIN$",
+      "defaultRdpOptions": null,
+      "customFields": [
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        }
+      ],
+      "id": "7422fd3e-1c80-4f90-bdac-9917cc17f266",
+      "name": "Virtualisation",
+      "parentId": null,
+      "description": "vCenter consoles",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "vSphere",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "vcenter-par.corp.example",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "15a709c8-79ba-432d-b169-f2af58f1452c",
+      "name": "vCenter Paris",
+      "parentId": "7422fd3e-1c80-4f90-bdac-9917cc17f266",
+      "description": "",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "vSphere",
+      "platformId": null,
+      "account": "",
+      "targetAddress": "vcenter-lyo.corp.example",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "e60e7e46-1dcd-49cd-8a08-a60303d85d18",
+      "name": "vCenter Lyon",
+      "parentId": "7422fd3e-1c80-4f90-bdac-9917cc17f266",
+      "description": "",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "connection",
+      "protocol": "vSphere",
+      "platformId": null,
+      "account": "administrator@vsphere.local",
+      "targetAddress": "vcenter-lab.corp.example",
+      "pvwaAccountId": null,
+      "pvwaAccountLabel": null,
+      "pvwaAccountKey": null,
+      "psmCredentialId": null,
+      "templateId": null,
+      "options": null,
+      "iconColor": "",
+      "id": "a82ff940-c853-46fc-94e6-835d807e270e",
+      "name": "vCenter Lab",
+      "parentId": "7422fd3e-1c80-4f90-bdac-9917cc17f266",
+      "description": "",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "folder",
+      "color": "#7A7574",
+      "folderType": "folder",
+      "platformId": null,
+      "supportAccount": "",
+      "sshAccount": "",
+      "vSphereAccount": "",
+      "defaultRdpOptions": null,
+      "customFields": [
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        },
+        {
+          "title": "",
+          "value": ""
+        }
+      ],
+      "id": "dbe16780-00e6-4a58-85e8-844ee63aa131",
+      "name": "Lab",
+      "parentId": null,
+      "description": "Test machines, direct RDP",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "rdp",
+      "host": "192.168.10.5",
+      "credentials": {
+        "mode": "personal",
+        "userName": "",
+        "protectedPassword": "",
+        "keePassCredentialId": null,
+        "keePassEntry": null,
+        "hasKeePassChoice": false
+      },
+      "options": null,
+      "iconColor": "",
+      "id": "61497ddf-4363-470e-899f-8aee503867af",
+      "name": "Lab jump host",
+      "parentId": "dbe16780-00e6-4a58-85e8-844ee63aa131",
+      "description": "Uses my credentials",
+      "isFavorite": true,
+      "favoriteOrder": 5,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "rdp",
+      "host": "192.168.10.21",
+      "credentials": {
+        "mode": "loginPassword",
+        "userName": "labadmin",
+        "protectedPassword": "",
+        "keePassCredentialId": null,
+        "keePassEntry": null,
+        "hasKeePassChoice": false
+      },
+      "options": null,
+      "iconColor": "",
+      "id": "4851910c-70fe-4ece-8d16-5879a07428e4",
+      "name": "LAB-WIN11",
+      "parentId": "dbe16780-00e6-4a58-85e8-844ee63aa131",
+      "description": "Windows 11 test VM",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "rdp",
+      "host": "192.168.10.22",
+      "credentials": {
+        "mode": "loginPassword",
+        "userName": "labadmin",
+        "protectedPassword": "",
+        "keePassCredentialId": null,
+        "keePassEntry": null,
+        "hasKeePassChoice": false
+      },
+      "options": null,
+      "iconColor": "",
+      "id": "b4cc856f-2ee4-472f-ad49-0b38eed2aac4",
+      "name": "LAB-SRV2025",
+      "parentId": "dbe16780-00e6-4a58-85e8-844ee63aa131",
+      "description": "Windows Server 2025 test VM",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    },
+    {
+      "type": "rdp",
+      "host": "build01.lab.example",
+      "credentials": {
+        "mode": "personal",
+        "userName": "",
+        "protectedPassword": "",
+        "keePassCredentialId": null,
+        "keePassEntry": null,
+        "hasKeePassChoice": false
+      },
+      "options": null,
+      "iconColor": "",
+      "id": "d63b15ca-89de-4a00-ba43-d6f6b4c837d4",
+      "name": "Build agent",
+      "parentId": "dbe16780-00e6-4a58-85e8-844ee63aa131",
+      "description": "",
+      "isFavorite": false,
+      "textColorMode": "automatic",
+      "textColor": "",
+      "tabColorMode": "automatic",
+      "tabColor": ""
+    }
+  ],
+  "variables": [
+    {
+      "name": "SUPPORT_CORP",
+      "value": "ZZADM001",
+      "system": "windows"
+    },
+    {
+      "name": "SUPPORT_FIN",
+      "value": "ZZADM002",
+      "system": "windows"
+    },
+    {
+      "name": "SUPPORT_HR",
+      "value": "ZZADM003",
+      "system": "windows"
+    },
+    {
+      "name": "VSPHERE_ADMIN",
+      "value": "svc-vsadmin@corp.example",
+      "system": "windows"
+    },
+    {
+      "name": "LINUX_MONITORING",
+      "value": "lin_ops#208114_P",
+      "system": "linux"
+    }
+  ],
+  "protection": null
+}
