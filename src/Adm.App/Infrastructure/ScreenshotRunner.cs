@@ -1,6 +1,8 @@
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -59,8 +61,7 @@ internal static class ScreenshotRunner
         window.WindowState = WindowState.Normal;
         window.Left = 0;
         window.Top = 0;
-        window.Width = 1440;
-        window.Height = 860;
+        Resize(window, 1440, 860);
         await Settle();
 
         // 1. Import of the demo file: preview, then imported for the other pictures.
@@ -131,10 +132,12 @@ internal static class ScreenshotRunner
                 return;
             }
 
-            if (prepare is not null && !prepared)
+            if (!prepared)
             {
+                // The CI screen is small (1024 × 768): the dialog gets its designed size back.
                 prepared = true;
-                prepare(dialog);
+                Resize(dialog, double.IsNaN(dialog.Width) ? dialog.ActualWidth : dialog.Width, double.IsNaN(dialog.Height) ? dialog.ActualHeight : dialog.Height);
+                prepare?.Invoke(dialog);
                 return;
             }
 
@@ -146,6 +149,58 @@ internal static class ScreenshotRunner
         open();
         timer.Stop();
         await Settle(500);
+    }
+
+    /// <summary>
+    /// Gives <paramref name="window"/> this size even when the screen is smaller (CI runners: 1024 × 768):
+    /// Windows caps a window at the screen size unless WM_GETMINMAXINFO allows more.
+    /// </summary>
+    private static void Resize(Window window, double width, double height)
+    {
+        var handle = new WindowInteropHelper(window).Handle;
+        if (handle != IntPtr.Zero && Hooked.Add(handle))
+        {
+            HwndSource.FromHwnd(handle)?.AddHook(AllowLargeWindow);
+        }
+
+        window.Width = width + 1;
+        window.Height = height + 1;
+        window.Width = width;
+        window.Height = height;
+    }
+
+    private static readonly HashSet<IntPtr> Hooked = new();
+
+    private static IntPtr AllowLargeWindow(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        const int WmGetMinMaxInfo = 0x0024;
+        if (msg == WmGetMinMaxInfo)
+        {
+            var info = Marshal.PtrToStructure<MinMaxInfo>(lParam);
+            info.MaxSize = new NativePoint { X = 4000, Y = 4000 };
+            info.MaxTrackSize = new NativePoint { X = 4000, Y = 4000 };
+            Marshal.StructureToPtr(info, lParam, true);
+            handled = true;
+        }
+
+        return IntPtr.Zero;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativePoint
+    {
+        public int X;
+        public int Y;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MinMaxInfo
+    {
+        public NativePoint Reserved;
+        public NativePoint MaxSize;
+        public NativePoint MaxPosition;
+        public NativePoint MinTrackSize;
+        public NativePoint MaxTrackSize;
     }
 
     private static void Capture(Window window, string file)

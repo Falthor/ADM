@@ -227,7 +227,8 @@ public static partial class VariableScanner
     {
         ConnectionEntry c => new[] { c.Account, c.TargetAddress },
         RdpEntry r => new[] { r.Host, r.Credentials.UserName },
-        FolderEntry f => f.CustomFields.Select(x => x.Value).Append(f.Credentials?.UserName),
+        // Accounts set on a folder ($SUPPORT$ on a domain…) are inherited by its entries: their variables count too.
+        FolderEntry f => f.CustomFields.Select(x => x.Value).Append(f.Credentials?.UserName).Append(f.SupportAccount).Append(f.SshAccount).Append(f.VSphereAccount),
         _ => Array.Empty<string?>(),
     };
 

@@ -295,4 +295,20 @@ public class TransferTests
         Assert.Equal(new Entry[] { production }, ExportSet.Collect(workspace, ExportScope.Folder, production.Id, false).Entries);
         Assert.Equal(3, ExportSet.Collect(workspace, ExportScope.Folder, production.Id, true).Entries.Count);
     }
+
+    [Fact]
+    public void FolderAccountsBringTheirVariablesToTheImport()
+    {
+        var folder = new FolderEntry { Name = "corp.example", FolderType = FolderType.Domain, SupportAccount = "$SUPPORT_CORP$", SshAccount = "$LINUX_APP$", VSphereAccount = "$VS_ADMIN$" };
+        Assert.Equal(new[] { "SUPPORT_CORP", "LINUX_APP", "VS_ADMIN" }, VariableScanner.UserVariables(new Entry[] { folder }));
+    }
+
+    [Fact]
+    public void DemoFileOfTheReadmeIsReadable()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "docs", "demo", "adm-demo.json");
+        var package = AdmJsonFormat.Read(File.ReadAllText(path), "adm-demo.json");
+        Assert.True(package.Items.Count > 30);
+        Assert.Equal(5, VariableScanner.UserVariables(package.Items.Select(i => i.Entry)).Count);
+    }
 }
