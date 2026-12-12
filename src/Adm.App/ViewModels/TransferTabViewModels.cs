@@ -822,6 +822,14 @@ public sealed class ImportTabViewModel : TabViewModel
         OnPropertyChanged(nameof(DropHint));
     }
 
+    /// <summary>README screenshots: the preview of an ADM .json file, as after Browse then Next.</summary>
+    internal void PreviewFile(string path)
+    {
+        SelectFormat(Tiles.First(t => t.Format == TransferFormat.Json));
+        SetFiles(new[] { path });
+        ReadFiles();
+    }
+
     private void SetFiles(string[] files)
     {
         _files = files;

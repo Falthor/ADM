@@ -54,6 +54,11 @@ public partial class MainWindow : Window
         ThemeManager.Changed += (_, _) => ShowKeePassState();
         ApplyShortcuts();
         ShowKeePassState();
+        if (ScreenshotRunner.IsEnabled)
+        {
+            // README pictures on demo data (CI only): ADM.exe --screenshots <folder> --demo <file>.
+            ContentRendered += (_, _) => ScreenshotRunner.Start(this, viewModel);
+        }
     }
 
     private const string AccentKey = "Accent";
