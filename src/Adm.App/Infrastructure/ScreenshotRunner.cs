@@ -61,7 +61,7 @@ internal static class ScreenshotRunner
         window.WindowState = WindowState.Normal;
         window.Left = 0;
         window.Top = 0;
-        Resize(window, 1440, 860);
+        Resize(window, 1920, 1080);
         await Settle();
 
         // 1. Import of the demo file: preview, then imported for the other pictures.
