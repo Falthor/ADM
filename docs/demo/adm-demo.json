@@ -974,7 +974,7 @@
       "type": "folder",
       "color": "#107C41",
       "folderType": "vSphere",
-      "platformId": null,
+      "platformId": "psm",
       "supportAccount": "",
       "sshAccount": "",
       "vSphereAccount": "$VSPHERE_ADMIN$",
